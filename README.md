@@ -16,7 +16,7 @@ MMORPG 2D de **mundo aberto top-down** exclusivo para navegadores web via HTTPS 
      - **Ilha da Rainha da Morte** (`48×38` tiles): região avançada com Cavaleiros Negros e Cérberos.
 
 2. **Movimentação em 8 Direções & Colisões (`js/engine.js`)**:
-   - **Desktop**: `WASD` ou `Setas` (8 direções normalizadas), `Shift` para correr, `Espaço` para atacar, `1–4` habilidades, `Tab` para alternar alvo, `F` para interagir com NPCs/portais.
+   - **Desktop**: `WASD` ou `Setas` (8 direções normalizadas), `Shift` para correr, `Espaço` para atacar, `1–9`/`0`/`-`/`=` habilidades (editáveis nas Configurações), `Tab` para alternar alvo, `F` para interagir com NPCs/portais.
    - **Mobile**: **Joystick Virtual Analógico** suave no canto inferior esquerdo + botões grandes de ataque e habilidades no canto inferior direito.
    - Colisão deslizante contra paredes, árvores, rios, montanhas, estátuas e colunas, com câmera suave seguindo o jogador.
 
@@ -30,3 +30,38 @@ MMORPG 2D de **mundo aberto top-down** exclusivo para navegadores web via HTTPS 
 5. **NPCs Interativos, Progressão RPG & HUD Compacta**:
    - NPCs no mapa (*Saori/Atena*, *Mu de Áries*, *Marin*, *Kiki*, *Aioria*, *Shina*) oferecendo diálogos, missões, loja (compra/venda/poções), ferreiro/evolução de armadura (`Bronze → Prata → Ouro → Divina`), despertar de Estrelas (`★`), Ascensão Cósmica e teleporte.
    - **HUD Compacta de MMORPG**: barras de HP/Cosmo/XP no canto superior esquerdo, **Minimap ao vivo** no canto superior direito e janelas flutuantes expansíveis (`[C]`, `[E]`, `[I]`, `[Q]`, `[M]`, `[Enter]`) que não ocupam o mapa durante a exploração.
+
+6. **Mundo Compartilhado com 5 Instâncias por Mapa (`js/worldSync.js`, `backend/worldInstances.js`)**:
+   - **Não é mais um jogo solo**: todos os jogadores do mesmo mapa entram na mesma instância e se vêem em tempo real (posição, direção, sprite do Cavaleiro, nível e barra de HP).
+   - **5 canais fixos por mapa**: `PvE 1`, `PvE 2`, `PvE 3` (somente monstros) e `PvP 1`, `PvP 2` (jogadores sinalizados como alvos).
+   - Seletor rápido no HUD (pílula ao lado do Minimapa), na aba **Mapa do Mundo** e nas **Configurações**; a escolha é salva por navegador.
+   - Sincronização leve por HTTP a cada ~260 ms (com interpolação suave no cliente), presença expira automaticamente em 12 s e há reconexão automática quando o servidor volta.
+
+7. **Nome do Invocador + Nome do Personagem**:
+   - O mapa desenha **duas linhas** acima de cada Cavaleiro: `✦ @conta` (nome do invocador que criou a conta) em dourado e, abaixo, o nome do personagem com o nível.
+   - O nome do personagem pode ser editado em **Configurações → Nome do Personagem**; o nome da conta é o usuário autenticado.
+
+8. **Atalhos de Habilidade Editáveis (`js/keybinds.js`)**:
+   - A numeração da barra inferior agora vem da **mesma fonte** usada pelo teclado: não há mais divergência entre o número exibido e a tecla que dispara a habilidade.
+   - Padrão: `1–9`, `0`, `-`, `=` para os 12 slots. Em **Configurações → Atalhos das Habilidades** é possível clicar em um slot e pressionar qualquer tecla (Esc cancela), trocar teclas em conflito automaticamente e restaurar o padrão.
+   - A numeração permanece visível mesmo com a habilidade em recarga ou bloqueada por nível.
+
+---
+
+## Rodando localmente
+
+```bash
+# Backend autoritativo + servidor estático do cliente (porta 8080)
+node backend/server.js
+# Abra http://localhost:8080
+```
+
+Variáveis úteis: `PORT`, `HOST`, `SERVE_STATIC`, `TOKEN_SECRET`, `DATABASE_URL` (PostgreSQL) — veja `backend/.env.example`.
+
+## Testes
+
+```bash
+node tests/worldInstances.test.js   # instâncias: 3 PvE + 2 PvP, isolamento por mapa/canal, TTL
+node tests/keybinds.test.js         # numeração/atalhos editáveis e persistência
+node tests/combat.test.js           # combate, progressão e treino
+```

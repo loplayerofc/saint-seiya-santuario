@@ -231,14 +231,25 @@ window.NetworkSync = (function () {
   async function fetchMmoChannel(state, category = "level") {
     if (onlineMode) {
       try {
+        const ws = window.WorldSync && window.WorldSync.getStatus ? window.WorldSync.getStatus() : null;
+        const rt = window.GameEngine && window.GameEngine.getPlayerRuntime ? window.GameEngine.getPlayerRuntime() : null;
+        const map = window.GameEngine && window.GameEngine.getCurrentMap ? window.GameEngine.getCurrentMap() : null;
         const [pres, lb] = await Promise.all([
           apiFetch("/presence", {
             method: "POST",
             body: JSON.stringify({
               name: state.playerName,
+              account: username || (window.WorldSync && window.WorldSync.getStatus ? window.WorldSync.getStatus().account : "") || state.accountName || "Convidado",
               saintId: state.saintId,
               level: state.level,
-              regionId: state.regionId || "sanctuary_athena"
+              stars: state.stars || 1,
+              regionId: (map && map.id) || state.regionId || "sanctuary_athena",
+              channel: ws ? ws.channel : 1,
+              x: rt ? Math.round(rt.x) : 0,
+              y: rt ? Math.round(rt.y) : 0,
+              dir: rt ? rt.facing || 0 : 0,
+              hp: rt ? Math.round(rt.hp) : 0,
+              maxHp: rt ? Math.round(rt.maxHp) : 1
             })
           }),
           fetchLeaderboard(category, 50, state)
@@ -254,8 +265,41 @@ window.NetworkSync = (function () {
       }
     }
 
-    const selfRow = { name: state.playerName + " (Você)", saintId: state.saintId, level: state.level, regionId: state.regionId };
+    const selfRow = { name: state.playerName + " (Você)", account: username || "Convidado", saintId: state.saintId, level: state.level, regionId: state.regionId };
     return { players: [selfRow], leaderboard: buildLocalLeaderboard(category, state), myRank: null, category };
+  }
+
+  // ===== Mundo compartilhado (instâncias/canais) =====
+  async function syncWorld(payload = {}) {
+    if (!onlineMode) {
+      // Tenta reconectar silenciosamente; sem backend o jogo continua local.
+      throw new Error("Servidor indisponível");
+    }
+    return apiFetch("/world/sync", {
+      method: "POST",
+      body: JSON.stringify(payload || {})
+    });
+  }
+
+  async function leaveWorld(payload = {}) {
+    if (!onlineMode) return null;
+    try {
+      return await apiFetch("/world/leave", {
+        method: "POST",
+        keepalive: true,
+        body: JSON.stringify(payload || {})
+      });
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function fetchWorldChannels(mapId) {
+    try {
+      return await apiFetch(`/world/channels?mapId=${encodeURIComponent(mapId || "sanctuary_athena")}`, { method: "GET" });
+    } catch (_) {
+      return null;
+    }
   }
 
   const localChatStore = {
@@ -404,6 +448,9 @@ window.NetworkSync = (function () {
     loadCloudSave,
     claimOfflineProgress,
     fetchMmoChannel,
+    syncWorld,
+    leaveWorld,
+    fetchWorldChannels,
     fetchLeaderboard,
     sendChat,
     fetchChat,

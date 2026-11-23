@@ -1645,7 +1645,9 @@ window.GameUI = (function () {
     skills.forEach((sk, idx) => {
       const fallbackFile = idx === 0 && saint.id === "phoenix" ? "skill_fire.png" : `skill_${Math.min(3, idx)}.png`;
       const imgSrc = sk.iconUrl ? sk.iconUrl : `assets/ui/${fallbackFile}`;
-      const hotkeyLabel = SKILL_HOTKEYS[idx] || String(idx + 1);
+      const hotkeyLabel = window.SkillKeybinds
+        ? window.SkillKeybinds.getLabel(idx)
+        : (SKILL_HOTKEYS[idx] || String(idx + 1));
       const meta = getSkillVisualMeta(sk, idx, saint);
       const btn = document.createElement("button");
       btn.type = "button";
@@ -1958,6 +1960,127 @@ window.GameUI = (function () {
     el("btn-mobile-auto")?.classList.toggle("active", state.autoAssist);
   }
 
+  // ================= Atalhos editáveis das habilidades (Configurações) =================
+  let hotkeyCapture = null;
+
+  function getAccountName() {
+    if (window.NetworkSync && window.NetworkSync.getAuthState) {
+      const auth = window.NetworkSync.getAuthState();
+      if (auth && auth.username) return String(auth.username);
+    }
+    return state && state.accountName ? String(state.accountName) : "";
+  }
+
+  function updateAccountIdentityUi() {
+    const acc = getAccountName();
+    const label = el("setting-account-name");
+    if (label) label.textContent = acc ? `@${acc}` : "Visitante (sem conta)";
+    const nameInput = el("setting-character-name");
+    if (nameInput && document.activeElement !== nameInput) {
+      nameInput.value = (state && state.playerName) || "";
+    }
+    const panel = el("player-status-panel");
+    if (panel && state) {
+      panel.title = `${state.playerName || "Cavaleiro"}${acc ? ` — Invocador @${acc}` : ""}`;
+    }
+  }
+
+  function renderSkillHotkeyEditor() {
+    const box = el("skill-hotkeys-editor");
+    if (!box) return;
+    if (!window.SkillKeybinds) {
+      box.innerHTML = '<p class="muted-note">Atalhos editáveis indisponíveis neste carregamento.</p>';
+      return;
+    }
+    const snap = window.SkillKeybinds.getSnapshot();
+    box.innerHTML = snap.map((k) => `
+      <div class="skill-hotkey-row" data-hotkey-slot="${k.slot}">
+        <span class="skh-slot">Habilidade ${k.slot + 1}</span>
+        <button type="button" class="skh-key" data-bind-slot="${k.slot}" title="Clique e pressione a nova tecla para a habilidade ${k.slot + 1}">${escapeHtml(k.label)}</button>
+        <button type="button" class="mini-btn skh-reset" data-reset-slot="${k.slot}" title="Restaurar atalho padrão (${escapeHtml(window.SkillKeybinds.DEFAULT_CODES[k.slot] ? window.SkillKeybinds.labelFromCode(window.SkillKeybinds.DEFAULT_CODES[k.slot]) : "")})">↺</button>
+      </div>
+    `).join("");
+  }
+
+  function startHotkeyCapture(slot, btn) {
+    if (!window.SkillKeybinds || !btn) return;
+    if (hotkeyCapture) hotkeyCapture.cleanup();
+    const previous = btn.textContent;
+    btn.classList.add("is-capturing");
+    btn.textContent = "Pressione...";
+    const cleanup = (restore = true) => {
+      window.removeEventListener("keydown", onKey, true);
+      btn.classList.remove("is-capturing");
+      if (restore) btn.textContent = window.SkillKeybinds.getLabel(slot);
+      hotkeyCapture = null;
+    };
+    const onKey = (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (ev.key === "Escape") {
+        cleanup();
+        return;
+      }
+      const code = window.SkillKeybinds.codeFromEvent(ev);
+      if (!code) return;
+      const res = window.SkillKeybinds.setCode(slot, code);
+      if (!res.ok) {
+        btn.textContent = "Tecla em uso";
+        setTimeout(() => {
+          btn.classList.remove("is-capturing");
+          btn.textContent = previous;
+        }, 900);
+        cleanup(false);
+        return;
+      }
+      cleanup();
+    };
+    hotkeyCapture = { cleanup };
+    window.addEventListener("keydown", onKey, true);
+  }
+
+  function setupHotkeyEditor() {
+    renderSkillHotkeyEditor();
+    if (!window.SkillKeybinds) return;
+    window.SkillKeybinds.onChange(() => {
+      renderSkillHotkeyEditor();
+      if (state) renderDesktopSkills();
+    });
+    el("btn-reset-hotkeys")?.addEventListener("click", () => window.SkillKeybinds.resetKeys());
+    const editor = el("skill-hotkeys-editor");
+    editor?.addEventListener("click", (e) => {
+      const resetBtn = e.target.closest ? e.target.closest("[data-reset-slot]") : null;
+      if (resetBtn) {
+        window.SkillKeybinds.resetSlot(Number(resetBtn.dataset.resetSlot));
+        return;
+      }
+      const bindBtn = e.target.closest ? e.target.closest("[data-bind-slot]") : null;
+      if (bindBtn) startHotkeyCapture(Number(bindBtn.dataset.bindSlot), bindBtn);
+    });
+  }
+
+  function setupIdentitySettings() {
+    updateAccountIdentityUi();
+    const charNameInput = el("setting-character-name");
+    if (charNameInput) {
+      charNameInput.value = (state && state.playerName) || "";
+      const applyName = () => {
+        const next = String(charNameInput.value || "").replace(/[\u0000-\u001f]/g, "").trim().slice(0, 24);
+        state.playerName = next || "Seiya";
+        charNameInput.value = state.playerName;
+        if (window.NetworkSync) window.NetworkSync.saveLocal(state);
+        if (window.WorldSync) {
+          window.WorldSync.tick(true);
+          window.WorldSync.renderInstanceUi();
+        }
+        updateHudRuntime();
+        renderDrawerChrome();
+      };
+      charNameInput.addEventListener("change", applyName);
+      charNameInput.addEventListener("blur", applyName);
+    }
+  }
+
   function setupVirtualJoystick() {
     const zone = el("virtual-joystick");
     const knob = el("joystick-knob");
@@ -2012,13 +2135,17 @@ window.GameUI = (function () {
   async function refreshMmoPanel() {
     if (!state) return;
     const { players, leaderboard, myRank } = await window.NetworkSync.fetchMmoChannel(state, activeRankCategory);
-    window.GameEngine.setPeerPlayers(players);
+    // O mundo compartilhado (WorldSync) é a fonte das posições reais dos jogadores.
+    // Só usamos a lista de presença como fallback quando ele ainda não está ativo.
+    if (!(window.WorldSync && window.WorldSync.isActive())) {
+      window.GameEngine.setPeerPlayers(players);
+    }
     const cntEl = el("mmo-online-count");
     if (cntEl) cntEl.textContent = String(players.length);
     const plEl = el("mmo-players-list");
     if (plEl) {
       plEl.innerHTML = players
-        .map((p) => `<li>🛡️ <b>${escapeHtml(p.name)}</b> • Nv.${p.level}</li>`)
+        .map((p) => `<li>🛡️ <b>${escapeHtml(p.name)}</b>${p.account ? ` <span class="mmo-account">@${escapeHtml(p.account)}</span>` : ""} • Nv.${p.level}</li>`)
         .join("");
     }
     const colLbl = el("mmo-rank-col-label");
@@ -2137,6 +2264,8 @@ window.GameUI = (function () {
     el("account-logged-out").classList.toggle("hidden", isLogged);
     el("account-logged-in").classList.toggle("hidden", !isLogged);
     if (isLogged) {
+      state.accountName = auth.username;
+      updateAccountIdentityUi();
       el("account-user-display").textContent = auth.username;
       el("account-last-sync").textContent = auth.lastCloudSync || "Agora";
     }
@@ -2272,8 +2401,12 @@ window.GameUI = (function () {
       el("auth-feedback").textContent = "Conectando...";
       try {
         await window.NetworkSync.loginOrRegister(authMode, user, pass, url);
-        state.playerName = user;
+        // O nome da conta (invocador) é exibido ACIMA do nome do personagem.
+        state.accountName = user;
+        if (!state.playerName || state.playerName === "Cavaleiro") state.playerName = user;
         await window.NetworkSync.saveProgress(state, false);
+        updateAccountIdentityUi();
+        if (window.WorldSync) window.WorldSync.refreshIdentity();
         el("auth-feedback").textContent = "Sincronizado!";
         updateAccountModal(); renderAll(); refreshMmoPanel();
       } catch (err) {
@@ -2291,7 +2424,12 @@ window.GameUI = (function () {
         el("modal-account").classList.add("hidden");
       }
     });
-    el("btn-logout").addEventListener("click", () => { window.NetworkSync.logout(); updateAccountModal(); });
+    el("btn-logout").addEventListener("click", () => {
+      window.NetworkSync.logout();
+      if (window.WorldSync) window.WorldSync.refreshIdentity();
+      updateAccountModal();
+      updateAccountIdentityUi();
+    });
     el("btn-export-json").addEventListener("click", () => window.NetworkSync.exportJson(state));
     el("input-import-json").addEventListener("change", (e) => {
       const file = e.target.files[0]; if (!file) return;
@@ -2498,6 +2636,8 @@ window.GameUI = (function () {
     state = initialState;
     window.GameLog = addChatLog;
     bindEvents();
+    setupHotkeyEditor();
+    setupIdentitySettings();
     renderAll();
     refreshMmoPanel();
     const isMobile = window.ResponsiveAdapter && window.ResponsiveAdapter.getInfo().mode === "mobile";

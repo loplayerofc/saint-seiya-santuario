@@ -288,7 +288,13 @@
           onNpcInteract: (npc) => window.GameUI.openNpcDialog(npc)
         }
       );
+      if (!state.accountName) {
+        const auth = window.NetworkSync.getAuthState ? window.NetworkSync.getAuthState() : null;
+        if (auth && auth.username) state.accountName = auth.username;
+      }
       window.BotManager.init(state, window.GameEngine);
+      // Mundo compartilhado: entra na instância do mapa e sincroniza os jogadores.
+      if (window.WorldSync) window.WorldSync.init(state);
       window.GameUI.init(state);
       if (window.CraftUI) window.CraftUI.init(state);
       window.BotUI.init(state);

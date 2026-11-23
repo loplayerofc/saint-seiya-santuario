@@ -338,14 +338,18 @@
       for (const peer of peers) {
         const distPx = Math.hypot(peer.x - player.x, peer.y - player.y);
         if (distPx > maxRangePx) continue;
+        const peerMaxHp = Math.max(1, Number(peer.maxHp) || 100);
+        const peerHp = Math.max(0, Math.min(peerMaxHp, Number(peer.hp) || 0));
         entries.push({
           id: "peer_" + peer.name,
           kind: "player",
           name: peer.name,
+          account: peer.account || "",
+          isPvp: peer.channelType === "pvp",
           level: peer.level || 1,
-          hp: 100,
-          maxHp: 100,
-          hpPct: 100,
+          hp: Math.round(peerHp),
+          maxHp: Math.round(peerMaxHp),
+          hpPct: (peerHp / peerMaxHp) * 100,
           distPx,
           distTiles: Number((distPx / ts).toFixed(1)),
           isBoss: false,

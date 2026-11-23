@@ -8,14 +8,14 @@
   <meta name="apple-mobile-web-app-capable" content="no" />
   <title>Saint Seiya Open World MMORPG 2D — Santuário</title>
   <link rel="manifest" href="manifest.webmanifest?v=20261120y" />
-  <link rel="stylesheet" href="css/tokens.css?v=20261122ax" />
-  <link rel="stylesheet" href="css/base.css?v=20261122ax" />
-  <link rel="stylesheet" href="css/desktop.css?v=20261122ax" />
-  <link rel="stylesheet" href="css/mobile.css?v=20261122ax" />
-  <link rel="stylesheet" href="css/drawer.css?v=20261122ax" />
-  <link rel="stylesheet" href="css/theme-ouro.css?v=20261122ax" />
-  <link rel="stylesheet" href="css/theme-tibia-rustic.css?v=20261122ax" />
-  <link rel="stylesheet" href="css/ui-animations.css?v=20261122ax" />
+  <link rel="stylesheet" href="css/tokens.css?v=20261123aa" />
+  <link rel="stylesheet" href="css/base.css?v=20261123aa" />
+  <link rel="stylesheet" href="css/desktop.css?v=20261123aa" />
+  <link rel="stylesheet" href="css/mobile.css?v=20261123aa" />
+  <link rel="stylesheet" href="css/drawer.css?v=20261123aa" />
+  <link rel="stylesheet" href="css/theme-ouro.css?v=20261123aa" />
+  <link rel="stylesheet" href="css/theme-tibia-rustic.css?v=20261123aa" />
+  <link rel="stylesheet" href="css/ui-animations.css?v=20261123aa" />
 </head>
 <body class="layout-desktop input-mouse orientation-landscape">
   <!-- TELA DE CARREGAMENTO COM PROGRESSO REAL -->
@@ -128,6 +128,12 @@
               <span id="hud-fps-badge" class="sys-mini-pill">60 FPS</span>
             </div>
           </div>
+
+          <button type="button" id="world-instance-pill" class="world-instance-pill is-pve" title="Trocar de instância do mapa">
+            <span class="wi-dot"></span>
+            <span id="world-instance-label">PvE 1</span>
+            <span id="world-instance-count" class="wi-count">👥 0</span>
+          </button>
 
           <div class="minimap-bot-dock desktop-only">
             <button id="hud-bot-toggle" class="sys-btn bot-master-btn" title="Ligar/Desligar Bot">
@@ -642,6 +648,13 @@
 
       <!-- MAPA MUNDIAL (REGIÕES) -->
       <div id="panel-worldmap" class="tab-content">
+        <div class="world-instances-block">
+          <div class="wi-head">
+            <span>🔀 Instâncias — <b id="world-instances-map">Santuário</b></span>
+            <button type="button" id="btn-open-instances" class="mini-btn">Trocar instância</button>
+          </div>
+          <div class="instance-list compact" data-instance-list></div>
+        </div>
         <p class="muted-note">Explore livremente pelos portais ou teleporte-se para regiões já liberadas.</p>
         <div id="world-regions-list" class="regions-grid-pro"></div>
       </div>
@@ -751,6 +764,27 @@
           </select>
         </div>
         <div class="setting-row">
+          <span>Instância do Mundo</span>
+          <select id="setting-instance" title="3 instâncias PvE e 2 instâncias PvP por mapa">
+            <option value="1">PvE 1</option>
+            <option value="2">PvE 2</option>
+            <option value="3">PvE 3</option>
+            <option value="4">PvP 1</option>
+            <option value="5">PvP 2</option>
+          </select>
+        </div>
+        <div class="setting-row setting-row-note">
+          <span id="setting-instance-note" class="muted-note">Instância PvE: outros jogadores aparecem no mapa, mas não podem ser atacados.</span>
+        </div>
+        <div class="setting-row">
+          <span>Nome do Personagem</span>
+          <input id="setting-character-name" type="text" maxlength="24" placeholder="Seiya" autocomplete="off" />
+        </div>
+        <div class="setting-row">
+          <span>Invocador (conta)</span>
+          <span id="setting-account-name" class="muted-note">Visitante (sem conta)</span>
+        </div>
+        <div class="setting-row">
           <span>Layout</span>
           <select id="setting-layout-override">
             <option value="auto">Automático (Tela + Toque/Mouse)</option>
@@ -766,9 +800,33 @@
           <span>Guia de Sistemas</span>
           <button type="button" id="btn-open-tutorial-review" class="mini-btn">📖 Rever Tutorial do Santuário</button>
         </div>
+        <div class="setting-block">
+          <div class="setting-block-head">
+            <span>Atalhos das Habilidades</span>
+            <button type="button" id="btn-reset-hotkeys" class="mini-btn">↺ Restaurar padrão</button>
+          </div>
+          <p class="muted-note">Clique na tecla de um slot e pressione a nova tecla (Esc cancela). A numeração da barra de habilidades usa exatamente o atalho escolhido.</p>
+          <div id="skill-hotkeys-editor" class="skill-hotkeys-editor"></div>
+        </div>
         <p class="muted-note">
-          <b>Controles Desktop:</b> WASD/Setas (8 direções), Shift (Correr), Espaço (Atacar), 1-4 (Habilidades), Tab (Alvo), F (Interagir NPC/Portal), C/E/I/Q/M (Menus).
+          <b>Controles Desktop:</b> WASD/Setas (8 direções), Shift (Correr), Espaço (Atacar), <b>1–9, 0, - e =</b> (Habilidades — editáveis acima), Tab (Alvo), F (Interagir NPC/Portal), C/E/I/Q/M (Menus).
         </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL INSTÂNCIAS DO MUNDO (3 PvE + 2 PvP por mapa) -->
+  <div id="modal-instances" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Instâncias do Mundo">
+    <div class="modal-card instance-modal-card">
+      <div class="modal-head">
+        <h3>🔀 Instâncias — <span id="instance-modal-map">Santuário</span></h3>
+        <button class="close-modal-btn" id="btn-instances-close" title="Fechar">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted-note">Todos os jogadores dividem a mesma instância do mapa. Existem <b>5 instâncias por mapa</b>: <b>3 PvE</b> (somente monstros) e <b>2 PvP</b> (jogadores aparecem como alvos).</p>
+        <div id="instance-modal-status" class="instance-status">Conectando ao servidor...</div>
+        <div class="instance-list" data-instance-list></div>
+        <p class="muted-note">Ao trocar de instância você mantém a posição atual, mas passa a ver apenas os jogadores daquele canal.</p>
       </div>
     </div>
   </div>
@@ -913,11 +971,12 @@
   <script src="js/characterManager.js?v=20261122ax"></script>
   <script src="js/craftManager.js?v=20261122ax"></script>
   <script src="js/skillSystem.js?v=20261122ax"></script>
-  <script src="js/combatManager.js?v=20261122ax"></script>
-  <script src="js/config.js?v=20261122ax"></script>
+  <script src="js/combatManager.js?v=20261123aa"></script>
+  <script src="js/config.js?v=20261123aa"></script>
   <script src="js/maps.js?v=20261122ax"></script>
   <script src="js/responsive.js?v=20261122ax"></script>
-  <script src="js/network.js?v=20261122ax"></script>
+  <script src="js/network.js?v=20261123aa"></script>
+  <script src="js/keybinds.js?v=20261123aa"></script>
   <script src="js/bot/botConfig.js?v=20261122ax"></script>
   <script src="js/bot/pathfinder.js?v=20261122ax"></script>
   <script src="js/bot/skillRotation.js?v=20261122ax"></script>
@@ -926,15 +985,16 @@
   <script src="js/bot/lootManager.js?v=20261122ax"></script>
   <script src="js/bot/botManager.js?v=20261122ax"></script>
   <script src="js/bot/botWindow.js?v=20261122ax"></script>
-  <script src="js/battleListUI.js?v=20261122ax"></script>
+  <script src="js/battleListUI.js?v=20261123aa"></script>
   <script src="js/skillsWindowUI.js?v=20261122ax"></script>
   <script src="js/autoLootUI.js?v=20261122ax"></script>
-  <script src="js/engine.js?v=20261122ax"></script>
+  <script src="js/engine.js?v=20261123aa"></script>
+  <script src="js/worldSync.js?v=20261123aa"></script>
   <script src="js/ui/drawerComponents.js?v=20261122ax"></script>
   <script src="js/craftUI.js?v=20261122ax"></script>
   <script src="js/tutorialUI.js?v=20261122ax"></script>
-  <script src="js/ui.js?v=20261122ax"></script>
+  <script src="js/ui.js?v=20261123aa"></script>
   <script src="js/ui-animations.js?v=20261122ax"></script>
-  <script src="js/main.js?v=20261122ax"></script>
+  <script src="js/main.js?v=20261123aa"></script>
 </body>
 </html>

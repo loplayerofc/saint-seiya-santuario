@@ -42,7 +42,7 @@ Você pode hospedar `web-export/` gratuitamente com HTTPS automático em qualque
 
 ## Parte 3 — Publicação do Backend Separado (`backend/`)
 
-O backend controla autenticação (`scrypt` + token assinado HMAC), persistência em nuvem, ranking/presença MMO e cálculo autoritativo de progresso offline.
+O backend controla autenticação (`scrypt` + token assinado HMAC), persistência em nuvem, ranking/presença MMO, **mundo compartilhado com 5 instâncias por mapa (3 PvE + 2 PvP)** via `POST /api/world/sync` e cálculo autoritativo de progresso offline.
 
 1. Entre na pasta `backend/`:
    ```bash

@@ -81,6 +81,9 @@ const DROPS_DATA = loadGameJson("drops.json", {});
 const CRAFT_SETS_DATA = loadGameJson("craft_sets.json", { sets: [] });
 const CRAFT_RECIPES_DATA = loadGameJson("craft_recipes.json", { recipes: {} });
 const CRAFT_MATERIALS_DATA = loadGameJson("craft_materials.json", { materials: [] });
+const WorldInstancesModule = require(path.join(__dirname, "worldInstances.js"));
+const WorldInstances = WorldInstancesModule.WorldInstances;
+const WORLD = new WorldInstances({ ttlMs: WorldInstancesModule.DEFAULT_TTL_MS });
 const BalanceSystem = require(path.join(STATIC_ROOT, "js", "balanceSystem.js"));
 BalanceSystem.init(BALANCE_DATA);
 const CraftManager = require(path.join(STATIC_ROOT, "js", "craftManager.js"));
@@ -154,6 +157,7 @@ setInterval(() => {
   for (const [k, v] of ipRateMap.entries()) {
     if ((v.resetAt || 0) < nowMs) ipRateMap.delete(k);
   }
+  WORLD.prune(true);
 }, 60000).unref();
 
 function getClientIp(req) {
@@ -449,8 +453,14 @@ const server = http.createServer(async (req, res) => {
         ok: true,
         serverTime: Date.now(),
         database: pgPool ? "postgresql" : "json",
-        onlineCount: activePresence.size,
-        totalAccounts: Object.keys(db.users).length
+        onlineCount: Math.max(activePresence.size, WORLD.players.size),
+        totalAccounts: Object.keys(db.users).length,
+        instances: {
+          channels: WorldInstancesModule.listChannels(),
+          pve: WorldInstancesModule.PVE_CHANNELS.length,
+          pvp: WorldInstancesModule.PVP_CHANNELS.length,
+          players: WORLD.players.size
+        }
       });
     }
 
@@ -986,19 +996,103 @@ const server = http.createServer(async (req, res) => {
 
     if (urlPath === "/api/presence" && req.method === "POST") {
       const body = await readBody(req);
-      const name = String(body.name || "Cavaleiro").slice(0, 24);
-      activePresence.set(name, {
+      const authUser = getAuthUser(req);
+      const account = authUser || String(body.account || body.username || "").slice(0, 24) || "Convidado";
+      const name = String(body.name || body.characterName || "Cavaleiro").slice(0, 24);
+      activePresence.set(account.toLowerCase() + "|" + name.toLowerCase(), {
         name,
+        account,
         saintId: body.saintId || "pegasus",
         level: Number(body.level || 1),
-        zoneId: Number(body.zoneId || 0),
+        mapId: String(body.mapId || body.regionId || "sanctuary_athena").slice(0, 48),
+        channel: WorldInstancesModule.toChannelId(body.channel),
+        channelType: WorldInstancesModule.getChannelDef(body.channel).type,
+        x: Number(body.x || 0),
+        y: Number(body.y || 0),
         seenAt: Date.now()
+      });
+      WORLD.sync({
+        account,
+        name,
+        mapId: body.mapId || body.regionId,
+        channel: body.channel,
+        saintId: body.saintId,
+        level: body.level,
+        stars: body.stars,
+        x: body.x,
+        y: body.y,
+        dir: body.dir,
+        hp: body.hp,
+        maxHp: body.maxHp,
+        moving: body.moving
       });
       const cutoff = Date.now() - 45000;
       for (const [k, v] of activePresence.entries()) {
         if (v.seenAt < cutoff) activePresence.delete(k);
       }
-      return sendJson(res, 200, { players: Array.from(activePresence.values()) });
+      return sendJson(res, 200, {
+        players: Array.from(activePresence.values()),
+        channels: WorldInstancesModule.listChannels()
+      });
+    }
+
+    // ===== Mundo compartilhado: instâncias/canais por mapa =====
+    if (urlPath === "/api/world/sync" && req.method === "POST") {
+      if (!checkIpRateLimit(req, "world-sync", 600, 10000)) {
+        return sendJson(res, 429, { error: "Sincronização de mundo muito rápida." });
+      }
+      const body = await readBody(req);
+      const authUser = getAuthUser(req);
+      const account = authUser || String(body.account || body.username || "Convidado").slice(0, 24);
+      const result = WORLD.sync({
+        account,
+        name: body.name || body.characterName,
+        mapId: body.mapId || body.regionId,
+        channel: body.channel,
+        saintId: body.saintId,
+        level: body.level,
+        stars: body.stars,
+        x: body.x,
+        y: body.y,
+        dir: body.dir,
+        hp: body.hp,
+        maxHp: body.maxHp,
+        moving: body.moving
+      });
+      return sendJson(res, 200, result);
+    }
+
+    if (urlPath === "/api/world/channels" && req.method === "GET") {
+      const mapId = String(reqUrl.searchParams.get("mapId") || reqUrl.searchParams.get("regionId") || "sanctuary_athena").slice(0, 48);
+      const entry = WORLD.players.get(
+        WorldInstancesModule.WorldInstances.keyOf(
+          String(reqUrl.searchParams.get("account") || ""),
+          String(reqUrl.searchParams.get("name") || "")
+        )
+      );
+      let current = null;
+      if (entry) current = entry.channel;
+      if (!current) {
+        // Sem identificação explícita: devolve apenas a população das instâncias.
+        WORLD.prune(true);
+      }
+      return sendJson(res, 200, {
+        mapId,
+        current,
+        channels: WORLD.summary(mapId),
+        total: WorldInstancesModule.listChannels().length,
+        pve: WorldInstancesModule.PVE_CHANNELS.length,
+        pvp: WorldInstancesModule.PVP_CHANNELS.length
+      });
+    }
+
+    if (urlPath === "/api/world/leave" && req.method === "POST") {
+      const body = await readBody(req);
+      const authUser = getAuthUser(req);
+      const account = authUser || String(body.account || "").slice(0, 24);
+      if (account && body.name) WORLD.remove(account, body.name);
+      if (body.key) WORLD.removeByKey(body.key);
+      return sendJson(res, 200, { ok: true, online: WORLD.players.size });
     }
 
     if (urlPath === "/api/leaderboard" && req.method === "GET") {
@@ -1014,7 +1108,11 @@ const server = http.createServer(async (req, res) => {
       const catDef = validCategories[catParam] || validCategories.level;
       const limit = Math.max(5, Math.min(100, Number(reqUrl.searchParams.get("limit") || 50)));
       const authUser = getAuthUser(req);
-      const onlineNames = new Set(Array.from(activePresence.keys()).map((n) => n.toLowerCase()));
+      const onlineNames = new Set();
+      for (const p of activePresence.values()) {
+        if (p.account) onlineNames.add(String(p.account).toLowerCase());
+        if (p.name) onlineNames.add(String(p.name).toLowerCase());
+      }
 
       const list = Object.entries(db.saves).map(([u, entry]) => {
         const m = extractRankingMetrics(entry.saveData);

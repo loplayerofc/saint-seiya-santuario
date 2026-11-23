@@ -1258,6 +1258,9 @@ window.GameEngine = (function () {
 
     applyRegionTheme(currentMap.id);
     buildMinimapBase();
+    if (typeof window.dispatchEvent === "function" && typeof window.CustomEvent === "function") {
+      window.dispatchEvent(new window.CustomEvent("ss:region-changed", { detail: { mapId: currentMap.id } }));
+    }
 
     // Instancia monstros agrupados por sub-zona (máx ~18 por zona, preservando todos os chefes/trainers)
     const cap = Math.min(88, Math.max(20, Number(zonesGlobalCfg.globalActiveMonsterCap || 88)));
@@ -2809,6 +2812,13 @@ window.GameEngine = (function () {
 
   function update(dt) {
     if (!currentMap || !state) return;
+    if (peerPlayers.length) {
+      const lerpT = Math.min(1, Math.max(0.05, dt * 9));
+      for (const peer of peerPlayers) {
+        peer.x += (peer.tx - peer.x) * lerpT;
+        peer.y += (peer.ty - peer.y) * lerpT;
+      }
+    }
     const stats = getComputedStats();
     player.maxHp = stats.maxHp;
     player.maxCosmo = stats.maxCosmo;
@@ -3411,9 +3421,27 @@ window.GameEngine = (function () {
       ctx.stroke();
     }
 
-    function drawWorldLabel(text, x, y, color) {
+    function getInvokerLabel(gameState) {
+      if (!gameState) return "";
+      let account = "";
+      try {
+        const auth = window.NetworkSync && window.NetworkSync.getAuthState ? window.NetworkSync.getAuthState() : null;
+        account = (auth && auth.username) || gameState.accountName || "";
+      } catch (_) {
+        account = gameState.accountName || "";
+      }
+      account = String(account || "").trim();
+      if (!account) return "";
+      // O nome do invocador (conta) aparece sempre acima do nome do personagem.
+      return `✦ @${account}`;
+    }
+
+    function drawWorldLabel(text, x, y, color, opts) {
+      const weight = (opts && opts.weight) || 700;
+      const size = Math.max(7, Math.round((opts && opts.fontSize) || 11));
+      const font = `${weight} ${size}px system-ui`;
       if (typeof document === "undefined") {
-        ctx.font = "700 11px system-ui";
+        ctx.font = font;
         ctx.lineWidth = 3;
         ctx.strokeStyle = "rgba(6, 10, 22, 0.92)";
         ctx.strokeText(text, x, y);
@@ -3421,17 +3449,17 @@ window.GameEngine = (function () {
         ctx.fillText(text, x, y);
         return;
       }
-      const key = `${text}|${color}`;
+      const key = `${text}|${color}|${font}`;
       let entry = worldLabelCache.get(key);
       if (!entry) {
-        ctx.font = "700 11px system-ui";
+        ctx.font = font;
         const tw = Math.ceil(ctx.measureText(text).width) + 10;
-        const th = 18;
+        const th = Math.ceil(size * 1.65);
         const lc = document.createElement("canvas");
         lc.width = tw;
         lc.height = th;
         const lctx = lc.getContext("2d");
-        lctx.font = "700 11px system-ui";
+        lctx.font = font;
         lctx.textAlign = "center";
         lctx.textBaseline = "middle";
         lctx.lineWidth = 3;
@@ -3443,7 +3471,7 @@ window.GameEngine = (function () {
         evictOldest(worldLabelCache, 320, 80);
         worldLabelCache.set(key, entry);
       }
-      ctx.drawImage(entry.canvas, Math.round(x - entry.halfW), Math.round(y - 12));
+      ctx.drawImage(entry.canvas, Math.round(x - entry.halfW), Math.round(y - Math.round(size * 1.1)));
     }
 
     function drawCosmoAuraPass(pass, charId, bodyCx, bodyCy, entDrawSize, elapsedSec, remainingSec, fadeSec) {
@@ -3749,12 +3777,25 @@ window.GameEngine = (function () {
           drawCosmoAuraPass("back", peerCharId, peerBodyCx, peerBodyCy, 64, envTime, peer.charBuffRemaining || 30, 0);
         }
         if (sheet) {
-          drawSpriteWithOutline(ctx, sheet, 0, 0, 96, 96, Math.round(peer.x - 32), Math.round(peer.y - 60), 64, 64, `saint_${peerCharId}`);
+          const peerRow = Math.max(0, Math.min(3, Math.floor(peer.dir || 0)));
+          const peerCol = peer.moving ? 1 + (Math.floor(envTime * 6) % 2) : 0;
+          drawSpriteWithOutline(ctx, sheet, peerCol * 96, peerRow * 96, 96, 96, Math.round(peer.x - 32), Math.round(peer.y - 60), 64, 64, `saint_${peerCharId}`);
         }
         if (peerAuraOn) {
           drawCosmoAuraPass("front", peerCharId, peerBodyCx, peerBodyCy, 64, envTime, peer.charBuffRemaining || 30, 0);
         }
-        drawWorldLabel(`${peer.name} Nv.${peer.level}`, peer.x, peer.y - 64, "#90caf9");
+        if (peer.hp > 0 && peer.maxHp > 0) {
+          const pBw = 46;
+          const pPct = Math.max(0, Math.min(1, peer.hp / peer.maxHp));
+          ctx.fillStyle = "rgba(0,0,0,0.8)";
+          ctx.fillRect(peer.x - pBw / 2, peer.y - 60, pBw, 4);
+          ctx.fillStyle = "#64b5f6";
+          ctx.fillRect(peer.x - pBw / 2 + 1, peer.y - 59, (pBw - 2) * pPct, 2);
+        }
+        if (peer.account) {
+          drawWorldLabel(`✦ @${peer.account}`, peer.x, peer.y - 80, "#ffd54f", { fontSize: 9, weight: 800 });
+        }
+        drawWorldLabel(`${peer.name} Nv.${peer.level}`, peer.x, peer.y - 64, peer.channelType === "pvp" ? "#ff9a9a" : "#90caf9");
       } else if (entry.kind === "monster") {
         const m = entry.data;
         const isSelected = selectedMonsterId === m.id;
@@ -3979,7 +4020,11 @@ window.GameEngine = (function () {
           ctx.restore();
         }
 
-        drawWorldLabel(`${state.playerName} [${state.level}]`, player.x, player.y - 68, "#b9f6ca");
+        const accountLabel = getInvokerLabel(state);
+        if (accountLabel) {
+          drawWorldLabel(accountLabel, player.x, player.y - 82, "#ffd54f", { fontSize: 9, weight: 800 });
+        }
+        drawWorldLabel(`${state.playerName} [${state.level}]`, player.x, player.y - 66, "#b9f6ca");
         const bw = 48;
         ctx.fillStyle = "rgba(0,0,0,0.85)";
         ctx.fillRect(player.x - bw / 2, player.y - 64, bw, 4);
@@ -4388,6 +4433,9 @@ window.GameEngine = (function () {
       if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
         e.preventDefault();
       }
+      const skillHotkey = window.SkillKeybinds && !e.altKey && !e.ctrlKey && !e.metaKey
+        ? window.SkillKeybinds.resolve(e)
+        : -1;
       if (e.code === "Space") performBasicAttack();
       else if (e.altKey && ["1", "2", "3", "4", "5"].includes(e.key) && window.CharacterManager) {
         e.preventDefault();
@@ -4402,18 +4450,24 @@ window.GameEngine = (function () {
           if (next) switchActiveCharacter(next.id);
         }
       }
-      else if (e.key === "1") triggerSkill(0);
-      else if (e.key === "2") triggerSkill(1);
-      else if (e.key === "3") triggerSkill(2);
-      else if (e.key === "4") triggerSkill(3);
-      else if (e.key === "5") triggerSkill(4);
-      else if (e.key === "6") triggerSkill(5);
-      else if (e.key === "7") triggerSkill(6);
-      else if (e.key === "8") triggerSkill(7);
-      else if (e.key === "9") triggerSkill(8);
-      else if (e.key === "0") triggerSkill(9);
-      else if (e.key === "-" || e.code === "Minus") triggerSkill(10);
-      else if (e.key === "=" || e.code === "Equal") triggerSkill(11);
+      else if (skillHotkey >= 0) {
+        e.preventDefault();
+        triggerSkill(skillHotkey);
+      } else if (!window.SkillKeybinds) {
+        // Fallback quando o módulo de atalhos editáveis não está carregado.
+        if (e.key === "1") triggerSkill(0);
+        else if (e.key === "2") triggerSkill(1);
+        else if (e.key === "3") triggerSkill(2);
+        else if (e.key === "4") triggerSkill(3);
+        else if (e.key === "5") triggerSkill(4);
+        else if (e.key === "6") triggerSkill(5);
+        else if (e.key === "7") triggerSkill(6);
+        else if (e.key === "8") triggerSkill(7);
+        else if (e.key === "9") triggerSkill(8);
+        else if (e.key === "0") triggerSkill(9);
+        else if (e.key === "-" || e.code === "Minus") triggerSkill(10);
+        else if (e.key === "=" || e.code === "Equal") triggerSkill(11);
+      }
       else if (e.key.toLowerCase() === "h") useBestPotion("hp");
       else if (e.key.toLowerCase() === "j") useBestPotion("cosmo");
       else if (e.key.toLowerCase() === "g") triggerCharacterBuff();
@@ -4660,16 +4714,53 @@ window.GameEngine = (function () {
     toggleMinimapZoom: () => { minimapZoomLocal = !minimapZoomLocal; },
     setJoystick: (active, dx, dy) => { joystick.active = active; joystick.dx = dx; joystick.dy = dy; },
     setPeerPlayers: (list) => {
-      peerPlayers = (list || []).filter((p) => !p.name.includes("(Você)")).map((p, i) => ({
-        name: p.name,
-        saintId: p.saintId || "pegasus",
-        level: p.level || 1,
-        regionId: p.regionId || "sanctuary_athena",
-        charBuffActive: Boolean(p.charBuffActive),
-        charBuffRemaining: Number(p.charBuffRemaining || 30),
-        x: (16 + (i * 3) % 9) * TS + 32,
-        y: (16 + (i * 2) % 7) * TS + 32
-      }));
+      const now = Date.now();
+      const incoming = Array.isArray(list) ? list : [];
+      const seen = new Set();
+      const next = [];
+      for (const raw of incoming) {
+        if (!raw) continue;
+        const name = String(raw.name || "").trim();
+        if (!name || name.includes("(Você)")) continue;
+        const account = String(raw.account || "").trim();
+        const key = String(raw.key || `${account}|${name}`).toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+
+        const prev = peerPlayers.find((p) => p.key === key);
+        const idx = next.length;
+        const hasX = Number.isFinite(Number(raw.x));
+        const hasY = Number.isFinite(Number(raw.y));
+        const fallbackX = (16 + (idx * 3) % 9) * TS + 32;
+        const fallbackY = (16 + (idx * 2) % 7) * TS + 32;
+        const tx = hasX ? Number(raw.x) : (prev ? prev.tx : fallbackX);
+        const ty = hasY ? Number(raw.y) : (prev ? prev.ty : fallbackY);
+
+        next.push({
+          key,
+          name,
+          account,
+          saintId: raw.saintId || "pegasus",
+          level: Number(raw.level) || 1,
+          stars: Number(raw.stars) || 1,
+          regionId: raw.mapId || raw.regionId || "sanctuary_athena",
+          channel: Number(raw.channel) || 0,
+          channelType: raw.channelType || "pve",
+          dir: Number(raw.dir) || 0,
+          hp: Number(raw.hp) || 0,
+          maxHp: Number(raw.maxHp) || 1,
+          moving: Boolean(raw.moving),
+          charBuffActive: Boolean(raw.charBuffActive),
+          charBuffRemaining: Number(raw.charBuffRemaining || 30),
+          // Posição real vinda do servidor + interpolação suave entre pacotes.
+          x: prev ? prev.x : tx,
+          y: prev ? prev.y : ty,
+          tx,
+          ty,
+          updatedAt: now
+        });
+      }
+      peerPlayers = next;
     },
     setAuraDebug: (flag) => { auraDebugCrosshair = Boolean(flag); },
     getAuraDebug: () => auraDebugCrosshair,
