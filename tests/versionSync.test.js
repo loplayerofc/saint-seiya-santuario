@@ -71,9 +71,15 @@ function load(data) {
     location: { reloadCalls: 0, reload() { this.reloadCalls += 1; } },
     NetworkSync: {
       saveLocal: (s) => saved.push(["local", s]),
-      saveProgress: (s, force) => saved.push(["cloud", s, force])
-    }
+      saveProgress: (s, force) => saved.push(["cloud", s, force]),
+      getAuthState: () => ({ backendUrl: "/api" })
+    },
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    SSConfig: { BACKEND_URL_KEY: "ss_idle_mmorpg_backend_url", GAME_VERSION: "2.5.0-test" },
+    addEventListener: () => {}
   };
+  const logs = [];
+  const logger = { info: (...a) => logs.push(["info", a]), warn: (...a) => logs.push(["warn", a]), error: (...a) => logs.push(["error", a]) };
   const ctx = {
     window,
     document: doc,
@@ -83,12 +89,28 @@ function load(data) {
     clearTimeout: (...a) => clearTimeout(...a),
     setInterval: (...a) => setInterval(...a),
     clearInterval: (...a) => clearInterval(...a),
-    console
+    console: logger
   };
   ctx.globalThis = ctx;
   const context = vm.createContext(ctx);
   vm.runInContext(read("web-export/js/versionSync.js"), context, { filename: "versionSync.js" });
-  return { vs: window.VersionSync, els, bodyClasses, saved, window };
+  return { vs: window.VersionSync, els, bodyClasses, saved, window, logs };
+}
+
+function routeFetch(routes) {
+  return {
+    calls: 0,
+    fetch: (url) => {
+      const key = String(url);
+      const entry = Object.keys(routes).find((k) => key.endsWith(k));
+      const handler = entry ? routes[entry] : null;
+      if (!handler) return Promise.reject(Object.assign(new Error("404 em " + key), { status: 404 }));
+      const next = typeof handler === "function" ? handler() : handler;
+      if (next instanceof Error) return Promise.reject(next);
+      if (next === 404) return Promise.reject(Object.assign(new Error("HTTP 404"), { status: 404 }));
+      return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(next) });
+    }
+  };
 }
 
 function fetchOf(payloads) {
@@ -173,23 +195,87 @@ function fetchOf(payloads) {
     const f = {
       fetch: () => {
         calls += 1;
-        // a 1ª chamada é o init (também falha, como num restart em andamento)
-        return calls <= 3 ? Promise.reject(new Error("ECONNREFUSED")) : Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: "ddd", startedAt: 3000 }) });
+        // init + 2 checks falham (servidor caindo); o 3º check encontra o servidor
+        return calls <= 6 ? Promise.reject(new Error("ECONNREFUSED")) : Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: "ddd", startedAt: 3000 }) });
       }
     };
     const h = load(f);
     await h.vs.init({}, { pollMs: 60000, reloadDelayMs: 5 });
     const first = await h.vs.check();
     const second = await h.vs.check();
-    assert.strictEqual(first, false);
-    assert.strictEqual(second, false);
+    assert.strictEqual(first.result, "retry", "1ª falha: nova tentativa");
+    assert.strictEqual(second.result, "offline", "2ª falha: offline");
     assert.strictEqual(h.vs.getStatus().offline, true, "marca offline após 2 falhas");
     assert.strictEqual(h.window.location.reloadCalls, 0, "não recarrega durante queda");
     const third = await h.vs.check();
-    assert.strictEqual(third, true);
+    assert.strictEqual(third.result, "current");
     assert.strictEqual(h.vs.getStatus().offline, false, "volta a online ao conectar");
     h.vs.stop();
     console.log(`PASS: ${++passed}. queda do servidor não dispara reload; volta sozinho`);
+  }
+
+  {
+    // /api/version ausente (build antiga) mas /api/health informa a versão
+    let healthVersion = "hh1";
+    const f = routeFetch({
+      "/version": 404,
+      "/health": () => ({ ok: true, version: healthVersion, startedAt: 4242 })
+    });
+    const h = load(f);
+    const info = await h.vs.init({}, { pollMs: 60000, reloadDelayMs: 5 });
+    assert.ok(info, "init funciona pelo fallback /health");
+    assert.strictEqual(h.vs.getStatus().source, "health");
+    assert.strictEqual(h.vs.getStatus().version, "hh1");
+    healthVersion = "hh2";
+    await h.vs.check();
+    await sleep(20);
+    assert.strictEqual(h.window.location.reloadCalls, 1, "fallback /health também detecta versão nova");
+    h.vs.stop();
+    console.log(`PASS: ${++passed}. build sem /api/version usa /api/health como fallback`);
+  }
+
+  {
+    // servidor completamente antigo: sem versão em nenhum endpoint
+    const f = routeFetch({ "/version": 404, "/health": { ok: true } });
+    const h = load(f);
+    const info = await h.vs.init({}, { pollMs: 60000, reloadDelayMs: 5 });
+    assert.strictEqual(info, null, "sem versão não há baseline");
+    const st = h.vs.getStatus();
+    assert.strictEqual(st.unsupported, true, "marca build sem suporte a versão");
+    const res = await h.vs.checkNow();
+    assert.strictEqual(res.result, "unsupported");
+    assert.strictEqual(h.window.location.reloadCalls, 0, "não recarrega sem informação de versão");
+    assert.ok(
+      h.logs.some((l) => l[0] === "warn" && /api\/version/.test(String(l[1].join(" ")))),
+      "avisa no console o que fazer"
+    );
+    h.vs.stop();
+    console.log(`PASS: ${++passed}. servidor antigo (sem /api/version) é diagnosticado, sem loop`);
+  }
+
+  {
+    // checkNow: versões iguais => current (usado pelo botão das Configurações)
+    const f = routeFetch({ "/version": { version: "zzz", startedAt: 1 } });
+    const h = load(f);
+    await h.vs.init({}, { pollMs: 60000, reloadDelayMs: 5 });
+    const res = await h.vs.checkNow();
+    assert.strictEqual(res.result, "current");
+    assert.strictEqual(res.server.version, "zzz");
+    assert.strictEqual(h.vs.getStatus().clientVersion, "2.5.0-test", "mostra a versão do cliente");
+    h.vs.stop();
+    console.log(`PASS: ${++passed}. checkNow informa 'já está atualizado' com a versão do servidor`);
+  }
+
+  {
+    // backend separado (CDN): usa a URL configurada em Configurações > Backend
+    const f = routeFetch({ "/version": { version: "cdn1", startedAt: 9 } });
+    const h = load(f);
+    h.window.localStorage.getItem = (k) => (k === "ss_idle_mmorpg_backend_url" ? "https://api.exemplo.com/api" : null);
+    h.window.NetworkSync.getAuthState = () => ({ backendUrl: "https://api.exemplo.com/api" });
+    await h.vs.init({}, { pollMs: 60000, reloadDelayMs: 5 });
+    assert.strictEqual(h.vs.getStatus().api, "https://api.exemplo.com/api");
+    h.vs.stop();
+    console.log(`PASS: ${++passed}. respeita backend separado (CDN + API em outro domínio)`);
   }
 
   // ---------- Backend / markup ----------

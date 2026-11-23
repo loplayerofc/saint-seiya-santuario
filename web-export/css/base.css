@@ -3052,3 +3052,18 @@ body.auth-gated { overflow: hidden; }
 }
 @keyframes update-spin { to { transform: rotate(360deg); } }
 body.is-updating { overflow: hidden; }
+
+/* Botão do aviso de atualização */
+.update-btn {
+  margin-top: 14px;
+  padding: 9px 18px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: #1a1206;
+  background: linear-gradient(180deg, #ffe08a, #cfa03c);
+  border: 1px solid rgba(255, 232, 168, 0.7);
+  cursor: pointer;
+}
+.update-btn:hover { filter: brightness(1.06); }

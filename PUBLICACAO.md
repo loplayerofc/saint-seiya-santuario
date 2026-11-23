@@ -82,11 +82,36 @@ curl -s https://seudominio.com/api/version
 # {"ok":true,"version":"4f3c9a1b77de","buildId":"4f3c9a1b77de","startedAt":1795460000000,...}
 ```
 
+Se esse endpoint responder **404**, o servidor está rodando uma **build antiga** (sem este recurso) — é exatamente o que acontece quando o Render publica a `main` e o código novo ainda está em um PR/branch. Nesse caso os jogadores não têm como recarregar sozinhos: publique a build atual primeiro (veja o item 1 do checklist abaixo).
+
+Onde ver a versão jogando: **Configurações → Versão do Jogo** mostra `cliente X • servidor Y` (e “servidor sem /api/version” quando a build é antiga), com o botão **🔄 Verificar atualizações** fazendo uma checagem na hora. No portal, a pílula de status mostra `• v<hash>` quando a build é nova e `• build antiga` quando não é.
+
+### Se o restart não recarrega os jogadores (checklist)
+
+| # | Causa provável | Como confirmar | Correção |
+| --- | --- | --- | --- |
+| 1 | **A produção não tem este código** (Render publicando `main`, código só no PR/branch) | `curl https://SEU-APP.onrender.com/api/version` → **404** | Faça o **merge do PR** na `main` (o Render publica sozinho) ou mude a branch do serviço na Render para a do PR. Depois do deploy, `curl` deve devolver `{"ok":true,"version":...}` |
+| 2 | Restart sem rebuild | deploy antigo continua igual | Use **Manual Deploy → Deploy latest commit** (e não apenas *Restart service*), conferindo o commit mostrado na dashboard |
+| 3 | Cliente com a página aberta desde a build antiga | Console (F12) sem mensagens `[VersionSync]` | Um **F5** único nesse navegador; daí em diante o reload é automático |
+| 4 | Cliente estático em outro domínio/CDN sem proxy de `/api` | Console: `[VersionSync] não foi possível ler a versão do servidor: HTTP 404 em https://site/api/version` | Configure o proxy `/api` no CDN **ou** preencha **Configurações → URL do Backend** (aceita `https://api.seudominio.com/api`) |
+| 5 | Proxy/CDN cacheando `/api/version` | `curl -I` mostra `Cache-Control` diferente de `no-store` | O backend já envia `no-store`; se houver CDN na frente, crie regra de *bypass* para `/api/*` |
+| 6 | Servidor hibernou (Render free) e voltou com processo novo | `/api/version` responde com `startedAt` novo | É o comportamento esperado: quem estava online volta e recebe o reload; nada a fazer |
+
+Diagnóstico pelo console do navegador (F12):
+
+```
+[VersionSync] monitorando atualizações: { version: "4f3c9a1b77de", startedAt: 1795460000000, api: "/api" }
+[VersionSync] Atualização detectada: { antes: "4f3c9a1b77de", agora: "9ab21c4f0e11", origem: "version" }
+```
+
+Sem nenhuma linha `[VersionSync]` = o navegador está rodando a build antiga (item 1 ou 3).
+
 ### Opção A — Render (render.yaml, deploy automático)
 
 O repositório já tem `render.yaml`. Fluxo:
 
 1. **Merge do PR na branch configurada na Render** (normalmente `main`) → a Render **builda e publica sozinha** (`npm install` + `node backend/server.js`).
+   - **Atenção**: se o código novo ainda está em um PR/branch, a Render continua publicando a `main` antiga — e aí **restart nenhum** faz o cliente recarregar (a build nem tem `/api/version`). O `curl` do checklist acima mostra isso na hora.
 2. Sem merge? Na dashboard: **Manual Deploy → Deploy latest commit** (ou **Restart service** para só reiniciar).
 3. O restart já aplica o reload nos jogadores conectados, sem precisar de nada no cliente.
 

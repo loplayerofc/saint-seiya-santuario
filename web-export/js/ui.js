@@ -2059,6 +2059,62 @@ window.GameUI = (function () {
     });
   }
 
+  // ===== Versão publicada / atualizações =====
+  function shortBuild(v) {
+    if (!v) return "?";
+    const str = String(v);
+    return str.length > 10 ? str.slice(0, 7) : str;
+  }
+
+  function describeVersionStatus() {
+    const client = (window.SSConfig && window.SSConfig.GAME_VERSION) || "dev";
+    if (!window.VersionSync) return `cliente ${client} • servidor ?`;
+    const st = window.VersionSync.getStatus();
+    if (st.reloading) return `atualizando — cliente ${client} → servidor ${shortBuild(st.serverVersion)}`;
+    if (st.unsupported) return `cliente ${client} • servidor sem /api/version (publique a build atual)`;
+    if (st.offline) return `cliente ${client} • servidor offline (reconectando...)`;
+    const server = st.serverVersion ? shortBuild(st.serverVersion) : "?";
+    const same = st.serverVersion && st.version && st.serverVersion === st.version;
+    return `cliente ${client} • servidor ${server}${same ? " ✓" : ""}`;
+  }
+
+  function refreshVersionInfo() {
+    const label = el("setting-version-info");
+    if (!label) return;
+    label.textContent = describeVersionStatus();
+    const st = window.VersionSync && window.VersionSync.getStatus ? window.VersionSync.getStatus() : null;
+    if (st) {
+      label.title = `API: ${st.api}\nVersão no boot: ${st.version || "?"}\nServidor agora: ${st.serverVersion || "?"}\nÚltima verificação: ${st.lastSeenAt ? new Date(st.lastSeenAt).toLocaleTimeString() : "-"}${st.lastError ? `\nÚltimo erro: ${st.lastError}` : ""}`;
+    }
+  }
+
+  function setupVersionSettings() {
+    refreshVersionInfo();
+    setInterval(refreshVersionInfo, 5000);
+    const btn = el("btn-check-updates");
+    if (!btn) return;
+    btn.addEventListener("click", async () => {
+      if (!window.VersionSync) {
+        btn.textContent = "⚠️ Atualização indisponível";
+        return;
+      }
+      const original = btn.textContent;
+     btn.textContent = "🔄 Verificando...";
+      const res = await window.VersionSync.checkNow();
+      refreshVersionInfo();
+      if (res.result === "update" || res.result === "reloading") {
+        btn.textContent = "⬇️ Atualização encontrada";
+      } else if (res.result === "current") {
+        btn.textContent = "✓ Já está atualizado";
+      } else if (res.result === "unsupported") {
+        btn.textContent = "⚠️ Servidor antigo (sem /api/version)";
+      } else {
+        btn.textContent = "⚠️ Servidor indisponível";
+      }
+      setTimeout(() => { btn.textContent = original; refreshVersionInfo(); }, 3500);
+    });
+  }
+
   function setupIdentitySettings() {
     updateAccountIdentityUi();
     const charNameInput = el("setting-character-name");
@@ -2653,6 +2709,7 @@ window.GameUI = (function () {
     bindEvents();
     setupHotkeyEditor();
     setupIdentitySettings();
+    setupVersionSettings();
     renderAll();
     refreshMmoPanel();
     const isMobile = window.ResponsiveAdapter && window.ResponsiveAdapter.getInfo().mode === "mobile";

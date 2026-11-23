@@ -1140,7 +1140,19 @@
           el("srv-dot").classList.add("on");
           const onlineTxt = d.onlineCount === 1 ? "1 online" : `${d.onlineCount || 0} online`;
           const accTxt = d.totalAccounts === 1 ? "1 conta" : `${d.totalAccounts || 0} contas`;
-          el("srv-status-txt").textContent = `Online • ${onlineTxt} • ${accTxt}`;
+          // Mostra a build publicada: se não houver "version", o servidor está
+          // rodando uma build antiga (sem reload automático dos clientes).
+          const buildTxt = d.version ? ` • v${String(d.version).slice(0, 7)}` : " • build antiga";
+          el("srv-status-txt").textContent = `Online • ${onlineTxt} • ${accTxt}${buildTxt}`;
+          const pill = el("srv-status-txt").closest(".srv-pill");
+          if (pill) {
+            pill.title = d.version
+              ? `Build publicada: ${d.version} (reiniciada em ${new Date(d.startedAt || Date.now()).toLocaleString()})`
+              : "Servidor sem /api/version: publique a build atual (merge + deploy) para ativar o reload automático dos jogadores.";
+          }
+          if (!d.version) {
+            console.warn("[Portal] servidor sem /api/version — build antiga em produção. Faça o deploy do branch atual.");
+          }
         } catch (_) {
           el("srv-dot").classList.remove("on");
           el("srv-status-txt").textContent = "Offline";
