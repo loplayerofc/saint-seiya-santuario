@@ -59,6 +59,7 @@ MMORPG 2D de **mundo aberto top-down** exclusivo para navegadores web via HTTPS 
    - Queda temporária do servidor **não** dispara reload: o cliente espera voltar (o `WorldSync` já reconecta a instância).
    - Diagnóstico no jogo: **Configurações → Versão do Jogo** (`cliente X • servidor Y`, aviso “servidor sem /api/version” quando a build é antiga) e botão **🔄 Verificar atualizações**; o console (F12) mostra linhas `[VersionSync]`. O portal exibe `• v<hash>` ou `• build antiga` na pílula de status.
    - Se `/api/version` responder 404 em produção, a build publicada é antiga (ex.: Render publicando `main` sem o merge) — checklist completo em **PUBLICACAO.md → Parte 4 → “Se o restart não recarrega”**.
+   - Diagnóstico sem login: **`/status`** (build, tempo no ar, banco, contas, online, instâncias); o HTML do jogo é servido com `?v=<BUILD_ID>` injetado em todos os `.js`/`.css` (cache-busting automático a cada deploy) e o portal avisa quando há build nova.
    - `bash scripts/deploy.sh` faz `git pull --ff-only` + restart (systemd/pm2) + conferência em `/api/version`. Guia completo em **PUBLICACAO.md → Parte 4**.
 
 11. **Ranking Global (`backend/ranking.js`, `js/network.js`, `js/ui.js`, `portal.html`)**:
