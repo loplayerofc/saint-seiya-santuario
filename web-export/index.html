@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="gold" data-effects="high">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#17120d" />
+  <meta name="description" content="Saint Seiya Open World MMORPG 2D — Exploração livre estilo OT Tibia diretamente no navegador." />
+  <meta name="apple-mobile-web-app-capable" content="no" />
+  <title>Saint Seiya Open World MMORPG 2D — Santuário</title>
+  <link rel="manifest" href="manifest.webmanifest?v=20261120y" />
+  <link rel="stylesheet" href="css/tokens.css?v=20261122ax" />
+  <link rel="stylesheet" href="css/base.css?v=20261122ax" />
+  <link rel="stylesheet" href="css/desktop.css?v=20261122ax" />
+  <link rel="stylesheet" href="css/mobile.css?v=20261122ax" />
+  <link rel="stylesheet" href="css/drawer.css?v=20261122ax" />
+  <link rel="stylesheet" href="css/theme-ouro.css?v=20261122ax" />
+  <link rel="stylesheet" href="css/theme-tibia-rustic.css?v=20261122ax" />
+  <link rel="stylesheet" href="css/ui-animations.css?v=20261122ax" />
+</head>
+<body class="layout-desktop input-mouse orientation-landscape">
+  <!-- TELA DE CARREGAMENTO COM PROGRESSO REAL -->
+  <div id="loading-screen" class="loading-screen" role="status" aria-live="polite">
+    <div class="loading-card">
+      <div class="constellation-emblem" aria-hidden="true">✦</div>
+      <h1 class="loading-title">SAINT SEIYA</h1>
+      <p class="loading-subtitle">OPEN WORLD MMORPG 2D • SANTUÁRIO DE ATENA</p>
+      <div class="loading-bar-wrap">
+        <div id="loading-bar-fill" class="loading-bar-fill" style="width: 0%"></div>
+      </div>
+      <div class="loading-meta">
+        <span id="loading-status-text">Inicializando mundo aberto...</span>
+        <span id="loading-percent-text">0%</span>
+      </div>
+      <p class="loading-hint">Desktop: WASD / Setas + Shift (Correr) • Mobile: Joystick Virtual</p>
+    </div>
+  </div>
+
+  <!-- MUNDO ABERTO EM TELA CHEIA -->
+  <div id="game-shell" class="game-shell hidden">
+    <div id="canvas-viewport" class="canvas-viewport">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- FAIXA SUPERIOR FLEXÍVEL (SEM SOBREPOSIÇÃO EM NENHUMA LARGURA) -->
+      <div class="hud-top-bar">
+        <!-- CANTO SUPERIOR ESQUERDO: PAINEL DO PERSONAGEM FORMATO SAINT SEIYA (ARTE REAL + DADOS AO VIVO) -->
+        <div class="hud-left-stack">
+          <header id="player-status-panel" class="player-status-panel saint-pegasus rank-bronze" aria-label="Status do Cavaleiro">
+            <canvas id="hud-portrait-canvas" class="ps-portrait-canvas" width="96" height="96" aria-hidden="true"></canvas>
+            <img id="hud-frame-art" class="ps-frame-art" src="assets/ui/hud_frame_blank.png?v=20261120y" alt="" aria-hidden="true" />
+            <span class="ps-star-num" id="hud-star-badge" aria-label="Estrelas de Ascensão">1</span>
+
+            <strong id="hud-player-name" class="ps-name">Seiya</strong>
+            <span id="hud-player-meta" class="ps-meta">Pégaso • Nv. 1 • Bronze</span>
+
+            <b id="hud-gold" class="ps-val-gold" title="Ouro">80</b>
+            <b id="hud-shards" class="ps-val-crystal" title="Cristais de Cosmo">6</b>
+
+            <span class="ps-lbl ps-lbl-hp">HP</span>
+            <div class="ps-track ps-track-hp" id="hud-hp-track" role="progressbar" aria-label="Pontos de Vida" aria-valuemin="0" aria-valuemax="210" aria-valuenow="210">
+              <div class="ps-fill ps-fill-hp" id="hud-hp-fill" style="width:100%"></div>
+            </div>
+            <span class="ps-num ps-num-hp" id="hud-hp-text">210/210</span>
+
+            <span class="ps-lbl ps-lbl-cosmo">Cosmo</span>
+            <div class="ps-track ps-track-cosmo" id="hud-cosmo-track" role="progressbar" aria-label="Energia de Cosmo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+              <div class="ps-fill ps-fill-cosmo" id="hud-cosmo-fill" style="width:100%"></div>
+            </div>
+            <span class="ps-num ps-num-cosmo" id="hud-cosmo-text">100/100</span>
+
+            <span class="ps-lbl ps-lbl-xp">XP</span>
+            <div class="ps-track ps-track-xp" id="hud-xp-track" role="progressbar" aria-label="Experiência" aria-valuemin="0" aria-valuemax="80" aria-valuenow="0">
+              <div class="ps-fill ps-fill-xp" id="hud-xp-fill" style="width:0%"></div>
+            </div>
+            <span class="ps-num ps-num-xp" id="hud-xp-text">0/80</span>
+          </header>
+        </div>
+
+        <!-- CENTRO-TOPO: ÍCONES RÁPIDOS TRANSLÚCIDOS -->
+        <div class="hud-top-icons hud-ghost desktop-only">
+          <button class="ornate-icon-btn" data-open-panel="character" title="Herói &amp; Evolução [C]">
+            <img src="assets/ui/icon_saint.png?v=20261120w" alt="Herói" />
+          </button>
+          <button class="ornate-icon-btn" data-open-panel="inventory" title="Mochila &amp; Armadura [I]">
+            <img src="assets/ui/icon_bag.png?v=20261120w" alt="Mochila" />
+          </button>
+          <button type="button" class="ornate-icon-btn craft-icon-btn" id="btn-top-craft" title="Craft (K)">
+            <img src="assets/ui/icon_craft.png?v=20261122ax" alt="Craft" />
+            <span class="craft-icon-badge hidden" id="top-craft-badge">0</span>
+          </button>
+          <button class="ornate-icon-btn" data-open-panel="quests" title="Missões &amp; Ranking [Q]">
+            <img src="assets/ui/icon_quests.png?v=20261120w" alt="Missões" />
+          </button>
+          <button class="ornate-icon-btn" data-open-panel="worldmap" title="Mapa do Mundo [M]">
+            <img src="assets/ui/icon_map.png?v=20261120w" alt="Mapa" />
+          </button>
+          <button type="button" class="ornate-icon-btn battle-icon-btn" id="btn-top-battle" title="Expandir Battle List na direita [L]">
+            <img src="assets/ui/icon_battle.png?v=20261120w" alt="Battle List" />
+          </button>
+          <button type="button" class="ornate-icon-btn skills-icon-btn" id="btn-top-skills" title="Skills &amp; Treino estilo Tibia [T]">
+            <img src="assets/ui/icon_bolt.png?v=20261120w" alt="Skills" />
+          </button>
+          <button type="button" class="ornate-icon-btn autoloot-icon-btn" id="btn-top-autoloot" title="Auto-Loot &amp; Drops do Servidor">
+            <span style="font-size:17px;line-height:1;">🧲</span>
+          </button>
+          <button class="ornate-icon-btn" id="btn-top-settings" title="Configurações">
+            <img src="assets/ui/icon_gear.png?v=20261120w" alt="Configurações" />
+          </button>
+          <button class="ornate-icon-btn" id="btn-top-account" title="Conta &amp; Nuvem">
+            <img src="assets/ui/icon_door.png?v=20261120w" alt="Conta" />
+          </button>
+        </div>
+
+        <!-- CANTO SUPERIOR DIREITO: MINIMAPA + CONTROLES DO BOT E ASSISTÊNCIA ABAIXO -->
+        <aside class="hud-top-right">
+          <div class="minimap-box hud-ghost">
+            <div class="minimap-head">
+              <span id="minimap-region">Santuário</span>
+              <span id="minimap-coords">(19, 20)</span>
+            </div>
+            <div class="minimap-canvas-wrap" title="Clique para alternar Zoom Local / Mapa Completo">
+              <span class="minimap-compass">N</span>
+              <canvas id="minimap-canvas" width="148" height="108"></canvas>
+            </div>
+            <div class="minimap-tools">
+              <button id="btn-zoom-out" class="mini-icon-btn" title="Zoom -">－</button>
+              <button id="btn-zoom-in" class="mini-icon-btn" title="Zoom +">＋</button>
+              <button id="btn-minimap-mode" class="mini-icon-btn" title="Radar Local / Mapa Total">🔍</button>
+              <span id="hud-fps-badge" class="sys-mini-pill">60 FPS</span>
+            </div>
+          </div>
+
+          <div class="minimap-bot-dock desktop-only">
+            <button id="hud-bot-toggle" class="sys-btn bot-master-btn" title="Ligar/Desligar Bot">
+              <span class="bot-dot"></span> Bot: <b>OFF</b>
+            </button>
+            <button class="ornate-icon-btn" id="btn-top-bot" title="Janela do Bot [B]">
+              <img src="assets/ui/icon_target.png?v=20261120w" alt="Janela do Bot" />
+            </button>
+            <button class="ornate-icon-btn toggle-btn active" id="btn-auto-assist" title="Assistência de Combate [R]">
+              <img src="assets/ui/icon_sword.png?v=20261120w" alt="Assistência de Combate" />
+            </button>
+          </div>
+        </aside>
+      </div>
+
+      <!-- CENTRO-TOPO INFERIOR: VIDA DO ALVO/CHEFE CENTRALIZADA + BANNER DE PAUSA DO BOT -->
+      <div class="hud-top-center-stack">
+        <section id="target-hud" class="target-panel hidden" aria-label="Alvo selecionado" aria-live="polite">
+          <div class="tp-icon-frame">
+            <img id="target-icon-img" src="assets/ui/icon_target.png" alt="" aria-hidden="true" />
+          </div>
+          <div class="tp-body">
+            <div class="tp-header-row">
+              <span id="target-name" class="tp-name">Alvo • Nv. 1</span>
+              <span id="target-hp-text" class="tp-hp-val">0/0</span>
+            </div>
+            <div class="tp-bar-track" id="target-hp-track" role="progressbar" aria-label="Vida do alvo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+              <div id="target-hp-fill" class="tp-bar-fill" style="width:100%"></div>
+            </div>
+          </div>
+        </section>
+
+        <div id="bot-pause-banner" class="bot-pause-banner hidden" role="status">
+          <span id="bot-pause-text">Controle manual ativo</span>
+          <button id="bot-banner-resume" class="mini-btn">Retomar</button>
+          <button id="bot-banner-stop" class="mini-btn danger">Desligar</button>
+        </div>
+      </div>
+
+      <!-- PROMPT CONTEXTUAL DE NPC / PORTAL -->
+      <button id="interact-prompt" class="interact-prompt hidden">
+        💬 [F] Conversar
+      </button>
+
+      <!-- CHAT ACOPLADO NO CANTO INFERIOR ESQUERDO (PADRÃO / HELP / TROCAS / LOG) -->
+      <section id="docked-chat-wrap" class="docked-chat-wrap" aria-label="Chat do Santuário">
+        <div id="docked-chat-panel" class="docked-chat-panel">
+          <div class="docked-chat-head">
+            <div class="docked-chat-tabs" role="tablist">
+              <button class="dchat-tab active" data-chat-tab="general" role="tab">Padrão</button>
+              <button class="dchat-tab" data-chat-tab="help" role="tab">Help</button>
+              <button class="dchat-tab" data-chat-tab="trade" role="tab">Trocas</button>
+              <button class="dchat-tab" data-chat-tab="log" role="tab">Log</button>
+            </div>
+            <button id="btn-docked-chat-min" class="dchat-min-btn" title="Ocultar chat">－</button>
+          </div>
+          <div id="docked-chat-messages" class="docked-chat-messages" aria-live="polite"></div>
+          <form id="docked-chat-form" class="docked-chat-form">
+            <input id="docked-chat-input" type="text" maxlength="140" placeholder="Mensagem no canal Padrão..." autocomplete="off" />
+            <button type="submit">Enviar</button>
+          </form>
+        </div>
+        <button id="btn-docked-chat-toggle" class="docked-chat-toggle-btn" title="Mostrar / Ocultar Chat [Enter]">
+          <img src="assets/ui/icon_chat.png?v=20261120w" alt="Chat" />
+          <span class="dchat-badge hidden" id="docked-chat-badge">!</span>
+        </button>
+      </section>
+
+      <!-- BARRA INFERIOR ORNAMENTADA PRÓPRIA DE CADA CAVALEIRO -->
+      <footer id="desktop-bottom-bar" class="desktop-bottom-bar desktop-only saint-pegasus">
+        <div class="skill-bar-frame-wrap">
+          <div class="skills-row" id="desktop-skills-row"></div>
+          <img id="skill-bar-art" class="skill-bar-art" src="assets/ui/skill_bar_pegasus.png?v=20261122ax" alt="" aria-hidden="true" />
+        </div>
+      </footer>
+
+      <!-- CONTROLES MOBILE: JOYSTICK VIRTUAL + AÇÕES + MENU COMPACTO -->
+      <div id="virtual-joystick" class="virtual-joystick mobile-only" aria-label="Joystick de Movimento">
+        <div id="joystick-base" class="joystick-base">
+          <div id="joystick-knob" class="joystick-knob"></div>
+        </div>
+      </div>
+
+      <div id="mobile-combat-cluster" class="mobile-combat-cluster mobile-only">
+        <button id="btn-mobile-attack" class="touch-atk-btn" aria-label="Atacar">⚔️</button>
+        <button class="touch-skill-btn primary" data-skill="0"><span class="sk-icon">☄️</span><span class="sk-cd" id="m-cd-0"></span></button>
+        <button class="touch-skill-btn" data-skill="1"><span class="sk-icon">🌠</span><span class="sk-cd" id="m-cd-1"></span></button>
+        <button class="touch-skill-btn" data-skill="2"><span class="sk-icon">💥</span><span class="sk-cd" id="m-cd-2"></span></button>
+        <button class="touch-skill-btn ult" data-skill="3"><span class="sk-icon">🛡️</span><span class="sk-cd" id="m-cd-3"></span></button>
+        <button id="btn-mobile-skill-page" class="touch-skill-page-btn hidden" title="Alternar Página de Habilidades">1-4 ↻</button>
+      </div>
+
+      <nav id="mobile-menu-strip" class="mobile-menu-strip mobile-only">
+        <button class="m-pill" data-open-panel="character" title="Herói">🛡️</button>
+        <button class="m-pill" data-open-panel="inventory" title="Mochila &amp; Armadura">🎒</button>
+        <button class="m-pill" data-open-panel="quests" title="Missões">📜</button>
+        <button class="m-pill" data-open-panel="worldmap" title="Mapa">🗺️</button>
+        <button id="m-btn-battle" class="m-pill" title="Battle List">⚔️</button>
+        <button id="m-btn-skills" class="m-pill" title="Skills">📊</button>
+        <button id="btn-mobile-bot-window" class="m-pill" title="Configurar Bot">⚙️</button>
+        <button id="btn-mobile-bot-toggle" class="m-pill" title="Ligar/Desligar Bot">🤖</button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- JANELA FLUTUANTE / PAINEL DO HUD: BATTLE LIST, RESPAWN & MODOS DE COMBATE -->
+  <section id="battle-list-window" class="battle-list-window ornate-panel hidden" role="region" aria-label="Battle List">
+    <div id="battle-list-header" class="bl-head">
+      <div class="bl-title">
+        <span>⚔️ Battle List</span>
+        <span id="battle-list-count" class="bl-count-pill">0</span>
+      </div>
+      <div class="bl-head-actions">
+        <button id="btn-battle-dock" class="bl-icon-btn" title="Fixar abaixo do HUD">📌</button>
+        <button id="btn-battle-close" class="close-drawer-btn" title="Fechar [L]">✕</button>
+      </div>
+    </div>
+
+    <div class="bl-view-tabs" role="tablist">
+      <button type="button" class="bl-view-tab active" data-bl-view="live">⚔️ Próximos (<span id="bl-live-badge">0</span>)</button>
+      <button type="button" class="bl-view-tab" data-bl-view="respawn">⏳ Respawn (<span id="bl-respawn-badge">0</span>)</button>
+    </div>
+
+    <div class="bl-controls">
+      <div class="bl-stance-row" role="group" aria-label="Modo de Ataque">
+        <button type="button" class="mini-btn bl-stance-btn" data-combat-stance="full_attack" title="Ataque Total (+25% Dano, -28% DEF)">⚔️ Total</button>
+        <button type="button" class="mini-btn bl-stance-btn active" data-combat-stance="balanced" title="Equilibrado (Padrão)">⚖️ Equil.</button>
+        <button type="button" class="mini-btn bl-stance-btn" data-combat-stance="defensive" title="Defensivo (-22% Dano, +32% DEF, +5% Esquiva)">🛡️ Def.</button>
+      </div>
+      <div class="bl-chase-row">
+        <button type="button" id="btn-combat-chase" class="mini-btn bl-chase-btn">🧍 Parado</button>
+        <button type="button" id="btn-bl-next-target" class="mini-btn bl-next-btn" title="Mirar próximo alvo [Tab]">🎯 Próximo</button>
+        <label class="bl-chk"><input type="checkbox" id="chk-battle-autotarget" checked /> Auto</label>
+      </div>
+      <div class="bl-filter-row" id="bl-filter-row">
+        <label class="bl-chk"><input type="checkbox" id="bl-chk-monsters" checked /> Mobs</label>
+        <label class="bl-chk"><input type="checkbox" id="bl-chk-npcs" /> NPCs</label>
+        <label class="bl-chk"><input type="checkbox" id="bl-chk-players" /> Jog.</label>
+        <select id="bl-sort-select" class="bl-sort-sel" title="Ordenar Battle List">
+          <option value="distance">Distância</option>
+          <option value="hp">Menor HP</option>
+          <option value="level">Nível</option>
+          <option value="name">Nome</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="battle-list-entries" class="bl-entries"></div>
+    <button type="button" id="bl-respawn-strip" class="bl-respawn-strip hidden" title="Ver temporizadores de respawn"></button>
+  </section>
+
+  <!-- JANELA FLUTUANTE ESTILO TIBIA: SKILLS PROGRESSIVAS -->
+  <section id="skills-list-window" class="skills-list-window ornate-panel hidden" role="region" aria-label="Janela de Skills">
+    <div id="skills-window-header" class="bl-head sk-win-head">
+      <div class="bl-title">
+        <span>📊 Skills</span>
+        <span class="sk-tibia-tag">Tibia</span>
+      </div>
+      <div class="bl-head-actions">
+        <button id="btn-skills-dock" class="bl-icon-btn" title="Fixar abaixo do HUD">📌</button>
+        <button id="btn-skills-close" class="close-drawer-btn" title="Fechar [T]">✕</button>
+      </div>
+    </div>
+    <div id="skills-win-body" class="sk-tibia-body">
+      <div id="skills-win-core" class="sk-tibia-core"></div>
+      <div class="sk-tibia-divider"></div>
+      <div id="skills-win-list" class="sk-tibia-list"></div>
+      <div id="skills-win-foot" class="sk-tibia-foot"></div>
+    </div>
+  </section>
+
+  <!-- JANELA FLUTUANTE ARRASTÁVEL DO BOT (ESTILO MMORPG DOURADO) -->
+  <section id="bot-window" class="bot-window ornate-panel hidden" role="dialog" aria-label="Janela do Bot">
+    <div id="bot-window-header" class="bot-win-head">
+      <div class="bot-win-title">
+        <span class="bot-crest">✦</span>
+        <span>Bot do Santuário</span>
+        <button id="bot-win-master-btn" class="bot-win-master">⚫ Bot: DESLIGADO</button>
+      </div>
+      <div class="bot-win-controls">
+        <label class="bot-mini-opt" title="Tecla de atalho para abrir/fechar">Tecla
+          <input id="bot-hotkey-input" type="text" maxlength="1" value="B" style="width:26px;text-align:center;text-transform:uppercase;" />
+        </label>
+        <label class="bot-mini-opt" title="Segundos para retomar após controle manual (0 = manual)">Retomar(s)
+          <input id="bot-autoresume-input" type="number" min="0" max="60" value="5" style="width:42px;" />
+        </label>
+        <button id="bot-win-close" class="close-drawer-btn" title="Fechar">✕</button>
+      </div>
+    </div>
+
+    <div class="bot-win-tabs">
+      <button class="tab-btn active" data-bot-tab="skills">Skills</button>
+      <button class="tab-btn" data-bot-tab="hunt">Caçar</button>
+      <button class="tab-btn" data-bot-tab="potions">Poções</button>
+      <button class="tab-btn" data-bot-tab="loot">Venda</button>
+      <div class="bot-presets-bar">
+        <button class="mini-btn" data-bot-preset="balanced" title="Configuração equilibrada">Equilibrado</button>
+        <button class="mini-btn" data-bot-preset="aggressive" title="Foco em velocidade de farm">Farm</button>
+        <button class="mini-btn" data-bot-preset="safe" title="Prioriza sobrevivência e kiting">Seguro</button>
+      </div>
+      <span id="bot-status-alert" class="bot-status-alert"></span>
+    </div>
+
+    <div class="bot-win-body">
+      <!-- ABA 1: AUTO SKILLS -->
+      <div id="bot-pane-skills" class="tab-content active">
+        <p class="muted-note">Arraste os cartões (☰) ou use ▲▼ para definir a prioridade. Usa ataque básico se nenhuma skill estiver pronta.</p>
+        <div id="bot-skills-list" class="bot-skills-list"></div>
+      </div>
+
+      <!-- ABA 2: CAÇAR AUTOMÁTICO (MAPA INTEIRO) -->
+      <div id="bot-pane-hunt" class="tab-content">
+        <div class="bot-section-card">
+          <div class="bot-row-between">
+            <label class="bot-check"><input type="checkbox" id="bot-hunt-enabled" /> <b>Ativar Caça Automática (Pathfinding A*)</b></label>
+            <label>Prioridade:
+              <select id="bot-hunt-priority">
+                <option value="nearest">Mais próximo</option>
+                <option value="lowestHp">Menor HP</option>
+              </select>
+            </label>
+          </div>
+          <div class="bot-row-between" style="margin-top:8px;">
+            <span class="muted-note">🗺️ <b>Modo Mapa Inteiro:</b> <b id="bot-hunt-center-lbl">-</b> (varre todas as zonas do mapa atual)</span>
+            <label>Ignorar preso após(s):
+              <input id="bot-hunt-timeout" type="number" min="2" max="20" value="4" style="width:48px;" />
+            </label>
+          </div>
+          <div class="bot-row-between" style="margin-top:8px;">
+            <label>Parar se HP &lt; (%):
+              <input id="bot-hunt-stop-hp" type="number" min="5" max="80" value="22" style="width:48px;" />
+            </label>
+            <label class="bot-check"><input type="checkbox" id="bot-hunt-stop-inv" /> Parar se inventário cheio</label>
+          </div>
+          <div class="bot-row-between" style="margin-top:6px;">
+            <label class="bot-check"><input type="checkbox" id="bot-hunt-kiting" /> Manter distância (Kiting)</label>
+            <label class="bot-check"><input type="checkbox" id="bot-hunt-retreat" /> Recuar ao Santuário ao parar por HP baixo</label>
+          </div>
+          <div class="bot-row-between" style="margin-top:6px;">
+            <label class="bot-check"><input type="checkbox" id="bot-hunt-follow" checked /> <b>Atacar Seguindo</b> (persegue o alvo até o alcance)</label>
+            <label class="bot-check"><input type="checkbox" id="bot-hunt-auto-region" /> <b>Auto-Avançar Região</b> (opcional — só troca de mapa automaticamente se marcado)</label>
+          </div>
+          <div class="bot-row-between" style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.08);">
+            <label class="bot-check"><input type="checkbox" id="bot-hunt-boss-prio" checked /> <b>👑 Priorizar Chefes Spawnados</b> (para de andar/lure, segue o Boss e ataca)</label>
+            <span id="bot-hunt-boss-progress" class="muted-note" style="margin:0;color:#ffd54f;font-weight:700;">Boss: 0/500</span>
+          </div>
+          <div class="bot-row-between" style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.08);">
+            <label class="bot-check"><input type="checkbox" id="bot-hunt-lure" /> <b>Modo Lure</b> (anda pelo mapa juntando monstros na tela e atacando durante o trajeto)</label>
+            <label>Mín. monstros:
+              <input id="bot-hunt-lure-count" type="number" min="2" max="12" value="4" style="width:48px;" />
+            </label>
+          </div>
+        </div>
+        <div class="bot-section-card">
+          <h4>Alvos da Região</h4>
+          <div id="bot-hunt-monsters" class="bot-monsters-grid"></div>
+        </div>
+      </div>
+
+      <!-- ABA 3: POÇÕES HP & COSMO -->
+      <div id="bot-pane-potions" class="tab-content">
+        <div class="bot-section-card">
+          <div class="bot-row-between">
+            <label class="bot-check"><input type="checkbox" id="bot-pot-hp-enabled" /> <b>Poção de HP</b></label>
+            <select id="bot-pot-hp-item"></select>
+          </div>
+          <div class="bot-row-between" style="margin-top:8px;">
+            <label>Usar se HP &lt; <b id="bot-pot-hp-pct-lbl">55%</b>
+              <input id="bot-pot-hp-pct" type="range" min="10" max="95" value="55" />
+            </label>
+            <label>Cooldown(s): <input id="bot-pot-hp-cd" type="number" min="1" max="30" value="4" style="width:48px;" /></label>
+          </div>
+          <label class="bot-check" style="margin-top:6px;"><input type="checkbox" id="bot-pot-hp-prio" /> Poção de HP tem prioridade sobre skills</label>
+        </div>
+
+        <div class="bot-section-card">
+          <div class="bot-row-between">
+            <label class="bot-check"><input type="checkbox" id="bot-pot-cosmo-enabled" /> <b>Poção de Cosmo</b></label>
+            <select id="bot-pot-cosmo-item"></select>
+          </div>
+          <div class="bot-row-between" style="margin-top:8px;">
+            <label>Usar se Cosmo &lt; <b id="bot-pot-cosmo-pct-lbl">35%</b>
+              <input id="bot-pot-cosmo-pct" type="range" min="10" max="95" value="35" />
+            </label>
+            <label>Cooldown(s): <input id="bot-pot-cosmo-cd" type="number" min="1" max="30" value="4" style="width:48px;" /></label>
+          </div>
+        </div>
+
+        <label class="bot-check"><input type="checkbox" id="bot-pot-stop-empty" /> Parar bot se as poções acabarem</label>
+      </div>
+
+      <!-- ABA 4: VENDA AUTOMÁTICA & SESSÃO -->
+      <div id="bot-pane-loot" class="tab-content">
+        <div class="bot-section-card">
+          <div class="bot-row-between">
+            <label class="bot-check"><input type="checkbox" id="bot-loot-autosell" /> Auto-vender ao atingir <b id="bot-loot-sell-pct-lbl">85%</b></label>
+            <input id="bot-loot-sell-pct" type="range" min="25" max="100" value="85" />
+            <button id="bot-loot-sell-now" class="mini-btn">💰 Vender agora</button>
+          </div>
+          <label class="bot-check" style="margin-top:6px;"><input type="checkbox" id="bot-loot-auto-equip" /> Auto-equipar itens melhores encontrados</label>
+          <div id="bot-loot-rarities" class="bot-rarities-list" style="margin-top:8px;"></div>
+          <div class="bot-list-inputs">
+            <label>Itens protegidos (nunca vender, separados por vírgula):
+              <input id="bot-loot-protected" type="text" placeholder="Ex: Diadema, Touro" />
+            </label>
+            <label>Sempre vender (separados por vírgula):
+              <input id="bot-loot-always-sell" type="text" placeholder="Ex: Recruta, Treino" />
+            </label>
+          </div>
+        </div>
+
+        <div class="bot-section-card">
+          <div class="bot-row-between">
+            <h4 style="margin:0;">Resumo da Sessão</h4>
+            <button id="bot-session-reset" class="mini-btn">Resetar</button>
+          </div>
+          <div id="bot-session-summary" class="bot-session-summary"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- JANELA FLUTUANTE EXPANSÍVEL — HUB CENTRAL DO JOGO -->
+  <section id="floating-drawer" class="floating-drawer hidden" role="dialog" aria-label="Painel do Jogo">
+    <div class="drawer-head">
+      <div class="drawer-tabs" role="tablist">
+        <button class="tab-btn active" data-panel-tab="character" role="tab">
+          <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 6 6 1-4.5 4.2 1.2 6.3L12 16.5 6.3 19.5l1.2-6.3L3 9l6-1z"/></svg>
+          <span>Personagens</span>
+          <span id="badge-tab-character" class="ds-badge gold hidden"></span>
+        </button>
+        <button class="tab-btn" data-panel-tab="inventory" role="tab">
+          <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>
+          <span>Mochila</span>
+          <span id="inv-new-badge" class="ds-badge info hidden" title="Itens novos não visualizados">0</span>
+        </button>
+        <button class="tab-btn" data-panel-tab="quests" role="tab">
+          <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4h10a2 2 0 0 1 2 2v14l-7-3-7 3V6a2 2 0 0 1 2-2z"/></svg>
+          <span>Missões &amp; Rank</span>
+          <span id="badge-tab-quests" class="ds-badge success hidden">!</span>
+        </button>
+        <button class="tab-btn" data-panel-tab="worldmap" role="tab">
+          <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+          <span>Regiões</span>
+        </button>
+        <button class="tab-btn hidden" id="tab-btn-npc" data-panel-tab="npc" role="tab">
+          <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>NPC</span>
+        </button>
+      </div>
+      <div class="drawer-head-right">
+        <span class="drawer-hotkey-hint" title="Tab/Shift+Tab ou Q/E alterna abas • Esc fecha">Tab • Esc</span>
+        <button id="btn-close-drawer" class="close-drawer-btn" title="Fechar [Esc]" aria-label="Fechar janela">✕</button>
+      </div>
+    </div>
+
+    <!-- BARRA SUPERIOR FIXA DE RECURSOS (VISÍVEL EM TODAS AS ABAS) -->
+    <div id="drawer-resource-bar" class="drawer-resource-bar">
+      <div class="resource-pills">
+        <span class="res-pill gold" id="res-pill-gold" title="Moedas de Ouro — usadas em upgrades, poções e forja">
+          <img src="assets/ui/icon_gold.png" alt="Ouro" />
+          <b id="drawer-res-gold">0</b>
+        </span>
+        <span class="res-pill cosmo" id="res-pill-shards" title="Cristais de Cosmo — usados para elevar Cosmo e Ascensão">
+          <img src="assets/ui/icon_cosmo_crystal.png" alt="Cristais" />
+          <b id="drawer-res-shards">0</b>
+        </span>
+        <span class="res-pill frag" id="res-pill-frags" title="Total de Fragmentos de Cavaleiros na conta">
+          <span>★</span>
+          <b id="drawer-res-frags">0 Frag.</b>
+        </span>
+        <span class="res-pill" id="res-pill-cosmo" title="Cosmo Atual / Máximo do herói ativo">
+          <span>✦ Cosmo:</span>
+          <b id="drawer-res-cosmo">0/0</b>
+        </span>
+      </div>
+      <span class="res-pill hero-chip" id="drawer-res-hero" title="Cavaleiro ativo e nível atual">Seiya • Nv. 1</span>
+    </div>
+
+    <div class="drawer-body" id="drawer-body">
+      <!-- PERSONAGENS / FRAGMENTOS / EVOLUÇÃO 7★ / TREINAMENTO -->
+      <div id="panel-character" class="tab-content active">
+        <div class="char-panel-topnote">
+          <span>Troca de Cavaleiro: <b>Fora de combate</b> • Atalhos: <code>[C]</code> Painel, <code>[V]</code> ou <code>[Alt+1..5]</code> Troca Rápida</span>
+          <span id="char-switch-cd-badge" class="char-cd-pill">Pronto para trocar</span>
+        </div>
+
+        <div id="character-roster-grid" class="character-roster-grid"></div>
+
+        <div id="character-confirm-box" class="character-confirm-box hidden" role="alertdialog" aria-label="Confirmar Evolução"></div>
+
+        <div id="character-detail-panel" class="character-detail-panel"></div>
+
+        <div class="ds-section-box" data-char-section="training">
+          <button type="button" class="ds-section-toggle" data-toggle-section="training">
+            <span>Skills Passivas de Combate &amp; Status</span>
+            <span class="sec-arrow">▾</span>
+          </button>
+          <div class="ds-section-content">
+            <div id="training-skills-list" class="training-skills-list" style="margin-bottom:10px;"></div>
+            <ul class="stats-list" id="character-stats-list"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- MOCHILA UNIFICADA (INVENTÁRIO + EQUIPAMENTOS + PERSONAGEM ATUAL) -->
+      <div id="panel-inventory" class="tab-content">
+        <div class="inv-toolbar-pro">
+          <div class="inv-toolbar-row">
+            <div class="mochila-subtabs" role="tablist">
+              <button class="mini-btn active" data-inv-filter="all">Todos</button>
+              <button class="mini-btn" data-inv-filter="equip">Equipamentos</button>
+              <button class="mini-btn" data-inv-filter="consumables">Consumíveis</button>
+              <button class="mini-btn" data-inv-filter="fragments">Fragmentos</button>
+              <button class="mini-btn" data-inv-filter="materials">Materiais</button>
+            </div>
+            <div class="inv-controls-group">
+              <button id="btn-inv-organize" class="ds-btn secondary" title="Ordenar e agrupar mochila">Organizar</button>
+              <button id="btn-sell-commons" class="ds-btn danger" title="Abrir confirmação para vender itens comuns não protegidos">Vender Comuns</button>
+            </div>
+          </div>
+          <div class="inv-toolbar-row">
+            <div class="inv-controls-group">
+              <input id="inv-search-input" class="inv-search-input" type="search" placeholder="Buscar item por nome..." aria-label="Buscar item" />
+              <select id="inv-sort-select" class="inv-sort-select" aria-label="Ordenar itens">
+                <option value="recent">Ordenar: Recentes</option>
+                <option value="rarity">Ordenar: Raridade</option>
+                <option value="level">Ordenar: Nível</option>
+                <option value="type">Ordenar: Tipo</option>
+              </select>
+            </div>
+            <div id="inv-capacity-bar" class="inv-capacity-bar">
+              <span>Slots: <b id="mochila-slots-label">0/24</b></span>
+              <div class="ds-progress"><div id="inv-cap-fill" class="ds-progress-fill" style="width:0%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mochila-split">
+          <!-- COLUNA ESQUERDA: GRADE DE ITENS + DETALHE DO ITEM SELECIONADO -->
+          <div class="mochila-left-col">
+            <div id="inventory-grid" class="mochila-grid-pro"></div>
+            <div id="inv-detail-panel" class="inv-detail-card"></div>
+          </div>
+
+          <!-- COLUNA DIREITA: PERSONAGEM ATIVO + SLOTS DE ARMADURA + ATRIBUTOS -->
+          <div class="mochila-right-col">
+            <div class="mochila-hero-header">
+              <strong id="mochila-hero-name" class="mochila-hero-title">Seiya — Bronze ★1</strong>
+              <span id="mochila-hero-rank-badge" class="mochila-rank-pill">Bronze</span>
+            </div>
+            <div class="mochila-paperdoll">
+              <div class="mochila-slots-col" id="mochila-slots-left"></div>
+              <div class="mochila-hero-stage">
+                <svg class="mochila-constellation" viewBox="0 0 120 120" aria-hidden="true">
+                  <g fill="none" stroke="rgba(100, 195, 255, 0.36)" stroke-width="1.3">
+                    <polyline points="20,76 42,54 62,62 84,38 102,44" />
+                    <polyline points="62,62 72,88 94,82" />
+                    <polyline points="84,38 88,18 104,24" />
+                  </g>
+                  <g fill="rgba(170, 232, 255, 0.8)">
+                    <circle cx="20" cy="76" r="1.8" /><circle cx="42" cy="54" r="2.2" />
+                    <circle cx="62" cy="62" r="2" /><circle cx="84" cy="38" r="2.4" />
+                    <circle cx="102" cy="44" r="2" /><circle cx="72" cy="88" r="1.6" />
+                  </g>
+                </svg>
+                <canvas id="mochila-saint-canvas" width="96" height="96"></canvas>
+                <div class="mochila-pedestal" aria-hidden="true"></div>
+                <div id="mochila-hero-stars" style="margin-top:6px;"></div>
+              </div>
+              <div class="mochila-slots-col" id="mochila-slots-right"></div>
+            </div>
+            <div class="mochila-relic-row" id="mochila-slots-bottom"></div>
+            <div id="equip-set-banner" class="equip-set-banner"></div>
+            <div id="equip-stats-grid" class="equip-stats-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MISSÕES & RANKING -->
+      <div id="panel-quests" class="tab-content">
+        <div class="quests-subtabs" role="tablist">
+          <button class="mini-btn active" data-quest-subtab="story">História</button>
+          <button class="mini-btn" data-quest-subtab="daily">Diárias</button>
+          <button class="mini-btn" data-quest-subtab="weekly">Semanais</button>
+        </div>
+        <div id="quests-list" class="quests-list"></div>
+        <div class="mmo-ranking-box" style="margin-top:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <h4 style="margin:0;">Ranking Global do Santuário</h4>
+            <a href="/" style="font-size:11px;color:#8be9ff;text-decoration:underline;">🌐 Portal & Rankings</a>
+          </div>
+          <div id="mmo-rank-tabs" class="subtabs" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;">
+            <button type="button" class="mini-btn active" data-rank-cat="level">Level</button>
+            <button type="button" class="mini-btn" data-rank-cat="cosmo">Magic Level</button>
+            <button type="button" class="mini-btn" data-rank-cat="attackSpeed">Vel. Ataque</button>
+            <button type="button" class="mini-btn" data-rank-cat="melee">Combate</button>
+            <button type="button" class="mini-btn" data-rank-cat="shielding">Defesa</button>
+            <button type="button" class="mini-btn" data-rank-cat="dodge">Esquiva</button>
+          </div>
+          <div id="mmo-my-rank-banner" class="muted-note hidden" style="margin-bottom:6px;padding:5px 8px;border-radius:6px;background:rgba(245,200,76,0.12);color:#ffe58f;"></div>
+          <div class="rank-table-wrap">
+            <table class="rank-table">
+              <thead>
+                <tr><th>#</th><th>Cavaleiro</th><th>Nível</th><th id="mmo-rank-col-label">Level</th></tr>
+              </thead>
+              <tbody id="mmo-leaderboard-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAPA MUNDIAL (REGIÕES) -->
+      <div id="panel-worldmap" class="tab-content">
+        <p class="muted-note">Explore livremente pelos portais ou teleporte-se para regiões já liberadas.</p>
+        <div id="world-regions-list" class="regions-grid-pro"></div>
+      </div>
+
+      <!-- INTERAÇÃO COM NPC -->
+      <div id="panel-npc" class="tab-content">
+        <div class="npc-dialog-card">
+          <h4 id="npc-dialog-name">NPC</h4>
+          <small id="npc-dialog-role" class="muted-note"></small>
+          <p id="npc-dialog-text" class="npc-quote"></p>
+          <div id="npc-dialog-actions" class="npc-actions-grid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL CONTA / NUVEM -->
+  <div id="modal-account" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Conta do Santuário &amp; Nuvem</h3>
+        <button class="close-modal-btn" data-close-modal="modal-account">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="account-logged-out">
+          <p class="muted-note">Jogue imediatamente ou conecte sua conta para salvar posição, inventário e progresso offline no servidor.</p>
+          <div class="auth-tabs">
+            <button id="auth-tab-login" class="tab-btn active">Entrar</button>
+            <button id="auth-tab-register" class="tab-btn">Criar Conta</button>
+          </div>
+          <form id="auth-form" class="auth-form">
+            <label>Usuário ou E-mail
+              <input id="auth-username" type="text" required minlength="3" maxlength="32" placeholder="seiya_pegaso" />
+            </label>
+            <label>Senha
+              <input id="auth-password" type="password" required minlength="4" maxlength="64" placeholder="••••••••" />
+            </label>
+            <label>URL do Backend
+              <input id="auth-backend-url" type="text" placeholder="/api" />
+            </label>
+            <p id="auth-feedback" class="auth-feedback"></p>
+            <button type="submit" id="auth-submit-btn" class="action-btn full">Entrar e Sincronizar</button>
+          </form>
+        </div>
+
+        <div id="account-logged-in" class="hidden">
+          <p>Conectado como <strong id="account-user-display"></strong></p>
+          <p class="muted-note">Último sync: <span id="account-last-sync">-</span></p>
+          <div class="modal-actions-row">
+            <button id="btn-force-cloud-save" class="action-btn">☁️ Salvar na Nuvem</button>
+            <button id="btn-force-cloud-load" class="action-btn">⬇️ Recuperar</button>
+            <button id="btn-logout" class="mini-btn danger">Sair</button>
+          </div>
+        </div>
+
+        <hr class="modal-sep" />
+        <div class="modal-actions-row">
+          <button id="btn-export-json" class="mini-btn">Exportar Save (.json)</button>
+          <label class="mini-btn file-label">Importar Save <input id="input-import-json" type="file" accept=".json" hidden /></label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIGURAÇÕES -->
+  <div id="modal-settings" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Desempenho &amp; Controles</h3>
+        <button class="close-modal-btn" data-close-modal="modal-settings">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-row">
+          <span>Tema Visual</span>
+          <select id="setting-theme">
+            <option value="gold">Ouro (Branco &amp; Dourado)</option>
+            <option value="blue">Azul Original (Clássico)</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <span>Efeitos</span>
+          <select id="setting-effects">
+            <option value="high">Alto (Partículas &amp; Brilhos)</option>
+            <option value="medium">Médio (Sem Partículas)</option>
+            <option value="low">Baixo (Estático)</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <span>Sons da Interface (opcional)</span>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;">
+            <input type="checkbox" id="setting-ui-sfx" /> Ativar cliques sutis
+          </label>
+        </div>
+        <div class="setting-row">
+          <span>Qualidade Gráfica</span>
+          <select id="setting-quality">
+            <option value="auto">Automática</option>
+            <option value="high">Alta</option>
+            <option value="eco">Econômica (Celulares)</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <span>Limite de FPS</span>
+          <select id="setting-fps-mode">
+            <option value="uncapped">Sem Limite (Máximo FPS)</option>
+            <option value="vsync">VSync (Taxa do Monitor)</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <span>Layout</span>
+          <select id="setting-layout-override">
+            <option value="auto">Automático (Tela + Toque/Mouse)</option>
+            <option value="desktop">Forçar Desktop</option>
+            <option value="mobile">Forçar Mobile</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <span>Dispositivo</span>
+          <span id="device-diagnostics" class="muted-note">-</span>
+        </div>
+        <div class="setting-row">
+          <span>Guia de Sistemas</span>
+          <button type="button" id="btn-open-tutorial-review" class="mini-btn">📖 Rever Tutorial do Santuário</button>
+        </div>
+        <p class="muted-note">
+          <b>Controles Desktop:</b> WASD/Setas (8 direções), Shift (Correr), Espaço (Atacar), 1-4 (Habilidades), Tab (Alvo), F (Interagir NPC/Portal), C/E/I/Q/M (Menus).
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL FERRARIA / CRAFT DE ARMADURAS (MU DE ÁRIES) -->
+  <div id="modal-craft" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Ferraria de Mu de Áries">
+    <div class="modal-card craft-modal-card">
+      <div class="modal-head">
+        <h3>⚒ Oficina da Ferraria — Mu de Áries</h3>
+        <div class="craft-head-right">
+          <div class="craft-head-stats">
+            <span class="craft-head-pill" title="Moedas de Ouro">🪙 <b id="craft-head-gold">0</b></span>
+            <span class="craft-head-pill" title="Espaço na Mochila">🎒 <b id="craft-head-bag">0/24</b></span>
+            <button type="button" id="btn-craft-history-toggle" class="mini-btn craft-hist-btn" title="Ver histórico recente da oficina">📜 Histórico (<span id="craft-head-total">0</span>)</button>
+          </div>
+          <span class="craft-shortcut-hint">Atalho: K • ESC</span>
+          <button class="close-modal-btn" id="btn-close-craft" title="Fechar (ESC)">✕</button>
+        </div>
+      </div>
+      <div class="craft-mu-bar">
+        <span class="craft-mu-avatar">♈</span>
+        <div class="craft-mu-text-wrap">
+          <strong class="craft-mu-name">Mu de Áries • Restaurador de Armaduras</strong>
+          <p id="craft-mu-dialogue" class="craft-mu-dialogue">Bem-vindo à Ferraria de Áries! Traga os materiais de cada constelação para forjar armaduras lendárias.</p>
+        </div>
+      </div>
+      <div id="craft-history-drawer" class="craft-history-drawer hidden" aria-label="Histórico de Fabricação"></div>
+      <div class="craft-layout">
+        <aside class="craft-col craft-col-left">
+          <div class="craft-col-head">Constelações e Conjuntos</div>
+          <div id="craft-sets-list" class="craft-sets-list"></div>
+        </aside>
+        <section class="craft-col craft-col-center" id="craft-set-center"></section>
+        <section class="craft-col craft-col-right" id="craft-recipe-panel"></section>
+      </div>
+      <div id="craft-confirm-overlay" class="craft-confirm-overlay hidden" role="alertdialog" aria-modal="true" aria-label="Confirmar Fabricação Especial"></div>
+    </div>
+  </div>
+
+  <!-- JANELA DEDICADA: AUTO-LOOT & DROPS DO SERVIDOR -->
+  <section id="autoloot-server-window" class="autoloot-server-window ornate-panel hidden" role="dialog" aria-label="Auto-Loot e Drops do Servidor">
+    <header id="autoloot-window-header" class="battle-window-header">
+      <div class="bot-header-left">
+        <span class="bot-logo">🧲</span>
+        <b>Auto-Loot &amp; Drops do Servidor</b>
+      </div>
+      <div class="bot-header-actions">
+        <button id="btn-autoloot-close" class="mini-icon-btn" title="Fechar">✕</button>
+      </div>
+    </header>
+    <div class="autoloot-win-body">
+      <div class="al-top-controls">
+        <label class="bot-check"><input type="checkbox" id="al-master-enabled" checked /> <b>Ativar Auto-Loot</b></label>
+        <select id="al-mode-select" title="Modo de filtragem de coleta">
+          <option value="filter">Coletar Tudo (exceto desmarcados)</option>
+          <option value="whitelist">Coletar Somente Itens Marcados</option>
+        </select>
+      </div>
+      <div id="al-stats-bar" class="al-stats-bar"></div>
+      <div class="al-filters-row">
+        <input id="al-search-input" type="search" placeholder="Buscar item, mob ou região..." />
+        <select id="al-filter-cat">
+          <option value="all">Todas Categorias</option>
+          <option value="material">Materiais de Forja</option>
+          <option value="fragment">Fragmentos</option>
+          <option value="consumable">Consumíveis</option>
+        </select>
+        <select id="al-filter-region">
+          <option value="all">Todas Regiões</option>
+        </select>
+        <button type="button" id="al-btn-cur-region" class="mini-btn" title="Filtrar pela região atual">Região Atual</button>
+      </div>
+      <div class="al-bulk-row">
+        <span class="muted-note">Itens atualmente dropados pelos mobs do servidor:</span>
+        <div style="display:flex;gap:6px;">
+          <button type="button" id="al-btn-check-all" class="mini-btn">Marcar Lista</button>
+          <button type="button" id="al-btn-uncheck-all" class="mini-btn">Desmarcar Lista</button>
+        </div>
+      </div>
+      <div id="al-server-drops-list" class="al-server-drops-list"></div>
+    </div>
+  </section>
+
+  <!-- MODAL PROGRESSO OFFLINE -->
+  <div id="modal-offline" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>⏳ Ganhos Durante a Ausência</h3>
+        <button class="close-modal-btn" data-close-modal="modal-offline">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="offline-summary-text"></p>
+        <ul id="offline-rewards-list" class="offline-rewards-list"></ul>
+        <button class="action-btn full" data-close-modal="modal-offline">Coletar e Explorar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TUTORIAL OBRIGATÓRIO (NÃO PULÁVEL NA 1ª ENTRADA) -->
+  <div id="modal-tutorial" class="modal-backdrop tut-backdrop hidden" role="dialog" aria-modal="true" aria-label="Tutorial Inicial do Santuário">
+    <div class="modal-card tut-modal-card">
+      <div class="modal-head tut-head">
+        <div>
+          <span id="tut-step-badge" class="tut-badge">Etapa 1 de 7</span>
+          <h3 id="tut-step-title" style="margin:4px 0 0;">Bem-vindo ao Santuário</h3>
+        </div>
+        <button type="button" id="tut-btn-close-review" class="close-modal-btn hidden" title="Fechar revisão">✕</button>
+      </div>
+      <div class="tut-progress-track">
+        <div id="tut-progress-fill" class="tut-progress-fill" style="width:14%;"></div>
+      </div>
+      <div class="modal-body tut-body">
+        <div class="tut-hero-row">
+          <img id="tut-step-icon" class="tut-step-icon" src="assets/ui/seiya_portrait.png" alt="Ícone da etapa" />
+          <p id="tut-step-summary" class="tut-summary"></p>
+        </div>
+        <div class="tut-box">
+          <div class="tut-box-label">⚔️ O que fazer</div>
+          <ul id="tut-step-list" class="tut-list"></ul>
+        </div>
+        <div class="tut-box tut-box-gold">
+          <div class="tut-box-label">✦ Por que isso é importante</div>
+          <p id="tut-step-importance" class="tut-importance"></p>
+        </div>
+        <div id="tut-step-dots" class="tut-dots"></div>
+        <p id="tut-lock-note" class="tut-lock-note"></p>
+        <div class="tut-actions">
+          <button type="button" id="tut-btn-prev" class="mini-btn">← Anterior</button>
+          <button type="button" id="tut-btn-next" class="action-btn">Próximo Passo →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="game-tooltip" class="game-tooltip hidden" role="tooltip"></div>
+
+  <script src="js/balanceSystem.js?v=20261122ax"></script>
+  <script src="js/progression.js?v=20261122ax"></script>
+  <script src="js/starSystem.js?v=20261122ax"></script>
+  <script src="js/fragmentSystem.js?v=20261122ax"></script>
+  <script src="js/trainingSystem.js?v=20261122ax"></script>
+  <script src="js/characterManager.js?v=20261122ax"></script>
+  <script src="js/craftManager.js?v=20261122ax"></script>
+  <script src="js/skillSystem.js?v=20261122ax"></script>
+  <script src="js/combatManager.js?v=20261122ax"></script>
+  <script src="js/config.js?v=20261122ax"></script>
+  <script src="js/maps.js?v=20261122ax"></script>
+  <script src="js/responsive.js?v=20261122ax"></script>
+  <script src="js/network.js?v=20261122ax"></script>
+  <script src="js/bot/botConfig.js?v=20261122ax"></script>
+  <script src="js/bot/pathfinder.js?v=20261122ax"></script>
+  <script src="js/bot/skillRotation.js?v=20261122ax"></script>
+  <script src="js/bot/potionManager.js?v=20261122ax"></script>
+  <script src="js/bot/huntController.js?v=20261122ax"></script>
+  <script src="js/bot/lootManager.js?v=20261122ax"></script>
+  <script src="js/bot/botManager.js?v=20261122ax"></script>
+  <script src="js/bot/botWindow.js?v=20261122ax"></script>
+  <script src="js/battleListUI.js?v=20261122ax"></script>
+  <script src="js/skillsWindowUI.js?v=20261122ax"></script>
+  <script src="js/autoLootUI.js?v=20261122ax"></script>
+  <script src="js/engine.js?v=20261122ax"></script>
+  <script src="js/ui/drawerComponents.js?v=20261122ax"></script>
+  <script src="js/craftUI.js?v=20261122ax"></script>
+  <script src="js/tutorialUI.js?v=20261122ax"></script>
+  <script src="js/ui.js?v=20261122ax"></script>
+  <script src="js/ui-animations.js?v=20261122ax"></script>
+  <script src="js/main.js?v=20261122ax"></script>
+</body>
+</html>

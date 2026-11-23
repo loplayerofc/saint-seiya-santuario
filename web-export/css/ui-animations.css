@@ -1,0 +1,352 @@
+/* ==========================================================================
+   ANIMAÇÕES LEVES & MICROINTERAÇÕES — css/ui-animations.css
+   Usa exclusivamente transform e opacity para manter 60 FPS estáveis.
+   Respeita prefers-reduced-motion e o seletor Efeitos: Alto/Médio/Baixo.
+   ========================================================================== */
+
+@keyframes ouroDrawerOpen {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes ouroTabSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ouroDiagonalShine {
+  0%, 72% {
+    opacity: 0;
+    transform: translateX(-140%) skewX(-24deg);
+  }
+  80% {
+    opacity: var(--ouro-shine-opacity, 0.55);
+  }
+  96%, 100% {
+    opacity: 0;
+    transform: translateX(220%) skewX(-24deg);
+  }
+}
+
+@keyframes ouroPulseSoft {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.025);
+  }
+}
+
+@keyframes ouroHaloPulse {
+  0%, 100% {
+    opacity: 0.42;
+    transform: scale(0.99);
+  }
+  50% {
+    opacity: 0.92;
+    transform: scale(1.03);
+  }
+}
+
+@keyframes ouroStarBurst {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.75) rotate(-18deg);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.42) rotate(12deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes ouroStarTwinkle {
+  0%, 100% {
+    opacity: 0.88;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes ouroAuraSpin {
+  0% {
+    transform: rotate(0deg) scale(1);
+    opacity: 0.65;
+  }
+  50% {
+    transform: rotate(180deg) scale(1.04);
+    opacity: 0.95;
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+    opacity: 0.65;
+  }
+}
+
+@keyframes ouroBarSweep {
+  0% {
+    opacity: 0;
+    transform: translateX(-120%);
+  }
+  30% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(220%);
+  }
+}
+
+@keyframes ouroSkillFlash {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.12);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+
+/* ---------- Camada de Partículas dentro do Drawer ---------- */
+.ouro-particles-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  opacity: var(--ouro-particle-opacity, 0.85);
+}
+
+[data-theme="gold"] .drawer-head,
+[data-theme="gold"] .drawer-resource-bar,
+[data-theme="gold"] .drawer-body {
+  position: relative;
+  z-index: 2;
+}
+
+/* ---------- Abertura / Troca de Aba ---------- */
+[data-theme="gold"] .floating-drawer:not(.hidden) {
+  animation: ouroDrawerOpen var(--ouro-anim-duration, 0.28s) cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+[data-theme="gold"] .tab-content.active {
+  animation: ouroTabSlideIn 0.24s ease-out;
+}
+
+/* Indicador deslizante na barra de abas */
+.ouro-tab-indicator {
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  height: 3.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #A65E04, #F7B718, #FFE670, #F7B718, #A65E04);
+  box-shadow: 0 0 10px rgba(247, 183, 24, 0.88);
+  pointer-events: none;
+  z-index: 5;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), width 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
+}
+[data-theme="gold"] .tab-btn.active::after {
+  display: none;
+}
+
+/* ---------- Brilho Metálico Diagonal Periódico (~7s) ---------- */
+[data-theme="gold"] .drawer-head,
+[data-theme="gold"] .ds-btn.primary:not(:disabled),
+[data-theme="gold"] .action-btn.gold-btn:not(:disabled) {
+  position: relative;
+  overflow: hidden;
+}
+
+[data-theme="gold"] .drawer-head::after,
+[data-theme="gold"] .ds-btn.primary:not(:disabled)::after,
+[data-theme="gold"] .action-btn.gold-btn:not(:disabled)::after {
+  content: "";
+  position: absolute;
+  top: -15%;
+  bottom: -15%;
+  left: 0;
+  width: 34%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.72), transparent);
+  animation: ouroDiagonalShine 7s ease-in-out infinite;
+}
+
+/* ---------- Hover Suave (Elevação + Escala 1.03) ---------- */
+[data-theme="gold"] .slot-item:not(.empty),
+[data-theme="gold"] .gear-slot-box,
+[data-theme="gold"] .char-card,
+[data-theme="gold"] .ds-btn:not(:disabled),
+[data-theme="gold"] .action-btn:not(:disabled),
+[data-theme="gold"] .char-skill-tile,
+[data-theme="gold"] .ornate-icon-btn,
+[data-theme="gold"] .skill-slot-btn:not(.locked) {
+  transition: transform 0.16s ease, opacity 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+[data-theme="gold"] .slot-item:not(.empty):hover,
+[data-theme="gold"] .char-card:hover,
+[data-theme="gold"] .ds-btn:not(:disabled):hover,
+[data-theme="gold"] .action-btn:not(:disabled):hover,
+[data-theme="gold"] .char-skill-tile:hover {
+  transform: translateY(-2px) scale(1.03);
+}
+
+/* ---------- Halos Pulsantes em Itens Raros / Épicos / Lendários + Selo Novo ---------- */
+[data-theme="gold"] .slot-item.rarity-rare::after,
+[data-theme="gold"] .slot-item.rarity-epic::after,
+[data-theme="gold"] .slot-item.rarity-gold::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  pointer-events: none;
+  border: 1.5px solid currentColor;
+  animation: ouroHaloPulse 2.4s ease-in-out infinite;
+}
+[data-theme="gold"] .slot-item.rarity-rare::after { color: var(--ouro-rarity-rare); }
+[data-theme="gold"] .slot-item.rarity-epic::after { color: var(--ouro-rarity-epic); }
+[data-theme="gold"] .slot-item.rarity-gold::after { color: var(--ouro-rarity-legendary); }
+
+[data-theme="gold"] .slot-item.is-new .slot-badge-tr {
+  animation: ouroPulseSoft 1.1s ease-in-out infinite;
+}
+
+/* ---------- Estrelas: Explosão ao acender + Cintilação ---------- */
+[data-theme="gold"] .ds-star.lit {
+  display: inline-block;
+  animation: ouroStarTwinkle 3.2s ease-in-out infinite;
+}
+[data-theme="gold"] .ds-star.lit:nth-child(2n) { animation-delay: 0.4s; }
+[data-theme="gold"] .ds-star.lit:nth-child(3n) { animation-delay: 0.8s; }
+[data-theme="gold"] .ds-star.flash {
+  animation: ouroStarBurst 0.65s ease-out !important;
+}
+
+/* ---------- Barras Animadas & Brilho Deslizante ---------- */
+[data-theme="gold"] .ds-progress-fill,
+[data-theme="gold"] .ps-fill {
+  position: relative;
+  overflow: hidden;
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-theme="gold"] .ds-progress-fill::after,
+[data-theme="gold"] .ps-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+  animation: ouroBarSweep 3.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Barra pronta (100% fragmentos) + Botão Evoluir/Desbloquear disponível */
+[data-theme="gold"] .ds-progress-fill.done,
+[data-theme="gold"] #btn-char-evolve:not(:disabled),
+[data-theme="gold"] #btn-char-unlock:not(:disabled) {
+  animation: ouroPulseSoft 1.8s ease-in-out infinite;
+}
+
+/* ---------- Aura Dourada Girando/Pulsando no Cavaleiro Ativo ---------- */
+[data-theme="gold"] .char-card.state-active .char-avatar-wrap::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px dashed var(--ouro-gold);
+  pointer-events: none;
+  animation: ouroAuraSpin 14s linear infinite;
+}
+
+/* ---------- Flash ao Ativar Skill na Hotbar ---------- */
+.skill-slot-btn.skill-cast-flash::after,
+.touch-skill-btn.skill-cast-flash::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  border: 2px solid #FFE9A0;
+  background: radial-gradient(circle, rgba(255, 233, 160, 0.55), transparent 70%);
+  pointer-events: none;
+  animation: ouroSkillFlash 0.38s ease-out forwards;
+}
+
+/* ==========================================================================
+   NÍVEIS DE EFEITOS (ALTO / MÉDIO / BAIXO) & PREFERS-REDUCED-MOTION
+   ========================================================================== */
+:root[data-effects="medium"] .ouro-particles-canvas,
+:root[data-effects="medium"] .drawer-head::after,
+:root[data-effects="medium"] .ds-btn.primary::after,
+:root[data-effects="medium"] .action-btn.gold-btn::after,
+:root[data-effects="medium"] .ds-progress-fill::after,
+:root[data-effects="medium"] .ps-fill::after,
+:root[data-effects="medium"] .char-card.state-active .char-avatar-wrap::before {
+  display: none !important;
+  animation: none !important;
+}
+
+:root[data-effects="low"] .ouro-particles-canvas,
+:root[data-effects="low"] .drawer-head::after,
+:root[data-effects="low"] .ds-btn.primary::after,
+:root[data-effects="low"] .action-btn.gold-btn::after,
+:root[data-effects="low"] .ds-progress-fill::after,
+:root[data-effects="low"] .ps-fill::after,
+:root[data-effects="low"] .slot-item::after,
+:root[data-effects="low"] .char-card.state-active .char-avatar-wrap::before {
+  display: none !important;
+  animation: none !important;
+}
+:root[data-effects="low"] *,
+:root[data-effects="low"] *::before,
+:root[data-effects="low"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ouro-particles-canvas,
+  .drawer-head::after,
+  .ds-btn.primary::after,
+  .action-btn.gold-btn::after,
+  .ds-progress-fill::after,
+  .ps-fill::after,
+  .slot-item::after,
+  .char-card.state-active .char-avatar-wrap::before {
+    display: none !important;
+    animation: none !important;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

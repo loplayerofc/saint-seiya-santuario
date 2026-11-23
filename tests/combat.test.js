@@ -1,0 +1,328 @@
+const assert = require("assert");
+
+const BS = require("../web-export/js/balanceSystem.js");
+const PS = require("../web-export/js/progression.js");
+const SS = require("../web-export/js/starSystem.js");
+const CM_Char = require("../web-export/js/characterManager.js");
+const TS = require("../web-export/js/trainingSystem.js");
+const SkS = require("../web-export/js/skillSystem.js");
+const CM = require("../web-export/js/combatManager.js");
+
+const progData = require("../web-export/data/progression.json");
+const mobData = require("../web-export/data/monsters.json");
+const dropData = require("../web-export/data/drops.json");
+const charsData = require("../web-export/data/characters.json");
+const starsData = require("../web-export/data/stars.json");
+const combatData = require("../web-export/data/combat.json");
+const skillsData = require("../web-export/data/skills.json");
+const trainData = require("../web-export/data/training.json");
+const balanceData = require("../web-export/data/balance.json");
+
+BS.init(balanceData);
+PS.init(progData, mobData, dropData);
+SS.init(starsData);
+CM_Char.init(charsData);
+TS.init(trainData);
+SkS.init(skillsData);
+CM.init(combatData);
+
+let passed = 0;
+function test(name, fn) {
+  fn();
+  console.log("PASS:", name);
+  passed++;
+}
+
+test("1. TrainingSystem exponential curve, perCharacter storage, and compatibility bonus", () => {
+  const req1 = TS.getPointsRequired(1);
+  const req10 = TS.getPointsRequired(10);
+  const req50 = TS.getPointsRequired(50);
+  assert.ok(req1 > 0 && req10 > req1 && req50 > req10 * 5);
+
+  const state = {
+    saintId: "pegasus",
+    level: 20,
+    trainingShared: {},
+    trainingByChar: {}
+  };
+
+  // Equal/higher monster grants >= base points; super weak monster grants reduced points
+  const resStrong = TS.grantTrainingPoints(state, "pegasus", "melee", 30, 20, 22);
+  assert.ok(resStrong && resStrong.leveledUp === true);
+  assert.ok(resStrong.newLevel >= 2);
+
+  // Per-character isolation: dragon remains at level 1 while pegasus leveled up
+  const pegasusBonuses = TS.getTrainingSkillBonuses(state, "pegasus");
+  const dragonBonuses = TS.getTrainingSkillBonuses(state, "dragon");
+  assert.ok(pegasusBonuses.meleeLevel >= 2);
+  assert.strictEqual(dragonBonuses.meleeLevel, 1);
+  assert.ok(pegasusBonuses.meleeDmgMult > dragonBonuses.meleeDmgMult);
+
+  // Weak monster compatibility penalty (playerLv 50 vs monsterLv 2)
+  const weakBefore = TS.ensureTrainingState(state, "cygnus").melee.points;
+  TS.grantTrainingPoints(state, "cygnus", "melee", 10, 50, 2);
+  const weakAfter = TS.ensureTrainingState(state, "cygnus").melee.points;
+  assert.ok((weakAfter - weakBefore) < 10);
+
+  // Trainers grant faster XP than matched hunting monsters, and Lv.150 bonuses stay soft-capped
+  assert.ok(TS.computeCompatibilityMultiplier(30, "trainer") > TS.computeCompatibilityMultiplier(30, 32));
+  const capState = {
+    saintId: "pegasus",
+    trainingByChar: { pegasus: { melee: { level: 150, points: 0 }, cosmo: { level: 150, points: 0 }, attackSpeed: { level: 150, points: 0 }, shielding: { level: 150, points: 0 }, dodge: { level: 150, points: 0 } } }
+  };
+  const capB = TS.getTrainingSkillBonuses(capState, "pegasus");
+  assert.ok(capB.skillDmgMult <= 1.75 && capB.defMult <= 1.65 && capB.meleeDmgMult <= 1.55);
+});
+
+test("2. TrainingSystem bonuses fold into CharacterManager.computeCharacterStats", () => {
+  const state = {
+    saintId: "pegasus",
+    level: 30,
+    stars: 3,
+    upgrades: { atkLevel: 1, hpLevel: 1, cosmoLevel: 1 },
+    equipment: {},
+    characters: { pegasus: { unlocked: true, stars: 3 } },
+    trainingShared: {},
+    trainingByChar: {
+      pegasus: {
+        melee: { level: 25, points: 0 },
+        cosmo: { level: 15, points: 0 },
+        shielding: { level: 20, points: 0 },
+        dodge: { level: 10, points: 0 }
+      }
+    }
+  };
+
+  const withTrain = CM_Char.computeCharacterStats(state, "pegasus");
+  const cleanState = Object.assign({}, state, { trainingShared: {}, trainingByChar: {} });
+  const withoutTrain = CM_Char.computeCharacterStats(cleanState, "pegasus");
+
+  assert.ok(withTrain.atk > withoutTrain.atk);
+  assert.ok(withTrain.def > withoutTrain.def);
+  assert.ok(withTrain.maxCosmo > withoutTrain.maxCosmo);
+  assert.ok(withTrain.dodgeBonus > withoutTrain.dodgeBonus);
+});
+
+test("3. SkillSystem merges skills, keeps skills independent (zero group cooldown), and detects noCosmo", () => {
+  const skillState = {
+    saintId: "pegasus",
+    level: 30,
+    stars: 3,
+    characters: {
+      pegasus: { unlocked: true, stars: 3 },
+      phoenix: { unlocked: true, stars: 3 }
+    },
+    fragments: {}
+  };
+  const lv1State = {
+    saintId: "pegasus",
+    level: 1,
+    stars: 1,
+    characters: { pegasus: { unlocked: true, stars: 1 } },
+    fragments: {}
+  };
+  const lv1Skills = SkS.getMergedSkills(lv1State, "pegasus", 100);
+  assert.strictEqual(lv1Skills.length, 12);
+  assert.strictEqual(lv1Skills.filter((s) => s.unlocked).length, 3, "At Lv 1, slots 0, 1, 2 unlocked");
+  assert.strictEqual(lv1Skills[11].unlocked, false, "Slot 11 locked until Lv 220");
+
+  const skills = SkS.getMergedSkills(skillState, "pegasus", 200);
+  assert.strictEqual(skills.length, 12);
+  assert.strictEqual(skills[0].group, "attack");
+  assert.strictEqual(skills[6].unlocked, true, "Slot 6 unlocked at Lv 30");
+  assert.strictEqual(skills[11].fxRow, 11);
+  assert.strictEqual(skills[11].iconUrl, "assets/ui/seiya_skill_11.png");
+
+  const lv250Skills = SkS.getMergedSkills(Object.assign({}, skillState, { level: 250 }), "pegasus", 400);
+  assert.strictEqual(lv250Skills.every((s) => s.unlocked), true, "All 12 Seiya skills unlocked at Lv 250");
+
+  SkS.resetCooldowns();
+  // Cast slot 0 -> only slot 0 goes on cooldown; slots 1..11 stay ready for seamless chaining
+  const st0Before = SkS.getSkillState(0, skills[0], 999);
+  assert.strictEqual(st0Before.ready, true);
+  SkS.markSkillCast(0, skills[0]);
+
+  const st0After = SkS.getSkillState(0, skills[0], 999);
+  assert.strictEqual(st0After.ready, false);
+  assert.strictEqual(st0After.reason, "cooldown");
+
+  const st1Immediate = SkS.getSkillState(1, skills[1], 999);
+  assert.strictEqual(st1Immediate.ready, true, "Slot 1 must stay ready immediately after casting slot 0");
+
+  // Heal/defense skill (slot 3) remains ready!
+  const stHeal = SkS.getSkillState(3, skills[3], 999);
+  assert.strictEqual(stHeal.ready, true);
+
+  // Advance cooldowns past slot 0 cooldown
+  SkS.tick(4.2);
+  const st0Recovered = SkS.getSkillState(0, skills[0], 999);
+  assert.strictEqual(st0Recovered.ready, true);
+
+  // Insufficient Cosmo detection
+  const stNoCosmo = SkS.getSkillState(1, skills[1], 1);
+  assert.strictEqual(stNoCosmo.ready, false);
+  assert.strictEqual(stNoCosmo.noCosmo, true);
+});
+
+test("4. SkillSystem area shapes (single, line, circle, self) & LoS filtering", () => {
+  // Mock map: 10x10, wall at (3, 2)
+  const grid = Array.from({ length: 10 }, () => Array(10).fill(0));
+  grid[2][3] = 1; // wall blocking horizontal LoS from (1,2) to (5,2)
+  const mockMap = {
+    width: 10,
+    height: 10,
+    collision: grid
+  };
+
+  assert.strictEqual(CM.hasLineOfSight(mockMap, 1 * 64 + 32, 2 * 64 + 32, 2 * 64 + 32, 2 * 64 + 32, 64), true);
+  assert.strictEqual(CM.hasLineOfSight(mockMap, 1 * 64 + 32, 2 * 64 + 32, 5 * 64 + 32, 2 * 64 + 32, 64), false);
+
+  const mOpen = { id: "m1", x: 2 * 64 + 32, y: 2 * 64 + 32, state: "patrol" };
+  const mBehindWall = { id: "m2", x: 5 * 64 + 32, y: 2 * 64 + 32, state: "patrol" };
+  const mCircle = { id: "m3", x: 1 * 64 + 32, y: 3 * 64 + 32, state: "patrol" };
+
+  const lineHits = SkS.getTargetsInShape({
+    shape: "line",
+    originX: 1 * 64 + 32,
+    originY: 2 * 64 + 32,
+    facing: 3, // right (+x)
+    monsters: [mOpen, mBehindWall, mCircle],
+    rangePx: 320,
+    lineWidthPx: 56,
+    map: mockMap,
+    requireLoS: true,
+    hasLoS: (m, x0, y0, x1, y1) => CM.hasLineOfSight(m, x0, y0, x1, y1, 64)
+  });
+  assert.strictEqual(lineHits.length, 1);
+  assert.strictEqual(lineHits[0].id, "m1");
+
+  const circleHits = SkS.getTargetsInShape({
+    shape: "circle",
+    originX: 1 * 64 + 32,
+    originY: 2 * 64 + 32,
+    facing: 3,
+    monsters: [mOpen, mBehindWall, mCircle],
+    radiusPx: 120
+  });
+  assert.ok(circleHits.some((m) => m.id === "m1") && circleHits.some((m) => m.id === "m3"));
+});
+
+test("5. CombatManager stances, elemental resistances, hit/dodge, and Battle List sorting/filtering", () => {
+  CM.setStance("full_attack");
+  const fullAtkSt = CM.getStance();
+  CM.setStance("defensive");
+  const defSt = CM.getStance();
+  assert.ok(fullAtkSt.dmgMult > defSt.dmgMult);
+  assert.ok(defSt.defMult > fullAtkSt.defMult);
+
+  // Fire region monster (queen_island) resists fire (+25%) and is weak to ice (-15%)
+  const fireMob = { id: "f1", name: "Espectro de Fogo", level: 20, sheetKey: "fire_demon" };
+  const resists = CM.getMonsterResistances(fireMob, "queen_island");
+  const fireRoll = CM.computeDamageRoll({
+    attackerAtk: 100,
+    defenderDef: 10,
+    skillMult: 1,
+    damageType: "fire",
+    monsterResists: resists,
+    stance: fullAtkSt,
+    rng: () => 0.5
+  });
+  const iceRoll = CM.computeDamageRoll({
+    attackerAtk: 100,
+    defenderDef: 10,
+    skillMult: 1,
+    damageType: "ice",
+    monsterResists: resists,
+    stance: fullAtkSt,
+    rng: () => 0.5
+  });
+  assert.ok(iceRoll.damage > fireRoll.damage);
+
+  // Battle list filters & sorting
+  const entries = CM.getBattleListEntries({
+    player: { x: 0, y: 0 },
+    monsters: [
+      { id: "m_far", name: "Zumbi", level: 5, hp: 90, maxHp: 100, x: 300, y: 0, state: "patrol" },
+      { id: "m_near", name: "Aranha", level: 4, hp: 30, maxHp: 100, x: 100, y: 0, state: "attack" }
+    ],
+    npcs: [{ id: "npc_1", name: "Marin", x: 80, y: 0 }],
+    peers: [{ id: "p_1", name: "Shiryu", level: 12, x: 140, y: 0 }],
+    filters: { monsters: true, npcs: true, players: true },
+    sortBy: "hp",
+    targetId: "m_near"
+  });
+  assert.strictEqual(entries.length, 4);
+  const firstMonster = entries.find((e) => e.kind === "monster");
+  assert.strictEqual(firstMonster.id, "m_near");
+  assert.strictEqual(firstMonster.isTarget, true);
+  assert.strictEqual(firstMonster.isAttackingPlayer, true);
+
+  // Tick accumulator + auto-attack + chase mode
+  let attacked = 0;
+  let chasedTo = null;
+  CM.setChaseMode("chase");
+  CM.resetAttackTimer("pegasus");
+  // Drain attackTimer to 0
+  CM.tick(2.5, {
+    state: { saintId: "pegasus" },
+    player: { x: 0, y: 0 },
+    monsters: [{ id: "m_near", name: "Aranha", level: 4, hp: 30, maxHp: 100, x: 70, y: 0, state: "attack" }],
+    map: null,
+    selectedMonsterId: "m_near",
+    performAutoAttackOn: () => { attacked++; return true; },
+    setChaseMoveTarget: (x, y) => { chasedTo = [x, y]; }
+  });
+  assert.strictEqual(attacked, 1);
+
+  CM.tick(0.20, {
+    state: { saintId: "pegasus" },
+    player: { x: 0, y: 0 },
+    monsters: [{ id: "m_far", name: "Zumbi", level: 5, hp: 90, maxHp: 100, x: 240, y: 0, state: "patrol" }],
+    map: null,
+    selectedMonsterId: "m_far",
+    setChaseMoveTarget: (x, y) => { chasedTo = [x, y]; }
+  });
+  assert.deepStrictEqual(chasedTo, [240, 0]);
+});
+
+test("6. BalanceSystem formula 100/(100+def), starter zone safety (Mapa 1 Nv 1-15, <=6% HP, Capitão mini-boss), and 1000-combat sim", () => {
+  // Pure formula check: 100 * 1.0 * (100 / (100 + 100)) = 50
+  const r50 = BS.computeDamage({ attackerAtk: 100, defenderDef: 100, variance: 1.0 });
+  assert.strictEqual(r50.damage, 50);
+
+  // Hit cap safety: never exceed starterZone maxHitPctHp (8%) in Mapa 1
+  const capRes = BS.computeDamage({
+    attackerAtk: 9999,
+    defenderDef: 0,
+    variance: 1.15,
+    targetMaxHp: 250,
+    maxHitPctHp: BS.getMaxHitPctForContext(1, { isBoss: false, regionId: "sanctuary_athena" })
+  });
+  assert.strictEqual(capRes.capped, true);
+  assert.strictEqual(capRes.damage, 20);
+
+  // Heavy hit invuln check
+  assert.strictEqual(BS.isHeavyHitForInvuln(50, 250).trigger, true);
+  assert.strictEqual(BS.isHeavyHitForInvuln(10, 250).trigger, false);
+
+  // Sanctuary monsters in monsters.json: Lv <= 15, 5 regulares + Capitão da Guarda mini-boss, ZERO map boss
+  const sancMobs = mobData.monsters.filter((m) => m.regionId === "sanctuary_athena");
+  assert.strictEqual(sancMobs.length, 6);
+  assert.ok(sancMobs.every((m) => m.level <= 15 && !m.isBoss));
+  assert.ok(sancMobs.some((m) => m.name === "Capitão da Guarda" && m.isMiniBoss && m.level === 15));
+
+  // 1000-combat simulator check on starter zone Lv 1 & Map 2 Lv 20
+  const { simulateScenario } = require("../scripts/simulate_combat.js");
+  const sim1 = simulateScenario({ level: 1, stars: 1, charId: "pegasus", monsterId: "m_map1_01", combats: 1000 });
+  assert.strictEqual(sim1.capBreaches, 0);
+  assert.strictEqual(sim1.playerDeathPct, 0);
+  assert.ok(sim1.avgTtdSec >= 35, `TTD Nv.1 muito baixo: ${sim1.avgTtdSec}`);
+  assert.ok(sim1.maxDmgPctHp <= 8.0, `Dano máx Nv.1 passou de 8%: ${sim1.maxDmgPctHp}%`);
+
+  const sim2 = simulateScenario({ level: 20, stars: 1, charId: "pegasus", monsterId: "m_map2_02", combats: 1000 });
+  assert.strictEqual(sim2.capBreaches, 0);
+  assert.ok(sim2.avgTtkSec >= 4.5 && sim2.avgTtkSec <= 15.5, `TTK Nv.20 fora: ${sim2.avgTtkSec}`);
+  assert.ok(sim2.avgTtdSec >= 26, `TTD Nv.20 muito baixo: ${sim2.avgTtdSec}`);
+});
+
+console.log(`\nALL COMBAT TESTS PASSED: ${passed}/${passed}`);

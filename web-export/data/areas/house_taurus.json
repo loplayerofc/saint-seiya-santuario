@@ -1,0 +1,272 @@
+{
+  "id": "house_taurus",
+  "name": "2ª Casa: Touro",
+  "shortName": "Touro",
+  "layoutType": "zodiac_house",
+  "size": {
+    "width": 56,
+    "height": 100
+  },
+  "seed": 802,
+  "lockSeed": true,
+  "levelRange": [
+    265,
+    295
+  ],
+  "recommendedLevel": 265,
+  "fragmentDrops": [
+    "frag_pegasus"
+  ],
+  "signature": "Arena circular com grandes chifres de touro",
+  "startTile": {
+    "x": 28,
+    "y": 92
+  },
+  "terrains": {
+    "base": "marble",
+    "wing": "greece_ochre",
+    "aisle": "stone_path",
+    "borderType": "greek_temple_and_mountain"
+  },
+  "props": {
+    "maxProps": 220,
+    "solid": [
+      "bull_horns_pillar",
+      "anime_brazier",
+      "golden_zodiac_statue",
+      "greek_column",
+      "greek_cypress"
+    ],
+    "decor": [
+      "zodiac_floor_ring",
+      "greek_stair_stone",
+      "gold_carpet_v"
+    ]
+  },
+  "hazards": [],
+  "safeZones": [
+    {
+      "id": "pz_house_taurus_entry",
+      "name": "Escadaria de Touro",
+      "x0": 25,
+      "y0": 91,
+      "x1": 31,
+      "y1": 95
+    }
+  ],
+  "npcs": [],
+  "zones": [
+    {
+      "id": "house_taurus_z1",
+      "name": "Ala Sudoeste de Touro",
+      "mobType": "Guardião de Touro",
+      "levelRange": [
+        265,
+        275
+      ],
+      "center": {
+        "x": 14,
+        "y": 72
+      },
+      "radius": 9,
+      "maxAlive": 41,
+      "respawnSec": [
+        18,
+        26
+      ]
+    },
+    {
+      "id": "house_taurus_z2",
+      "name": "Ala Sudeste de Touro",
+      "mobType": "Guardião de Touro",
+      "levelRange": [
+        268,
+        277
+      ],
+      "center": {
+        "x": 42,
+        "y": 72
+      },
+      "radius": 9,
+      "maxAlive": 41,
+      "respawnSec": [
+        18,
+        26
+      ]
+    },
+    {
+      "id": "house_taurus_z3",
+      "name": "Salão Central Oeste",
+      "mobType": "Guardião de Touro",
+      "levelRange": [
+        271,
+        281
+      ],
+      "center": {
+        "x": 14,
+        "y": 52
+      },
+      "radius": 9,
+      "maxAlive": 44,
+      "respawnSec": [
+        18,
+        28
+      ]
+    },
+    {
+      "id": "house_taurus_z4",
+      "name": "Salão Central Leste",
+      "mobType": "Colosso Dourado",
+      "levelRange": [
+        275,
+        285
+      ],
+      "center": {
+        "x": 42,
+        "y": 52
+      },
+      "radius": 9,
+      "maxAlive": 44,
+      "respawnSec": [
+        20,
+        28
+      ]
+    },
+    {
+      "id": "house_taurus_z5",
+      "name": "Antecâmara Oeste",
+      "mobType": "Colosso Dourado",
+      "levelRange": [
+        279,
+        289
+      ],
+      "center": {
+        "x": 14,
+        "y": 32
+      },
+      "radius": 9,
+      "maxAlive": 42,
+      "respawnSec": [
+        20,
+        30
+      ]
+    },
+    {
+      "id": "house_taurus_z6",
+      "name": "Antecâmara Leste",
+      "mobType": "Colosso Dourado",
+      "levelRange": [
+        283,
+        295
+      ],
+      "center": {
+        "x": 42,
+        "y": 32
+      },
+      "radius": 9,
+      "maxAlive": 42,
+      "respawnSec": [
+        20,
+        30
+      ]
+    },
+    {
+      "id": "house_taurus_z7",
+      "name": "Sala do Guardião (Aldebaran de Touro)",
+      "mobType": "Aldebaran de Touro",
+      "levelRange": [
+        287,
+        295
+      ],
+      "center": {
+        "x": 28,
+        "y": 12
+      },
+      "radius": 8,
+      "maxAlive": 40,
+      "respawnSec": [
+        26,
+        38
+      ]
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "zodiac_temple_facade",
+      "name": "Frontão da Casa de Touro",
+      "x": 28,
+      "y": 3,
+      "sizeTiles": [
+        6,
+        4
+      ]
+    },
+    {
+      "id": "guardian_altar",
+      "name": "Altar de Aldebaran de Touro",
+      "x": 28,
+      "y": 11
+    }
+  ],
+  "portals": [
+    {
+      "x": 28,
+      "y": 96,
+      "targetRegion": "twelve_houses",
+      "targetX": 44,
+      "targetY": 7,
+      "reqLevel": 1,
+      "recommendedLevel": 245,
+      "label": "Voltar à 1ª Casa: Áries",
+      "requiresBossDefeated": false
+    },
+    {
+      "x": 28,
+      "y": 4,
+      "targetRegion": "house_gemini",
+      "targetX": 28,
+      "targetY": 92,
+      "reqLevel": 285,
+      "recommendedLevel": 285,
+      "label": "3ª Casa: Gêmeos (Rec. Nv.285+)",
+      "requiresBossDefeated": false
+    }
+  ],
+  "bossConfig": {
+    "bossName": "Aldebaran de Touro",
+    "bossLevel": 295,
+    "requiresBossDefeatedDefault": false
+  },
+  "manualEdits": [],
+  "ambiente": {
+    "lightColor": "#FFE08A",
+    "ambientAlpha": 0.06,
+    "darknessColor": "#140D05",
+    "darknessAlpha": 0.2,
+    "particles": {
+      "type": "stardust",
+      "count": 36,
+      "color": "#FFE08A",
+      "windX": 8,
+      "windY": -14
+    },
+    "fog": {
+      "color": "rgba(255, 214, 120, 0.07)",
+      "bands": 2
+    },
+    "dayNightCycle": false,
+    "sunlight": null,
+    "aurora": {
+      "enabled": false
+    },
+    "lightPoints": [
+      {
+        "x": 28,
+        "y": 11,
+        "color": "#FFE088",
+        "radius": 220,
+        "label": "Altar de Aldebaran de Touro"
+      }
+    ]
+  }
+}

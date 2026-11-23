@@ -1,0 +1,409 @@
+{
+  "version": "1.0.0",
+  "global": {
+    "tileSize": 64,
+    "chunkTiles": 8,
+    "dayNightCycle": {
+      "enabled": false,
+      "cycleSeconds": 240,
+      "maxTintAlpha": 0.14
+    },
+    "ambientAudio": {
+      "enabled": false,
+      "volume": 0.18
+    },
+    "effectsTiers": {
+      "high":   { "particles": 1.0, "fog": true,  "aurora": true,  "lights": true,  "waterAnim": true },
+      "medium": { "particles": 0.0, "fog": true,  "aurora": false, "lights": true,  "waterAnim": true },
+      "low":    { "particles": 0.0, "fog": false, "aurora": false, "lights": false, "waterAnim": false }
+    }
+  },
+  "themes": {
+    "asgard": {
+      "name": "Terras Gélidas de Asgard",
+      "palette": {
+        "baseBg": "#14223B",
+        "ambientTint": "#A8D4F5",
+        "ambientAlpha": 0.06,
+        "vignetteColor": "#162040",
+        "vignetteAlpha": 0.22,
+        "groundDesaturate": 0.96,
+        "minimap": {
+          "ground": "#D8E8F8",
+          "ice": "#6EAEE0",
+          "iceCracked": "#4B8CC4",
+          "water": "#225894",
+          "path": "#7D8FA8",
+          "wall": "#486688",
+          "tree": "#2E605C"
+        }
+      },
+      "noise": {
+        "scale": 0.09,
+        "octaves": 3,
+        "iceSmoothThreshold": 0.62,
+        "iceCrackedThreshold": 0.72
+      },
+      "water": {
+        "animated": true,
+        "frameMs": 360,
+        "iceFloes": true,
+        "floeCount": 14,
+        "shimmerColor": "rgba(210, 240, 255, 0.35)"
+      },
+      "decorDensity": {
+        "centerHunt": 0.04,
+        "pathEdge": 0.28,
+        "border": 0.68
+      },
+      "props": [
+        { "key": "snow_pine", "collides": true, "canopy": "snow_pine_canopy" },
+        { "key": "fallen_log", "collides": true },
+        { "key": "ice_boulder", "collides": true },
+        { "key": "ice_crystal", "collides": true, "light": { "color": "#7BE0FF", "radius": 96, "flicker": 0.08 } },
+        { "key": "stalagmite", "collides": true },
+        { "key": "nordic_rune", "collides": true, "light": { "color": "#64D2FF", "radius": 84, "flicker": 0.10 } },
+        { "key": "nordic_banner", "collides": true },
+        { "key": "valhalla_ruin", "collides": true },
+        { "key": "asgard_statue", "collides": true },
+        { "key": "nordic_totem", "collides": true, "light": { "color": "#7EE8FF", "radius": 88, "flicker": 0.12 } },
+        { "key": "frozen_skeleton", "collides": true },
+        { "key": "campfire", "collides": true, "light": { "color": "#FF9E3D", "radius": 148, "flicker": 0.22 } },
+        { "key": "camp_tent", "collides": true },
+        { "key": "snow_footprints", "collides": false },
+        { "key": "ice_pebbles", "collides": false }
+      ],
+      "landmarks": [
+        { "id": "camp_west", "name": "Acampamento da Entrada", "type": "camp", "x": 6, "y": 17 },
+        { "id": "odin_statue", "name": "Estátua de Odin & Balmung", "type": "giant_statue", "x": 66, "y": 46 },
+        { "id": "valhalla_palace", "name": "Palácio Valhalla", "type": "temple", "x": 45, "y": 10 },
+        { "id": "frozen_lake", "name": "Lago Congelado de Asgard", "type": "bridge", "x": 45, "y": 30 },
+        { "id": "portal_east", "name": "Portal Ilha da Rainha", "type": "portal", "x": 87, "y": 34 }
+      ],
+      "atmosphere": {
+        "particleType": "snow",
+        "particleCount": 74,
+        "particleColor": "#EEF6FF",
+        "windX": -26,
+        "windY": 44,
+        "fogColor": "rgba(182, 212, 240, 0.16)",
+        "fogBands": 4,
+        "aurora": {
+          "enabled": true,
+          "colors": ["rgba(72, 238, 194, 0.17)", "rgba(88, 178, 255, 0.14)", "rgba(156, 128, 255, 0.09)"]
+        },
+        "ambientAudioKey": "wind_glacial"
+      }
+    },
+    "sanctuary_athena": {
+      "name": "Santuário de Atena",
+      "palette": {
+        "baseBg": "#14100C",
+        "ambientTint": "#261C12",
+        "ambientAlpha": 0.24,
+        "vignetteColor": "#070504",
+        "vignetteAlpha": 0.56,
+        "groundDesaturate": 0.74,
+        "minimap": {
+          "ground": "#5A4735",
+          "marble": "#8E8472",
+          "water": "#1B4A73",
+          "path": "#6D6254",
+          "wall": "#3B332B",
+          "tree": "#2E4022"
+        }
+      },
+      "noise": { "scale": 0.08, "octaves": 3 },
+      "water": { "animated": true, "frameMs": 340, "iceFloes": false, "shimmerColor": "rgba(218, 198, 152, 0.22)" },
+      "decorDensity": { "centerHunt": 0.05, "pathEdge": 0.25, "border": 0.60 },
+      "props": [
+        { "key": "rural_pines", "collides": true, "canopy": "rural_pines_canopy" },
+        { "key": "olive_tree", "collides": true, "canopy": "olive_tree_canopy" },
+        { "key": "greek_column", "collides": true },
+        { "key": "greek_pediment_ruin", "collides": true },
+        { "key": "rural_lantern", "collides": true, "light": { "color": "#FFAE42", "radius": 168, "flicker": 0.18 } },
+        { "key": "anime_brazier", "collides": true, "light": { "color": "#FFB84D", "radius": 156, "flicker": 0.18 } },
+        { "key": "athena_banner", "collides": true }
+      ],
+      "landmarks": [
+        { "id": "athena_statue", "name": "Estátua de Atena", "type": "temple", "x": 19, "y": 5 },
+        { "id": "fire_clock", "name": "Relógio de Fogo", "type": "giant_statue", "x": 19, "y": 14 },
+        { "id": "zodiac_stairway", "name": "Escadaria das Doze Casas", "type": "portal", "x": 31, "y": 19 },
+        { "id": "training_arena", "name": "Arena de Treino (Seiya vs Cássios)", "type": "camp", "x": 7, "y": 21 }
+      ],
+      "atmosphere": {
+        "particleType": "dust",
+        "particleCount": 32,
+        "particleColor": "#D4B87C",
+        "windX": 10,
+        "windY": 14,
+        "fogColor": "rgba(28, 20, 12, 0.14)",
+        "fogBands": 2,
+        "sunlight": { "enabled": true, "color": "rgba(255, 196, 108, 0.16)", "midColor": "rgba(186, 128, 62, 0.06)" },
+        "aurora": { "enabled": false },
+        "ambientAudioKey": "wind_sanctuary"
+      }
+    },
+    "death_forest": {
+      "name": "Vila de Rodório & Jamiel (Tibete)",
+      "palette": {
+        "baseBg": "#161A26",
+        "ambientTint": "#181C2E",
+        "ambientAlpha": 0.16,
+        "vignetteColor": "#080A16",
+        "vignetteAlpha": 0.42,
+        "groundDesaturate": 0.80,
+        "minimap": {
+          "ground": "#C89B5E",
+          "cursed": "#76849C",
+          "water": "#225894",
+          "path": "#B48E5C",
+          "wall": "#5C6880",
+          "tree": "#3A6434"
+        }
+      },
+      "noise": { "scale": 0.09, "octaves": 3 },
+      "water": { "animated": true, "frameMs": 400, "iceFloes": false, "shimmerColor": "rgba(182, 204, 240, 0.24)" },
+      "decorDensity": { "centerHunt": 0.04, "pathEdge": 0.22, "border": 0.60 },
+      "props": [
+        { "key": "white_house_greek", "collides": true },
+        { "key": "village_well", "collides": true },
+        { "key": "warm_torch", "collides": true, "light": { "color": "#FFB347", "radius": 155, "flicker": 0.18 } },
+        { "key": "purple_crystal_cluster", "collides": true, "light": { "color": "#9B4DFF", "radius": 108, "flicker": 0.10 } },
+        { "key": "armor_grave", "collides": true }
+      ],
+      "landmarks": [
+        { "id": "rodorio_market", "name": "Vila de Rodório (Praça & Capela)", "type": "camp", "x": 18, "y": 14 },
+        { "id": "bandit_camp", "name": "Acampamento de Bandidos", "type": "camp", "x": 20, "y": 48 },
+        { "id": "jamiel_bridge", "name": "Ponte do Abismo de Jamiel", "type": "bridge", "x": 44, "y": 19 },
+        { "id": "armor_graveyard", "name": "Cemitério de Armaduras", "type": "ruins", "x": 62, "y": 48 },
+        { "id": "mu_tower", "name": "Torre de Mu de Áries", "type": "giant_statue", "x": 76, "y": 14 }
+      ],
+      "atmosphere": {
+        "particleType": "snow",
+        "particleCount": 30,
+        "particleColor": "#EBF2FC",
+        "windX": 14,
+        "windY": 24,
+        "fogColor": "rgba(220, 232, 248, 0.13)",
+        "fogBands": 3,
+        "aurora": { "enabled": false },
+        "ambientAudioKey": "wind_dark"
+      }
+    },
+    "queen_island": {
+      "name": "Ilha da Rainha da Morte",
+      "palette": {
+        "baseBg": "#110708",
+        "ambientTint": "#260A10",
+        "ambientAlpha": 0.32,
+        "vignetteColor": "#050206",
+        "vignetteAlpha": 0.62,
+        "groundDesaturate": 0.66,
+        "minimap": {
+          "ground": "#46302C",
+          "magma": "#FF5E1A",
+          "sea": "#23527C",
+          "path": "#6B453A",
+          "wall": "#32201E",
+          "tree": "#4C281C"
+        }
+      },
+      "noise": { "scale": 0.09, "octaves": 3 },
+      "water": { "animated": true, "frameMs": 320, "iceFloes": false, "shimmerColor": "rgba(255, 166, 94, 0.30)" },
+      "decorDensity": { "centerHunt": 0.05, "pathEdge": 0.26, "border": 0.65 },
+      "props": [
+        { "key": "red_crystals", "collides": true, "light": { "color": "#FF4D36", "radius": 115, "flicker": 0.14 } },
+        { "key": "volcano_vent", "collides": true, "light": { "color": "#FF7E26", "radius": 150, "flicker": 0.22 } },
+        { "key": "burnt_shack", "collides": true },
+        { "key": "black_phoenix_banner", "collides": true },
+        { "key": "fire_brazier", "collides": true, "light": { "color": "#FF9B38", "radius": 150, "flicker": 0.24 } }
+      ],
+      "landmarks": [
+        { "id": "acolytes_camp", "name": "Acampamento dos Acólitos", "type": "camp", "x": 16, "y": 15 },
+        { "id": "queen_volcano", "name": "Vulcão & Rios de Lava", "type": "giant_statue", "x": 45, "y": 8 },
+        { "id": "guilty_ruin", "name": "Ruína do Mestre Guilty", "type": "ruins", "x": 23, "y": 46 },
+        { "id": "ikki_rock", "name": "Rochedo de Treino de Ikki", "type": "giant_statue", "x": 68, "y": 48 }
+      ],
+      "atmosphere": {
+        "particleType": "embers",
+        "particleCount": 58,
+        "particleColor": "#FF8C32",
+        "windX": 18,
+        "windY": -36,
+        "fogColor": "rgba(74, 34, 28, 0.20)",
+        "fogBands": 4,
+        "aurora": { "enabled": false },
+        "ambientAudioKey": "lava_rumble"
+      }
+    },
+    "secret_cavern": {
+      "name": "Santuário Submarino de Poseidon",
+      "palette": {
+        "baseBg": "#06101E",
+        "ambientTint": "#101E3A",
+        "ambientAlpha": 0.26,
+        "vignetteColor": "#030712",
+        "vignetteAlpha": 0.54,
+        "groundDesaturate": 0.72,
+        "minimap": { "ground": "#2F669C", "path": "#5C98C8", "wall": "#1E446C" }
+      },
+      "noise": { "scale": 0.09, "octaves": 2 },
+      "water": { "animated": true, "frameMs": 360, "iceFloes": false, "shimmerColor": "rgba(130, 226, 255, 0.34)" },
+      "decorDensity": { "centerHunt": 0.05, "pathEdge": 0.20, "border": 0.55 },
+      "props": [
+        { "key": "ice_crystal", "collides": true, "light": { "color": "#5CC8FF", "radius": 115, "flicker": 0.12 } },
+        { "key": "poseidon_pillar", "collides": true }
+      ],
+      "landmarks": [
+        { "id": "poseidon_main_pillar", "name": "Grande Suporte Principal", "type": "giant_statue", "x": 41, "y": 27 },
+        { "id": "seven_pillars", "name": "Pilares dos Sete Mares", "type": "temple", "x": 18, "y": 13 }
+      ],
+      "atmosphere": {
+        "particleType": "spores",
+        "particleCount": 42,
+        "particleColor": "#8AE4FF",
+        "windX": 8,
+        "windY": -16,
+        "fogColor": "rgba(64, 164, 232, 0.14)",
+        "fogBands": 3,
+        "sunlight": { "enabled": true, "color": "rgba(110, 212, 255, 0.18)", "midColor": "rgba(64, 152, 224, 0.06)" },
+        "aurora": { "enabled": false }
+      }
+    },
+    "twelve_houses": {
+      "name": "1ª Casa: Áries & Escadaria Zodiacal",
+      "palette": {
+        "baseBg": "#241D12",
+        "ambientTint": "#FFE69C",
+        "ambientAlpha": 0.06,
+        "vignetteColor": "#20224A",
+        "vignetteAlpha": 0.16,
+        "groundDesaturate": 0.96,
+        "minimap": { "ground": "#F2E2BA", "path": "#D6C08E", "wall": "#9E7D3C" }
+      },
+      "noise": { "scale": 0.07, "octaves": 2 },
+      "water": { "animated": false, "iceFloes": false },
+      "decorDensity": { "centerHunt": 0.04, "pathEdge": 0.22, "border": 0.50 },
+      "props": [
+        { "key": "greek_column", "collides": true },
+        { "key": "anime_brazier", "collides": true, "light": { "color": "#FFD06B", "radius": 145, "flicker": 0.16 } },
+        { "key": "athena_banner", "collides": true }
+      ],
+      "landmarks": [],
+      "atmosphere": {
+        "particleType": "stardust",
+        "particleCount": 42,
+        "particleColor": "#FFE694",
+        "windX": 10,
+        "windY": -16,
+        "fogColor": "rgba(255, 224, 140, 0.08)",
+        "fogBands": 2,
+        "sunlight": { "enabled": true, "color": "rgba(255, 234, 168, 0.18)", "midColor": "rgba(255, 212, 132, 0.06)" },
+        "aurora": { "enabled": false }
+      }
+    },
+    "house_taurus": {
+      "name": "2ª Casa: Touro",
+      "palette": { "baseBg": "#21180E", "ambientTint": "#FFE08A", "ambientAlpha": 0.06, "vignetteColor": "#140D05", "vignetteAlpha": 0.20, "groundDesaturate": 0.94, "minimap": { "ground": "#E8D7A8", "path": "#C7B284", "wall": "#8F6F32" } },
+      "noise": { "scale": 0.07, "octaves": 2 }, "water": { "animated": false, "iceFloes": false }, "decorDensity": { "centerHunt": 0.04, "pathEdge": 0.22, "border": 0.50 },
+      "atmosphere": { "particleType": "stardust", "particleCount": 36, "particleColor": "#FFE08A", "windX": 8, "windY": -14, "fogColor": "rgba(255, 214, 120, 0.07)", "fogBands": 2, "aurora": { "enabled": false } }
+    },
+    "house_gemini": {
+      "name": "3ª Casa: Gêmeos",
+      "palette": { "baseBg": "#121024", "ambientTint": "#A894FF", "ambientAlpha": 0.09, "vignetteColor": "#070514", "vignetteAlpha": 0.28, "groundDesaturate": 0.90, "minimap": { "ground": "#4A4F62", "path": "#DDD2B8", "wall": "#6E54C8" } },
+      "noise": { "scale": 0.07, "octaves": 2 }, "water": { "animated": false, "iceFloes": false }, "decorDensity": { "centerHunt": 0.04, "pathEdge": 0.22, "border": 0.50 },
+      "atmosphere": { "particleType": "spores", "particleCount": 42, "particleColor": "#B99EFF", "windX": -10, "windY": -16, "fogColor": "rgba(128, 96, 224, 0.12)", "fogBands": 3, "aurora": { "enabled": false } }
+    },
+    "house_cancer": {
+      "name": "4ª Casa: Câncer",
+      "palette": { "baseBg": "#0A141E", "ambientTint": "#52D8FF", "ambientAlpha": 0.09, "vignetteColor": "#04080E", "vignetteAlpha": 0.30, "groundDesaturate": 0.88, "minimap": { "ground": "#3A4254", "path": "#4A4F62", "wall": "#3898C4" } },
+      "noise": { "scale": 0.07, "octaves": 2 }, "water": { "animated": false, "iceFloes": false }, "decorDensity": { "centerHunt": 0.04, "pathEdge": 0.22, "border": 0.50 },
+      "atmosphere": { "particleType": "spores", "particleCount": 46, "particleColor": "#6BE6FF", "windX": 6, "windY": -22, "fogColor": "rgba(68, 194, 240, 0.14)", "fogBands": 3, "aurora": { "enabled": false } }
+    },
+    "house_leo": {
+      "name": "5ª Casa: Leão",
+      "palette": { "baseBg": "#24190A", "ambientTint": "#FFD26B", "ambientAlpha": 0.07, "vignetteColor": "#160D04", "vignetteAlpha": 0.18, "groundDesaturate": 0.96, "minimap": { "ground": "#EEDCA8", "path": "#D4BA82", "wall": "#9A7426" } },
+      "noise": { "scale": 0.07, "octaves": 2 }, "water": { "animated": false, "iceFloes": false }, "decorDensity": { "centerHunt": 0.04, "pathEdge": 0.22, "border": 0.50 },
+      "atmosphere": { "particleType": "stardust", "particleCount": 48, "particleColor": "#FFD56E", "windX": 14, "windY": -16, "fogColor": "rgba(255, 212, 108, 0.09)", "fogBands": 2, "aurora": { "enabled": false } }
+    },
+    "house_virgo": {
+      "name": "6ª Casa: Virgem",
+      "palette": { "baseBg": "#1C2118", "ambientTint": "#FFE8C8", "ambientAlpha": 0.05, "vignetteColor": "#0E100A", "vignetteAlpha": 0.16, "groundDesaturate": 0.94, "minimap": { "ground": "#E6DEC4", "path": "#4E7843", "wall": "#968854" } },
+      "noise": { "scale": 0.07, "octaves": 2 }, "water": { "animated": true, "frameMs": 360, "iceFloes": false }, "decorDensity": { "centerHunt": 0.04, "pathEdge": 0.22, "border": 0.50 },
+      "atmosphere": { "particleType": "petals", "particleCount": 40, "particleColor": "#FFE9B8", "windX": 16, "windY": 18, "fogColor": "rgba(255, 236, 188, 0.08)", "fogBands": 2, "aurora": { "enabled": false } }
+    },
+    "house_libra": {
+      "name": "7ª Casa: Libra",
+      "palette": { "baseBg": "#1E1A0E", "ambientTint": "#FFE498", "ambientAlpha": 0.06, "vignetteColor": "#100D05", "vignetteAlpha": 0.18, "groundDesaturate": 0.94, "minimap": { "ground": "#E8D7A8", "path": "#C7B284", "wall": "#8F6F32" } },
+      "noise": { "scale": 0.07, "octaves": 2 }, "water": { "animated": false, "iceFloes": false }, "decorDensity": { "centerHunt": 0.04, "pathEdge": 0.22, "border": 0.50 },
+      "atmosphere": { "particleType": "stardust", "particleCount": 36, "particleColor": "#FFE694", "windX": 10, "windY": -14, "fogColor": "rgba(255, 224, 140, 0.08)", "fogBands": 2, "aurora": { "enabled": false } }
+    },
+    "house_scorpio": {
+      "name": "8ª Casa: Escorpião",
+      "palette": { "baseBg": "#240D10", "ambientTint": "#FF6A6E", "ambientAlpha": 0.07, "vignetteColor": "#140406", "vignetteAlpha": 0.24, "groundDesaturate": 0.92, "minimap": { "ground": "#D2C4AC", "path": "#6B4046", "wall": "#8C2832" } },
+      "noise": { "scale": 0.07, "octaves": 2 }, "water": { "animated": false, "iceFloes": false }, "decorDensity": { "centerHunt": 0.04, "pathEdge": 0.22, "border": 0.50 },
+      "atmosphere": { "particleType": "embers", "particleCount": 40, "particleColor": "#FF6E74", "windX": 12, "windY": -22, "fogColor": "rgba(214, 58, 72, 0.10)", "fogBands": 2, "aurora": { "enabled": false } }
+    },
+    "house_sagittarius": {
+      "name": "9ª Casa: Sagitário",
+      "palette": { "baseBg": "#20190C", "ambientTint": "#FFE89E", "ambientAlpha": 0.06, "vignetteColor": "#120E04", "vignetteAlpha": 0.18, "groundDesaturate": 0.95, "minimap": { "ground": "#E8D7A8", "path": "#C7B284", "wall": "#9A7426" } },
+      "noise": { "scale": 0.07, "octaves": 2 }, "water": { "animated": false, "iceFloes": false }, "decorDensity": { "centerHunt": 0.04, "pathEdge": 0.22, "border": 0.50 },
+      "atmosphere": { "particleType": "stardust", "particleCount": 42, "particleColor": "#FFE694", "windX": 14, "windY": -16, "fogColor": "rgba(255, 224, 140, 0.08)", "fogBands": 2, "aurora": { "enabled": false } }
+    },
+    "house_capricorn": {
+      "name": "10ª Casa: Capricórnio",
+      "palette": { "baseBg": "#161822", "ambientTint": "#C4D0E8", "ambientAlpha": 0.06, "vignetteColor": "#0A0B12", "vignetteAlpha": 0.22, "groundDesaturate": 0.92, "minimap": { "ground": "#DDD2B8", "path": "#606678", "wall": "#4A4F62" } },
+      "noise": { "scale": 0.07, "octaves": 2 }, "water": { "animated": false, "iceFloes": false }, "decorDensity": { "centerHunt": 0.04, "pathEdge": 0.22, "border": 0.50 },
+      "atmosphere": { "particleType": "stardust", "particleCount": 34, "particleColor": "#DCE8FF", "windX": -10, "windY": -14, "fogColor": "rgba(164, 182, 214, 0.09)", "fogBands": 2, "aurora": { "enabled": false } }
+    },
+    "house_aquarius": {
+      "name": "11ª Casa: Aquário",
+      "palette": { "baseBg": "#0E1C2D", "ambientTint": "#9CD6FF", "ambientAlpha": 0.08, "vignetteColor": "#06101E", "vignetteAlpha": 0.22, "groundDesaturate": 0.92, "minimap": { "ground": "#70AAE0", "path": "#D4E4F4", "wall": "#4486C0" } },
+      "noise": { "scale": 0.07, "octaves": 2 }, "water": { "animated": false, "iceFloes": false }, "decorDensity": { "centerHunt": 0.04, "pathEdge": 0.22, "border": 0.50 },
+      "atmosphere": { "particleType": "snow", "particleCount": 56, "particleColor": "#EBF4FC", "windX": -22, "windY": 36, "fogColor": "rgba(168, 216, 250, 0.14)", "fogBands": 3, "aurora": { "enabled": false } }
+    },
+    "house_pisces": {
+      "name": "12ª Casa: Peixes & Salão do Mestre",
+      "palette": { "baseBg": "#22101A", "ambientTint": "#FF98B4", "ambientAlpha": 0.07, "vignetteColor": "#12060D", "vignetteAlpha": 0.20, "groundDesaturate": 0.94, "minimap": { "ground": "#E8D7A8", "path": "#A2324A", "wall": "#8F6F32" } },
+      "noise": { "scale": 0.07, "octaves": 2 }, "water": { "animated": false, "iceFloes": false }, "decorDensity": { "centerHunt": 0.04, "pathEdge": 0.22, "border": 0.50 },
+      "atmosphere": { "particleType": "petals", "particleCount": 50, "particleColor": "#FF6B8A", "windX": 18, "windY": 24, "fogColor": "rgba(255, 132, 168, 0.10)", "fogBands": 2, "aurora": { "enabled": false } }
+    },
+    "elysium": {
+      "name": "Campos Elísios & Castelo de Hades",
+      "palette": {
+        "baseBg": "#120D22",
+        "ambientTint": "#1E1238",
+        "ambientAlpha": 0.22,
+        "vignetteColor": "#06030E",
+        "vignetteAlpha": 0.50,
+        "groundDesaturate": 0.78,
+        "minimap": { "ground": "#76A85C", "path": "#E8D9B0", "wall": "#6E5494" }
+      },
+      "noise": { "scale": 0.07, "octaves": 2 },
+      "water": { "animated": true, "frameMs": 360, "iceFloes": false, "shimmerColor": "rgba(182, 164, 255, 0.25)" },
+      "decorDensity": { "centerHunt": 0.05, "pathEdge": 0.22, "border": 0.50 },
+      "props": [
+        { "key": "olive_tree", "collides": true, "canopy": "olive_tree_canopy" },
+        { "key": "greek_column", "collides": true },
+        { "key": "hades_gravestone", "collides": true }
+      ],
+      "landmarks": [
+        { "id": "acheron_river", "name": "Rio Aqueronte", "type": "bridge", "x": 24, "y": 19 },
+        { "id": "sala_gardens", "name": "Jardins Celestiais & Árvores Sala", "type": "ruins", "x": 66, "y": 45 },
+        { "id": "hades_castle", "name": "Castelo de Hades (Giudecca)", "type": "giant_statue", "x": 73, "y": 8 }
+      ],
+      "atmosphere": {
+        "particleType": "stardust",
+        "particleCount": 48,
+        "particleColor": "#FFF2BD",
+        "windX": 14,
+        "windY": -14,
+        "fogColor": "rgba(255, 238, 194, 0.10)",
+        "fogBands": 3,
+        "sunlight": { "enabled": true, "color": "rgba(255, 236, 178, 0.16)", "midColor": "rgba(196, 168, 255, 0.08)" },
+        "aurora": { "enabled": true, "colors": ["rgba(255, 224, 148, 0.11)", "rgba(182, 164, 255, 0.11)"] }
+      }
+    }
+  }
+}

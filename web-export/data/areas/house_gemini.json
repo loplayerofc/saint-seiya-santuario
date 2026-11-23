@@ -1,0 +1,273 @@
+{
+  "id": "house_gemini",
+  "name": "3ª Casa: Gêmeos",
+  "shortName": "Gêmeos",
+  "layoutType": "zodiac_house",
+  "size": {
+    "width": 56,
+    "height": 100
+  },
+  "seed": 803,
+  "lockSeed": true,
+  "levelRange": [
+    285,
+    315
+  ],
+  "recommendedLevel": 285,
+  "fragmentDrops": [
+    "frag_andromeda",
+    "frag_phoenix"
+  ],
+  "signature": "Labirinto ilusório espelhado (luz e trevas) e paredes ilusórias",
+  "startTile": {
+    "x": 28,
+    "y": 92
+  },
+  "terrains": {
+    "base": "cobble",
+    "wing": "crystal_ground",
+    "aisle": "marble",
+    "borderType": "greek_temple_and_mountain"
+  },
+  "props": {
+    "maxProps": 220,
+    "solid": [
+      "illusion_mirror",
+      "blue_flame_brazier",
+      "dark_pillar",
+      "greek_column",
+      "greek_cypress"
+    ],
+    "decor": [
+      "zodiac_floor_ring",
+      "greek_stair_stone",
+      "gold_carpet_v"
+    ]
+  },
+  "hazards": [],
+  "safeZones": [
+    {
+      "id": "pz_house_gemini_entry",
+      "name": "Escadaria de Gêmeos",
+      "x0": 25,
+      "y0": 91,
+      "x1": 31,
+      "y1": 95
+    }
+  ],
+  "npcs": [],
+  "zones": [
+    {
+      "id": "house_gemini_z1",
+      "name": "Ala Sudoeste de Gêmeos",
+      "mobType": "Espectro de Gêmeos",
+      "levelRange": [
+        285,
+        295
+      ],
+      "center": {
+        "x": 14,
+        "y": 72
+      },
+      "radius": 9,
+      "maxAlive": 41,
+      "respawnSec": [
+        18,
+        26
+      ]
+    },
+    {
+      "id": "house_gemini_z2",
+      "name": "Ala Sudeste de Gêmeos",
+      "mobType": "Espectro de Gêmeos",
+      "levelRange": [
+        288,
+        297
+      ],
+      "center": {
+        "x": 42,
+        "y": 72
+      },
+      "radius": 9,
+      "maxAlive": 41,
+      "respawnSec": [
+        18,
+        26
+      ]
+    },
+    {
+      "id": "house_gemini_z3",
+      "name": "Salão Central Oeste",
+      "mobType": "Espectro de Gêmeos",
+      "levelRange": [
+        291,
+        301
+      ],
+      "center": {
+        "x": 14,
+        "y": 52
+      },
+      "radius": 9,
+      "maxAlive": 44,
+      "respawnSec": [
+        18,
+        28
+      ]
+    },
+    {
+      "id": "house_gemini_z4",
+      "name": "Salão Central Leste",
+      "mobType": "Sombra Ilusória",
+      "levelRange": [
+        295,
+        305
+      ],
+      "center": {
+        "x": 42,
+        "y": 52
+      },
+      "radius": 9,
+      "maxAlive": 44,
+      "respawnSec": [
+        20,
+        28
+      ]
+    },
+    {
+      "id": "house_gemini_z5",
+      "name": "Antecâmara Oeste",
+      "mobType": "Sombra Ilusória",
+      "levelRange": [
+        299,
+        309
+      ],
+      "center": {
+        "x": 14,
+        "y": 32
+      },
+      "radius": 9,
+      "maxAlive": 42,
+      "respawnSec": [
+        20,
+        30
+      ]
+    },
+    {
+      "id": "house_gemini_z6",
+      "name": "Antecâmara Leste",
+      "mobType": "Sombra Ilusória",
+      "levelRange": [
+        303,
+        315
+      ],
+      "center": {
+        "x": 42,
+        "y": 32
+      },
+      "radius": 9,
+      "maxAlive": 42,
+      "respawnSec": [
+        20,
+        30
+      ]
+    },
+    {
+      "id": "house_gemini_z7",
+      "name": "Sala do Guardião (Ilusão de Gêmeos)",
+      "mobType": "Ilusão de Gêmeos",
+      "levelRange": [
+        307,
+        315
+      ],
+      "center": {
+        "x": 28,
+        "y": 12
+      },
+      "radius": 8,
+      "maxAlive": 40,
+      "respawnSec": [
+        26,
+        38
+      ]
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "zodiac_temple_facade",
+      "name": "Frontão da Casa de Gêmeos",
+      "x": 28,
+      "y": 3,
+      "sizeTiles": [
+        6,
+        4
+      ]
+    },
+    {
+      "id": "guardian_altar",
+      "name": "Altar de Ilusão de Gêmeos",
+      "x": 28,
+      "y": 11
+    }
+  ],
+  "portals": [
+    {
+      "x": 28,
+      "y": 96,
+      "targetRegion": "house_taurus",
+      "targetX": 28,
+      "targetY": 7,
+      "reqLevel": 1,
+      "recommendedLevel": 265,
+      "label": "Voltar à 2ª Casa: Touro",
+      "requiresBossDefeated": false
+    },
+    {
+      "x": 28,
+      "y": 4,
+      "targetRegion": "house_cancer",
+      "targetX": 28,
+      "targetY": 92,
+      "reqLevel": 305,
+      "recommendedLevel": 305,
+      "label": "4ª Casa: Câncer (Rec. Nv.305+)",
+      "requiresBossDefeated": false
+    }
+  ],
+  "bossConfig": {
+    "bossName": "Ilusão de Gêmeos",
+    "bossLevel": 315,
+    "requiresBossDefeatedDefault": false
+  },
+  "manualEdits": [],
+  "ambiente": {
+    "lightColor": "#A894FF",
+    "ambientAlpha": 0.09,
+    "darknessColor": "#070514",
+    "darknessAlpha": 0.28,
+    "particles": {
+      "type": "spores",
+      "count": 42,
+      "color": "#B99EFF",
+      "windX": -10,
+      "windY": -16
+    },
+    "fog": {
+      "color": "rgba(128, 96, 224, 0.12)",
+      "bands": 3
+    },
+    "dayNightCycle": false,
+    "sunlight": null,
+    "aurora": {
+      "enabled": false
+    },
+    "lightPoints": [
+      {
+        "x": 28,
+        "y": 11,
+        "color": "#FFE088",
+        "radius": 220,
+        "label": "Altar de Ilusão de Gêmeos"
+      }
+    ]
+  }
+}

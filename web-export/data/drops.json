@@ -1,0 +1,638 @@
+{
+  "version": "2.0.0",
+  "sellPriceFormula": {
+    "rarityBase": {
+      "common": 22,
+      "uncommon": 45,
+      "rare": 95,
+      "epic": 230,
+      "gold": 560
+    },
+    "levelScalePerLevel": 0.045
+  },
+  "craftMaterialDrops": {
+    "enabled": true,
+    "tierChances": {
+      "1": 0.58,
+      "2": 0.29,
+      "3": 0.28,
+      "4": 0.115,
+      "5": 0.028
+    },
+    "miniBossMultiplier": 2.0,
+    "bossGuaranteed": {
+      "enabled": true,
+      "tier4Weight": 55,
+      "tier5Weight": 45
+    }
+  },
+  "tables": {
+    "mob_map1": [
+      {
+        "kind": "consumable",
+        "itemId": "hp_pot_s",
+        "name": "Poção Vital P",
+        "chance": 0.065,
+        "minQty": 1,
+        "maxQty": 1,
+        "rarity": "uncommon"
+      },
+      {
+        "kind": "consumable",
+        "itemId": "cosmo_pot_s",
+        "name": "Elixir de Cosmo P",
+        "chance": 0.05,
+        "minQty": 1,
+        "maxQty": 1,
+        "rarity": "uncommon"
+      }
+    ],
+    "miniboss_map1": [
+      {
+        "kind": "consumable",
+        "itemId": "hp_pot_s",
+        "name": "Poção Vital P",
+        "chance": 0.468,
+        "minQty": 1,
+        "maxQty": 2,
+        "rarity": "uncommon"
+      },
+      {
+        "kind": "consumable",
+        "itemId": "cosmo_pot_s",
+        "name": "Elixir de Cosmo P",
+        "chance": 0.36,
+        "minQty": 1,
+        "maxQty": 2,
+        "rarity": "uncommon"
+      }
+    ],
+    "boss_map1": [
+      {
+        "kind": "consumable",
+        "itemId": "hp_pot_m",
+        "name": "Poção Vital M",
+        "chance": 0.612,
+        "minQty": 2,
+        "maxQty": 3,
+        "rarity": "uncommon"
+      },
+      {
+        "kind": "consumable",
+        "itemId": "cosmo_pot_m",
+        "name": "Elixir de Cosmo M",
+        "chance": 0.504,
+        "minQty": 1,
+        "maxQty": 2,
+        "rarity": "uncommon"
+      }
+    ],
+    "mob_map2": [
+      {
+        "kind": "consumable",
+        "itemId": "hp_pot_s",
+        "name": "Poção Vital P",
+        "chance": 0.09,
+        "minQty": 1,
+        "maxQty": 1,
+        "rarity": "uncommon"
+      },
+      {
+        "kind": "consumable",
+        "itemId": "cosmo_pot_s",
+        "name": "Elixir de Cosmo P",
+        "chance": 0.07,
+        "minQty": 1,
+        "maxQty": 1,
+        "rarity": "uncommon"
+      }
+    ],
+    "miniboss_map2": [
+      {
+        "kind": "consumable",
+        "itemId": "hp_pot_s",
+        "name": "Poção Vital P",
+        "chance": 0.468,
+        "minQty": 1,
+        "maxQty": 2,
+        "rarity": "uncommon"
+      },
+      {
+        "kind": "consumable",
+        "itemId": "cosmo_pot_s",
+        "name": "Elixir de Cosmo P",
+        "chance": 0.36,
+        "minQty": 1,
+        "maxQty": 2,
+        "rarity": "uncommon"
+      }
+    ],
+    "boss_map2": [
+      {
+        "kind": "consumable",
+        "itemId": "hp_pot_m",
+        "name": "Poção Vital M",
+        "chance": 0.612,
+        "minQty": 2,
+        "maxQty": 3,
+        "rarity": "uncommon"
+      },
+      {
+        "kind": "consumable",
+        "itemId": "cosmo_pot_m",
+        "name": "Elixir de Cosmo M",
+        "chance": 0.504,
+        "minQty": 1,
+        "maxQty": 2,
+        "rarity": "uncommon"
+      }
+    ],
+    "mob_map3": [
+      {
+        "kind": "consumable",
+        "itemId": "hp_pot_m",
+        "name": "Poção Vital M",
+        "chance": 0.09,
+        "minQty": 1,
+        "maxQty": 1,
+        "rarity": "uncommon"
+      },
+      {
+        "kind": "consumable",
+        "itemId": "cosmo_pot_m",
+        "name": "Elixir de Cosmo M",
+        "chance": 0.07,
+        "minQty": 1,
+        "maxQty": 1,
+        "rarity": "uncommon"
+      }
+    ],
+    "miniboss_map3": [
+      {
+        "kind": "consumable",
+        "itemId": "hp_pot_m",
+        "name": "Poção Vital M",
+        "chance": 0.468,
+        "minQty": 1,
+        "maxQty": 2,
+        "rarity": "uncommon"
+      },
+      {
+        "kind": "consumable",
+        "itemId": "cosmo_pot_m",
+        "name": "Elixir de Cosmo M",
+        "chance": 0.36,
+        "minQty": 1,
+        "maxQty": 2,
+        "rarity": "uncommon"
+      }
+    ],
+    "boss_map3": [
+      {
+        "kind": "consumable",
+        "itemId": "hp_pot_m",
+        "name": "Poção Vital M",
+        "chance": 0.612,
+        "minQty": 2,
+        "maxQty": 3,
+        "rarity": "uncommon"
+      },
+      {
+        "kind": "consumable",
+        "itemId": "cosmo_pot_m",
+        "name": "Elixir de Cosmo M",
+        "chance": 0.504,
+        "minQty": 1,
+        "maxQty": 2,
+        "rarity": "uncommon"
+      }
+    ],
+    "mob_map4": [
+      {
+        "kind": "consumable",
+        "itemId": "hp_pot_m",
+        "name": "Poção Vital M",
+        "chance": 0.1,
+        "minQty": 1,
+        "maxQty": 1,
+        "rarity": "uncommon"
+      },
+      {
+        "kind": "consumable",
+        "itemId": "cosmo_pot_m",
+        "name": "Elixir de Cosmo M",
+        "chance": 0.08,
+        "minQty": 1,
+        "maxQty": 1,
+        "rarity": "uncommon"
+      }
+    ],
+    "miniboss_map4": [
+      {
+        "kind": "consumable",
+        "itemId": "hp_pot_m",
+        "name": "Poção Vital M",
+        "chance": 0.468,
+        "minQty": 1,
+        "maxQty": 2,
+        "rarity": "uncommon"
+      },
+      {
+        "kind": "consumable",
+        "itemId": "cosmo_pot_m",
+        "name": "Elixir de Cosmo M",
+        "chance": 0.36,
+        "minQty": 1,
+        "maxQty": 2,
+        "rarity": "uncommon"
+      }
+    ],
+    "boss_map4": [
+      {
+        "kind": "consumable",
+        "itemId": "hp_pot_m",
+        "name": "Poção Vital M",
+        "chance": 0.612,
+        "minQty": 2,
+        "maxQty": 3,
+        "rarity": "uncommon"
+      },
+      {
+        "kind": "consumable",
+        "itemId": "cosmo_pot_m",
+        "name": "Elixir de Cosmo M",
+        "chance": 0.504,
+        "minQty": 1,
+        "maxQty": 2,
+        "rarity": "uncommon"
+      }
+    ],
+    "mob_map5": [
+      {
+        "kind": "consumable",
+        "itemId": "hp_pot_m",
+        "name": "Poção Vital M",
+        "chance": 0.11,
+        "minQty": 1,
+        "maxQty": 1,
+        "rarity": "uncommon"
+      },
+      {
+        "kind": "consumable",
+        "itemId": "cosmo_pot_m",
+        "name": "Elixir de Cosmo M",
+        "chance": 0.09,
+        "minQty": 1,
+        "maxQty": 1,
+        "rarity": "uncommon"
+      }
+    ],
+    "miniboss_map5": [
+      {
+        "kind": "consumable",
+        "itemId": "hp_pot_m",
+        "name": "Poção Vital M",
+        "chance": 0.468,
+        "minQty": 1,
+        "maxQty": 2,
+        "rarity": "uncommon"
+      },
+      {
+        "kind": "consumable",
+        "itemId": "cosmo_pot_m",
+        "name": "Elixir de Cosmo M",
+        "chance": 0.36,
+        "minQty": 1,
+        "maxQty": 2,
+        "rarity": "uncommon"
+      }
+    ],
+    "boss_map5": [
+      {
+        "kind": "consumable",
+        "itemId": "hp_pot_m",
+        "name": "Poção Vital M",
+        "chance": 0.612,
+        "minQty": 2,
+        "maxQty": 3,
+        "rarity": "uncommon"
+      },
+      {
+        "kind": "consumable",
+        "itemId": "cosmo_pot_m",
+        "name": "Elixir de Cosmo M",
+        "chance": 0.504,
+        "minQty": 1,
+        "maxQty": 2,
+        "rarity": "uncommon"
+      }
+    ],
+    "mob_map6": [
+      {
+        "kind": "consumable",
+        "itemId": "hp_pot_m",
+        "name": "Poção Vital M",
+        "chance": 0.12,
+        "minQty": 1,
+        "maxQty": 1,
+        "rarity": "uncommon"
+      },
+      {
+        "kind": "consumable",
+        "itemId": "cosmo_pot_m",
+        "name": "Elixir de Cosmo M",
+        "chance": 0.1,
+        "minQty": 1,
+        "maxQty": 1,
+        "rarity": "uncommon"
+      }
+    ],
+    "miniboss_map6": [
+      {
+        "kind": "consumable",
+        "itemId": "hp_pot_m",
+        "name": "Poção Vital M",
+        "chance": 0.468,
+        "minQty": 1,
+        "maxQty": 2,
+        "rarity": "uncommon"
+      },
+      {
+        "kind": "consumable",
+        "itemId": "cosmo_pot_m",
+        "name": "Elixir de Cosmo M",
+        "chance": 0.36,
+        "minQty": 1,
+        "maxQty": 2,
+        "rarity": "uncommon"
+      }
+    ],
+    "boss_map6": [
+      {
+        "kind": "consumable",
+        "itemId": "hp_pot_m",
+        "name": "Poção Vital M",
+        "chance": 0.612,
+        "minQty": 2,
+        "maxQty": 3,
+        "rarity": "uncommon"
+      },
+      {
+        "kind": "consumable",
+        "itemId": "cosmo_pot_m",
+        "name": "Elixir de Cosmo M",
+        "chance": 0.504,
+        "minQty": 1,
+        "maxQty": 2,
+        "rarity": "uncommon"
+      }
+    ],
+    "mob_map7": [
+      {
+        "kind": "consumable",
+        "itemId": "hp_pot_m",
+        "name": "Poção Vital M",
+        "chance": 0.14,
+        "minQty": 1,
+        "maxQty": 1,
+        "rarity": "uncommon"
+      },
+      {
+        "kind": "consumable",
+        "itemId": "cosmo_pot_m",
+        "name": "Elixir de Cosmo M",
+        "chance": 0.11,
+        "minQty": 1,
+        "maxQty": 1,
+        "rarity": "uncommon"
+      }
+    ],
+    "miniboss_map7": [
+      {
+        "kind": "consumable",
+        "itemId": "hp_pot_m",
+        "name": "Poção Vital M",
+        "chance": 0.468,
+        "minQty": 1,
+        "maxQty": 2,
+        "rarity": "uncommon"
+      },
+      {
+        "kind": "consumable",
+        "itemId": "cosmo_pot_m",
+        "name": "Elixir de Cosmo M",
+        "chance": 0.36,
+        "minQty": 1,
+        "maxQty": 2,
+        "rarity": "uncommon"
+      }
+    ],
+    "boss_map7": [
+      {
+        "kind": "consumable",
+        "itemId": "hp_pot_m",
+        "name": "Poção Vital M",
+        "chance": 0.612,
+        "minQty": 2,
+        "maxQty": 3,
+        "rarity": "uncommon"
+      },
+      {
+        "kind": "consumable",
+        "itemId": "cosmo_pot_m",
+        "name": "Elixir de Cosmo M",
+        "chance": 0.504,
+        "minQty": 1,
+        "maxQty": 2,
+        "rarity": "uncommon"
+      }
+    ],
+    "mob_easy": [
+      {
+        "kind": "consumable",
+        "itemId": "hp_pot_s",
+        "name": "Poção Vital P",
+        "chance": 0.08,
+        "minQty": 1,
+        "maxQty": 1,
+        "rarity": "uncommon"
+      },
+      {
+        "kind": "consumable",
+        "itemId": "cosmo_pot_s",
+        "name": "Elixir de Cosmo P",
+        "chance": 0.06,
+        "minQty": 1,
+        "maxQty": 1,
+        "rarity": "uncommon"
+      }
+    ],
+    "boss_easy": [
+      {
+        "kind": "consumable",
+        "itemId": "hp_pot_m",
+        "name": "Poção Vital M",
+        "chance": 0.612,
+        "minQty": 2,
+        "maxQty": 3,
+        "rarity": "uncommon"
+      },
+      {
+        "kind": "consumable",
+        "itemId": "cosmo_pot_m",
+        "name": "Elixir de Cosmo M",
+        "chance": 0.504,
+        "minQty": 1,
+        "maxQty": 2,
+        "rarity": "uncommon"
+      }
+    ],
+    "mob_medium": [
+      {
+        "kind": "consumable",
+        "itemId": "hp_pot_m",
+        "name": "Poção Vital M",
+        "chance": 0.11,
+        "minQty": 1,
+        "maxQty": 1,
+        "rarity": "uncommon"
+      },
+      {
+        "kind": "consumable",
+        "itemId": "cosmo_pot_m",
+        "name": "Elixir de Cosmo M",
+        "chance": 0.09,
+        "minQty": 1,
+        "maxQty": 1,
+        "rarity": "uncommon"
+      }
+    ],
+    "boss_medium": [
+      {
+        "kind": "consumable",
+        "itemId": "hp_pot_m",
+        "name": "Poção Vital M",
+        "chance": 0.612,
+        "minQty": 2,
+        "maxQty": 3,
+        "rarity": "uncommon"
+      },
+      {
+        "kind": "consumable",
+        "itemId": "cosmo_pot_m",
+        "name": "Elixir de Cosmo M",
+        "chance": 0.504,
+        "minQty": 1,
+        "maxQty": 2,
+        "rarity": "uncommon"
+      }
+    ],
+    "mob_hard": [
+      {
+        "kind": "consumable",
+        "itemId": "hp_pot_m",
+        "name": "Poção Vital M",
+        "chance": 0.1,
+        "minQty": 1,
+        "maxQty": 1,
+        "rarity": "uncommon"
+      },
+      {
+        "kind": "consumable",
+        "itemId": "cosmo_pot_m",
+        "name": "Elixir de Cosmo M",
+        "chance": 0.085,
+        "minQty": 1,
+        "maxQty": 1,
+        "rarity": "uncommon"
+      },
+      {
+        "kind": "consumable",
+        "itemId": "hp_pot_l",
+        "name": "Poção Vital G",
+        "chance": 0.022,
+        "minQty": 1,
+        "maxQty": 1,
+        "rarity": "rare"
+      }
+    ],
+    "boss_hard": [
+      {
+        "kind": "consumable",
+        "itemId": "hp_pot_m",
+        "name": "Poção Vital M",
+        "chance": 0.612,
+        "minQty": 2,
+        "maxQty": 3,
+        "rarity": "uncommon"
+      },
+      {
+        "kind": "consumable",
+        "itemId": "cosmo_pot_m",
+        "name": "Elixir de Cosmo M",
+        "chance": 0.504,
+        "minQty": 1,
+        "maxQty": 2,
+        "rarity": "uncommon"
+      }
+    ],
+    "mob_extreme": [
+      {
+        "kind": "consumable",
+        "itemId": "hp_pot_m",
+        "name": "Poção Vital M",
+        "chance": 0.11,
+        "minQty": 1,
+        "maxQty": 1,
+        "rarity": "uncommon"
+      },
+      {
+        "kind": "consumable",
+        "itemId": "cosmo_pot_m",
+        "name": "Elixir de Cosmo M",
+        "chance": 0.09,
+        "minQty": 1,
+        "maxQty": 1,
+        "rarity": "uncommon"
+      },
+      {
+        "kind": "consumable",
+        "itemId": "hp_pot_l",
+        "name": "Poção Vital G",
+        "chance": 0.037,
+        "minQty": 1,
+        "maxQty": 1,
+        "rarity": "rare"
+      },
+      {
+        "kind": "consumable",
+        "itemId": "cosmo_pot_l",
+        "name": "Elixir de Cosmo G",
+        "chance": 0.03,
+        "minQty": 1,
+        "maxQty": 1,
+        "rarity": "rare"
+      }
+    ],
+    "boss_extreme": [
+      {
+        "kind": "consumable",
+        "itemId": "hp_pot_m",
+        "name": "Poção Vital M",
+        "chance": 0.612,
+        "minQty": 2,
+        "maxQty": 3,
+        "rarity": "uncommon"
+      },
+      {
+        "kind": "consumable",
+        "itemId": "cosmo_pot_m",
+        "name": "Elixir de Cosmo M",
+        "chance": 0.504,
+        "minQty": 1,
+        "maxQty": 2,
+        "rarity": "uncommon"
+      }
+    ]
+  }
+}

@@ -1,0 +1,273 @@
+{
+  "id": "house_aquarius",
+  "name": "11ª Casa: Aquário",
+  "shortName": "Aquário",
+  "layoutType": "zodiac_house",
+  "size": {
+    "width": 56,
+    "height": 100
+  },
+  "seed": 811,
+  "lockSeed": true,
+  "levelRange": [
+    445,
+    475
+  ],
+  "recommendedLevel": 425,
+  "fragmentDrops": [
+    "frag_cygnus"
+  ],
+  "signature": "Salão de gelo eterno com cristais, neve e gelo rachado",
+  "startTile": {
+    "x": 28,
+    "y": 92
+  },
+  "terrains": {
+    "base": "ice_smooth",
+    "wing": "snow",
+    "aisle": "ice_cracked",
+    "borderType": "greek_temple_and_mountain"
+  },
+  "props": {
+    "maxProps": 220,
+    "solid": [
+      "ice_crystal",
+      "ice_pillar",
+      "ice_arch",
+      "stalagmite",
+      "greek_column",
+      "greek_cypress"
+    ],
+    "decor": [
+      "zodiac_floor_ring",
+      "greek_stair_stone",
+      "gold_carpet_v"
+    ]
+  },
+  "hazards": [],
+  "safeZones": [
+    {
+      "id": "pz_house_aquarius_entry",
+      "name": "Escadaria de Aquário",
+      "x0": 25,
+      "y0": 91,
+      "x1": 31,
+      "y1": 95
+    }
+  ],
+  "npcs": [],
+  "zones": [
+    {
+      "id": "house_aquarius_z1",
+      "name": "Ala Sudoeste de Aquário",
+      "mobType": "Guardião de Aquário",
+      "levelRange": [
+        445,
+        455
+      ],
+      "center": {
+        "x": 14,
+        "y": 72
+      },
+      "radius": 9,
+      "maxAlive": 41,
+      "respawnSec": [
+        18,
+        26
+      ]
+    },
+    {
+      "id": "house_aquarius_z2",
+      "name": "Ala Sudeste de Aquário",
+      "mobType": "Guardião de Aquário",
+      "levelRange": [
+        448,
+        457
+      ],
+      "center": {
+        "x": 42,
+        "y": 72
+      },
+      "radius": 9,
+      "maxAlive": 41,
+      "respawnSec": [
+        18,
+        26
+      ]
+    },
+    {
+      "id": "house_aquarius_z3",
+      "name": "Salão Central Oeste",
+      "mobType": "Guardião de Aquário",
+      "levelRange": [
+        451,
+        461
+      ],
+      "center": {
+        "x": 14,
+        "y": 52
+      },
+      "radius": 9,
+      "maxAlive": 44,
+      "respawnSec": [
+        18,
+        28
+      ]
+    },
+    {
+      "id": "house_aquarius_z4",
+      "name": "Salão Central Leste",
+      "mobType": "Golem de Gelo",
+      "levelRange": [
+        455,
+        465
+      ],
+      "center": {
+        "x": 42,
+        "y": 52
+      },
+      "radius": 9,
+      "maxAlive": 44,
+      "respawnSec": [
+        20,
+        28
+      ]
+    },
+    {
+      "id": "house_aquarius_z5",
+      "name": "Antecâmara Oeste",
+      "mobType": "Golem de Gelo",
+      "levelRange": [
+        459,
+        469
+      ],
+      "center": {
+        "x": 14,
+        "y": 32
+      },
+      "radius": 9,
+      "maxAlive": 42,
+      "respawnSec": [
+        20,
+        30
+      ]
+    },
+    {
+      "id": "house_aquarius_z6",
+      "name": "Antecâmara Leste",
+      "mobType": "Golem de Gelo",
+      "levelRange": [
+        463,
+        475
+      ],
+      "center": {
+        "x": 42,
+        "y": 32
+      },
+      "radius": 9,
+      "maxAlive": 42,
+      "respawnSec": [
+        20,
+        30
+      ]
+    },
+    {
+      "id": "house_aquarius_z7",
+      "name": "Sala do Guardião (Camus de Aquário)",
+      "mobType": "Camus de Aquário",
+      "levelRange": [
+        467,
+        475
+      ],
+      "center": {
+        "x": 28,
+        "y": 12
+      },
+      "radius": 8,
+      "maxAlive": 40,
+      "respawnSec": [
+        26,
+        38
+      ]
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "zodiac_temple_facade",
+      "name": "Frontão da Casa de Aquário",
+      "x": 28,
+      "y": 3,
+      "sizeTiles": [
+        6,
+        4
+      ]
+    },
+    {
+      "id": "guardian_altar",
+      "name": "Altar de Camus de Aquário",
+      "x": 28,
+      "y": 11
+    }
+  ],
+  "portals": [
+    {
+      "x": 28,
+      "y": 96,
+      "targetRegion": "house_capricorn",
+      "targetX": 28,
+      "targetY": 7,
+      "reqLevel": 1,
+      "recommendedLevel": 405,
+      "label": "Voltar à 10ª Casa: Capricórnio",
+      "requiresBossDefeated": false
+    },
+    {
+      "x": 28,
+      "y": 4,
+      "targetRegion": "house_pisces",
+      "targetX": 28,
+      "targetY": 92,
+      "reqLevel": 440,
+      "recommendedLevel": 440,
+      "label": "12ª Casa: Peixes (Nv.440+)",
+      "requiresBossDefeated": false
+    }
+  ],
+  "bossConfig": {
+    "bossName": "Camus de Aquário",
+    "bossLevel": 475,
+    "requiresBossDefeatedDefault": false
+  },
+  "manualEdits": [],
+  "ambiente": {
+    "lightColor": "#9CD6FF",
+    "ambientAlpha": 0.08,
+    "darknessColor": "#06101E",
+    "darknessAlpha": 0.22,
+    "particles": {
+      "type": "snow",
+      "count": 56,
+      "color": "#EBF4FC",
+      "windX": -22,
+      "windY": 36
+    },
+    "fog": {
+      "color": "rgba(168, 216, 250, 0.14)",
+      "bands": 3
+    },
+    "dayNightCycle": false,
+    "sunlight": null,
+    "aurora": {
+      "enabled": false
+    },
+    "lightPoints": [
+      {
+        "x": 28,
+        "y": 11,
+        "color": "#FFE088",
+        "radius": 220,
+        "label": "Altar de Camus de Aquário"
+      }
+    ]
+  }
+}

@@ -1,0 +1,1112 @@
+#!/usr/bin/env node
+/**
+ * Saint Seiya Idle MMORPG 2D — Backend Autoritativo HTTP/REST
+ * Zero dependências externas (Node.js 18+ puro) para execução imediata,
+ * preparado para migração para PostgreSQL/SQLite usando schema.sql.
+ */
+const http = require("http");
+const fs = require("fs");
+const path = require("path");
+const crypto = require("crypto");
+
+const PORT = Number(process.env.PORT || 8080);
+const HOST = process.env.HOST || "0.0.0.0";
+const TOKEN_SECRET = process.env.TOKEN_SECRET || "santuario-dev-secret-change-in-prod";
+const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || "*";
+const SERVE_STATIC = process.env.SERVE_STATIC !== "false";
+const DATA_DIR = path.resolve(__dirname, process.env.DATA_DIR || "data");
+const DB_FILE = path.join(DATA_DIR, "db.json");
+const STATIC_ROOT = path.resolve(__dirname, "..", "web-export");
+const DATABASE_URL = String(process.env.DATABASE_URL || "").trim();
+
+let pgPool = null;
+if (DATABASE_URL) {
+  try {
+    const { Pool } = require("pg");
+    const useSsl = String(process.env.PGSSL || "require").toLowerCase() !== "disable";
+    pgPool = new Pool({
+      connectionString: DATABASE_URL,
+      ssl: useSsl ? { rejectUnauthorized: false } : false,
+      max: 10
+    });
+  } catch (err) {
+    console.warn("Aviso: DATABASE_URL configurada, mas pacote 'pg' não instalado; usando db.json.", err.message);
+    pgPool = null;
+  }
+}
+
+fs.mkdirSync(DATA_DIR, { recursive: true });
+
+function loadDb() {
+  try {
+    if (fs.existsSync(DB_FILE)) {
+      return JSON.parse(fs.readFileSync(DB_FILE, "utf8"));
+    }
+  } catch (_) {}
+  return {
+    users: {},
+    saves: {},
+    chat: [
+      { name: "Grande Mestre", text: "O Santuário aguarda seus Cavaleiros!", channel: "general", ts: Date.now() },
+      { name: "Marin", text: "Dúvidas sobre caça, armaduras ou Bot? Pergunte aqui!", channel: "help", ts: Date.now() },
+      { name: "Kiki", text: "Anuncie equipamentos raros, de Ouro e trocas com outros Cavaleiros!", channel: "trade", ts: Date.now() }
+    ]
+  };
+}
+
+const db = loadDb();
+const activePresence = new Map();
+const botActionRateLog = new Map(); // username -> { lastActionAt, cooldowns: { key: readyAt } }
+const fragDropRateLog = new Map(); // username -> { lastDropAt }
+const combatRateLog = new Map(); // username -> { lastAttackAt, skillReadyAt: {}, groupReadyAt: {} }
+const activeCraftUsers = new Set(); // lock por usuário contra forja simultânea duplicada
+
+function loadGameJson(fileName, fallback) {
+  try {
+    const p = path.join(STATIC_ROOT, "data", fileName);
+    if (fs.existsSync(p)) return JSON.parse(fs.readFileSync(p, "utf8"));
+  } catch (_) {}
+  return fallback;
+}
+
+const CHARS_DATA = loadGameJson("characters.json", { characters: [] });
+const STARS_DATA = loadGameJson("stars.json", { maxStars: 21, unlockFragments: 50, unlockGoldCost: 15000, starCosts: { "1": 50 }, starGoldCosts: { "1": 15000 } });
+const FRAG_DATA = loadGameJson("fragment_drops.json", { characters: {} });
+const COMBAT_DATA = loadGameJson("combat.json", { defaultAttackIntervalSec: 1.95, attackIntervalByCharacter: {} });
+const SKILLS_DATA = loadGameJson("skills.json", { groups: { attack: { cooldownSec: 2.0 }, heal_defense: { cooldownSec: 1.5 }, support: { cooldownSec: 1.5 } }, slotDefaults: [], characterSkillMeta: {} });
+const TRAINING_DATA = loadGameJson("training.json", { maxSkillLevel: 150 });
+const BALANCE_DATA = loadGameJson("balance.json", {});
+const MONSTERS_DATA = loadGameJson("monsters.json", { monsters: [] });
+const DROPS_DATA = loadGameJson("drops.json", {});
+const CRAFT_SETS_DATA = loadGameJson("craft_sets.json", { sets: [] });
+const CRAFT_RECIPES_DATA = loadGameJson("craft_recipes.json", { recipes: {} });
+const CRAFT_MATERIALS_DATA = loadGameJson("craft_materials.json", { materials: [] });
+const BalanceSystem = require(path.join(STATIC_ROOT, "js", "balanceSystem.js"));
+BalanceSystem.init(BALANCE_DATA);
+const CraftManager = require(path.join(STATIC_ROOT, "js", "craftManager.js"));
+CraftManager.init(CRAFT_SETS_DATA, CRAFT_RECIPES_DATA, CRAFT_MATERIALS_DATA, DROPS_DATA);
+
+let persistTimer = null;
+let persistInFlight = false;
+let persistPending = false;
+const DB_TMP_FILE = `${DB_FILE}.tmp`;
+
+async function flushPersistDbAsync() {
+  if (persistInFlight) {
+    persistPending = true;
+    return;
+  }
+  persistInFlight = true;
+  try {
+    const payload = JSON.stringify(db, null, 2);
+    await fs.promises.writeFile(DB_TMP_FILE, payload, "utf8");
+    await fs.promises.rename(DB_TMP_FILE, DB_FILE);
+  } catch (err) {
+    console.error("Erro ao gravar DB:", err.message);
+  } finally {
+    persistInFlight = false;
+    if (persistPending) {
+      persistPending = false;
+      flushPersistDbAsync();
+    }
+  }
+}
+
+function persistDb() {
+  if (persistTimer) return;
+  persistTimer = setTimeout(() => {
+    persistTimer = null;
+    flushPersistDbAsync();
+  }, 300);
+  if (persistTimer.unref) persistTimer.unref();
+}
+
+function flushPersistDbSync() {
+  if (persistTimer) {
+    clearTimeout(persistTimer);
+    persistTimer = null;
+  }
+  try {
+    fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2));
+  } catch (err) {
+    console.error("Erro ao gravar DB:", err.message);
+  }
+}
+
+const ipRateMap = new Map();
+
+setInterval(() => {
+  const cutoffPresence = Date.now() - 60000;
+  for (const [k, v] of activePresence.entries()) {
+    if ((v.seenAt || 0) < cutoffPresence) activePresence.delete(k);
+  }
+  const cutoffRate = Date.now() - 300000;
+  for (const [k, v] of botActionRateLog.entries()) {
+    if ((v.lastActionAt || 0) < cutoffRate) botActionRateLog.delete(k);
+  }
+  for (const [k, v] of fragDropRateLog.entries()) {
+    if ((v.lastDropAt || 0) < cutoffRate) fragDropRateLog.delete(k);
+  }
+  for (const [k, v] of combatRateLog.entries()) {
+    if ((v.lastAttackAt || 0) < cutoffRate) combatRateLog.delete(k);
+  }
+  const nowMs = Date.now();
+  for (const [k, v] of ipRateMap.entries()) {
+    if ((v.resetAt || 0) < nowMs) ipRateMap.delete(k);
+  }
+}, 60000).unref();
+
+function getClientIp(req) {
+  const fwd = req.headers["x-forwarded-for"];
+  if (typeof fwd === "string" && fwd.trim()) return fwd.split(",")[0].trim();
+  return req.socket?.remoteAddress || "unknown";
+}
+
+function checkIpRateLimit(req, bucket, maxHits, windowMs) {
+  const key = `${bucket}:${getClientIp(req)}`;
+  const now = Date.now();
+  let cur = ipRateMap.get(key);
+  if (!cur || cur.resetAt <= now) {
+    cur = { count: 0, resetAt: now + windowMs };
+  }
+  cur.count += 1;
+  ipRateMap.set(key, cur);
+  return cur.count <= maxHits;
+}
+
+function stripUnsafeKeys(obj, depth = 0) {
+  if (!obj || typeof obj !== "object" || depth > 12) return obj;
+  if (Array.isArray(obj)) {
+    return obj.map((item) => stripUnsafeKeys(item, depth + 1));
+  }
+  const clean = {};
+  for (const [k, v] of Object.entries(obj)) {
+    if (k === "__proto__" || k === "constructor" || k === "prototype") continue;
+    clean[k] = stripUnsafeKeys(v, depth + 1);
+  }
+  return clean;
+}
+
+function extractRankingMetrics(saveData) {
+  const sd = saveData || {};
+  const saintId = String(sd.saintId || "pegasus").slice(0, 24);
+  const charEntry = sd.characters && typeof sd.characters === "object" ? sd.characters[saintId] : null;
+  const level = Math.max(1, Math.min(600, Math.floor(Number((charEntry && charEntry.level) || sd.level || 1))));
+  const stars = Math.max(1, Math.min(21, Math.floor(Number((charEntry && charEntry.stars) || sd.stars || 1))));
+  const tr = (sd.trainingByChar && sd.trainingByChar[saintId]) || sd.trainingShared || {};
+  const maxSkill = Number(TRAINING_DATA.maxSkillLevel || 150);
+  const getSk = (id) => Math.max(1, Math.min(maxSkill, Math.floor(Number((tr[id] && tr[id].level) || 1))));
+  return {
+    saintId,
+    level,
+    stars,
+    cosmoLevel: getSk("cosmo"),
+    attackSpeedLevel: getSk("attackSpeed"),
+    meleeLevel: getSk("melee"),
+    shieldingLevel: getSk("shielding"),
+    dodgeLevel: getSk("dodge")
+  };
+}
+
+function sanitizeIncomingSave(incomingRaw, prevSave) {
+  const sd = stripUnsafeKeys(incomingRaw);
+  const maxSkill = Number(TRAINING_DATA.maxSkillLevel || 150);
+  sd.level = Math.max(1, Math.min(600, Math.floor(Number(sd.level || 1))));
+  sd.stars = Math.max(1, Math.min(21, Math.floor(Number(sd.stars || 1))));
+  sd.gold = Math.max(0, Math.floor(Number(sd.gold || 0)));
+  if (prevSave) {
+    // Proteção anti-tamper contra saltos impossíveis num único sync via DevTools
+    const prevLv = Math.max(1, Number(prevSave.level || 1));
+    if (sd.level - prevLv > 25) {
+      sd.level = prevLv + 25;
+    }
+    if (sd.trainingByChar && typeof sd.trainingByChar === "object") {
+      for (const [cid, blk] of Object.entries(sd.trainingByChar)) {
+        if (!blk || typeof blk !== "object") continue;
+        const prevBlk = (prevSave.trainingByChar && prevSave.trainingByChar[cid]) || {};
+        for (const skId of ["cosmo", "attackSpeed", "melee", "shielding", "dodge"]) {
+          if (!blk[skId] || typeof blk[skId] !== "object") continue;
+          const prevSkLv = Math.max(1, Number((prevBlk[skId] && prevBlk[skId].level) || 1));
+          let curSkLv = Math.max(1, Math.min(maxSkill, Math.floor(Number(blk[skId].level || 1))));
+          if (curSkLv - prevSkLv > 20) curSkLv = prevSkLv + 20;
+          blk[skId].level = curSkLv;
+        }
+      }
+    }
+  }
+  return sd;
+}
+
+async function initPostgresIfConfigured() {
+  if (!pgPool) return;
+  try {
+    const schemaPath = path.join(__dirname, "schema.sql");
+    if (fs.existsSync(schemaPath)) {
+      const sql = fs.readFileSync(schemaPath, "utf8");
+      await pgPool.query(sql);
+    }
+    const uRes = await pgPool.query("SELECT username, email, password_hash, created_at FROM users");
+    for (const r of uRes.rows) {
+      db.users[r.username] = {
+        email: r.email || "",
+        passwordHash: r.password_hash,
+        createdAt: Number(r.created_at || Date.now())
+      };
+    }
+    const sRes = await pgPool.query("SELECT username, save_json, server_time FROM player_saves");
+    for (const r of sRes.rows) {
+      db.saves[r.username] = {
+        saveData: typeof r.save_json === "string" ? JSON.parse(r.save_json) : r.save_json,
+        serverTime: Number(r.server_time || Date.now())
+      };
+    }
+    const cRes = await pgPool.query("SELECT name, text, channel, ts FROM chat_messages ORDER BY ts DESC LIMIT 120");
+    if (cRes.rows.length > 0) {
+      db.chat = cRes.rows.reverse().map((r) => ({
+        name: r.name,
+        text: r.text,
+        channel: r.channel || "general",
+        ts: Number(r.ts || Date.now())
+      }));
+    }
+    console.log(`PostgreSQL conectado (${uRes.rows.length} contas, ${sRes.rows.length} saves carregados).`);
+  } catch (err) {
+    console.error("Erro ao inicializar PostgreSQL:", err.message);
+  }
+}
+
+function pgPersistUser(username, userObj) {
+  if (!pgPool) return;
+  pgPool.query(
+    `INSERT INTO users (username, email, password_hash, created_at)
+     VALUES ($1, $2, $3, $4)
+     ON CONFLICT (username) DO UPDATE SET email = EXCLUDED.email, password_hash = EXCLUDED.password_hash`,
+    [username, userObj.email || null, userObj.passwordHash, Number(userObj.createdAt || Date.now())]
+  ).catch((err) => console.error("PG user save err:", err.message));
+}
+
+function pgPersistSave(username, entry) {
+  if (!pgPool || !entry || !entry.saveData) return;
+  const m = extractRankingMetrics(entry.saveData);
+  const gold = Math.max(0, Math.floor(Number(entry.saveData.gold || 0)));
+  pgPool.query(
+    `INSERT INTO player_saves (
+       username, saint_id, level, stars,
+       skill_cosmo, skill_attack_speed, skill_melee, skill_shielding, skill_dodge,
+       gold, save_json, server_time, updated_at
+     ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,NOW())
+     ON CONFLICT (username) DO UPDATE SET
+       saint_id = EXCLUDED.saint_id,
+       level = EXCLUDED.level,
+       stars = EXCLUDED.stars,
+       skill_cosmo = EXCLUDED.skill_cosmo,
+       skill_attack_speed = EXCLUDED.skill_attack_speed,
+       skill_melee = EXCLUDED.skill_melee,
+       skill_shielding = EXCLUDED.skill_shielding,
+       skill_dodge = EXCLUDED.skill_dodge,
+       gold = EXCLUDED.gold,
+       save_json = EXCLUDED.save_json,
+       server_time = EXCLUDED.server_time,
+       updated_at = NOW()`,
+    [
+      username, m.saintId, m.level, m.stars,
+      m.cosmoLevel, m.attackSpeedLevel, m.meleeLevel, m.shieldingLevel, m.dodgeLevel,
+      gold, JSON.stringify(entry.saveData), Number(entry.serverTime || Date.now())
+    ]
+  ).catch((err) => console.error("PG player save err:", err.message));
+}
+
+function pgPersistChat(msg) {
+  if (!pgPool || !msg) return;
+  pgPool.query(
+    "INSERT INTO chat_messages (name, text, channel, ts) VALUES ($1, $2, $3, $4)",
+    [msg.name, msg.text, msg.channel || "general", Number(msg.ts || Date.now())]
+  ).catch((err) => console.error("PG chat save err:", err.message));
+}
+
+function hashPassword(password, salt = crypto.randomBytes(16).toString("hex")) {
+  const hash = crypto.scryptSync(password, salt, 64).toString("hex");
+  return `${salt}:${hash}`;
+}
+
+function verifyPassword(password, stored) {
+  const [salt, keyHex] = (stored || "").split(":");
+  if (!salt || !keyHex) return false;
+  const derived = crypto.scryptSync(password, salt, 64);
+  const storedBuf = Buffer.from(keyHex, "hex");
+  return storedBuf.length === derived.length && crypto.timingSafeEqual(storedBuf, derived);
+}
+
+function signToken(username) {
+  const payload = Buffer.from(JSON.stringify({ u: username, iat: Date.now() })).toString("base64url");
+  const sig = crypto.createHmac("sha256", TOKEN_SECRET).update(payload).digest("base64url");
+  return `${payload}.${sig}`;
+}
+
+function verifyToken(token) {
+  if (!token || !token.includes(".")) return null;
+  const [payload, sig] = token.split(".");
+  const expected = crypto.createHmac("sha256", TOKEN_SECRET).update(payload).digest("base64url");
+  if (sig !== expected) return null;
+  try {
+    return JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+  } catch (_) {
+    return null;
+  }
+}
+
+function sendJson(res, status, data) {
+  res.writeHead(status, {
+    "Content-Type": "application/json; charset=utf-8",
+    "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization"
+  });
+  res.end(JSON.stringify(data));
+}
+
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    let raw = "";
+    req.on("data", (chunk) => {
+      raw += chunk;
+      if (raw.length > 1024 * 512) reject(new Error("Payload muito grande"));
+    });
+    req.on("end", () => {
+      try {
+        resolve(raw ? JSON.parse(raw) : {});
+      } catch (_) {
+        reject(new Error("JSON inválido"));
+      }
+    });
+    req.on("error", reject);
+  });
+}
+
+function getAuthUser(req) {
+  const header = req.headers.authorization || "";
+  const token = header.startsWith("Bearer ") ? header.slice(7) : "";
+  const decoded = verifyToken(token);
+  return decoded && decoded.u && db.users[decoded.u] ? decoded.u : null;
+}
+
+const MIME = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".svg": "image/svg+xml",
+  ".json": "application/json; charset=utf-8",
+  ".webmanifest": "application/manifest+json; charset=utf-8"
+};
+
+function serveStaticFile(reqPath, res) {
+  const cleanPath = reqPath.split("?")[0];
+  let rel = cleanPath;
+  if (cleanPath === "/" || cleanPath === "/portal" || cleanPath === "/portal/") {
+    rel = fs.existsSync(path.join(STATIC_ROOT, "portal.html")) ? "/portal.html" : "/index.html";
+  } else if (cleanPath === "/play" || cleanPath === "/play/" || cleanPath === "/game" || cleanPath === "/game/") {
+    rel = "/index.html";
+  }
+  const fullPath = path.normalize(path.join(STATIC_ROOT, rel));
+  if (!fullPath.startsWith(STATIC_ROOT)) {
+    res.writeHead(403);
+    return res.end("Forbidden");
+  }
+  fs.readFile(fullPath, (err, content) => {
+    if (err) {
+      res.writeHead(404);
+      return res.end("Not found");
+    }
+    const ext = path.extname(fullPath).toLowerCase();
+    res.writeHead(200, {
+      "Content-Type": MIME[ext] || "application/octet-stream",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "strict-origin-when-cross-origin",
+      "Cache-Control": ext === ".png" ? "public, max-age=86400" : "no-store, no-cache, must-revalidate"
+    });
+    res.end(content);
+  });
+}
+
+const server = http.createServer(async (req, res) => {
+  if (req.method === "OPTIONS") {
+    res.writeHead(204, {
+      "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization"
+    });
+    return res.end();
+  }
+
+  const reqUrl = new URL(req.url || "/", "http://127.0.0.1");
+  const urlPath = reqUrl.pathname;
+
+  try {
+    if (urlPath === "/api/health" && req.method === "GET") {
+      return sendJson(res, 200, {
+        ok: true,
+        serverTime: Date.now(),
+        database: pgPool ? "postgresql" : "json",
+        onlineCount: activePresence.size,
+        totalAccounts: Object.keys(db.users).length
+      });
+    }
+
+    if (urlPath === "/api/auth/register" && req.method === "POST") {
+      if (!checkIpRateLimit(req, "register", 10, 600000)) {
+        return sendJson(res, 429, { error: "Muitas tentativas de cadastro. Aguarde alguns minutos." });
+      }
+      const body = await readBody(req);
+      const username = String(body.username || "").trim().slice(0, 24);
+      const email = String(body.email || "").trim().slice(0, 120);
+      const password = String(body.password || "");
+      if (!/^[a-zA-Z0-9_.-]{3,24}$/.test(username)) {
+        return sendJson(res, 400, { error: "Usuário deve ter 3–24 caracteres (letras, números, _, ., -)." });
+      }
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return sendJson(res, 400, { error: "E-mail inválido." });
+      }
+      if (password.length < 4 || password.length > 64) {
+        return sendJson(res, 400, { error: "Senha deve ter entre 4 e 64 caracteres." });
+      }
+      const lower = username.toLowerCase();
+      if (Object.keys(db.users).some((u) => u.toLowerCase() === lower)) {
+        return sendJson(res, 409, { error: "Usuário já existe." });
+      }
+      const userObj = { email, passwordHash: hashPassword(password), createdAt: Date.now() };
+      db.users[username] = userObj;
+      persistDb();
+      pgPersistUser(username, userObj);
+      return sendJson(res, 201, { token: signToken(username), username });
+    }
+
+    if (urlPath === "/api/auth/login" && req.method === "POST") {
+      if (!checkIpRateLimit(req, "login", 20, 300000)) {
+        return sendJson(res, 429, { error: "Muitas tentativas de login. Aguarde alguns minutos." });
+      }
+      const body = await readBody(req);
+      const loginInput = String(body.username || "").trim();
+      const password = String(body.password || "");
+      let matchedName = db.users[loginInput] ? loginInput : null;
+      if (!matchedName && loginInput) {
+        const lLow = loginInput.toLowerCase();
+        matchedName = Object.keys(db.users).find(
+          (u) => u.toLowerCase() === lLow || (db.users[u].email && db.users[u].email.toLowerCase() === lLow)
+        ) || null;
+      }
+      const user = matchedName ? db.users[matchedName] : null;
+      if (!user || !verifyPassword(password, user.passwordHash)) {
+        return sendJson(res, 401, { error: "Credenciais inválidas." });
+      }
+      return sendJson(res, 200, { token: signToken(matchedName), username: matchedName });
+    }
+
+    if (urlPath === "/api/save" && req.method === "GET") {
+      const username = getAuthUser(req);
+      if (!username) return sendJson(res, 401, { error: "Não autenticado." });
+      const entry = db.saves[username];
+      return sendJson(res, 200, {
+        saveData: entry ? entry.saveData : null,
+        serverTime: entry ? entry.serverTime : Date.now()
+      });
+    }
+
+    if (urlPath === "/api/save" && req.method === "POST") {
+      if (!checkIpRateLimit(req, "save", 30, 60000)) {
+        return sendJson(res, 429, { error: "Muitas sincronizações seguidas." });
+      }
+      const username = getAuthUser(req);
+      if (!username) return sendJson(res, 401, { error: "Não autenticado." });
+      const body = await readBody(req);
+      if (!body.saveData || typeof body.saveData !== "object" || Array.isArray(body.saveData)) {
+        return sendJson(res, 400, { error: "saveData inválido." });
+      }
+      const prev = db.saves[username] ? db.saves[username].saveData : null;
+      const sanitized = sanitizeIncomingSave(body.saveData, prev);
+      const now = Date.now();
+      const entry = { saveData: sanitized, serverTime: now };
+      db.saves[username] = entry;
+      persistDb();
+      pgPersistSave(username, entry);
+      return sendJson(res, 200, { ok: true, serverTime: now });
+    }
+
+    if (urlPath === "/api/offline-progress" && req.method === "POST") {
+      const username = getAuthUser(req);
+      if (!username) return sendJson(res, 401, { error: "Não autenticado." });
+      const entry = db.saves[username];
+      if (!entry || !entry.serverTime || !entry.saveData) {
+        return sendJson(res, 200, { elapsedSeconds: 0 });
+      }
+      const now = Date.now();
+      const elapsedSeconds = Math.floor((now - entry.serverTime) / 1000);
+      if (elapsedSeconds < 30) {
+        return sendJson(res, 200, { elapsedSeconds: 0 });
+      }
+      const capped = Math.min(elapsedSeconds, 12 * 3600);
+      const sd = entry.saveData;
+      const zoneMult = 1 + (sd.zoneId || 0) * 0.8;
+      const levelMult = 1 + (sd.level || 1) * 0.18;
+      const goldEarned = Math.max(10, Math.floor((capped / 12) * zoneMult * levelMult));
+      const xpEarned = Math.max(12, Math.floor((capped / 10) * zoneMult * levelMult));
+      const shardsEarned = Math.floor(capped / 600);
+
+      entry.serverTime = now;
+      persistDb();
+      return sendJson(res, 200, {
+        elapsedSeconds: capped,
+        goldEarned,
+        xpEarned,
+        shardsEarned,
+        serverTime: now
+      });
+    }
+
+    if (urlPath === "/api/bot/action" && req.method === "POST") {
+      const username = getAuthUser(req);
+      if (!username) return sendJson(res, 401, { error: "Não autenticado." });
+      const body = await readBody(req);
+      const actionType = String(body.actionType || "");
+      const now = Date.now();
+      let rec = botActionRateLog.get(username);
+      if (!rec) {
+        rec = { lastActionAt: 0, cooldowns: {} };
+        botActionRateLog.set(username, rec);
+      }
+      // Limite global mínimo entre ações automatizadas (120ms)
+      if (now - rec.lastActionAt < 120) {
+        return sendJson(res, 429, { error: "Limite de taxa excedido para ações do bot." });
+      }
+      const minCooldowns = {
+        attack: 360,
+        skill: Math.max(900, Number(body.cooldown || 1.8) * 800),
+        potion: Math.max(900, Number(body.cooldown || 1) * 900)
+      };
+      const key = actionType === "skill" ? `skill_${body.slot}` : (actionType === "potion" ? `pot_${body.itemId}` : actionType);
+      const readyAt = rec.cooldowns[key] || 0;
+      if (now < readyAt) {
+        return sendJson(res, 429, { error: "Cooldown da ação ainda ativo no servidor." });
+      }
+      rec.lastActionAt = now;
+      rec.cooldowns[key] = now + (minCooldowns[actionType] || 300);
+      return sendJson(res, 200, { ok: true, serverTime: now });
+    }
+
+    if (urlPath === "/api/combat/hit" && req.method === "POST") {
+      const username = getAuthUser(req);
+      if (!username) return sendJson(res, 401, { error: "Não autenticado." });
+      const body = await readBody(req);
+      const charId = String(body.charId || "pegasus");
+      const stance = String(body.stance || "balanced");
+      if (!["full_attack", "balanced", "defensive"].includes(stance)) {
+        return sendJson(res, 400, { error: "Postura de combate inválida." });
+      }
+      const intervalSec = Number((COMBAT_DATA.attackIntervalByCharacter || {})[charId] || COMBAT_DATA.defaultAttackIntervalSec || 1.95);
+      const minIntervalMs = Math.max(750, Math.round(intervalSec * 800));
+      const now = Date.now();
+      let rec = combatRateLog.get(username);
+      if (!rec) {
+        rec = { lastAttackAt: 0, skillReadyAt: {}, groupReadyAt: {} };
+        combatRateLog.set(username, rec);
+      }
+      if (now - rec.lastAttackAt < minIntervalMs) {
+        return sendJson(res, 429, { error: "Intervalo de ataque abaixo do permitido pelo servidor.", retryInMs: minIntervalMs - (now - rec.lastAttackAt) });
+      }
+      rec.lastAttackAt = now;
+      const stanceDef = (COMBAT_DATA.stances && COMBAT_DATA.stances[stance]) || { dmgMult: 1.0 };
+      const mobDef = (MONSTERS_DATA.monsters || []).find((m) => m.id === body.monsterId) || { def: Number(body.defenderDef || 0) };
+      const playerAtk = Math.max(1, Number(body.attackerAtk || body.damage || 18));
+      const roll = BalanceSystem.computeDamage({
+        attackerAtk: playerAtk,
+        defenderDef: Number(mobDef.def || 0),
+        stanceMult: Number(stanceDef.dmgMult || 1.0),
+        isCrit: Boolean(body.isCrit)
+      });
+      return sendJson(res, 200, {
+        ok: true,
+        acceptedDamage: roll.damage,
+        authoritativeDamage: roll.damage,
+        breakdown: roll,
+        stance,
+        serverTime: now
+      });
+    }
+
+    if (urlPath === "/api/combat/defend" && req.method === "POST") {
+      const username = getAuthUser(req);
+      if (!username) return sendJson(res, 401, { error: "Não autenticado." });
+      const body = await readBody(req);
+      const mob = (MONSTERS_DATA.monsters || []).find((m) => m.id === body.monsterId);
+      const regionId = String(body.regionId || (mob && mob.regionId) || "sanctuary_athena");
+      const mobAtk = mob ? Number(mob.atk) : Math.max(1, Number(body.monsterAtk || 10));
+      const playerLv = Math.max(1, Number(body.playerLevel || 1));
+      const playerDef = Math.max(0, Number(body.playerDef || 8));
+      const playerMaxHp = Math.max(1, Number(body.playerMaxHp || 250));
+      const isBoss = mob ? Boolean(mob.isBoss) : Boolean(body.isBoss);
+      const maxHitPctHp = BalanceSystem.getMaxHitPctForContext(playerLv, { isBoss, regionId });
+      const roll = BalanceSystem.computeDamage({
+        attackerAtk: mobAtk,
+        defenderDef: playerDef,
+        mitigation: Number(body.mitigation || 0),
+        targetMaxHp: playerMaxHp,
+        maxHitPctHp
+      });
+      const invuln = BalanceSystem.isHeavyHitForInvuln(roll.damage, playerMaxHp);
+      return sendJson(res, 200, {
+        ok: true,
+        authoritativeDamage: roll.damage,
+        maxHitPctHp,
+        invulnerability: invuln,
+        breakdown: roll,
+        serverTime: Date.now()
+      });
+    }
+
+    if (urlPath === "/api/combat/skill" && req.method === "POST") {
+      const username = getAuthUser(req);
+      if (!username) return sendJson(res, 401, { error: "Não autenticado." });
+      const body = await readBody(req);
+      const charId = String(body.charId || "pegasus");
+      const slot = Math.floor(Number(body.slot || 0));
+      const charDef = (CHARS_DATA.characters || []).find((c) => c.id === charId);
+      if (!charDef || !Array.isArray(charDef.skills) || !charDef.skills[slot]) {
+        return sendJson(res, 400, { error: "Skill ou personagem inválido." });
+      }
+      const baseSk = charDef.skills[slot];
+      const slotDef = (SKILLS_DATA.slotDefaults || [])[slot] || {};
+      const meta = ((SKILLS_DATA.characterSkillMeta || {})[charId] || {})[String(slot)] || {};
+      const groupId = String(meta.group || slotDef.group || "attack");
+      const cdSec = Number(baseSk.cooldown || 3);
+      const groupCdSec = Number(((SKILLS_DATA.groups || {})[groupId] || {}).cooldownSec || 1.8);
+      const now = Date.now();
+      let rec = combatRateLog.get(username);
+      if (!rec) {
+        rec = { lastAttackAt: 0, skillReadyAt: {}, groupReadyAt: {} };
+        combatRateLog.set(username, rec);
+      }
+      const slotReady = rec.skillReadyAt[slot] || 0;
+      const groupReady = rec.groupReadyAt[groupId] || 0;
+      if (now < slotReady || now < groupReady) {
+        return sendJson(res, 429, {
+          error: "Cooldown individual ou de grupo ainda ativo.",
+          retryInMs: Math.max(slotReady - now, groupReady - now)
+        });
+      }
+      rec.skillReadyAt[slot] = now + Math.round(cdSec * 850);
+      rec.groupReadyAt[groupId] = now + Math.round(groupCdSec * 850);
+      return sendJson(res, 200, {
+        ok: true,
+        slot,
+        group: groupId,
+        serverTime: now
+      });
+    }
+
+    if (urlPath === "/api/characters/drop-validate" && req.method === "POST") {
+      const username = getAuthUser(req);
+      if (!username) return sendJson(res, 401, { error: "Não autenticado." });
+      const body = await readBody(req);
+      const fragmentId = String(body.fragmentId || "");
+      const qty = Math.max(1, Math.min(10, Math.floor(Number(body.qty || 1))));
+      const charDef = (CHARS_DATA.characters || []).find((c) => c.fragmentId === fragmentId);
+      if (!charDef) return sendJson(res, 400, { error: "Fragmento inválido." });
+
+      const now = Date.now();
+      let rec = fragDropRateLog.get(username);
+      if (!rec) {
+        rec = { lastDropAt: 0, byFrag: {} };
+        fragDropRateLog.set(username, rec);
+      }
+      const lastFragAt = (rec.byFrag && rec.byFrag[fragmentId]) || 0;
+      if (now - lastFragAt < 400) {
+        return sendJson(res, 429, { error: "Taxa de drops de fragmento muito alta." });
+      }
+      rec.lastDropAt = now;
+      if (!rec.byFrag) rec.byFrag = {};
+      rec.byFrag[fragmentId] = now;
+
+      const entry = db.saves[username] || { saveData: {}, updatedAt: now };
+      if (!entry.saveData.fragments) entry.saveData.fragments = {};
+      entry.saveData.fragments[fragmentId] = (Number(entry.saveData.fragments[fragmentId]) || 0) + qty;
+      entry.updatedAt = now;
+      db.saves[username] = entry;
+      persistDb();
+      return sendJson(res, 200, { ok: true, fragmentId, count: entry.saveData.fragments[fragmentId] });
+    }
+
+    if (urlPath === "/api/characters/unlock" && req.method === "POST") {
+      const username = getAuthUser(req);
+      if (!username) return sendJson(res, 401, { error: "Não autenticado." });
+      const body = await readBody(req);
+      const charId = String(body.charId || "");
+      const charDef = (CHARS_DATA.characters || []).find((c) => c.id === charId);
+      if (!charDef) return sendJson(res, 400, { error: "Personagem inexistente." });
+
+      const entry = db.saves[username];
+      if (!entry || !entry.saveData) return sendJson(res, 400, { error: "Save não encontrado." });
+      const saveData = entry.saveData;
+      if (!saveData.characters) saveData.characters = {};
+      if (!saveData.fragments) saveData.fragments = {};
+      if (saveData.characters[charId]?.unlocked) {
+        return sendJson(res, 400, { error: "Personagem já desbloqueado." });
+      }
+      const cost = Number(charDef.unlockFragments || STARS_DATA.unlockFragments || 50);
+      const goldCost = Number(charDef.unlockGoldCost || STARS_DATA.unlockGoldCost || 15000);
+      const have = Number(saveData.fragments[charDef.fragmentId] || 0);
+      const haveGold = Math.max(0, Number(saveData.gold || 0));
+      if (have < cost) {
+        return sendJson(res, 400, { error: `Fragmentos insuficientes (${have}/${cost}).` });
+      }
+      if (haveGold < goldCost) {
+        return sendJson(res, 400, { error: `Moedas insuficientes (${haveGold}/${goldCost}).` });
+      }
+      saveData.fragments[charDef.fragmentId] = have - cost;
+      saveData.gold = haveGold - goldCost;
+      saveData.characters[charId] = Object.assign({}, saveData.characters[charId], { unlocked: true, stars: 1 });
+      entry.updatedAt = Date.now();
+      persistDb();
+      return sendJson(res, 200, {
+        ok: true,
+        charId,
+        stars: 1,
+        goldSpent: goldCost,
+        remainingGold: saveData.gold,
+        remainingFragments: saveData.fragments[charDef.fragmentId]
+      });
+    }
+
+    if (urlPath === "/api/characters/evolve" && req.method === "POST") {
+      const username = getAuthUser(req);
+      if (!username) return sendJson(res, 401, { error: "Não autenticado." });
+      const body = await readBody(req);
+      const charId = String(body.charId || "");
+      const charDef = (CHARS_DATA.characters || []).find((c) => c.id === charId);
+      if (!charDef) return sendJson(res, 400, { error: "Personagem inexistente." });
+
+      const entry = db.saves[username];
+      if (!entry || !entry.saveData) return sendJson(res, 400, { error: "Save não encontrado." });
+      const saveData = entry.saveData;
+      if (!saveData.characters) saveData.characters = {};
+      if (!saveData.fragments) saveData.fragments = {};
+      const cState = saveData.characters[charId] || { unlocked: Boolean(charDef.unlockedByDefault), stars: charDef.unlockedByDefault ? 1 : 0 };
+      if (!cState.unlocked) return sendJson(res, 400, { error: "Personagem bloqueado." });
+
+      const curStars = Math.max(1, Number(cState.stars || 1));
+      const maxStars = Number(STARS_DATA.maxStars || 21);
+      if (curStars >= maxStars) return sendJson(res, 400, { error: "Estrela máxima alcançada." });
+      const cost = Number((STARS_DATA.starCosts || {})[String(curStars + 1)] || 0);
+      const goldCost = Number((STARS_DATA.starGoldCosts || {})[String(curStars + 1)] || 5000);
+      if (cost <= 0) return sendJson(res, 400, { error: "Custo de evolução inválido." });
+
+      const have = Number(saveData.fragments[charDef.fragmentId] || 0);
+      const haveGold = Math.max(0, Number(saveData.gold || 0));
+      if (have < cost) {
+        return sendJson(res, 400, { error: `Fragmentos insuficientes (${have}/${cost}).` });
+      }
+      if (haveGold < goldCost) {
+        return sendJson(res, 400, { error: `Moedas insuficientes (${haveGold}/${goldCost}).` });
+      }
+      saveData.fragments[charDef.fragmentId] = have - cost;
+      saveData.gold = haveGold - goldCost;
+      cState.stars = curStars + 1;
+      saveData.characters[charId] = cState;
+      if (saveData.saintId === charId) saveData.stars = cState.stars;
+      entry.updatedAt = Date.now();
+      persistDb();
+      return sendJson(res, 200, {
+        ok: true,
+        charId,
+        newStars: cState.stars,
+        goldSpent: goldCost,
+        remainingGold: saveData.gold,
+        remainingFragments: saveData.fragments[charDef.fragmentId]
+      });
+    }
+
+    if (urlPath === "/api/craft/forge" && req.method === "POST") {
+      const username = getAuthUser(req);
+      if (!username) return sendJson(res, 401, { error: "Não autenticado." });
+      if (activeCraftUsers.has(username)) {
+        return sendJson(res, 429, { error: "Forja já em andamento. Aguarde um instante." });
+      }
+      activeCraftUsers.add(username);
+      try {
+        const entry = db.saves[username];
+        if (!entry || !entry.saveData) return sendJson(res, 404, { error: "Save não encontrado." });
+
+        const body = await readBody(req);
+        const setId = String(body.setId || "");
+        const slotKey = String(body.slotKey || "");
+        const mode = body.mode === "full_set" ? "full_set" : "piece";
+        const qty = Math.max(1, Math.min(24, Number(body.qty || 1)));
+        const saveData = entry.saveData;
+        CraftManager.ensureState(saveData);
+
+        const opts = {
+          nearMu: Boolean(body.nearMu),
+          playerLevel: Number(saveData.level || 1)
+        };
+        const result = mode === "full_set"
+          ? CraftManager.craftFullSet(saveData, setId, opts)
+          : CraftManager.craftItem(saveData, setId, slotKey, qty, opts);
+
+        if (!result.ok) {
+          return sendJson(res, 400, { error: result.reason, reasonCode: result.reasonCode });
+        }
+        entry.updatedAt = Date.now();
+        persistDb();
+        return sendJson(res, 200, {
+          ok: true,
+          items: result.items,
+          hasHighlight: Boolean(result.hasHighlight),
+          consumedGold: result.consumedGold,
+          consumedMaterials: result.consumedMaterials,
+          goldRemaining: saveData.gold,
+          materials: saveData.materials,
+          inventory: saveData.inventory,
+          equipment: saveData.equipment,
+          craftStats: saveData.craftStats
+        });
+      } finally {
+        activeCraftUsers.delete(username);
+      }
+    }
+
+    if (urlPath === "/api/craft/upgrade-rarity" && req.method === "POST") {
+      const username = getAuthUser(req);
+      if (!username) return sendJson(res, 401, { error: "Não autenticado." });
+      if (activeCraftUsers.has(username)) {
+        return sendJson(res, 429, { error: "Operação de oficina já em andamento. Aguarde um instante." });
+      }
+      activeCraftUsers.add(username);
+      try {
+        const entry = db.saves[username];
+        if (!entry || !entry.saveData) return sendJson(res, 404, { error: "Save não encontrado." });
+        const body = await readBody(req);
+        const itemId = String(body.itemId || "");
+        const saveData = entry.saveData;
+        CraftManager.ensureState(saveData);
+        const result = CraftManager.upgradeItemRarity(saveData, itemId);
+        if (!result.ok) {
+          return sendJson(res, 400, { error: result.reason, reasonCode: result.reasonCode });
+        }
+        entry.updatedAt = Date.now();
+        persistDb();
+        return sendJson(res, 200, {
+          ok: true,
+          item: result.item,
+          location: result.location,
+          prevRarity: result.prevRarity,
+          newRarity: result.newRarity,
+          goldSpent: result.goldSpent,
+          goldRemaining: saveData.gold,
+          craftStats: saveData.craftStats
+        });
+      } finally {
+        activeCraftUsers.delete(username);
+      }
+    }
+
+    if (urlPath === "/api/craft/enhance" && req.method === "POST") {
+      const username = getAuthUser(req);
+      if (!username) return sendJson(res, 401, { error: "Não autenticado." });
+      if (activeCraftUsers.has(username)) {
+        return sendJson(res, 429, { error: "Operação de oficina já em andamento. Aguarde um instante." });
+      }
+      activeCraftUsers.add(username);
+      try {
+        const entry = db.saves[username];
+        if (!entry || !entry.saveData) return sendJson(res, 404, { error: "Save não encontrado." });
+        const body = await readBody(req);
+        const itemId = String(body.itemId || "");
+        const saveData = entry.saveData;
+        CraftManager.ensureState(saveData);
+        const result = CraftManager.enhanceItem(saveData, itemId);
+        if (!result.ok) {
+          return sendJson(res, 400, { error: result.reason, reasonCode: result.reasonCode });
+        }
+        entry.updatedAt = Date.now();
+        persistDb();
+        return sendJson(res, 200, {
+          ok: true,
+          item: result.item,
+          location: result.location,
+          prevLevel: result.prevLevel,
+          newLevel: result.newLevel,
+          goldSpent: result.goldSpent,
+          goldRemaining: saveData.gold,
+          craftStats: saveData.craftStats
+        });
+      } finally {
+        activeCraftUsers.delete(username);
+      }
+    }
+
+    if (urlPath === "/api/craft/transmute" && req.method === "POST") {
+      const username = getAuthUser(req);
+      if (!username) return sendJson(res, 401, { error: "Não autenticado." });
+      if (activeCraftUsers.has(username)) {
+        return sendJson(res, 429, { error: "Operação de oficina já em andamento. Aguarde um instante." });
+      }
+      activeCraftUsers.add(username);
+      try {
+        const entry = db.saves[username];
+        if (!entry || !entry.saveData) return sendJson(res, 404, { error: "Save não encontrado." });
+        const body = await readBody(req);
+        const setId = String(body.setId || "");
+        const fromTier = Number(body.fromTier || 0);
+        const count = Math.max(1, Math.min(100, Math.floor(Number(body.count || 1))));
+        const saveData = entry.saveData;
+        CraftManager.ensureState(saveData);
+        const result = CraftManager.transmuteMaterial(saveData, setId, fromTier, count);
+        if (!result.ok) {
+          return sendJson(res, 400, { error: result.reason, reasonCode: result.reasonCode });
+        }
+        entry.updatedAt = Date.now();
+        persistDb();
+        return sendJson(res, 200, {
+          ok: true,
+          setId: result.setId,
+          fromMatId: result.fromMatId,
+          toMatId: result.toMatId,
+          fromMatName: result.fromMatName,
+          toMatName: result.toMatName,
+          consumedCount: result.consumedCount,
+          gainedCount: result.gainedCount,
+          goldSpent: result.goldSpent,
+          goldRemaining: saveData.gold,
+          materials: saveData.materials
+        });
+      } finally {
+        activeCraftUsers.delete(username);
+      }
+    }
+
+    if (urlPath === "/api/presence" && req.method === "POST") {
+      const body = await readBody(req);
+      const name = String(body.name || "Cavaleiro").slice(0, 24);
+      activePresence.set(name, {
+        name,
+        saintId: body.saintId || "pegasus",
+        level: Number(body.level || 1),
+        zoneId: Number(body.zoneId || 0),
+        seenAt: Date.now()
+      });
+      const cutoff = Date.now() - 45000;
+      for (const [k, v] of activePresence.entries()) {
+        if (v.seenAt < cutoff) activePresence.delete(k);
+      }
+      return sendJson(res, 200, { players: Array.from(activePresence.values()) });
+    }
+
+    if (urlPath === "/api/leaderboard" && req.method === "GET") {
+      const catParam = String(reqUrl.searchParams.get("category") || "level").trim();
+      const validCategories = {
+        level: { key: "level", label: "Level", field: "level" },
+        cosmo: { key: "cosmo", label: "Magic Level", field: "cosmoLevel" },
+        attackSpeed: { key: "attackSpeed", label: "Vel. de Ataque", field: "attackSpeedLevel" },
+        melee: { key: "melee", label: "Combate", field: "meleeLevel" },
+        shielding: { key: "shielding", label: "Defesa (Shield)", field: "shieldingLevel" },
+        dodge: { key: "dodge", label: "Esquiva", field: "dodgeLevel" }
+      };
+      const catDef = validCategories[catParam] || validCategories.level;
+      const limit = Math.max(5, Math.min(100, Number(reqUrl.searchParams.get("limit") || 50)));
+      const authUser = getAuthUser(req);
+      const onlineNames = new Set(Array.from(activePresence.keys()).map((n) => n.toLowerCase()));
+
+      const list = Object.entries(db.saves).map(([u, entry]) => {
+        const m = extractRankingMetrics(entry.saveData);
+        const displayName = (entry.saveData && entry.saveData.playerName) ? String(entry.saveData.playerName).slice(0, 24) : u;
+        return {
+          account: u,
+          name: displayName,
+          saintId: m.saintId,
+          level: m.level,
+          stars: m.stars,
+          cosmoLevel: m.cosmoLevel,
+          attackSpeedLevel: m.attackSpeedLevel,
+          meleeLevel: m.meleeLevel,
+          shieldingLevel: m.shieldingLevel,
+          dodgeLevel: m.dodgeLevel,
+          value: m[catDef.field],
+          online: onlineNames.has(u.toLowerCase()) || onlineNames.has(displayName.toLowerCase())
+        };
+      });
+
+      list.sort((a, b) => {
+        if (b[catDef.field] !== a[catDef.field]) return b[catDef.field] - a[catDef.field];
+        if (b.level !== a.level) return b.level - a.level;
+        return b.stars - a.stars;
+      });
+
+      let myRank = null;
+      const ranked = list.map((row, idx) => {
+        const out = Object.assign({ rank: idx + 1 }, row);
+        if (authUser && row.account === authUser) myRank = out;
+        return out;
+      });
+
+      return sendJson(res, 200, {
+        category: catDef.key,
+        categoryLabel: catDef.label,
+        categories: Object.values(validCategories).map((c) => ({ key: c.key, label: c.label })),
+        leaderboard: ranked.slice(0, limit).map(({ account, ...pub }) => pub),
+        myRank: myRank ? (({ account, ...pub }) => pub)(myRank) : null,
+        serverStats: {
+          onlineCount: activePresence.size,
+          totalAccounts: Object.keys(db.users).length,
+          totalRanked: ranked.length
+        }
+      });
+    }
+
+    if (urlPath === "/api/chat" && req.method === "GET") {
+      const channelParam = reqUrl.searchParams.get("channel");
+      const validChannels = new Set(["general", "help", "trade"]);
+      if (channelParam && validChannels.has(channelParam)) {
+        const filtered = db.chat.filter((m) => (m.channel || "general") === channelParam);
+        return sendJson(res, 200, { channel: channelParam, messages: filtered.slice(-30) });
+      }
+      return sendJson(res, 200, { channel: "all", messages: db.chat.slice(-40) });
+    }
+
+    if (urlPath === "/api/chat" && req.method === "POST") {
+      if (!checkIpRateLimit(req, "chat", 12, 30000)) {
+        return sendJson(res, 429, { error: "Devagar no chat! Aguarde alguns segundos." });
+      }
+      const body = await readBody(req);
+      const name = String(body.name || "Cavaleiro").slice(0, 24);
+      const text = String(body.text || "").trim().slice(0, 140);
+      const rawCh = String(body.channel || "general");
+      const channel = ["general", "help", "trade"].includes(rawCh) ? rawCh : "general";
+      if (text) {
+        const chatMsg = { name, text, channel, ts: Date.now() };
+        db.chat.push(chatMsg);
+        if (db.chat.length > 120) db.chat = db.chat.slice(-120);
+        persistDb();
+        pgPersistChat(chatMsg);
+      }
+      const filtered = db.chat.filter((m) => (m.channel || "general") === channel);
+      return sendJson(res, 200, { channel, messages: filtered.slice(-30) });
+    }
+
+    if (SERVE_STATIC && !urlPath.startsWith("/api/")) {
+      return serveStaticFile(urlPath, res);
+    }
+
+    return sendJson(res, 404, { error: "Rota não encontrada." });
+  } catch (err) {
+    return sendJson(res, 500, { error: err.message });
+  }
+});
+
+process.on("SIGINT", () => { flushPersistDbSync(); if (pgPool) pgPool.end().catch(() => {}); process.exit(0); });
+process.on("SIGTERM", () => { flushPersistDbSync(); if (pgPool) pgPool.end().catch(() => {}); process.exit(0); });
+
+initPostgresIfConfigured().finally(() => {
+  server.listen(PORT, HOST, () => {
+    console.log(`Saint Seiya Idle MMORPG Server rodando em http://${HOST}:${PORT} (${pgPool ? "PostgreSQL" : "JSON"})`);
+  });
+});

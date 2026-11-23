@@ -1,0 +1,2274 @@
+/* ==========================================================================
+   TEMA CAVALEIROS DE OURO (BRANCO & DOURADO) — css/theme-ouro.css
+   Identidade visual inspirada nas Armaduras de Ouro do Santuário.
+   Ativado por padrão via data-theme="gold" no <html>.
+   Para comparar com o tema azul clássico, altere para data-theme="azure"
+   ou use o seletor "Tema Visual" nas Configurações.
+   ========================================================================== */
+
+:root {
+  /* Paleta Centralizada Branco & Dourado (Ouro forte estilo HUD do Seiya) */
+  --ouro-pearl: #FFFDF7;
+  --ouro-ivory: #FBF4E0;
+  --ouro-sand: #F4E4BC;
+  --ouro-sand-dark: #D9BA74;
+
+  --ouro-bright: #FFE670;
+  --ouro-gold: #F7B718;
+  --ouro-mid: #DE8E0B;
+  --ouro-dark: #A65E04;
+  --ouro-bronze: #753D02;
+
+  --ouro-grad-metallic: linear-gradient(135deg, #FFF29A 0%, #F9BC1C 28%, #D98508 68%, #FFE266 100%);
+  --ouro-grad-btn: linear-gradient(180deg, #FFE87A 0%, #F7B618 46%, #CF7C06 100%);
+  --ouro-grad-ivory: linear-gradient(180deg, #FFFDF7 0%, #FBF4E0 55%, #F4E4BC 100%);
+  --ouro-grad-hud-glass: linear-gradient(180deg, rgba(255, 253, 247, 0.94) 0%, rgba(244, 228, 188, 0.92) 100%);
+
+  /* Tipografia com Contraste Acessível (>= 4.5:1) */
+  --ouro-text-main: #3B2708;
+  --ouro-text-secondary: #6B4A14;
+  --ouro-text-on-gold: #261602;
+
+  /* Cores Funcionais */
+  --ouro-hp: #E5484D;
+  --ouro-cosmo: #3FA7F5;
+  --ouro-xp: #F7B718;
+  --ouro-success: #3DAA6A;
+  --ouro-success-text: #1F6F41;
+  --ouro-warning: #E08A1E;
+  --ouro-warning-text: #8F5206;
+  --ouro-danger-text: #B42328;
+
+  /* Raridades */
+  --ouro-rarity-common: #9AA0A6;
+  --ouro-rarity-uncommon: #3DAA6A;
+  --ouro-rarity-rare: #3FA7F5;
+  --ouro-rarity-epic: #9B5DE5;
+  --ouro-rarity-legendary: #F59E00;
+
+  /* Controles de Intensidade de Animação (ajustáveis aqui) */
+  --ouro-anim-duration: 0.28s;
+  --ouro-shine-opacity: 0.62;
+  --ouro-glow-strength: 1;
+  --ouro-particle-opacity: 0.9;
+}
+
+/* Mapeia tokens do Design System quando data-theme="gold" */
+:root[data-theme="gold"] {
+  --ds-bg-deep: var(--ouro-sand);
+  --ds-bg-panel: var(--ouro-ivory);
+  --ds-bg-panel-elevated: var(--ouro-pearl);
+  --ds-bg-surface: var(--ouro-sand);
+  --ds-bg-surface-hover: #EFE0B8;
+  --ds-bg-slot: var(--ouro-sand);
+  --ds-bg-slot-empty: rgba(243, 231, 198, 0.65);
+  --ds-bg-header: linear-gradient(180deg, #FFF8E1 0%, #F4E4B8 100%);
+
+  --ds-border-subtle: rgba(168, 118, 26, 0.38);
+  --ds-border-strong: var(--ouro-mid);
+  --ds-border-gold: var(--ouro-mid);
+  --ds-border-gold-dim: rgba(168, 118, 26, 0.45);
+
+  --ds-gold: var(--ouro-dark);
+  --ds-gold-strong: var(--ouro-mid);
+  --ds-ice: #1D78C1;
+  --ds-cosmo: var(--ouro-cosmo);
+  --ds-success: var(--ouro-success);
+  --ds-success-bg: rgba(61, 170, 106, 0.16);
+  --ds-danger: var(--ouro-hp);
+  --ds-danger-bg: rgba(229, 72, 77, 0.14);
+  --ds-warning: var(--ouro-warning);
+  --ds-warning-bg: rgba(224, 138, 30, 0.16);
+
+  --ds-text-primary: var(--ouro-text-main);
+  --ds-text-secondary: var(--ouro-text-secondary);
+  --ds-text-muted: var(--ouro-text-secondary);
+
+  --ds-rarity-common: var(--ouro-rarity-common);
+  --ds-rarity-common-glow: rgba(154, 160, 166, 0.26);
+  --ds-rarity-uncommon: var(--ouro-rarity-uncommon);
+  --ds-rarity-uncommon-glow: rgba(61, 170, 106, 0.34);
+  --ds-rarity-rare: var(--ouro-rarity-rare);
+  --ds-rarity-rare-glow: rgba(63, 167, 245, 0.38);
+  --ds-rarity-epic: var(--ouro-rarity-epic);
+  --ds-rarity-epic-glow: rgba(155, 93, 229, 0.40);
+  --ds-rarity-gold: var(--ouro-rarity-legendary);
+  --ds-rarity-gold-glow: rgba(242, 169, 0, 0.52);
+
+  --ds-shadow-window:
+    0 0 0 2px var(--ouro-dark),
+    0 0 0 5px var(--ouro-gold),
+    0 0 0 6.5px var(--ouro-dark),
+    inset 0 0 0 1.5px rgba(222, 142, 11, 0.58),
+    0 16px 46px rgba(117, 61, 2, 0.42),
+    0 0 38px rgba(247, 183, 24, 0.44);
+}
+
+/* ==========================================================================
+   (b) JANELA PRINCIPAL, MOLDURA DUPLA, TEXTURA, CANTOS ORNAMENTADOS & ABAS
+   ========================================================================== */
+[data-theme="gold"] .floating-drawer {
+  color: var(--ouro-text-main);
+  border: 2.5px solid var(--ouro-mid);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath d='M18 2 L20 16 L34 18 L20 20 L18 34 L16 20 L2 18 L16 16 Z' fill='none' stroke='%23DE8E0B' stroke-opacity='0.11' stroke-width='0.9'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 82% 10%, rgba(255, 228, 107, 0.65), transparent 54%),
+    var(--ouro-grad-ivory);
+  box-shadow: var(--ds-shadow-window);
+}
+
+/* Moldura interna fina + ornamentos dourados nos cantos */
+[data-theme="gold"] .floating-drawer::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1.5px solid rgba(222, 142, 11, 0.55);
+  border-radius: 9px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+[data-theme="gold"] .floating-drawer::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  pointer-events: none;
+  z-index: 4;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M2 14 L2 2 L14 2 M5 9 L9 5 L14 5 M6 14 L6 6 L14 6' fill='none' stroke='%23A65E04' stroke-width='1.8'/%3E%3Ccircle cx='5' cy='5' r='1.8' fill='%23F7B718'/%3E%3C/svg%3E") top left / 28px 28px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M26 14 L26 2 L14 2 M23 9 L19 5 L14 5 M22 14 L22 6 L14 6' fill='none' stroke='%23A65E04' stroke-width='1.8'/%3E%3Ccircle cx='23' cy='5' r='1.8' fill='%23F7B718'/%3E%3C/svg%3E") top right / 28px 28px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M2 14 L2 26 L14 26 M5 19 L9 23 L14 23 M6 14 L6 22 L14 22' fill='none' stroke='%23A65E04' stroke-width='1.8'/%3E%3Ccircle cx='5' cy='23' r='1.8' fill='%23F7B718'/%3E%3C/svg%3E") bottom left / 28px 28px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M26 14 L26 26 L14 26 M23 19 L19 23 L14 23 M22 14 L22 22 L14 22' fill='none' stroke='%23A65E04' stroke-width='1.8'/%3E%3Ccircle cx='23' cy='23' r='1.8' fill='%23F7B718'/%3E%3C/svg%3E") bottom right / 28px 28px no-repeat;
+}
+
+/* Cabeçalho & Abas em Placas Douradas */
+[data-theme="gold"] .drawer-head {
+  position: relative;
+  background: linear-gradient(180deg, #FFF5C4 0%, #F7CF63 100%);
+  border-bottom: 2px solid var(--ouro-mid);
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 2px 10px rgba(166, 94, 4, 0.22);
+}
+
+[data-theme="gold"] .drawer-tabs {
+  position: relative;
+}
+
+[data-theme="gold"] .tab-btn {
+  position: relative;
+  background: linear-gradient(180deg, var(--ouro-pearl) 0%, var(--ouro-ivory) 100%);
+  border: 1px solid rgba(168, 118, 26, 0.45);
+  color: var(--ouro-text-secondary);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+[data-theme="gold"] .tab-btn:hover {
+  background: linear-gradient(180deg, #FFFDF7 0%, #FFE9A0 100%);
+  border-color: var(--ouro-dark);
+  color: var(--ouro-text-main);
+}
+
+[data-theme="gold"] .tab-btn.active {
+  background: var(--ouro-grad-metallic);
+  border: 1.5px solid var(--ouro-dark);
+  color: var(--ouro-text-on-gold);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.78),
+    0 3px 10px rgba(168, 118, 26, 0.28);
+  transform: translateY(-1px);
+}
+
+[data-theme="gold"] .tab-btn.active::after {
+  content: "";
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: -2px;
+  height: 2.5px;
+  border-radius: 999px;
+  background: var(--ouro-bronze);
+}
+
+[data-theme="gold"] .tab-ico {
+  stroke: currentColor;
+}
+
+[data-theme="gold"] .drawer-hotkey-hint {
+  background: var(--ouro-pearl);
+  border-color: rgba(168, 118, 26, 0.35);
+  color: var(--ouro-text-secondary);
+}
+
+[data-theme="gold"] .close-drawer-btn {
+  background: var(--ouro-pearl);
+  border: 1.5px solid var(--ouro-mid);
+  color: var(--ouro-text-main);
+}
+[data-theme="gold"] .close-drawer-btn:hover {
+  background: rgba(229, 72, 77, 0.14);
+  border-color: var(--ouro-hp);
+  color: var(--ouro-danger-text);
+}
+
+/* Barra Superior Fixa de Recursos */
+[data-theme="gold"] .drawer-resource-bar {
+  background: linear-gradient(90deg, rgba(243, 231, 198, 0.85), rgba(255, 253, 247, 0.96), rgba(243, 231, 198, 0.85));
+  border-bottom: 1px solid rgba(168, 118, 26, 0.32);
+  color: var(--ouro-text-main);
+}
+
+[data-theme="gold"] .res-pill {
+  background: var(--ouro-pearl);
+  border: 1px solid rgba(168, 118, 26, 0.42);
+  color: var(--ouro-text-secondary);
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 1px 3px rgba(122, 84, 16, 0.12);
+}
+[data-theme="gold"] .res-pill b { color: var(--ouro-text-main); }
+[data-theme="gold"] .res-pill.gold b { color: #8A5B00; }
+[data-theme="gold"] .res-pill.cosmo b { color: #1668B2; }
+[data-theme="gold"] .res-pill.frag b { color: #8A5B00; }
+[data-theme="gold"] .res-pill.hero-chip {
+  background: var(--ouro-grad-btn);
+  border-color: var(--ouro-dark);
+  color: var(--ouro-text-on-gold);
+  font-weight: 800;
+}
+
+/* Scrollbar temática */
+[data-theme="gold"] .drawer-body::-webkit-scrollbar-thumb {
+  background: rgba(168, 118, 26, 0.42);
+}
+[data-theme="gold"] .drawer-body::-webkit-scrollbar-track {
+  background: rgba(243, 231, 198, 0.5);
+}
+
+/* Painéis Internos & Títulos com Ornamento */
+[data-theme="gold"] .inv-toolbar-pro,
+[data-theme="gold"] .mochila-left-col,
+[data-theme="gold"] .mochila-right-col,
+[data-theme="gold"] .ds-section-box,
+[data-theme="gold"] .quest-card-pro,
+[data-theme="gold"] .region-card-pro,
+[data-theme="gold"] .stats-card,
+[data-theme="gold"] .upgrade-card,
+[data-theme="gold"] .mmo-ranking-box,
+[data-theme="gold"] .npc-dialog-card {
+  background: linear-gradient(180deg, var(--ouro-pearl) 0%, var(--ouro-ivory) 100%);
+  border: 1.5px solid rgba(168, 118, 26, 0.48);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 14px rgba(217, 166, 46, 0.08), 0 4px 12px rgba(122, 84, 16, 0.1);
+  color: var(--ouro-text-main);
+}
+
+[data-theme="gold"] .ds-section-toggle {
+  background: linear-gradient(90deg, rgba(243, 231, 198, 0.92), rgba(255, 243, 176, 0.65));
+  border-bottom: 1px solid rgba(168, 118, 26, 0.28);
+  color: var(--ouro-bronze);
+}
+[data-theme="gold"] .ds-section-toggle span:first-child::before,
+[data-theme="gold"] .mmo-ranking-box h4::before,
+[data-theme="gold"] .stats-card h4::before {
+  content: "✦ ";
+  color: var(--ouro-mid);
+}
+[data-theme="gold"] .mmo-ranking-box h4,
+[data-theme="gold"] .stats-card h4,
+[data-theme="gold"] .upgrade-card h4 {
+  color: var(--ouro-bronze);
+  border-bottom: 1px solid rgba(168, 118, 26, 0.35);
+  padding-bottom: 4px;
+}
+
+[data-theme="gold"] .muted-note,
+[data-theme="gold"] .inv-detail-title small {
+  color: var(--ouro-text-secondary) !important;
+}
+
+/* Textos de alerta/inline sobrescritos para manter contraste >= 4.5:1 em fundo claro */
+[data-theme="gold"] .char-panel-topnote {
+  background: var(--ouro-sand);
+  border-color: rgba(168, 118, 26, 0.4);
+  color: var(--ouro-text-main);
+}
+[data-theme="gold"] .char-panel-topnote code {
+  background: var(--ouro-pearl);
+  border: 1px solid rgba(168, 118, 26, 0.45);
+  color: var(--ouro-bronze);
+}
+[data-theme="gold"] .char-cd-pill {
+  background: rgba(61, 170, 106, 0.18);
+  border-color: var(--ouro-success);
+  color: var(--ouro-success-text);
+}
+[data-theme="gold"] .char-cd-pill.blocked {
+  background: rgba(229, 72, 77, 0.16);
+  border-color: var(--ouro-hp);
+  color: var(--ouro-danger-text);
+}
+
+/* ==========================================================================
+   (c) SLOTS DE ITEM, BOTÕES, BARRAS, BUSCA & TOOLTIPS
+   ========================================================================== */
+[data-theme="gold"] .inv-search-input,
+[data-theme="gold"] .inv-sort-select,
+[data-theme="gold"] .inv-capacity-bar,
+[data-theme="gold"] .inv-detail-card {
+  background: var(--ouro-pearl);
+  border-color: rgba(168, 118, 26, 0.42);
+  color: var(--ouro-text-main);
+}
+[data-theme="gold"] .inv-search-input::placeholder {
+  color: var(--ouro-text-secondary);
+  opacity: 0.78;
+}
+
+[data-theme="gold"] .inv-capacity-bar.near-full {
+  border-color: var(--ouro-warning);
+  color: var(--ouro-warning-text);
+}
+[data-theme="gold"] .inv-capacity-bar.full {
+  border-color: var(--ouro-hp);
+  color: var(--ouro-danger-text);
+}
+
+[data-theme="gold"] .inv-stat-chip {
+  background: var(--ouro-sand);
+  border-color: rgba(168, 118, 26, 0.35);
+  color: var(--ouro-text-main);
+}
+[data-theme="gold"] .inv-delta-up { color: var(--ouro-success-text); }
+[data-theme="gold"] .inv-delta-down { color: var(--ouro-danger-text); }
+
+[data-theme="gold"] .inv-empty-state {
+  background: var(--ouro-pearl);
+  border-color: rgba(168, 118, 26, 0.45);
+  color: var(--ouro-text-secondary);
+}
+
+/* Filtros, Busca e Card de Detalhe da Mochila */
+[data-theme="gold"] .inv-filter-btn {
+  background: linear-gradient(180deg, var(--ouro-pearl) 0%, var(--ouro-ivory) 100%);
+  border: 1.5px solid rgba(166, 94, 4, 0.48);
+  color: var(--ouro-text-main);
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 1px 3px rgba(117, 61, 2, 0.12);
+}
+[data-theme="gold"] .inv-filter-btn:hover {
+  border-color: var(--ouro-dark);
+  background: #FFF9DF;
+}
+[data-theme="gold"] .inv-filter-btn.active {
+  background: var(--ouro-grad-metallic);
+  border: 1.5px solid var(--ouro-dark);
+  color: var(--ouro-text-on-gold);
+  font-weight: 800;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78), 0 2px 8px rgba(166, 94, 4, 0.28);
+}
+
+[data-theme="gold"] #inv-search-input,
+[data-theme="gold"] #inv-sort-select {
+  background: var(--ouro-pearl);
+  border: 1.5px solid rgba(166, 94, 4, 0.5);
+  color: var(--ouro-text-main);
+  box-shadow: inset 0 1px 3px rgba(117, 61, 2, 0.1);
+}
+[data-theme="gold"] #inv-search-input:focus,
+[data-theme="gold"] #inv-sort-select:focus {
+  border-color: var(--ouro-gold);
+  box-shadow: 0 0 0 2px rgba(247, 183, 24, 0.35);
+  outline: none;
+}
+
+[data-theme="gold"] .inv-detail-card {
+  background: linear-gradient(180deg, var(--ouro-pearl) 0%, var(--ouro-ivory) 100%);
+  border: 1.5px solid var(--ouro-mid);
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 3px 10px rgba(117, 61, 2, 0.14);
+}
+[data-theme="gold"] .inv-detail-title > img,
+[data-theme="gold"] .inv-detail-title > .pixel-icon,
+[data-theme="gold"] .inv-detail-title > span:first-child {
+  padding: 4px;
+  border-radius: 8px;
+  background: radial-gradient(circle at 50% 45%, #FFFDF8 0%, #F4E4BC 100%);
+  border: 1.5px solid var(--ouro-mid);
+  box-shadow: inset 0 1px 3px rgba(117, 61, 2, 0.18), 0 1px 4px rgba(117, 61, 2, 0.14);
+  box-sizing: content-box;
+}
+
+/* Slots de item moldados (chanfro dourado, poço iluminado e ícones com relevo) */
+[data-theme="gold"] .slot-item {
+  border-radius: 9px;
+  background: radial-gradient(circle at 50% 44%, #FFFDF8 0%, #F8EBD0 66%, #EAD097 100%);
+  border: 2px solid var(--ouro-mid);
+  box-shadow:
+    inset 0 2px 6px rgba(117, 61, 2, 0.2),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.88),
+    0 2px 5px rgba(117, 61, 2, 0.16);
+}
+[data-theme="gold"] .slot-item.empty {
+  background: rgba(244, 228, 188, 0.42);
+  border: 1.5px dashed rgba(166, 94, 4, 0.34);
+  box-shadow: inset 0 1px 3px rgba(117, 61, 2, 0.08);
+}
+
+[data-theme="gold"] .slot-item.rarity-common {
+  background: radial-gradient(circle at 50% 44%, #FFFFFF 0%, #F3F0E6 68%, #DFDAD0 100%);
+  border-color: #9AA0A6;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.9),
+    inset 0 2px 5px rgba(84, 89, 95, 0.18),
+    0 2px 5px rgba(84, 89, 95, 0.14);
+}
+[data-theme="gold"] .slot-item.rarity-uncommon {
+  background: radial-gradient(circle at 50% 44%, #FFFFFF 0%, #EEFAF2 65%, #CBEBD8 100%);
+  border-color: #2A9656;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.92),
+    inset 0 2px 7px rgba(31, 111, 65, 0.22),
+    0 2px 8px rgba(42, 150, 86, 0.26);
+}
+[data-theme="gold"] .slot-item.rarity-rare {
+  background: radial-gradient(circle at 50% 44%, #FFFFFF 0%, #ECF6FF 65%, #C8E2FC 100%);
+  border-color: #1D82DE;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.92),
+    inset 0 2px 8px rgba(20, 91, 150, 0.24),
+    0 2px 10px rgba(29, 130, 222, 0.34);
+}
+[data-theme="gold"] .slot-item.rarity-epic {
+  background: radial-gradient(circle at 50% 44%, #FFFFFF 0%, #F7EEFD 65%, #E0C6F4 100%);
+  border-color: #8A42AD;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.92),
+    inset 0 2px 8px rgba(107, 49, 178, 0.24),
+    0 2px 11px rgba(138, 66, 173, 0.38);
+}
+[data-theme="gold"] .slot-item.rarity-gold {
+  background: radial-gradient(circle at 50% 44%, #FFFDF5 0%, #FFF0B3 62%, #F4CA60 100%);
+  border-color: var(--ouro-mid);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.94),
+    inset 0 2px 8px rgba(166, 94, 4, 0.28),
+    0 0 14px rgba(247, 183, 24, 0.56);
+}
+[data-theme="gold"] .slot-item.selected {
+  border-color: var(--ouro-dark) !important;
+  box-shadow:
+    0 0 0 2px #FFFDF7,
+    0 0 0 4px var(--ouro-gold),
+    0 0 16px rgba(247, 183, 24, 0.82) !important;
+}
+
+/* Relevo & nitidez nos ícones de itens, poções e fragmentos */
+[data-theme="gold"] .slot-item img,
+[data-theme="gold"] .slot-item .pixel-icon,
+[data-theme="gold"] .gear-slot-box .pixel-icon,
+[data-theme="gold"] .gear-slot-box img {
+  filter: drop-shadow(0 2px 2px rgba(59, 39, 8, 0.34));
+}
+[data-theme="gold"] .mochila-pot-img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+[data-theme="gold"] .frag-star-emblem {
+  font-size: 26px;
+  line-height: 1;
+  color: #F7B718;
+  -webkit-text-stroke: 1.2px #753D02;
+  text-shadow: 0 2px 4px rgba(117, 61, 2, 0.45), 0 0 10px rgba(255, 230, 112, 0.85);
+}
+
+[data-theme="gold"] .slot-badge-tl,
+[data-theme="gold"] .slot-badge-br {
+  background: linear-gradient(180deg, rgba(68, 41, 6, 0.92), rgba(38, 22, 2, 0.95));
+  border: 1px solid rgba(247, 183, 24, 0.65);
+  color: #FFE996;
+  font-size: 8.5px;
+  font-weight: 800;
+  padding: 1px 4px;
+  border-radius: 4px;
+  line-height: 1.15;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+[data-theme="gold"] .slot-badge-tr {
+  font-size: 9px;
+  filter: drop-shadow(0 1px 1px rgba(59, 39, 8, 0.45));
+}
+
+/* Paperdoll & Equipamentos */
+[data-theme="gold"] .mochila-hero-title {
+  color: var(--ouro-bronze);
+  font-weight: 900;
+}
+[data-theme="gold"] .mochila-rank-pill {
+  background: linear-gradient(180deg, #FFFDF7, #F4E4BC);
+  border-width: 1.5px;
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 1px 4px rgba(117, 61, 2, 0.16);
+}
+[data-theme="gold"] .mochila-hero-stage {
+  background:
+    radial-gradient(ellipse at 50% 82%, rgba(222, 142, 11, 0.28) 0%, transparent 56%),
+    radial-gradient(circle at 50% 45%, rgba(255, 230, 112, 0.72) 0%, rgba(244, 228, 188, 0.94) 80%);
+  border: 2px solid var(--ouro-mid);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.78),
+    inset 0 4px 14px rgba(166, 94, 4, 0.16),
+    0 4px 12px rgba(117, 61, 2, 0.14);
+}
+[data-theme="gold"] .mochila-constellation g[stroke] {
+  stroke: rgba(166, 94, 4, 0.38);
+}
+[data-theme="gold"] .mochila-constellation g[fill] {
+  fill: rgba(222, 142, 11, 0.78);
+}
+[data-theme="gold"] .gear-slot-box {
+  width: 64px;
+  height: 64px;
+  padding: 4px 2px 3px;
+  justify-content: space-between;
+  border-radius: 10px;
+  background: radial-gradient(circle at 50% 40%, #FFFDF8 0%, #F8EBD0 68%, #EAD097 100%);
+  border: 2px solid rgba(166, 94, 4, 0.58);
+  color: var(--ouro-text-main);
+  box-shadow:
+    inset 0 2px 5px rgba(117, 61, 2, 0.18),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.88),
+    0 2px 6px rgba(117, 61, 2, 0.15);
+}
+[data-theme="gold"] .gear-slot-box .pixel-icon {
+  margin-top: 2px;
+}
+[data-theme="gold"] .gear-slot-lbl {
+  color: var(--ouro-bronze);
+  font-size: 8.5px;
+  font-weight: 800;
+  line-height: 1.05;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(255, 253, 247, 0.78);
+}
+[data-theme="gold"] .gear-slot-box.rarity-common   { border-color: #9AA0A6; }
+[data-theme="gold"] .gear-slot-box.rarity-uncommon { border-color: #2A9656; box-shadow: inset 0 0 0 1px #fff, 0 2px 8px rgba(42, 150, 86, 0.25); }
+[data-theme="gold"] .gear-slot-box.rarity-rare     { border-color: #1D82DE; box-shadow: inset 0 0 0 1px #fff, 0 2px 10px rgba(29, 130, 222, 0.34); }
+[data-theme="gold"] .gear-slot-box.rarity-epic     { border-color: #8A42AD; box-shadow: inset 0 0 0 1px #fff, 0 2px 10px rgba(138, 66, 173, 0.36); }
+[data-theme="gold"] .gear-slot-box.rarity-gold     { border-color: var(--ouro-mid); box-shadow: inset 0 0 0 1px #fff, 0 0 14px rgba(247, 183, 24, 0.56); }
+
+[data-theme="gold"] .equip-set-banner {
+  background: var(--ouro-sand);
+  border-color: rgba(168, 118, 26, 0.4);
+  color: var(--ouro-text-main);
+}
+[data-theme="gold"] .equip-set-banner b { color: var(--ouro-bronze); }
+[data-theme="gold"] .equip-set-banner span[style*="#81c784"] { color: var(--ouro-success-text) !important; font-weight: 800; }
+
+[data-theme="gold"] .equip-stat-card {
+  background: var(--ouro-pearl);
+  border-color: rgba(168, 118, 26, 0.36);
+}
+[data-theme="gold"] .equip-stat-card small { color: var(--ouro-text-secondary); }
+[data-theme="gold"] .equip-stat-card b { color: var(--ouro-text-main); }
+[data-theme="gold"] .equip-stat-card span { color: var(--ouro-success-text); font-weight: 700; }
+
+/* Botões */
+[data-theme="gold"] .ds-btn,
+[data-theme="gold"] .action-btn,
+[data-theme="gold"] .mini-btn {
+  background: var(--ouro-pearl);
+  border: 1.5px solid var(--ouro-mid);
+  color: var(--ouro-text-main);
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 2px 5px rgba(122, 84, 16, 0.14);
+}
+[data-theme="gold"] .ds-btn:hover:not(:disabled),
+[data-theme="gold"] .action-btn:hover:not(:disabled),
+[data-theme="gold"] .mini-btn:hover:not(:disabled) {
+  border-color: var(--ouro-dark);
+  background: var(--ouro-ivory);
+}
+
+[data-theme="gold"] .ds-btn.primary,
+[data-theme="gold"] .action-btn.gold-btn,
+[data-theme="gold"] .mini-btn.active {
+  background: var(--ouro-grad-metallic);
+  border: 1.5px solid var(--ouro-dark);
+  color: var(--ouro-text-on-gold);
+  font-weight: 800;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 3px 9px rgba(168, 118, 26, 0.28);
+}
+
+[data-theme="gold"] .ds-btn.secondary {
+  background: var(--ouro-pearl);
+  border-color: rgba(168, 118, 26, 0.45);
+  color: var(--ouro-text-secondary);
+}
+
+[data-theme="gold"] .ds-btn.danger,
+[data-theme="gold"] .mini-btn.danger {
+  background: linear-gradient(180deg, #FDE8E8, #F8C9CA);
+  border-color: var(--ouro-hp);
+  color: var(--ouro-danger-text);
+}
+
+[data-theme="gold"] .ds-btn.success {
+  background: linear-gradient(180deg, #E3F6EB, #B9E7CC);
+  border-color: var(--ouro-success);
+  color: var(--ouro-success-text);
+}
+
+[data-theme="gold"] .ds-btn:disabled,
+[data-theme="gold"] .action-btn:disabled,
+[data-theme="gold"] .mini-btn:disabled {
+  background: var(--ouro-sand);
+  border-color: var(--ouro-sand-dark);
+  color: rgba(107, 83, 32, 0.58);
+  opacity: 0.68;
+  box-shadow: none;
+}
+
+/* Barras de Progresso */
+[data-theme="gold"] .ds-progress,
+[data-theme="gold"] .train-skill-track {
+  background: var(--ouro-ivory);
+  border: 1px solid var(--ouro-mid);
+}
+[data-theme="gold"] .ds-progress-fill,
+[data-theme="gold"] .train-skill-fill {
+  background: var(--ouro-grad-metallic);
+}
+[data-theme="gold"] .ds-progress-fill.done {
+  background: linear-gradient(90deg, #3DAA6A, #6AD494);
+}
+[data-theme="gold"] .ds-progress-fill.warn {
+  background: linear-gradient(90deg, #E08A1E, #F2C94C);
+}
+[data-theme="gold"] .ds-progress-fill.danger {
+  background: linear-gradient(90deg, #E5484D, #F58487);
+}
+
+/* Badges */
+[data-theme="gold"] .ds-badge.info {
+  background: rgba(63, 167, 245, 0.18);
+  border: 1px solid var(--ouro-cosmo);
+  color: #145B96;
+}
+[data-theme="gold"] .ds-badge.gold {
+  background: var(--ouro-grad-btn);
+  border: 1px solid var(--ouro-dark);
+  color: var(--ouro-text-on-gold);
+}
+[data-theme="gold"] .ds-badge.success {
+  background: rgba(61, 170, 106, 0.18);
+  border: 1px solid var(--ouro-success);
+  color: var(--ouro-success-text);
+}
+[data-theme="gold"] .ds-badge.danger {
+  background: rgba(229, 72, 77, 0.16);
+  border: 1px solid var(--ouro-hp);
+  color: var(--ouro-danger-text);
+}
+
+/* Tooltips com seta e fundo branco pérola */
+[data-theme="gold"] .game-tooltip {
+  background: var(--ouro-pearl);
+  border: 2px solid var(--ouro-mid);
+  color: var(--ouro-text-main);
+  box-shadow: 0 10px 26px rgba(122, 84, 16, 0.28), inset 0 1px 0 #FFFFFF;
+}
+[data-theme="gold"] .game-tooltip::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 14px;
+  width: 11px;
+  height: 11px;
+  background: var(--ouro-pearl);
+  border-left: 2px solid var(--ouro-mid);
+  border-top: 2px solid var(--ouro-mid);
+  transform: rotate(45deg);
+}
+/* Ajustar eventuais cores claras inline no tooltip para alto contraste sobre fundo pérola */
+[data-theme="gold"] .game-tooltip [style*="#b8c9eb"],
+[data-theme="gold"] .game-tooltip [style*="#9fb7e4"] {
+  color: var(--ouro-text-secondary) !important;
+}
+[data-theme="gold"] .game-tooltip [style*="#81c784"] { color: var(--ouro-success-text) !important; }
+[data-theme="gold"] .game-tooltip [style*="#ff8a80"] { color: var(--ouro-danger-text) !important; }
+[data-theme="gold"] .game-tooltip [style*="#cfd8dc"] { color: #54595F !important; }
+[data-theme="gold"] .game-tooltip [style*="#4fc3f7"] { color: #1668B2 !important; }
+[data-theme="gold"] .game-tooltip [style*="#ce93d8"] { color: #6B31B2 !important; }
+[data-theme="gold"] .game-tooltip [style*="#ffd54f"] { color: #9A6600 !important; }
+[data-theme="gold"] .game-tooltip [style*="#ffb74d"] { color: var(--ouro-warning-text) !important; }
+
+/* Menu de Contexto & Modal de Confirmação */
+[data-theme="gold"] .ds-context-menu {
+  background: var(--ouro-pearl);
+  border: 2px solid var(--ouro-mid);
+  box-shadow: 0 10px 28px rgba(122, 84, 16, 0.32);
+}
+[data-theme="gold"] .ds-context-item {
+  color: var(--ouro-text-main);
+}
+[data-theme="gold"] .ds-context-item:hover {
+  background: var(--ouro-bright);
+  color: var(--ouro-text-on-gold);
+}
+[data-theme="gold"] .ds-context-item.danger {
+  color: var(--ouro-danger-text);
+}
+
+[data-theme="gold"] .ds-confirm-card {
+  background: var(--ouro-grad-ivory);
+  border: 2px solid var(--ouro-mid);
+  color: var(--ouro-text-main);
+  box-shadow: var(--ds-shadow-window);
+}
+[data-theme="gold"] .ds-confirm-card h4 { color: var(--ouro-bronze); }
+[data-theme="gold"] .ds-confirm-card p[style] { color: var(--ouro-text-main) !important; }
+[data-theme="gold"] .ds-confirm-list {
+  background: var(--ouro-pearl);
+  border-color: rgba(168, 118, 26, 0.35);
+}
+[data-theme="gold"] .ds-confirm-list-row { border-bottom-color: rgba(168, 118, 26, 0.16); }
+[data-theme="gold"] .ds-confirm-list-row b[style*="#ffd54f"],
+[data-theme="gold"] .ds-confirm-card div[style*="#ffd54f"] {
+  color: var(--ouro-bronze) !important;
+}
+
+/* ==========================================================================
+   (d) CARDS DE PERSONAGEM, ESTRELAS, SEÇÕES & TABELA DE RANKING
+   ========================================================================== */
+[data-theme="gold"] .char-card {
+  background: linear-gradient(180deg, var(--ouro-pearl) 0%, var(--ouro-ivory) 100%);
+  border: 1.5px solid rgba(168, 118, 26, 0.55);
+  color: var(--ouro-text-main);
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 3px 9px rgba(122, 84, 16, 0.12);
+}
+[data-theme="gold"] .char-card.selected {
+  border-color: var(--ouro-dark);
+  box-shadow: 0 0 0 2px var(--ouro-gold), 0 6px 16px rgba(168, 118, 26, 0.25);
+}
+[data-theme="gold"] .char-card.state-active {
+  background: linear-gradient(180deg, #FFFDF7 0%, #FFE9A0 100%);
+  border-color: var(--ouro-dark);
+}
+[data-theme="gold"] .char-card.state-locked {
+  background: linear-gradient(180deg, #F6EFE0 0%, #EADBB9 100%);
+  opacity: 0.88;
+}
+[data-theme="gold"] .char-card.state-locked canvas {
+  filter: grayscale(0.9) contrast(0.9);
+}
+[data-theme="gold"] .char-card-name { color: var(--ouro-text-main); }
+[data-theme="gold"] .char-card-role { color: var(--ouro-text-secondary); }
+[data-theme="gold"] .char-card-foot { color: var(--ouro-text-secondary); }
+
+[data-theme="gold"] .char-card-avatar {
+  border-radius: 50% !important;
+  border: 2px solid var(--ouro-mid);
+  background: radial-gradient(circle, var(--ouro-pearl) 30%, var(--ouro-sand) 100%);
+  box-shadow: 0 0 8px rgba(217, 166, 46, 0.4);
+}
+[data-theme="gold"] .char-card.state-active .char-avatar-wrap {
+  position: relative;
+}
+[data-theme="gold"] .char-lock-overlay {
+  border-radius: 50%;
+  background: rgba(251, 245, 228, 0.65);
+  color: var(--ouro-bronze);
+  text-shadow: 0 1px 2px #FFFFFF, 0 0 6px var(--ouro-gold);
+}
+
+/* Badges de Estado & Rank */
+[data-theme="gold"] .char-status-badge.active {
+  background: var(--ouro-grad-btn);
+  border: 1px solid var(--ouro-dark);
+  color: var(--ouro-text-on-gold);
+}
+[data-theme="gold"] .char-status-badge.available {
+  background: rgba(63, 167, 245, 0.16);
+  border: 1px solid var(--ouro-cosmo);
+  color: #145B96;
+}
+[data-theme="gold"] .char-status-badge.unlockable {
+  background: var(--ouro-grad-metallic);
+  border: 1px solid var(--ouro-dark);
+  color: var(--ouro-text-on-gold);
+}
+[data-theme="gold"] .char-status-badge.locked {
+  background: var(--ouro-sand);
+  border: 1px solid var(--ouro-sand-dark);
+  color: var(--ouro-text-secondary);
+}
+
+/* Estrelas */
+[data-theme="gold"] .ds-star.lit {
+  color: #F2A900;
+  text-shadow: 0 0 6px rgba(242, 201, 76, 0.85), 0 1px 1px rgba(122, 84, 16, 0.45);
+}
+[data-theme="gold"] .ds-star.dim {
+  color: #C7B284;
+  text-shadow: none;
+}
+
+/* Painel Detalhado do Personagem */
+[data-theme="gold"] .character-detail-panel {
+  background: var(--ouro-pearl);
+  border: 1.5px solid rgba(168, 118, 26, 0.45);
+}
+[data-theme="gold"] .char-detail-header strong[style*="#fff"] {
+  color: var(--ouro-text-main) !important;
+}
+[data-theme="gold"] .char-stat-box,
+[data-theme="gold"] .char-passive-box,
+[data-theme="gold"] .train-skill-card,
+[data-theme="gold"] .stats-list li {
+  background: var(--ouro-ivory);
+  border-color: rgba(168, 118, 26, 0.32);
+  color: var(--ouro-text-main);
+}
+[data-theme="gold"] .char-stat-box small,
+[data-theme="gold"] .char-stat-box .base-val { color: var(--ouro-text-secondary); }
+[data-theme="gold"] .char-star-step {
+  background: var(--ouro-ivory);
+  border-color: rgba(168, 118, 26, 0.3);
+  color: var(--ouro-text-secondary);
+}
+[data-theme="gold"] .char-star-step.lit {
+  background: linear-gradient(180deg, #FFF8DC, #FFE9A0);
+  border-color: var(--ouro-dark);
+  color: var(--ouro-text-on-gold);
+}
+[data-theme="gold"] .char-star-step b { color: var(--ouro-bronze); }
+[data-theme="gold"] .char-star-step div[style*="#b8c9eb"] { color: var(--ouro-text-secondary) !important; }
+
+/* Grade de 12 Skills */
+[data-theme="gold"] .char-skill-tile {
+  background: linear-gradient(180deg, var(--ouro-pearl), var(--ouro-sand));
+  border-color: var(--ouro-mid);
+}
+[data-theme="gold"] .char-skill-tile.equipped-hotbar {
+  border-color: var(--ouro-dark);
+  box-shadow: 0 0 10px rgba(242, 169, 0, 0.45);
+}
+[data-theme="gold"] .char-skill-key,
+[data-theme="gold"] .char-skill-cost {
+  background: rgba(59, 42, 14, 0.9);
+  color: #FFF3B0;
+}
+[data-theme="gold"] .char-skill-bar-tag { color: var(--ouro-bronze); }
+
+/* Missões, Ranking e Regiões */
+[data-theme="gold"] .rank-table-wrap {
+  background: var(--ouro-pearl);
+  border-color: rgba(168, 118, 26, 0.4);
+}
+[data-theme="gold"] .rank-table th {
+  background: var(--ouro-sand);
+  color: var(--ouro-bronze);
+}
+[data-theme="gold"] .rank-table td {
+  border-bottom-color: rgba(168, 118, 26, 0.18);
+  color: var(--ouro-text-main);
+}
+[data-theme="gold"] .rank-table tr.is-player {
+  background: rgba(242, 201, 76, 0.34);
+  color: var(--ouro-text-on-gold);
+}
+[data-theme="gold"] .region-tag {
+  background: var(--ouro-sand);
+  border-color: rgba(168, 118, 26, 0.35);
+  color: var(--ouro-text-main);
+}
+[data-theme="gold"] .region-tag.frag {
+  background: linear-gradient(180deg, #FFF5CC, #FFE9A0);
+  border-color: var(--ouro-dark);
+  color: var(--ouro-text-on-gold);
+  font-weight: 700;
+}
+[data-theme="gold"] .npc-quote { color: var(--ouro-text-main); }
+
+/* ==========================================================================
+   (f) EXTENSÃO AO HUD PRINCIPAL (OURO FORTE ESTILO HUD DO SEIYA)
+   Mantém a barra inferior de skills e as barras do cartão do personagem
+   no padrão azul-marinho + dourado forte original combinando entre si.
+   ========================================================================== */
+[data-theme="gold"] .hud-ghost:not(.desktop-bottom-bar),
+[data-theme="gold"] .ornate-panel:not(.desktop-bottom-bar),
+[data-theme="gold"] .minimap-bot-dock,
+[data-theme="gold"] .target-panel,
+[data-theme="gold"] .docked-chat-panel,
+[data-theme="gold"] .docked-chat-toggle-btn,
+[data-theme="gold"] .modal-card,
+[data-theme="gold"] .bot-window {
+  background: var(--ouro-grad-hud-glass) !important;
+  border: 2px solid var(--ouro-mid) !important;
+  color: var(--ouro-text-main) !important;
+  box-shadow:
+    0 0 0 1px var(--ouro-dark),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    0 6px 22px rgba(117, 61, 2, 0.34),
+    0 0 14px rgba(247, 183, 24, 0.24) !important;
+}
+
+/* Cartão do Jogador: preserva a arte real e barras originais com sombra dourada */
+[data-theme="gold"] .player-status-panel {
+  filter: drop-shadow(0 5px 14px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 8px rgba(247, 183, 24, 0.28));
+}
+
+/* Barra de Skills Inferior: mantém o estilo ornamentado e preserva a identidade individual de cada skill */
+[data-theme="gold"] body.layout-desktop .desktop-bottom-bar:not(.saint-dragon):not(.saint-cygnus):not(.saint-andromeda):not(.saint-phoenix) {
+  border: 1.5px solid var(--ouro-gold);
+  box-shadow:
+    0 8px 26px rgba(0, 0, 0, 0.78),
+    0 0 16px rgba(247, 183, 24, 0.30),
+    inset 0 1px 0 rgba(255, 236, 154, 0.55);
+}
+[data-theme="gold"] body.layout-desktop .hud-utility-dock .pot-slot-btn {
+  border-color: var(--ouro-gold);
+}
+[data-theme="gold"] body.layout-desktop .hud-utility-dock {
+  background: linear-gradient(180deg, rgba(16, 30, 68, 0.86) 0%, rgba(8, 16, 40, 0.92) 100%) !important;
+  border: 1.5px solid var(--ouro-gold) !important;
+}
+[data-theme="gold"] body.layout-desktop .hotbar-knight-badge {
+  border-color: var(--ouro-gold);
+}
+[data-theme="gold"] .quest-roadmap-box,
+[data-theme="gold"] .quest-road-item {
+  background: var(--ouro-pearl);
+  border-color: rgba(168, 118, 26, 0.42);
+  color: var(--ouro-text-main);
+}
+[data-theme="gold"] .quest-road-item.done {
+  background: rgba(46, 125, 50, 0.14);
+  border-color: #2e7d32;
+}
+[data-theme="gold"] .quest-road-rew { color: #8c5a00; }
+
+/* Ícones do Topo, Minimapa, Botões de Ação e Assist ON */
+[data-theme="gold"] .ornate-icon-btn,
+[data-theme="gold"] .mini-icon-btn,
+[data-theme="gold"] .sys-btn {
+  background: linear-gradient(180deg, var(--ouro-pearl) 0%, var(--ouro-sand) 100%);
+  border: 1.5px solid var(--ouro-mid);
+  color: var(--ouro-text-main);
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 2px 6px rgba(122, 84, 16, 0.18);
+}
+[data-theme="gold"] .ornate-icon-btn:hover,
+[data-theme="gold"] .mini-icon-btn:hover,
+[data-theme="gold"] .sys-btn:hover {
+  border-color: var(--ouro-dark);
+  background: var(--ouro-bright);
+}
+[data-theme="gold"] .ornate-icon-btn.toggle-btn.active,
+[data-theme="gold"] .mobile-act-btn.active,
+[data-theme="gold"] .ornate-icon-btn.battle-icon-btn.active {
+  background: var(--ouro-grad-metallic) !important;
+  border-color: var(--ouro-dark) !important;
+  color: var(--ouro-text-on-gold) !important;
+  box-shadow: 0 0 14px rgba(242, 201, 76, 0.85), inset 0 1px 0 #FFFFFF !important;
+}
+[data-theme="gold"] .bl-icon-badge {
+  background: var(--ouro-bronze);
+  border-color: var(--ouro-bright);
+  color: #FFFDF7;
+}
+[data-theme="gold"] .minimap-head,
+[data-theme="gold"] .sys-mini-pill {
+  color: var(--ouro-text-main);
+}
+[data-theme="gold"] .minimap-compass {
+  background: var(--ouro-pearl);
+  border-color: var(--ouro-dark);
+  color: var(--ouro-bronze);
+}
+[data-theme="gold"] .minimap-canvas-wrap canvas {
+  border: 1px solid rgba(168, 118, 26, 0.55);
+}
+
+/* Alvo Selecionado */
+[data-theme="gold"] .tp-icon-frame {
+  background: var(--ouro-sand);
+  border-color: var(--ouro-mid);
+}
+[data-theme="gold"] .tp-name {
+  color: var(--ouro-text-main);
+  text-shadow: none;
+}
+[data-theme="gold"] .tp-hp-val {
+  color: var(--ouro-danger-text);
+}
+[data-theme="gold"] .tp-bar-track {
+  background: var(--ouro-pearl);
+  border-color: rgba(229, 72, 77, 0.55);
+}
+[data-theme="gold"] .tp-bar-fill {
+  background: linear-gradient(90deg, #C72C31, var(--ouro-hp));
+}
+
+/* Chat Acoplado */
+[data-theme="gold"] .docked-chat-head {
+  background: rgba(243, 231, 198, 0.9);
+  border-bottom-color: rgba(168, 118, 26, 0.35);
+}
+[data-theme="gold"] .dchat-tab {
+  background: var(--ouro-pearl);
+  border-color: rgba(168, 118, 26, 0.35);
+  color: var(--ouro-text-secondary);
+}
+[data-theme="gold"] .dchat-tab.active {
+  background: var(--ouro-grad-metallic);
+  border-color: var(--ouro-dark);
+  color: var(--ouro-text-on-gold);
+}
+[data-theme="gold"] .dchat-min-btn {
+  background: var(--ouro-pearl);
+  border-color: rgba(168, 118, 26, 0.45);
+  color: var(--ouro-text-main);
+}
+[data-theme="gold"] .docked-chat-messages {
+  color: var(--ouro-text-main);
+  text-shadow: none;
+}
+[data-theme="gold"] .dchat-ts { color: var(--ouro-text-secondary); }
+[data-theme="gold"] .dchat-ch-general { color: #8F5B00; }
+[data-theme="gold"] .dchat-ch-help { color: #1668B2; }
+[data-theme="gold"] .dchat-ch-trade { color: var(--ouro-success-text); }
+[data-theme="gold"] .dchat-log-kill { color: var(--ouro-success-text); }
+[data-theme="gold"] .dchat-log-loot { color: #8F5B00; font-weight: 700; }
+[data-theme="gold"] .dchat-log-warn { color: var(--ouro-danger-text); }
+[data-theme="gold"] .dchat-log-info { color: #1668B2; }
+[data-theme="gold"] .docked-chat-form {
+  background: rgba(243, 231, 198, 0.85);
+  border-top-color: rgba(168, 118, 26, 0.3);
+}
+[data-theme="gold"] .docked-chat-form input {
+  background: var(--ouro-pearl);
+  border-color: rgba(168, 118, 26, 0.45);
+  color: var(--ouro-text-main);
+}
+[data-theme="gold"] .docked-chat-form button {
+  background: var(--ouro-grad-btn);
+  border-color: var(--ouro-dark);
+  color: var(--ouro-text-on-gold);
+}
+
+/* Battle List & Janela do Bot & Modais */
+[data-theme="gold"] .bl-head,
+[data-theme="gold"] .bot-win-head,
+[data-theme="gold"] .modal-head {
+  background: linear-gradient(90deg, #FFF8E1, #F3E7C6) !important;
+  border-bottom-color: var(--ouro-mid) !important;
+  color: var(--ouro-text-main) !important;
+}
+[data-theme="gold"] .bl-title,
+[data-theme="gold"] .modal-head h3,
+[data-theme="gold"] .bot-section-card h4 {
+  color: var(--ouro-bronze) !important;
+}
+[data-theme="gold"] .bl-view-tabs,
+[data-theme="gold"] .bl-controls {
+  background: rgba(251, 245, 228, 0.92);
+  border-color: rgba(168, 118, 26, 0.3);
+}
+[data-theme="gold"] .bl-view-tab,
+[data-theme="gold"] .bl-stance-btn,
+[data-theme="gold"] .bl-chase-btn,
+[data-theme="gold"] .bl-icon-btn,
+[data-theme="gold"] .bl-next-btn,
+[data-theme="gold"] .bl-sort-sel {
+  background: var(--ouro-pearl);
+  border-color: rgba(168, 118, 26, 0.45);
+  color: var(--ouro-text-main);
+}
+[data-theme="gold"] .bl-view-tab.active,
+[data-theme="gold"] .bl-stance-btn.active,
+[data-theme="gold"] .bl-chase-btn.active {
+  background: var(--ouro-grad-metallic);
+  border-color: var(--ouro-dark);
+  color: var(--ouro-text-on-gold);
+}
+[data-theme="gold"] .bl-row,
+[data-theme="gold"] .bot-section-card,
+[data-theme="gold"] .bot-skill-card,
+[data-theme="gold"] .bot-rarity-row,
+[data-theme="gold"] .bot-session-summary div,
+[data-theme="gold"] .offline-rewards-list li {
+  background: var(--ouro-pearl) !important;
+  border-color: rgba(168, 118, 26, 0.4) !important;
+  color: var(--ouro-text-main) !important;
+}
+[data-theme="gold"] .bl-chk,
+[data-theme="gold"] .bl-hp-pct,
+[data-theme="gold"] .bl-pop-summary,
+[data-theme="gold"] .auth-form label,
+[data-theme="gold"] .bot-skill-fields {
+  color: var(--ouro-text-secondary) !important;
+}
+[data-theme="gold"] .auth-form input,
+[data-theme="gold"] .setting-row select,
+[data-theme="gold"] .bot-skill-fields input,
+[data-theme="gold"] .bot-skill-fields select,
+[data-theme="gold"] .bot-section-card input,
+[data-theme="gold"] .bot-section-card select {
+  background: var(--ouro-pearl) !important;
+  border-color: rgba(168, 118, 26, 0.45) !important;
+  color: var(--ouro-text-main) !important;
+}
+
+/* Botões Mobile */
+[data-theme="gold"] .mobile-act-btn,
+[data-theme="gold"] .mobile-menu-trigger {
+  background: var(--ouro-grad-hud-glass);
+  border: 1.5px solid var(--ouro-mid);
+  color: var(--ouro-text-main);
+}
+
+/* Pixel-art nítida garantida em todos os itens e sprites */
+.slot-item img,
+.slot-item .pixel-icon,
+.gear-slot-box .pixel-icon,
+.gear-slot-box img,
+.armor-set-icon,
+.craft-armor-ico,
+.craft-mat-ico,
+.frag-puzzle-ico,
+.ps-portrait-canvas,
+#mochila-saint-canvas {
+  image-rendering: pixelated;
+}
+
+.frag-puzzle-ico {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+  background-image: url("../assets/sprites/character_fragments_sheet.png?v=20261121o");
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 4px var(--frag-color, rgba(255, 213, 79, 0.5)));
+}
+
+.frag-puzzle-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border-radius: 8px;
+  background: radial-gradient(circle at center, color-mix(in srgb, var(--frag-color, #ffd54f) 24%, transparent), transparent 72%);
+}
+
+.slot-item.is-fragment {
+  border-color: color-mix(in srgb, var(--frag-color, #ffd54f) 70%, #ffffff 15%) !important;
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--frag-color, #ffd54f) 18%, rgba(18, 28, 52, 0.92)), rgba(10, 16, 30, 0.96)) !important;
+  box-shadow: inset 0 0 12px color-mix(in srgb, var(--frag-color, #ffd54f) 22%, transparent), 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+.slot-item.is-fragment.selected {
+  box-shadow: 0 0 0 2px var(--frag-color, #ffd54f), 0 0 14px color-mix(in srgb, var(--frag-color, #ffd54f) 55%, transparent) !important;
+}
+
+.frag-detail-head {
+  border-left: 3px solid var(--frag-color, #ffd54f);
+  padding-left: 10px;
+}
+
+/* =========================================================
+   FERRARIA DE MU DE ÁRIES — CRAFT DE ARMADURAS
+   ========================================================= */
+.armor-set-icon,
+.craft-armor-ico {
+  display: inline-block;
+  flex-shrink: 0;
+  background-image: url("../assets/sprites/armor_sets_sheet.png?v=20261121m");
+  background-repeat: no-repeat;
+}
+
+.craft-mat-ico {
+  display: inline-block;
+  flex-shrink: 0;
+  background-image: url("../assets/sprites/craft_materials_sheet.png?v=20261121m");
+  background-repeat: no-repeat;
+}
+
+.craft-icon-btn {
+  position: relative;
+}
+
+.craft-icon-btn.has-craft-ready {
+  box-shadow: 0 0 10px rgba(242, 193, 78, 0.72);
+}
+
+.craft-icon-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #d94a38;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 17px;
+  text-align: center;
+  border: 1.5px solid #ffd54f;
+  pointer-events: none;
+}
+
+.craft-modal-card {
+  position: relative;
+  width: min(1140px, 97vw);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1.5px solid rgba(230, 180, 65, 0.72);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 224, 140, 0.2);
+}
+
+.craft-head-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.craft-head-stats {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.craft-head-pill {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(12, 22, 54, 0.78);
+  border: 1px solid rgba(230, 180, 65, 0.42);
+  color: #e9f2ff;
+}
+
+.craft-hist-btn {
+  font-size: 11px;
+  padding: 3px 8px;
+}
+
+.craft-shortcut-hint {
+  font-size: 11px;
+  opacity: 0.75;
+}
+
+.craft-mu-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  background: linear-gradient(90deg, rgba(16, 28, 66, 0.85), rgba(10, 18, 46, 0.85));
+}
+
+.craft-mu-text-wrap {
+  min-width: 0;
+  flex: 1;
+}
+
+.craft-mu-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #f3d479, #b8821d);
+  color: #2c1e04;
+  font-weight: 800;
+  font-size: 18px;
+  flex-shrink: 0;
+  box-shadow: 0 0 10px rgba(243, 212, 121, 0.4);
+}
+
+.craft-mu-name {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  color: #ffd54f;
+}
+
+.craft-mu-dialogue {
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: #cfe0ff;
+}
+
+.craft-mu-dialogue[data-tone="warn"] { color: #ff9c8a; }
+.craft-mu-dialogue[data-tone="success"] { color: #90ee90; }
+.craft-mu-dialogue[data-tone="epic"] { color: #ffd54f; font-weight: 600; }
+
+.craft-history-drawer {
+  padding: 8px 14px;
+  background: rgba(8, 14, 34, 0.92);
+  border-bottom: 1px solid rgba(230, 180, 65, 0.35);
+  max-height: 165px;
+  overflow-y: auto;
+}
+.craft-hist-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11.5px;
+  margin-bottom: 6px;
+}
+.craft-hist-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 5px;
+}
+.craft-hist-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: rgba(16, 28, 62, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 11px;
+}
+.craft-rarity-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.craft-hist-tag {
+  font-size: 9.5px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.craft-hist-time {
+  margin-left: auto;
+  opacity: 0.65;
+}
+.craft-hist-empty {
+  font-size: 11.5px;
+  opacity: 0.78;
+}
+
+.craft-layout {
+  display: grid;
+  grid-template-columns: 262px 1.05fr 1.15fr;
+  gap: 12px;
+  padding: 12px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.craft-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.craft-col-head {
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #ffd54f;
+  opacity: 0.9;
+}
+
+.craft-sets-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.craft-set-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 9px;
+  border-radius: 9px;
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(135deg, rgba(16, 28, 64, 0.82), rgba(10, 17, 40, 0.88));
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.craft-set-card:hover {
+  transform: translateY(-1px);
+  border-color: var(--set-accent, #f2c14e);
+}
+
+.craft-set-card.active {
+  border-color: var(--set-accent, #f2c14e);
+  background: linear-gradient(135deg, rgba(28, 46, 98, 0.9), rgba(14, 24, 56, 0.95));
+  box-shadow: 0 0 0 1px var(--set-accent, #f2c14e), 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+
+.craft-set-card.is-locked {
+  opacity: 0.74;
+}
+
+.craft-set-ico-wrap {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: rgba(8, 14, 34, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  flex-shrink: 0;
+}
+
+.craft-const-sigil {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 17px;
+  height: 17px;
+  padding: 2px;
+  border-radius: 50%;
+  background: #0d1633;
+  border: 1px solid var(--set-accent, #f2c14e);
+  color: var(--set-accent, #f2c14e);
+  display: grid;
+  place-items: center;
+}
+.craft-const-sigil svg { width: 100%; height: 100%; }
+
+.craft-set-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.craft-set-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12.5px;
+}
+
+.craft-set-sub-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10px;
+  opacity: 0.84;
+  margin-top: 3px;
+}
+
+.craft-rarity-chip {
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 9.5px;
+  background: rgba(82, 196, 255, 0.16);
+  color: #9ae2ff;
+}
+.craft-rarity-chip.starter {
+  background: rgba(255, 255, 255, 0.12);
+  color: #d6e0f0;
+}
+
+.craft-set-pips {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3px;
+  margin-top: 5px;
+}
+.craft-pip {
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.craft-pip.own { background: #66bb6a; }
+.craft-pip.eq { background: #ffd54f; box-shadow: 0 0 6px rgba(255, 213, 79, 0.7); }
+
+.craft-status-pill {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.craft-status-pill.ready { background: #2e7d32; color: #fff; }
+.craft-status-pill.complete { background: #c49022; color: #1b1200; }
+.craft-status-pill.locked { background: rgba(180, 70, 70, 0.35); color: #ffb3ad; }
+
+.craft-set-banner {
+  padding: 10px 11px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-left: 4px solid #f2c14e;
+  background: linear-gradient(135deg, rgba(16, 28, 62, 0.85), rgba(10, 17, 42, 0.88));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.craft-banner-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.craft-banner-crest {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  border-radius: 10px;
+  background: radial-gradient(circle, rgba(255, 213, 79, 0.18), rgba(8, 14, 36, 0.85));
+  border: 1.5px solid var(--set-accent, #f2c14e);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.craft-banner-sigil {
+  position: absolute;
+  inset: 4px;
+  opacity: 0.22;
+  color: var(--set-accent, #f2c14e);
+  pointer-events: none;
+}
+.craft-banner-sigil svg { width: 100%; height: 100%; }
+
+.craft-banner-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.craft-banner-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.craft-banner-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.craft-mini-chip {
+  font-size: 9.5px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.craft-set-desc {
+  margin: 4px 0 0;
+  font-size: 11px;
+  line-height: 1.35;
+  opacity: 0.86;
+}
+
+.craft-set-progress-wrap,
+.craft-recipe-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.craft-set-progress-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10.5px;
+  opacity: 0.9;
+}
+
+.craft-progress-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(4, 8, 22, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.craft-progress-fill {
+  height: 100%;
+  transition: width 0.22s ease;
+}
+
+.craft-pedestal-box {
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: rgba(10, 18, 44, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.craft-pedestal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10.5px;
+  margin-bottom: 6px;
+}
+.leg-eq { color: #ffd54f; }
+.leg-own { color: #81c784; }
+.leg-miss { color: #94a3b8; }
+
+.craft-pedestal-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.craft-pedestal-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 5px 4px;
+  border-radius: 7px;
+  background: rgba(8, 14, 34, 0.78);
+  border: 1.5px dashed rgba(255, 255, 255, 0.2);
+  color: inherit;
+  cursor: pointer;
+}
+.craft-pedestal-slot.own {
+  border-style: solid;
+  border-color: rgba(102, 187, 106, 0.72);
+  background: rgba(20, 56, 36, 0.35);
+}
+.craft-pedestal-slot.eq {
+  border-style: solid;
+  border-color: #ffd54f;
+  background: rgba(82, 58, 14, 0.45);
+  box-shadow: 0 0 10px rgba(255, 213, 79, 0.25);
+}
+.craft-pedestal-slot.miss .craft-armor-ico {
+  opacity: 0.42;
+  filter: grayscale(0.5);
+}
+.craft-pedestal-slot.selected {
+  box-shadow: 0 0 0 2px #52c4ff;
+}
+.craft-ped-tag {
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.craft-eq-counter {
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: rgba(242, 193, 78, 0.16);
+}
+
+.craft-lock-alert {
+  padding: 7px 9px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  background: rgba(190, 62, 62, 0.2);
+  border: 1px solid rgba(220, 90, 90, 0.45);
+}
+
+.craft-pieces-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.craft-piece-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(255, 255, 255, 0.12);
+  background: rgba(14, 22, 48, 0.68);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.craft-piece-row.active {
+  border-color: #f2c14e;
+  background: rgba(242, 193, 78, 0.14);
+}
+
+.craft-piece-ico-box {
+  flex-shrink: 0;
+  border-radius: 6px;
+  background: rgba(6, 10, 26, 0.65);
+  padding: 2px;
+}
+
+.craft-piece-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.craft-piece-name-line {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.craft-piece-info strong {
+  display: block;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.craft-lv-tag {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  flex-shrink: 0;
+}
+
+.craft-piece-info small {
+  font-size: 10.5px;
+  opacity: 0.8;
+}
+
+.craft-piece-badges {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.craft-badge-pill {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.craft-badge-pill.crafted {
+  background: rgba(76, 175, 80, 0.22);
+  color: #9cffae;
+}
+.craft-badge-pill.missing {
+  background: rgba(255, 255, 255, 0.08);
+  color: #aeb9cc;
+}
+
+.craft-piece-state {
+  font-size: 10px;
+  font-weight: 700;
+  opacity: 0.78;
+}
+
+.craft-piece-state.eq { color: #ffd54f; opacity: 1; }
+.craft-piece-state.own { color: #81c784; opacity: 1; }
+.craft-piece-state.ready { color: #4fc3f7; opacity: 1; }
+
+.craft-bonuses-box {
+  padding: 9px 10px;
+  border-radius: 9px;
+  background: rgba(12, 19, 42, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.craft-bonuses-title {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #ffd54f;
+}
+
+.craft-bonus-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: rgba(8, 13, 30, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  opacity: 0.6;
+}
+.craft-bonus-card.active {
+  opacity: 1;
+  background: linear-gradient(135deg, rgba(24, 68, 42, 0.55), rgba(14, 34, 24, 0.7));
+  border-color: rgba(102, 224, 130, 0.65);
+}
+.craft-bonus-ico {
+  font-size: 15px;
+  line-height: 1.2;
+}
+.craft-bonus-copy {
+  flex: 1;
+  min-width: 0;
+}
+.craft-bonus-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10.5px;
+}
+.craft-bonus-card.active .craft-bonus-state {
+  color: #9cffae;
+  font-weight: 800;
+}
+.craft-bonus-copy p {
+  margin: 2px 0 0;
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.craft-forge-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px;
+  border-radius: 9px;
+  background: radial-gradient(circle at left center, rgba(242, 193, 78, 0.14), rgba(14, 22, 48, 0.85));
+  border: 1.5px solid rgba(242, 193, 78, 0.42);
+  overflow: hidden;
+}
+
+.craft-stage-preview {
+  width: 72px;
+  height: 72px;
+  border-radius: 9px;
+  background: rgba(6, 10, 26, 0.82);
+  border: 1px solid var(--set-accent, rgba(242, 193, 78, 0.5));
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.craft-stage-meta {
+  flex: 1;
+  min-width: 0;
+}
+.craft-stage-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.craft-stage-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 5px;
+  font-size: 10.5px;
+}
+.craft-stage-stats span {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.craft-chance-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 5px;
+}
+.ch-pill {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+.ch-pill.unc { background: rgba(74, 222, 128, 0.18); color: #86efac; }
+.ch-pill.rar { background: rgba(82, 196, 255, 0.2); color: #7dd3fc; }
+.ch-pill.epi { background: rgba(199, 146, 255, 0.22); color: #d8b4fe; }
+
+.craft-spark-layer {
+  position: absolute;
+  left: 44px;
+  top: 44px;
+  pointer-events: none;
+}
+.craft-spark {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffd54f;
+  box-shadow: 0 0 8px #ffd54f;
+  animation: craftSparkFly 0.72s ease-out var(--delay, 0ms) forwards;
+}
+.craft-spark.rare {
+  background: #8be9ff;
+  box-shadow: 0 0 10px #c792ff;
+}
+@keyframes craftSparkFly {
+  0% { transform: translate(0, 0) scale(1.2); opacity: 1; }
+  100% { transform: translate(var(--dx, 30px), var(--dy, -30px)) scale(0.1); opacity: 0; }
+}
+
+.craft-forge-stage.forging {
+  animation: craftHammerPulse 0.75s ease;
+}
+
+.craft-forge-stage.success-flash {
+  border-color: #66ff88;
+}
+
+.craft-forge-stage.highlight {
+  box-shadow: 0 0 24px rgba(255, 213, 79, 0.85);
+}
+
+@keyframes craftHammerPulse {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.025); box-shadow: 0 0 18px rgba(255, 213, 79, 0.7); }
+  100% { transform: scale(1); }
+}
+
+.craft-outcome-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 9px;
+  border-radius: 7px;
+  font-size: 11px;
+  background: rgba(34, 96, 52, 0.45);
+  border: 1px solid rgba(102, 224, 130, 0.6);
+  color: #c8ffd4;
+}
+.craft-outcome-banner.rare {
+  background: linear-gradient(90deg, rgba(84, 52, 138, 0.55), rgba(32, 68, 128, 0.55));
+  border-color: #ffd54f;
+  color: #ffe88a;
+}
+
+.craft-compare-box {
+  padding: 7px 9px;
+  border-radius: 7px;
+  background: rgba(12, 19, 42, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.craft-cmp-title {
+  font-size: 11px;
+  opacity: 0.82;
+  margin-bottom: 4px;
+}
+
+.craft-cmp-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 11.5px;
+}
+
+.craft-cmp-chip .up { color: #81c784; }
+.craft-cmp-chip .down { color: #ff8a80; }
+
+.craft-mats-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.craft-mat-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: rgba(14, 22, 48, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.craft-mat-row.ok {
+  border-color: rgba(102, 187, 106, 0.42);
+}
+.craft-mat-row.miss {
+  border-color: rgba(239, 108, 108, 0.35);
+}
+
+.craft-mat-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.craft-mat-name-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.craft-mat-info strong {
+  display: block;
+  font-size: 11.5px;
+}
+
+.craft-mat-rarity {
+  font-size: 9.5px;
+  font-weight: 700;
+}
+
+.craft-mat-info small {
+  font-size: 10px;
+  opacity: 0.82;
+}
+.miss-txt {
+  color: #ff9c9c;
+  font-weight: 700;
+}
+
+.craft-mat-count {
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.craft-mat-count.ok,
+.craft-cost-bar b.ok { color: #81c784; }
+.craft-mat-count.miss,
+.craft-cost-bar b.miss { color: #ff8a80; }
+
+.craft-cost-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgba(12, 19, 42, 0.65);
+}
+
+.craft-qty-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+}
+
+.craft-actions-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.craft-main-btn.owned-ready {
+  background: linear-gradient(180deg, #1b6ca8, #124672);
+  border-color: #52c4ff;
+}
+.craft-main-btn.complete {
+  background: linear-gradient(180deg, #276e3b, #194b28);
+  border-color: #66bb6a;
+  color: #e8ffe9;
+  opacity: 0.9;
+}
+
+.craft-piece-row.is-done {
+  border-color: rgba(102, 187, 106, 0.45);
+}
+
+.craft-upgrade-box {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(46, 32, 12, 0.72), rgba(20, 16, 40, 0.85));
+  border: 1.5px solid rgba(245, 200, 76, 0.62);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.craft-upgrade-box.max {
+  border-color: rgba(255, 213, 79, 0.85);
+}
+.craft-upgrade-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+}
+.craft-upg-chain {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+}
+.craft-upg-badge {
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font-size: 10px;
+  font-weight: 800;
+  background: rgba(8, 12, 28, 0.78);
+}
+.craft-upg-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 11px;
+}
+.craft-upg-stats .up { color: #81c784; }
+.craft-upg-btn {
+  background: linear-gradient(180deg, #b87e14, #845507);
+  border-color: #ffd54f;
+  color: #fffbe6;
+}
+.craft-upg-btn.miss {
+  opacity: 0.65;
+}
+
+.craft-reason-note {
+  font-size: 11px;
+  color: #ffb3ad;
+}
+
+.craft-protect-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  opacity: 0.88;
+  cursor: pointer;
+}
+
+.craft-starter-note {
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  background: rgba(14, 22, 48, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.craft-confirm-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: rgba(4, 8, 20, 0.76);
+  backdrop-filter: none;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.craft-confirm-card {
+  width: min(410px, 100%);
+  padding: 14px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #16244e, #0c1430);
+  border: 1.5px solid #e6b441;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7);
+}
+.craft-confirm-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: #ffd54f;
+  margin-bottom: 6px;
+}
+.craft-confirm-card h4 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+.craft-confirm-card p {
+  margin: 0 0 10px;
+  font-size: 12px;
+  opacity: 0.9;
+}
+.craft-confirm-costs {
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: rgba(6, 12, 30, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 11.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.craft-confirm-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+/* Tema Ouro (Branco & Dourado) para Ferraria */
+[data-theme="gold"] .craft-modal-card {
+  background: var(--ouro-grad-ivory);
+  border: 2px solid var(--ouro-mid);
+  color: var(--ouro-text-main);
+}
+[data-theme="gold"] .craft-mu-bar {
+  background: var(--ouro-grad-cream);
+  border-bottom-color: rgba(168, 118, 26, 0.35);
+}
+[data-theme="gold"] .craft-mu-name,
+[data-theme="gold"] .craft-col-head,
+[data-theme="gold"] .craft-bonuses-title { color: #8c5a00; }
+[data-theme="gold"] .craft-mu-dialogue { color: var(--ouro-text-secondary); }
+[data-theme="gold"] .craft-mu-dialogue[data-tone="warn"] { color: var(--ouro-danger-text); }
+[data-theme="gold"] .craft-mu-dialogue[data-tone="success"] { color: var(--ouro-success-text); }
+[data-theme="gold"] .craft-mu-dialogue[data-tone="epic"] { color: #9A6600; }
+[data-theme="gold"] .craft-set-card,
+[data-theme="gold"] .craft-set-banner,
+[data-theme="gold"] .craft-piece-row,
+[data-theme="gold"] .craft-bonuses-box,
+[data-theme="gold"] .craft-bonus-card,
+[data-theme="gold"] .craft-pedestal-box,
+[data-theme="gold"] .craft-pedestal-slot,
+[data-theme="gold"] .craft-forge-stage,
+[data-theme="gold"] .craft-compare-box,
+[data-theme="gold"] .craft-mat-row,
+[data-theme="gold"] .craft-cost-bar,
+[data-theme="gold"] .craft-starter-note,
+[data-theme="gold"] .craft-head-pill,
+[data-theme="gold"] .craft-history-drawer,
+[data-theme="gold"] .craft-hist-row,
+[data-theme="gold"] .craft-confirm-card,
+[data-theme="gold"] .craft-upgrade-box {
+  background: var(--ouro-pearl);
+  border-color: rgba(168, 118, 26, 0.48);
+  color: var(--ouro-text-main);
+}
+[data-theme="gold"] .craft-upg-badge {
+  background: var(--ouro-ivory);
+}
+[data-theme="gold"] .craft-upg-stats .up {
+  color: var(--ouro-success-text);
+}
+[data-theme="gold"] .craft-bonus-card.active {
+  background: rgba(46, 125, 50, 0.14);
+  border-color: #2e7d32;
+}
+[data-theme="gold"] .craft-mat-count.ok,
+[data-theme="gold"] .craft-cost-bar b.ok,
+[data-theme="gold"] .craft-bonus-card.active .craft-bonus-state,
+[data-theme="gold"] .craft-cmp-chip .up { color: var(--ouro-success-text); }
+[data-theme="gold"] .craft-mat-count.miss,
+[data-theme="gold"] .craft-cost-bar b.miss,
+[data-theme="gold"] .craft-cmp-chip .down,
+[data-theme="gold"] .craft-reason-note,
+[data-theme="gold"] .miss-txt { color: var(--ouro-danger-text); }
+
+@media (max-width: 940px) {
+  .craft-layout {
+    grid-template-columns: 1fr;
+  }
+  .craft-head-stats {
+    display: none;
+  }
+}
+

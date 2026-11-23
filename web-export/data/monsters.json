@@ -1,0 +1,1695 @@
+{
+  "version": "2.0.0",
+  "maxLevel": 600,
+  "areas": {
+    "sanctuary_athena": {
+      "order": 1,
+      "name": "Santuário de Atena",
+      "minLevel": 1,
+      "maxLevel": 15,
+      "recommendedExitLevel": 15,
+      "maxActiveMonsters": 240,
+      "respawnMultiplier": 1
+    },
+    "death_forest": {
+      "order": 2,
+      "name": "Rodório & Vila de Jamiel",
+      "minLevel": 15,
+      "maxLevel": 35,
+      "recommendedExitLevel": 35,
+      "maxActiveMonsters": 240,
+      "respawnMultiplier": 1
+    },
+    "asgard": {
+      "order": 3,
+      "name": "Terras Gélidas de Asgard",
+      "minLevel": 35,
+      "maxLevel": 60,
+      "recommendedExitLevel": 60,
+      "maxActiveMonsters": 240,
+      "respawnMultiplier": 1
+    },
+    "queen_island": {
+      "order": 4,
+      "name": "Ilha da Rainha da Morte & Templo do Mar",
+      "minLevel": 60,
+      "maxLevel": 100,
+      "recommendedExitLevel": 100,
+      "maxActiveMonsters": 240,
+      "respawnMultiplier": 1
+    },
+    "secret_cavern": {
+      "order": 5,
+      "name": "Caverna Secreta & Abismo",
+      "minLevel": 100,
+      "maxLevel": 250,
+      "recommendedExitLevel": 250,
+      "maxActiveMonsters": 240,
+      "respawnMultiplier": 1
+    },
+    "twelve_houses": {
+      "order": 6,
+      "name": "Doze Casas do Zodíaco",
+      "minLevel": 250,
+      "maxLevel": 450,
+      "recommendedExitLevel": 450,
+      "maxActiveMonsters": 240,
+      "respawnMultiplier": 1
+    },
+    "elysium": {
+      "order": 7,
+      "name": "Campos Elísios",
+      "minLevel": 450,
+      "maxLevel": 600,
+      "recommendedExitLevel": 600,
+      "maxActiveMonsters": 240,
+      "respawnMultiplier": 1
+    }
+  },
+  "monsters": [
+    {
+      "id": "m_map1_01",
+      "name": "Soldado Aprendiz",
+      "regionId": "sanctuary_athena",
+      "regionName": "Santuário de Atena",
+      "level": 1,
+      "hp": 113,
+      "atk": 15,
+      "dmgRange": [
+        12,
+        18
+      ],
+      "def": 1,
+      "attackIntervalSec": 1.84,
+      "xpBase": 8,
+      "goldBase": 8,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 0
+      },
+      "behavior": "patrol",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 16,
+      "patrolRadiusTiles": 2.5,
+      "aggroRadiusTiles": 3.5,
+      "dropTableId": "mob_map1"
+    },
+    {
+      "id": "m_map1_02",
+      "name": "Guarda de Treino",
+      "regionId": "sanctuary_athena",
+      "regionName": "Santuário de Atena",
+      "level": 3,
+      "hp": 153,
+      "atk": 20,
+      "dmgRange": [
+        18,
+        23
+      ],
+      "def": 2,
+      "attackIntervalSec": 1.84,
+      "xpBase": 14,
+      "goldBase": 13,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 0
+      },
+      "behavior": "patrol",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 18,
+      "patrolRadiusTiles": 2.5,
+      "aggroRadiusTiles": 4,
+      "dropTableId": "mob_map1"
+    },
+    {
+      "id": "m_map1_03",
+      "name": "Soldado do Santuário",
+      "regionId": "sanctuary_athena",
+      "regionName": "Santuário de Atena",
+      "level": 5,
+      "hp": 271,
+      "atk": 27,
+      "dmgRange": [
+        23,
+        31
+      ],
+      "def": 3,
+      "attackIntervalSec": 1.84,
+      "xpBase": 22,
+      "goldBase": 19,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 0
+      },
+      "behavior": "patrol",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 20,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 4.2,
+      "dropTableId": "mob_map1"
+    },
+    {
+      "id": "m_map1_04",
+      "name": "Soldado Veterano",
+      "regionId": "sanctuary_athena",
+      "regionName": "Santuário de Atena",
+      "level": 8,
+      "hp": 424,
+      "atk": 35,
+      "dmgRange": [
+        30,
+        41
+      ],
+      "def": 6,
+      "attackIntervalSec": 1.84,
+      "xpBase": 35,
+      "goldBase": 28,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 2
+      },
+      "behavior": "patrol",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 24,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 4.5,
+      "dropTableId": "mob_map1"
+    },
+    {
+      "id": "m_map1_05",
+      "name": "Guardião Menor",
+      "regionId": "sanctuary_athena",
+      "regionName": "Santuário de Atena",
+      "level": 11,
+      "hp": 667,
+      "atk": 46,
+      "dmgRange": [
+        39,
+        53
+      ],
+      "def": 9,
+      "attackIntervalSec": 1.84,
+      "xpBase": 55,
+      "goldBase": 42,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 1
+      },
+      "behavior": "aggressive",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 28,
+      "patrolRadiusTiles": 3.5,
+      "aggroRadiusTiles": 5,
+      "dropTableId": "mob_map1"
+    },
+    {
+      "id": "m_map1_mb1",
+      "name": "Capitão da Guarda",
+      "regionId": "sanctuary_athena",
+      "regionName": "Santuário de Atena",
+      "level": 15,
+      "hp": 1150,
+      "atk": 58,
+      "dmgRange": [
+        53,
+        72
+      ],
+      "def": 14,
+      "attackIntervalSec": 1.66,
+      "xpBase": 400,
+      "goldBase": 180,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 4
+      },
+      "behavior": "boss",
+      "isBoss": false,
+      "isMiniBoss": true,
+      "respawnSec": 38,
+      "patrolRadiusTiles": 2.5,
+      "aggroRadiusTiles": 5.5,
+      "dropTableId": "miniboss_map1"
+    },
+    {
+      "id": "m_map2_01",
+      "name": "Soldado Negro Batedor",
+      "regionId": "death_forest",
+      "regionName": "Rodório & Vila de Jamiel",
+      "level": 16,
+      "hp": 1015,
+      "atk": 106,
+      "def": 9,
+      "attackIntervalSec": 1.84,
+      "xpBase": 82,
+      "goldBase": 79,
+      "sprite": {
+        "sheetKey": "black_knight",
+        "enemyRow": 1
+      },
+      "behavior": "patrol",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 17,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 3.9,
+      "dropTableId": "mob_map2",
+      "dmgRange": [
+        101,
+        139
+      ]
+    },
+    {
+      "id": "m_map2_02",
+      "name": "Bandido de Rodório",
+      "regionId": "death_forest",
+      "regionName": "Rodório & Vila de Jamiel",
+      "level": 20,
+      "hp": 1215,
+      "atk": 134,
+      "def": 11,
+      "attackIntervalSec": 1.84,
+      "xpBase": 103,
+      "goldBase": 96,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 0
+      },
+      "behavior": "patrol",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 19,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 4,
+      "dropTableId": "mob_map2",
+      "dmgRange": [
+        126,
+        173
+      ]
+    },
+    {
+      "id": "m_map2_03",
+      "name": "Lobo da Montanha",
+      "regionId": "death_forest",
+      "regionName": "Rodório & Vila de Jamiel",
+      "level": 24,
+      "hp": 1410,
+      "atk": 163,
+      "def": 13,
+      "attackIntervalSec": 1.84,
+      "xpBase": 125,
+      "goldBase": 113,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 5
+      },
+      "behavior": "aggressive",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 21,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 4,
+      "dropTableId": "mob_map2",
+      "dmgRange": [
+        151,
+        207
+      ]
+    },
+    {
+      "id": "m_map2_04",
+      "name": "Discípulo Renegado",
+      "regionId": "death_forest",
+      "regionName": "Rodório & Vila de Jamiel",
+      "level": 28,
+      "hp": 1600,
+      "atk": 197,
+      "def": 15,
+      "attackIntervalSec": 1.84,
+      "xpBase": 147,
+      "goldBase": 130,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 2
+      },
+      "behavior": "aggressive",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 24,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 4,
+      "dropTableId": "mob_map2",
+      "dmgRange": [
+        179,
+        247
+      ]
+    },
+    {
+      "id": "m_map2_05",
+      "name": "Sentinela de Jamiel",
+      "regionId": "death_forest",
+      "regionName": "Rodório & Vila de Jamiel",
+      "level": 31,
+      "hp": 1730,
+      "atk": 222,
+      "def": 17,
+      "attackIntervalSec": 1.84,
+      "xpBase": 163,
+      "goldBase": 142,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 3
+      },
+      "behavior": "aggressive",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 26,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 4.1,
+      "dropTableId": "mob_map2",
+      "dmgRange": [
+        198,
+        276
+      ]
+    },
+    {
+      "id": "m_map2_06",
+      "name": "Líder dos Bandidos",
+      "regionId": "death_forest",
+      "regionName": "Rodório & Vila de Jamiel",
+      "level": 32,
+      "hp": 3812,
+      "atk": 216,
+      "def": 22,
+      "attackIntervalSec": 1.66,
+      "xpBase": 473,
+      "goldBase": 278,
+      "sprite": {
+        "sheetKey": "black_knight",
+        "enemyRow": 1
+      },
+      "behavior": "boss",
+      "isBoss": false,
+      "isMiniBoss": true,
+      "respawnSec": 34,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 5.5,
+      "dropTableId": "miniboss_map2",
+      "dmgRange": [
+        185,
+        256
+      ]
+    },
+    {
+      "id": "m_map2_07",
+      "name": "Espectro da Névoa",
+      "regionId": "death_forest",
+      "regionName": "Rodório & Vila de Jamiel",
+      "level": 34,
+      "hp": 1920,
+      "atk": 251,
+      "def": 19,
+      "attackIntervalSec": 1.84,
+      "xpBase": 180,
+      "goldBase": 155,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 2
+      },
+      "behavior": "aggressive",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 28,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 4.1,
+      "dropTableId": "mob_map2",
+      "dmgRange": [
+        222,
+        308
+      ]
+    },
+    {
+      "id": "m_map2_08",
+      "name": "Mestre Negro de Jamiel",
+      "regionId": "death_forest",
+      "regionName": "Rodório & Vila de Jamiel",
+      "level": 35,
+      "hp": 6724,
+      "atk": 259,
+      "def": 30,
+      "attackIntervalSec": 1.66,
+      "xpBase": 832,
+      "goldBase": 445,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 4
+      },
+      "behavior": "boss",
+      "isBoss": true,
+      "isMiniBoss": false,
+      "respawnSec": 40,
+      "patrolRadiusTiles": 2.5,
+      "aggroRadiusTiles": 5.5,
+      "dropTableId": "boss_map2",
+      "dmgRange": [
+        206,
+        282
+      ]
+    },
+    {
+      "id": "m_map3_01",
+      "name": "Guerreiro Nórdico",
+      "regionId": "asgard",
+      "regionName": "Terras Gélidas de Asgard",
+      "level": 37,
+      "hp": 2180,
+      "atk": 303,
+      "def": 20,
+      "attackIntervalSec": 1.84,
+      "xpBase": 197,
+      "goldBase": 167,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 0
+      },
+      "behavior": "patrol",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 18,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 4.1,
+      "dropTableId": "mob_map3",
+      "dmgRange": [
+        242,
+        335
+      ]
+    },
+    {
+      "id": "m_map3_02",
+      "name": "Lobo Glacial",
+      "regionId": "asgard",
+      "regionName": "Terras Gélidas de Asgard",
+      "level": 42,
+      "hp": 2350,
+      "atk": 382,
+      "def": 23,
+      "attackIntervalSec": 1.84,
+      "xpBase": 225,
+      "goldBase": 188,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 5
+      },
+      "behavior": "aggressive",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 20,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 4.1,
+      "dropTableId": "mob_map3",
+      "dmgRange": [
+        300,
+        413
+      ]
+    },
+    {
+      "id": "m_map3_03",
+      "name": "Caçador de Asgard",
+      "regionId": "asgard",
+      "regionName": "Terras Gélidas de Asgard",
+      "level": 47,
+      "hp": 2700,
+      "atk": 446,
+      "def": 26,
+      "attackIntervalSec": 1.84,
+      "xpBase": 253,
+      "goldBase": 209,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 2
+      },
+      "behavior": "aggressive",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 22,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 4.2,
+      "dropTableId": "mob_map3",
+      "dmgRange": [
+        343,
+        474
+      ]
+    },
+    {
+      "id": "m_map3_04",
+      "name": "Valquíria das Neves",
+      "regionId": "asgard",
+      "regionName": "Terras Gélidas de Asgard",
+      "level": 51,
+      "hp": 2900,
+      "atk": 506,
+      "def": 28,
+      "attackIntervalSec": 1.84,
+      "xpBase": 275,
+      "goldBase": 226,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 3
+      },
+      "behavior": "aggressive",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 25,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 4.2,
+      "dropTableId": "mob_map3",
+      "dmgRange": [
+        384,
+        529
+      ]
+    },
+    {
+      "id": "m_map3_05",
+      "name": "Berserker do Norte",
+      "regionId": "asgard",
+      "regionName": "Terras Gélidas de Asgard",
+      "level": 55,
+      "hp": 3150,
+      "atk": 568,
+      "def": 30,
+      "attackIntervalSec": 1.84,
+      "xpBase": 298,
+      "goldBase": 243,
+      "sprite": {
+        "sheetKey": "black_knight",
+        "enemyRow": 1
+      },
+      "behavior": "aggressive",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 27,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 4.3,
+      "dropTableId": "mob_map3",
+      "dmgRange": [
+        425,
+        587
+      ]
+    },
+    {
+      "id": "m_map3_06",
+      "name": "Jarl de Fenrir",
+      "regionId": "asgard",
+      "regionName": "Terras Gélidas de Asgard",
+      "level": 56,
+      "hp": 7635,
+      "atk": 546,
+      "def": 39,
+      "attackIntervalSec": 1.66,
+      "xpBase": 851,
+      "goldBase": 470,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 5
+      },
+      "behavior": "boss",
+      "isBoss": false,
+      "isMiniBoss": true,
+      "respawnSec": 36,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 5.5,
+      "dropTableId": "miniboss_map3",
+      "dmgRange": [
+        386,
+        534
+      ]
+    },
+    {
+      "id": "m_map3_07",
+      "name": "Golem de Gelo",
+      "regionId": "asgard",
+      "regionName": "Terras Gélidas de Asgard",
+      "level": 58,
+      "hp": 3280,
+      "atk": 617,
+      "def": 32,
+      "attackIntervalSec": 1.84,
+      "xpBase": 315,
+      "goldBase": 256,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 4
+      },
+      "behavior": "aggressive",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 30,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 4.3,
+      "dropTableId": "mob_map3",
+      "dmgRange": [
+        457,
+        631
+      ]
+    },
+    {
+      "id": "m_map3_08",
+      "name": "Guardião de Odin",
+      "regionId": "asgard",
+      "regionName": "Terras Gélidas de Asgard",
+      "level": 60,
+      "hp": 11527,
+      "atk": 645,
+      "def": 51,
+      "attackIntervalSec": 1.66,
+      "xpBase": 1472,
+      "goldBase": 739,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 4
+      },
+      "behavior": "boss",
+      "isBoss": true,
+      "isMiniBoss": false,
+      "respawnSec": 40,
+      "patrolRadiusTiles": 2.5,
+      "aggroRadiusTiles": 5.5,
+      "dropTableId": "boss_map3",
+      "dmgRange": [
+        426,
+        589
+      ]
+    },
+    {
+      "id": "m_map4_01",
+      "name": "Acólito das Chamas",
+      "regionId": "queen_island",
+      "regionName": "Ilha da Rainha da Morte & Templo do Mar",
+      "level": 63,
+      "hp": 4201,
+      "atk": 712,
+      "def": 35,
+      "attackIntervalSec": 1.84,
+      "xpBase": 344,
+      "goldBase": 277,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 2
+      },
+      "behavior": "patrol",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 18,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 4.3,
+      "dropTableId": "mob_map4",
+      "dmgRange": [
+        513,
+        708
+      ]
+    },
+    {
+      "id": "m_map4_02",
+      "name": "Cavaleiro Negro de Elite",
+      "regionId": "queen_island",
+      "regionName": "Ilha da Rainha da Morte & Templo do Mar",
+      "level": 70,
+      "hp": 4570,
+      "atk": 851,
+      "def": 39,
+      "attackIntervalSec": 1.84,
+      "xpBase": 384,
+      "goldBase": 306,
+      "sprite": {
+        "sheetKey": "black_knight",
+        "enemyRow": 1
+      },
+      "behavior": "aggressive",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 21,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 4.4,
+      "dropTableId": "mob_map4",
+      "dmgRange": [
+        597,
+        824
+      ]
+    },
+    {
+      "id": "m_map4_03",
+      "name": "Mariner do Templo",
+      "regionId": "queen_island",
+      "regionName": "Ilha da Rainha da Morte & Templo do Mar",
+      "level": 77,
+      "hp": 5075,
+      "atk": 998,
+      "def": 42,
+      "attackIntervalSec": 1.84,
+      "xpBase": 424,
+      "goldBase": 335,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 0
+      },
+      "behavior": "aggressive",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 24,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 4.4,
+      "dropTableId": "mob_map4",
+      "dmgRange": [
+        680,
+        938
+      ]
+    },
+    {
+      "id": "m_map4_04",
+      "name": "Sereia Sombria",
+      "regionId": "queen_island",
+      "regionName": "Ilha da Rainha da Morte & Templo do Mar",
+      "level": 84,
+      "hp": 5483,
+      "atk": 1238,
+      "def": 46,
+      "attackIntervalSec": 1.84,
+      "xpBase": 465,
+      "goldBase": 365,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 3
+      },
+      "behavior": "aggressive",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 26,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 4.5,
+      "dropTableId": "mob_map4",
+      "dmgRange": [
+        821,
+        1134
+      ]
+    },
+    {
+      "id": "m_map4_05",
+      "name": "Comandante do Mar",
+      "regionId": "queen_island",
+      "regionName": "Ilha da Rainha da Morte & Templo do Mar",
+      "level": 88,
+      "hp": 11374,
+      "atk": 1107,
+      "def": 62,
+      "attackIntervalSec": 1.66,
+      "xpBase": 1366,
+      "goldBase": 725,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 4
+      },
+      "behavior": "boss",
+      "isBoss": false,
+      "isMiniBoss": true,
+      "respawnSec": 35,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 5.5,
+      "dropTableId": "miniboss_map4",
+      "dmgRange": [
+        781,
+        1080
+      ]
+    },
+    {
+      "id": "m_map4_06",
+      "name": "Guardião do Mar",
+      "regionId": "queen_island",
+      "regionName": "Ilha da Rainha da Morte & Templo do Mar",
+      "level": 91,
+      "hp": 6178,
+      "atk": 1433,
+      "def": 50,
+      "attackIntervalSec": 1.84,
+      "xpBase": 506,
+      "goldBase": 394,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 5
+      },
+      "behavior": "aggressive",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 28,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 4.6,
+      "dropTableId": "mob_map4",
+      "dmgRange": [
+        925,
+        1276
+      ]
+    },
+    {
+      "id": "m_map4_07",
+      "name": "General da Ilha",
+      "regionId": "queen_island",
+      "regionName": "Ilha da Rainha da Morte & Templo do Mar",
+      "level": 95,
+      "hp": 11603,
+      "atk": 1241,
+      "def": 67,
+      "attackIntervalSec": 1.66,
+      "xpBase": 1481,
+      "goldBase": 781,
+      "sprite": {
+        "sheetKey": "black_knight",
+        "enemyRow": 1
+      },
+      "behavior": "boss",
+      "isBoss": false,
+      "isMiniBoss": true,
+      "respawnSec": 36,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 5.5,
+      "dropTableId": "miniboss_map4",
+      "dmgRange": [
+        877,
+        1211
+      ]
+    },
+    {
+      "id": "m_map4_08",
+      "name": "Espectro Vulcânico",
+      "regionId": "queen_island",
+      "regionName": "Ilha da Rainha da Morte & Templo do Mar",
+      "level": 97,
+      "hp": 6420,
+      "atk": 1615,
+      "def": 53,
+      "attackIntervalSec": 1.84,
+      "xpBase": 541,
+      "goldBase": 419,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 2
+      },
+      "behavior": "aggressive",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 30,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 4.6,
+      "dropTableId": "mob_map4",
+      "dmgRange": [
+        1020,
+        1408
+      ]
+    },
+    {
+      "id": "m_map4_09",
+      "name": "Mestre da Ilha Negra",
+      "regionId": "queen_island",
+      "regionName": "Ilha da Rainha da Morte & Templo do Mar",
+      "level": 100,
+      "hp": 24286,
+      "atk": 2400,
+      "def": 100,
+      "attackIntervalSec": 1.66,
+      "xpBase": 2511,
+      "goldBase": 1210,
+      "sprite": {
+        "sheetKey": "black_knight",
+        "enemyRow": 4
+      },
+      "behavior": "boss",
+      "isBoss": true,
+      "isMiniBoss": false,
+      "respawnSec": 40,
+      "patrolRadiusTiles": 2.5,
+      "aggroRadiusTiles": 5.5,
+      "dropTableId": "boss_map4",
+      "dmgRange": [
+        2195,
+        3030
+      ]
+    },
+    {
+      "id": "m_map5_01",
+      "name": "Espectro da Cripta",
+      "regionId": "secret_cavern",
+      "regionName": "Caverna Secreta & Abismo",
+      "level": 108,
+      "hp": 10564,
+      "atk": 4355,
+      "def": 67,
+      "attackIntervalSec": 1.79,
+      "xpBase": 667,
+      "goldBase": 629,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 2
+      },
+      "behavior": "patrol",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 18,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 4.7,
+      "dropTableId": "mob_map5",
+      "dmgRange": [
+        3128,
+        4318
+      ]
+    },
+    {
+      "id": "m_map5_02",
+      "name": "Marina de Poseidon",
+      "regionId": "secret_cavern",
+      "regionName": "Caverna Secreta & Abismo",
+      "level": 132,
+      "hp": 11920,
+      "atk": 5863,
+      "def": 82,
+      "attackIntervalSec": 1.79,
+      "xpBase": 798,
+      "goldBase": 742,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 0
+      },
+      "behavior": "aggressive",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 20,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 4.9,
+      "dropTableId": "mob_map5",
+      "dmgRange": [
+        4070,
+        5620
+      ]
+    },
+    {
+      "id": "m_map5_03",
+      "name": "Cérbero Sombrio",
+      "regionId": "secret_cavern",
+      "regionName": "Caverna Secreta & Abismo",
+      "level": 156,
+      "hp": 16817,
+      "atk": 11508,
+      "def": 97,
+      "attackIntervalSec": 1.79,
+      "xpBase": 922,
+      "goldBase": 867,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 5
+      },
+      "behavior": "aggressive",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 22,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 5,
+      "dropTableId": "mob_map5",
+      "dmgRange": [
+        7726,
+        10670
+      ]
+    },
+    {
+      "id": "m_map5_04",
+      "name": "Guardião do Abismo",
+      "regionId": "secret_cavern",
+      "regionName": "Caverna Secreta & Abismo",
+      "level": 175,
+      "hp": 29858,
+      "atk": 11735,
+      "def": 144,
+      "attackIntervalSec": 1.61,
+      "xpBase": 2030,
+      "goldBase": 1916,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 4
+      },
+      "behavior": "boss",
+      "isBoss": false,
+      "isMiniBoss": true,
+      "respawnSec": 35,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 5.5,
+      "dropTableId": "miniboss_map5",
+      "dmgRange": [
+        7248,
+        10010
+      ]
+    },
+    {
+      "id": "m_map5_05",
+      "name": "Cavaleiro Negro Abissal",
+      "regionId": "secret_cavern",
+      "regionName": "Caverna Secreta & Abismo",
+      "level": 178,
+      "hp": 18513,
+      "atk": 13888,
+      "def": 110,
+      "attackIntervalSec": 1.79,
+      "xpBase": 1029,
+      "goldBase": 1105,
+      "sprite": {
+        "sheetKey": "black_knight",
+        "enemyRow": 1
+      },
+      "behavior": "aggressive",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 25,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 5.4,
+      "dropTableId": "mob_map5",
+      "dmgRange": [
+        9053,
+        12503
+      ]
+    },
+    {
+      "id": "m_map5_06",
+      "name": "Oráculo Subterrâneo",
+      "regionId": "secret_cavern",
+      "regionName": "Caverna Secreta & Abismo",
+      "level": 214,
+      "hp": 21970,
+      "atk": 18070,
+      "def": 133,
+      "attackIntervalSec": 1.79,
+      "xpBase": 1192,
+      "goldBase": 1230,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 3
+      },
+      "behavior": "aggressive",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 28,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 5.6,
+      "dropTableId": "mob_map5",
+      "dmgRange": [
+        11447,
+        15808
+      ]
+    },
+    {
+      "id": "m_map5_07",
+      "name": "Cérbero Alfa",
+      "regionId": "secret_cavern",
+      "regionName": "Caverna Secreta & Abismo",
+      "level": 225,
+      "hp": 34547,
+      "atk": 16200,
+      "def": 185,
+      "attackIntervalSec": 1.61,
+      "xpBase": 2479,
+      "goldBase": 2455,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 5
+      },
+      "behavior": "boss",
+      "isBoss": false,
+      "isMiniBoss": true,
+      "respawnSec": 36,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 5.5,
+      "dropTableId": "miniboss_map5",
+      "dmgRange": [
+        10007,
+        13818
+      ]
+    },
+    {
+      "id": "m_map5_08",
+      "name": "Colosso das Profundezas",
+      "regionId": "secret_cavern",
+      "regionName": "Caverna Secreta & Abismo",
+      "level": 238,
+      "hp": 22991,
+      "atk": 21355,
+      "def": 148,
+      "attackIntervalSec": 1.79,
+      "xpBase": 1294,
+      "goldBase": 1366,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 4
+      },
+      "behavior": "aggressive",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 30,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 5.8,
+      "dropTableId": "mob_map5",
+      "dmgRange": [
+        13204,
+        18234
+      ]
+    },
+    {
+      "id": "m_map5_09",
+      "name": "Sacerdotisa do Abismo",
+      "regionId": "secret_cavern",
+      "regionName": "Caverna Secreta & Abismo",
+      "level": 250,
+      "hp": 68225,
+      "atk": 22540,
+      "def": 250,
+      "attackIntervalSec": 1.61,
+      "xpBase": 4296,
+      "goldBase": 4014,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 3
+      },
+      "behavior": "boss",
+      "isBoss": true,
+      "isMiniBoss": false,
+      "respawnSec": 40,
+      "patrolRadiusTiles": 2.5,
+      "aggroRadiusTiles": 5.5,
+      "dropTableId": "boss_map5",
+      "dmgRange": [
+        12376,
+        17090
+      ]
+    },
+    {
+      "id": "m_map6_01",
+      "name": "Guardião de Áries",
+      "regionId": "twelve_houses",
+      "regionName": "Doze Casas do Zodíaco",
+      "level": 262,
+      "hp": 27707,
+      "atk": 33832,
+      "def": 162,
+      "attackIntervalSec": 1.79,
+      "xpBase": 1372,
+      "goldBase": 1502,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 1
+      },
+      "behavior": "patrol",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 19,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 5.8,
+      "dropTableId": "mob_map6",
+      "dmgRange": [
+        20425,
+        28208
+      ]
+    },
+    {
+      "id": "m_map6_02",
+      "name": "Cavaleiro de Bronze Renegado",
+      "regionId": "twelve_houses",
+      "regionName": "Doze Casas do Zodíaco",
+      "level": 290,
+      "hp": 31648,
+      "atk": 39424,
+      "def": 180,
+      "attackIntervalSec": 1.79,
+      "xpBase": 1437,
+      "goldBase": 1660,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 0
+      },
+      "behavior": "aggressive",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 22,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 5.8,
+      "dropTableId": "mob_map6",
+      "dmgRange": [
+        23170,
+        31995
+      ]
+    },
+    {
+      "id": "m_map6_03",
+      "name": "Sentinela de Leão",
+      "regionId": "twelve_houses",
+      "regionName": "Doze Casas do Zodíaco",
+      "level": 318,
+      "hp": 33537,
+      "atk": 60211,
+      "def": 210,
+      "attackIntervalSec": 1.79,
+      "xpBase": 2370,
+      "goldBase": 1920,
+      "sprite": {
+        "sheetKey": "black_knight",
+        "enemyRow": 1
+      },
+      "behavior": "aggressive",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 24,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 5.8,
+      "dropTableId": "mob_map6",
+      "dmgRange": [
+        34595,
+        47773
+      ]
+    },
+    {
+      "id": "m_map6_04",
+      "name": "Guardião de Touro",
+      "regionId": "twelve_houses",
+      "regionName": "Doze Casas do Zodíaco",
+      "level": 340,
+      "hp": 64633,
+      "atk": 67646,
+      "def": 280,
+      "attackIntervalSec": 1.61,
+      "xpBase": 6800,
+      "goldBase": 4100,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 4
+      },
+      "behavior": "boss",
+      "isBoss": false,
+      "isMiniBoss": true,
+      "respawnSec": 36,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 5.5,
+      "dropTableId": "miniboss_map6",
+      "dmgRange": [
+        36331,
+        50171
+      ]
+    },
+    {
+      "id": "m_map6_05",
+      "name": "Espectro de Gêmeos",
+      "regionId": "twelve_houses",
+      "regionName": "Doze Casas do Zodíaco",
+      "level": 368,
+      "hp": 37787,
+      "atk": 78199,
+      "def": 245,
+      "attackIntervalSec": 1.79,
+      "xpBase": 2900,
+      "goldBase": 2380,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 3
+      },
+      "behavior": "aggressive",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 26,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 5.8,
+      "dropTableId": "mob_map6",
+      "dmgRange": [
+        42933,
+        59288
+      ]
+    },
+    {
+      "id": "m_map6_06",
+      "name": "Sacerdote de Virgem",
+      "regionId": "twelve_houses",
+      "regionName": "Doze Casas do Zodíaco",
+      "level": 395,
+      "hp": 39041,
+      "atk": 88639,
+      "def": 275,
+      "attackIntervalSec": 1.79,
+      "xpBase": 3180,
+      "goldBase": 2720,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 2
+      },
+      "behavior": "aggressive",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 28,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 5.8,
+      "dropTableId": "mob_map6",
+      "dmgRange": [
+        47523,
+        65629
+      ]
+    },
+    {
+      "id": "m_map6_07",
+      "name": "Ilusão de Gêmeos",
+      "regionId": "twelve_houses",
+      "regionName": "Doze Casas do Zodíaco",
+      "level": 412,
+      "hp": 90486,
+      "atk": 92470,
+      "def": 350,
+      "attackIntervalSec": 1.52,
+      "xpBase": 9000,
+      "goldBase": 5800,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 3
+      },
+      "behavior": "boss",
+      "isBoss": false,
+      "isMiniBoss": true,
+      "respawnSec": 38,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 5.5,
+      "dropTableId": "miniboss_map6",
+      "dmgRange": [
+        49664,
+        68582
+      ]
+    },
+    {
+      "id": "m_map6_08",
+      "name": "Templário Dourado",
+      "regionId": "twelve_houses",
+      "regionName": "Doze Casas do Zodíaco",
+      "level": 435,
+      "hp": 45872,
+      "atk": 144764,
+      "def": 315,
+      "attackIntervalSec": 1.7,
+      "xpBase": 3560,
+      "goldBase": 3240,
+      "sprite": {
+        "sheetKey": "black_knight",
+        "enemyRow": 1
+      },
+      "behavior": "aggressive",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 30,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 5.8,
+      "dropTableId": "mob_map6",
+      "dmgRange": [
+        77751,
+        107369
+      ]
+    },
+    {
+      "id": "m_map6_09",
+      "name": "Avatar do Grande Mestre",
+      "regionId": "twelve_houses",
+      "regionName": "Doze Casas do Zodíaco",
+      "level": 450,
+      "hp": 144556,
+      "atk": 168370,
+      "def": 425,
+      "attackIntervalSec": 1.52,
+      "xpBase": 16800,
+      "goldBase": 9400,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 4
+      },
+      "behavior": "boss",
+      "isBoss": true,
+      "isMiniBoss": false,
+      "respawnSec": 40,
+      "patrolRadiusTiles": 2.5,
+      "aggroRadiusTiles": 5.5,
+      "dropTableId": "boss_map6",
+      "dmgRange": [
+        86661,
+        119675
+      ]
+    },
+    {
+      "id": "m_map7_01",
+      "name": "Espectro Celestial",
+      "regionId": "elysium",
+      "regionName": "Campos Elísios",
+      "level": 462,
+      "hp": 50566,
+      "atk": 180299,
+      "def": 345,
+      "attackIntervalSec": 1.7,
+      "xpBase": 3850,
+      "goldBase": 3560,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 2
+      },
+      "behavior": "aggressive",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 20,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 5.8,
+      "dropTableId": "mob_map7",
+      "dmgRange": [
+        98417,
+        135909
+      ]
+    },
+    {
+      "id": "m_map7_02",
+      "name": "Arauto de Hypnos",
+      "regionId": "elysium",
+      "regionName": "Campos Elísios",
+      "level": 485,
+      "hp": 52785,
+      "atk": 198262,
+      "def": 375,
+      "attackIntervalSec": 1.7,
+      "xpBase": 4110,
+      "goldBase": 3890,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 5
+      },
+      "behavior": "aggressive",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 23,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 5.8,
+      "dropTableId": "mob_map7",
+      "dmgRange": [
+        105656,
+        145906
+      ]
+    },
+    {
+      "id": "m_map7_03",
+      "name": "Guardião de Thanatos",
+      "regionId": "elysium",
+      "regionName": "Campos Elísios",
+      "level": 510,
+      "hp": 56166,
+      "atk": 233984,
+      "def": 415,
+      "attackIntervalSec": 1.61,
+      "xpBase": 4400,
+      "goldBase": 4450,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 3
+      },
+      "behavior": "aggressive",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 25,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 5.8,
+      "dropTableId": "mob_map7",
+      "dmgRange": [
+        124950,
+        172550
+      ]
+    },
+    {
+      "id": "m_map7_04",
+      "name": "Juiz do Submundo",
+      "regionId": "elysium",
+      "regionName": "Campos Elísios",
+      "level": 535,
+      "hp": 119274,
+      "atk": 304104,
+      "def": 495,
+      "attackIntervalSec": 1.47,
+      "xpBase": 13200,
+      "goldBase": 9050,
+      "sprite": {
+        "sheetKey": "black_knight",
+        "enemyRow": 1
+      },
+      "behavior": "boss",
+      "isBoss": false,
+      "isMiniBoss": true,
+      "respawnSec": 36,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 5.5,
+      "dropTableId": "miniboss_map7",
+      "dmgRange": [
+        160407,
+        221513
+      ]
+    },
+    {
+      "id": "m_map7_05",
+      "name": "Cavaleiro das Sombras Divinas",
+      "regionId": "elysium",
+      "regionName": "Campos Elísios",
+      "level": 554,
+      "hp": 61565,
+      "atk": 342342,
+      "def": 455,
+      "attackIntervalSec": 1.61,
+      "xpBase": 4960,
+      "goldBase": 4920,
+      "sprite": {
+        "sheetKey": "black_knight",
+        "enemyRow": 1
+      },
+      "behavior": "aggressive",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 28,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 5.8,
+      "dropTableId": "mob_map7",
+      "dmgRange": [
+        176400,
+        243600
+      ]
+    },
+    {
+      "id": "m_map7_06",
+      "name": "Serafim Caído",
+      "regionId": "elysium",
+      "regionName": "Campos Elísios",
+      "level": 572,
+      "hp": 64554,
+      "atk": 379811,
+      "def": 475,
+      "attackIntervalSec": 1.61,
+      "xpBase": 5200,
+      "goldBase": 5100,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 3
+      },
+      "behavior": "aggressive",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 30,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 5.8,
+      "dropTableId": "mob_map7",
+      "dmgRange": [
+        192937,
+        266437
+      ]
+    },
+    {
+      "id": "m_map7_07",
+      "name": "Comandante de Hades",
+      "regionId": "elysium",
+      "regionName": "Campos Elísios",
+      "level": 580,
+      "hp": 141198,
+      "atk": 387041,
+      "def": 540,
+      "attackIntervalSec": 1.47,
+      "xpBase": 14900,
+      "goldBase": 9800,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 4
+      },
+      "behavior": "boss",
+      "isBoss": false,
+      "isMiniBoss": true,
+      "respawnSec": 38,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 5.5,
+      "dropTableId": "miniboss_map7",
+      "dmgRange": [
+        204153,
+        281927
+      ]
+    },
+    {
+      "id": "m_map7_08",
+      "name": "Titã dos Elísios",
+      "regionId": "elysium",
+      "regionName": "Campos Elísios",
+      "level": 590,
+      "hp": 68469,
+      "atk": 432876,
+      "def": 495,
+      "attackIntervalSec": 1.61,
+      "xpBase": 5450,
+      "goldBase": 5300,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 5
+      },
+      "behavior": "aggressive",
+      "isBoss": false,
+      "isMiniBoss": false,
+      "respawnSec": 32,
+      "patrolRadiusTiles": 3,
+      "aggroRadiusTiles": 5.8,
+      "dropTableId": "mob_map7",
+      "dmgRange": [
+        216825,
+        299425
+      ]
+    },
+    {
+      "id": "m_map7_09",
+      "name": "Aspecto de Hades",
+      "regionId": "elysium",
+      "regionName": "Campos Elísios",
+      "level": 600,
+      "hp": 231229,
+      "atk": 496355,
+      "def": 560,
+      "attackIntervalSec": 1.47,
+      "xpBase": 25500,
+      "goldBase": 15200,
+      "sprite": {
+        "sheetKey": null,
+        "enemyRow": 4
+      },
+      "behavior": "boss",
+      "isBoss": true,
+      "isMiniBoss": false,
+      "respawnSec": 40,
+      "patrolRadiusTiles": 2.5,
+      "aggroRadiusTiles": 5.5,
+      "dropTableId": "boss_map7",
+      "dmgRange": [
+        251547,
+        347373
+      ]
+    }
+  ]
+}

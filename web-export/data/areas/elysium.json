@@ -1,0 +1,265 @@
+{
+  "id": "elysium",
+  "name": "Campos Elísios & Castelo de Hades",
+  "layoutType": "open_field",
+  "size": {
+    "width": 90,
+    "height": 68
+  },
+  "seed": 701,
+  "lockSeed": true,
+  "levelRange": [
+    495,
+    600
+  ],
+  "recommendedLevel": 495,
+  "fragmentDrops": [
+    "frag_andromeda",
+    "frag_phoenix"
+  ],
+  "startTile": {
+    "x": 4,
+    "y": 19
+  },
+  "terrains": {
+    "base": "grass",
+    "secondary": "marble",
+    "giudecca": "crystal_ground",
+    "river": "water",
+    "road": "stone_path",
+    "borderType": "celestial_grove_and_giudecca"
+  },
+  "props": {
+    "maxProps": 380,
+    "solid": [
+      "sal_tree",
+      "hades_gravestone",
+      "greek_column",
+      "bush_green",
+      "bush_flowers",
+      "olive_tree"
+    ],
+    "decor": [
+      "garden_flowers",
+      "zodiac_floor_ring",
+      "wooden_bridge",
+      "gold_carpet_h"
+    ]
+  },
+  "hazards": [],
+  "safeZones": [
+    {
+      "id": "pz_elysium_entry",
+      "name": "Margem do Aqueronte",
+      "x0": 2,
+      "y0": 15,
+      "x1": 8,
+      "y1": 23
+    }
+  ],
+  "npcs": [],
+  "zones": [
+    {
+      "id": "ely_z1",
+      "name": "Margem do Rio Aqueronte",
+      "mobType": "Espectro de Hades",
+      "levelRange": [
+        495,
+        520
+      ],
+      "center": {
+        "x": 14,
+        "y": 34
+      },
+      "radius": 9,
+      "maxAlive": 42,
+      "respawnSec": [
+        18,
+        28
+      ]
+    },
+    {
+      "id": "ely_z2",
+      "name": "Campinas Douradas",
+      "mobType": "Sentinela Celestial",
+      "levelRange": [
+        510,
+        535
+      ],
+      "center": {
+        "x": 36,
+        "y": 16
+      },
+      "radius": 10,
+      "maxAlive": 45,
+      "respawnSec": [
+        18,
+        28
+      ]
+    },
+    {
+      "id": "ely_z3",
+      "name": "Alameda das Árvores Sala",
+      "mobType": "Sentinela Celestial",
+      "levelRange": [
+        525,
+        550
+      ],
+      "center": {
+        "x": 38,
+        "y": 50
+      },
+      "radius": 10,
+      "maxAlive": 45,
+      "respawnSec": [
+        20,
+        30
+      ]
+    },
+    {
+      "id": "ely_z4",
+      "name": "Jardins Celestiais",
+      "mobType": "Hypnos",
+      "levelRange": [
+        545,
+        570
+      ],
+      "center": {
+        "x": 64,
+        "y": 48
+      },
+      "radius": 10,
+      "maxAlive": 44,
+      "respawnSec": [
+        22,
+        34
+      ]
+    },
+    {
+      "id": "ely_z5",
+      "name": "Cemitério de Giudecca",
+      "mobType": "Thanatos",
+      "levelRange": [
+        565,
+        590
+      ],
+      "center": {
+        "x": 58,
+        "y": 18
+      },
+      "radius": 9,
+      "maxAlive": 42,
+      "respawnSec": [
+        24,
+        36
+      ]
+    },
+    {
+      "id": "ely_z6",
+      "name": "Castelo de Hades",
+      "mobType": "Aspecto de Hades",
+      "levelRange": [
+        585,
+        600
+      ],
+      "center": {
+        "x": 74,
+        "y": 24
+      },
+      "radius": 9,
+      "maxAlive": 41,
+      "respawnSec": [
+        28,
+        40
+      ]
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "hades_castle_giant",
+      "name": "Castelo de Hades (Giudecca)",
+      "x": 73,
+      "y": 8,
+      "sizeTiles": [
+        6,
+        5
+      ]
+    },
+    {
+      "id": "acheron_river",
+      "name": "Rio Aqueronte",
+      "x": 24,
+      "y": 19
+    },
+    {
+      "id": "sala_gardens",
+      "name": "Jardins & Árvores Sala",
+      "x": 66,
+      "y": 46
+    }
+  ],
+  "portals": [
+    {
+      "x": 2,
+      "y": 19,
+      "targetRegion": "house_pisces",
+      "targetX": 28,
+      "targetY": 8,
+      "reqLevel": 1,
+      "recommendedLevel": 465,
+      "label": "Voltar à 12ª Casa: Peixes",
+      "requiresBossDefeated": false
+    },
+    {
+      "x": 2,
+      "y": 34,
+      "targetRegion": "twelve_houses",
+      "targetX": 44,
+      "targetY": 7,
+      "reqLevel": 1,
+      "recommendedLevel": 250,
+      "label": "Atalho: 1ª Casa (Áries)",
+      "requiresBossDefeated": false
+    }
+  ],
+  "manualEdits": [],
+  "ambiente": {
+    "lightColor": "#FFE9B8",
+    "ambientAlpha": 0.06,
+    "darknessColor": "#221C44",
+    "darknessAlpha": 0.18,
+    "particles": {
+      "type": "stardust",
+      "count": 48,
+      "color": "#FFF2BD",
+      "windX": 14,
+      "windY": -14
+    },
+    "fog": {
+      "color": "rgba(255, 238, 194, 0.10)",
+      "bands": 3
+    },
+    "dayNightCycle": false,
+    "sunlight": {
+      "enabled": true,
+      "color": "rgba(255, 236, 178, 0.16)",
+      "midColor": "rgba(196, 168, 255, 0.08)"
+    },
+    "aurora": {
+      "enabled": true,
+      "colors": [
+        "rgba(255, 224, 148, 0.11)",
+        "rgba(182, 164, 255, 0.11)"
+      ]
+    },
+    "lightPoints": [
+      {
+        "x": 73,
+        "y": 8,
+        "color": "#B86CFF",
+        "radius": 260,
+        "label": "Castelo de Hades"
+      }
+    ]
+  }
+}

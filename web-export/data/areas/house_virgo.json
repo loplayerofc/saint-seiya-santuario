@@ -1,0 +1,273 @@
+{
+  "id": "house_virgo",
+  "name": "6ª Casa: Virgem",
+  "shortName": "Virgem",
+  "layoutType": "zodiac_house",
+  "size": {
+    "width": 56,
+    "height": 100
+  },
+  "seed": 806,
+  "lockSeed": true,
+  "levelRange": [
+    345,
+    375
+  ],
+  "recommendedLevel": 345,
+  "fragmentDrops": [
+    "frag_phoenix"
+  ],
+  "signature": "Jardim com lagos de lótus, árvores de sal gêmeas e incensários",
+  "startTile": {
+    "x": 28,
+    "y": 92
+  },
+  "terrains": {
+    "base": "marble",
+    "wing": "grass",
+    "aisle": "marble",
+    "borderType": "greek_temple_and_mountain"
+  },
+  "props": {
+    "maxProps": 220,
+    "solid": [
+      "sal_tree",
+      "incense_burner",
+      "olive_tree",
+      "greek_column",
+      "greek_cypress"
+    ],
+    "decor": [
+      "lotus_pond",
+      "zodiac_floor_ring",
+      "greek_stair_stone",
+      "gold_carpet_v"
+    ]
+  },
+  "hazards": [],
+  "safeZones": [
+    {
+      "id": "pz_house_virgo_entry",
+      "name": "Escadaria de Virgem",
+      "x0": 25,
+      "y0": 91,
+      "x1": 31,
+      "y1": 95
+    }
+  ],
+  "npcs": [],
+  "zones": [
+    {
+      "id": "house_virgo_z1",
+      "name": "Ala Sudoeste de Virgem",
+      "mobType": "Monge de Virgem",
+      "levelRange": [
+        345,
+        355
+      ],
+      "center": {
+        "x": 14,
+        "y": 72
+      },
+      "radius": 9,
+      "maxAlive": 41,
+      "respawnSec": [
+        18,
+        26
+      ]
+    },
+    {
+      "id": "house_virgo_z2",
+      "name": "Ala Sudeste de Virgem",
+      "mobType": "Monge de Virgem",
+      "levelRange": [
+        348,
+        357
+      ],
+      "center": {
+        "x": 42,
+        "y": 72
+      },
+      "radius": 9,
+      "maxAlive": 41,
+      "respawnSec": [
+        18,
+        26
+      ]
+    },
+    {
+      "id": "house_virgo_z3",
+      "name": "Salão Central Oeste",
+      "mobType": "Monge de Virgem",
+      "levelRange": [
+        351,
+        361
+      ],
+      "center": {
+        "x": 14,
+        "y": 52
+      },
+      "radius": 9,
+      "maxAlive": 44,
+      "respawnSec": [
+        18,
+        28
+      ]
+    },
+    {
+      "id": "house_virgo_z4",
+      "name": "Salão Central Leste",
+      "mobType": "Sombra de Lótus",
+      "levelRange": [
+        355,
+        365
+      ],
+      "center": {
+        "x": 42,
+        "y": 52
+      },
+      "radius": 9,
+      "maxAlive": 44,
+      "respawnSec": [
+        20,
+        28
+      ]
+    },
+    {
+      "id": "house_virgo_z5",
+      "name": "Antecâmara Oeste",
+      "mobType": "Sombra de Lótus",
+      "levelRange": [
+        359,
+        369
+      ],
+      "center": {
+        "x": 14,
+        "y": 32
+      },
+      "radius": 9,
+      "maxAlive": 42,
+      "respawnSec": [
+        20,
+        30
+      ]
+    },
+    {
+      "id": "house_virgo_z6",
+      "name": "Antecâmara Leste",
+      "mobType": "Sombra de Lótus",
+      "levelRange": [
+        363,
+        375
+      ],
+      "center": {
+        "x": 42,
+        "y": 32
+      },
+      "radius": 9,
+      "maxAlive": 42,
+      "respawnSec": [
+        20,
+        30
+      ]
+    },
+    {
+      "id": "house_virgo_z7",
+      "name": "Sala do Guardião (Shaka de Virgem)",
+      "mobType": "Shaka de Virgem",
+      "levelRange": [
+        367,
+        375
+      ],
+      "center": {
+        "x": 28,
+        "y": 12
+      },
+      "radius": 8,
+      "maxAlive": 40,
+      "respawnSec": [
+        26,
+        38
+      ]
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "zodiac_temple_facade",
+      "name": "Frontão da Casa de Virgem",
+      "x": 28,
+      "y": 3,
+      "sizeTiles": [
+        6,
+        4
+      ]
+    },
+    {
+      "id": "guardian_altar",
+      "name": "Altar de Shaka de Virgem",
+      "x": 28,
+      "y": 11
+    }
+  ],
+  "portals": [
+    {
+      "x": 28,
+      "y": 96,
+      "targetRegion": "house_leo",
+      "targetX": 28,
+      "targetY": 7,
+      "reqLevel": 1,
+      "recommendedLevel": 325,
+      "label": "Voltar à 5ª Casa: Leão",
+      "requiresBossDefeated": false
+    },
+    {
+      "x": 28,
+      "y": 4,
+      "targetRegion": "house_libra",
+      "targetX": 28,
+      "targetY": 92,
+      "reqLevel": 365,
+      "recommendedLevel": 365,
+      "label": "7ª Casa: Libra (Rec. Nv.365+)",
+      "requiresBossDefeated": false
+    }
+  ],
+  "bossConfig": {
+    "bossName": "Shaka de Virgem",
+    "bossLevel": 375,
+    "requiresBossDefeatedDefault": false
+  },
+  "manualEdits": [],
+  "ambiente": {
+    "lightColor": "#FFE8C8",
+    "ambientAlpha": 0.05,
+    "darknessColor": "#0E100A",
+    "darknessAlpha": 0.16,
+    "particles": {
+      "type": "petals",
+      "count": 40,
+      "color": "#FFE9B8",
+      "windX": 16,
+      "windY": 18
+    },
+    "fog": {
+      "color": "rgba(255, 236, 188, 0.08)",
+      "bands": 2
+    },
+    "dayNightCycle": false,
+    "sunlight": null,
+    "aurora": {
+      "enabled": false
+    },
+    "lightPoints": [
+      {
+        "x": 28,
+        "y": 11,
+        "color": "#FFE088",
+        "radius": 220,
+        "label": "Altar de Shaka de Virgem"
+      }
+    ]
+  }
+}

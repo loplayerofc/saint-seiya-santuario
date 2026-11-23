@@ -1,0 +1,272 @@
+{
+  "id": "house_leo",
+  "name": "5ª Casa: Leão",
+  "shortName": "Leão",
+  "layoutType": "zodiac_house",
+  "size": {
+    "width": 56,
+    "height": 100
+  },
+  "seed": 805,
+  "lockSeed": true,
+  "levelRange": [
+    325,
+    355
+  ],
+  "recommendedLevel": 325,
+  "fragmentDrops": [
+    "frag_pegasus"
+  ],
+  "signature": "Salão de piso dourado com estátuas de leões",
+  "startTile": {
+    "x": 28,
+    "y": 92
+  },
+  "terrains": {
+    "base": "marble",
+    "wing": "marble",
+    "aisle": "stone_path",
+    "borderType": "greek_temple_and_mountain"
+  },
+  "props": {
+    "maxProps": 220,
+    "solid": [
+      "lion_statue",
+      "anime_brazier",
+      "golden_zodiac_statue",
+      "greek_column",
+      "greek_cypress"
+    ],
+    "decor": [
+      "zodiac_floor_ring",
+      "greek_stair_stone",
+      "gold_carpet_v"
+    ]
+  },
+  "hazards": [],
+  "safeZones": [
+    {
+      "id": "pz_house_leo_entry",
+      "name": "Escadaria de Leão",
+      "x0": 25,
+      "y0": 91,
+      "x1": 31,
+      "y1": 95
+    }
+  ],
+  "npcs": [],
+  "zones": [
+    {
+      "id": "house_leo_z1",
+      "name": "Ala Sudoeste de Leão",
+      "mobType": "Guardião de Leão",
+      "levelRange": [
+        325,
+        335
+      ],
+      "center": {
+        "x": 14,
+        "y": 72
+      },
+      "radius": 9,
+      "maxAlive": 41,
+      "respawnSec": [
+        18,
+        26
+      ]
+    },
+    {
+      "id": "house_leo_z2",
+      "name": "Ala Sudeste de Leão",
+      "mobType": "Guardião de Leão",
+      "levelRange": [
+        328,
+        337
+      ],
+      "center": {
+        "x": 42,
+        "y": 72
+      },
+      "radius": 9,
+      "maxAlive": 41,
+      "respawnSec": [
+        18,
+        26
+      ]
+    },
+    {
+      "id": "house_leo_z3",
+      "name": "Salão Central Oeste",
+      "mobType": "Guardião de Leão",
+      "levelRange": [
+        331,
+        341
+      ],
+      "center": {
+        "x": 14,
+        "y": 52
+      },
+      "radius": 9,
+      "maxAlive": 44,
+      "respawnSec": [
+        18,
+        28
+      ]
+    },
+    {
+      "id": "house_leo_z4",
+      "name": "Salão Central Leste",
+      "mobType": "Leão Dourado",
+      "levelRange": [
+        335,
+        345
+      ],
+      "center": {
+        "x": 42,
+        "y": 52
+      },
+      "radius": 9,
+      "maxAlive": 44,
+      "respawnSec": [
+        20,
+        28
+      ]
+    },
+    {
+      "id": "house_leo_z5",
+      "name": "Antecâmara Oeste",
+      "mobType": "Leão Dourado",
+      "levelRange": [
+        339,
+        349
+      ],
+      "center": {
+        "x": 14,
+        "y": 32
+      },
+      "radius": 9,
+      "maxAlive": 42,
+      "respawnSec": [
+        20,
+        30
+      ]
+    },
+    {
+      "id": "house_leo_z6",
+      "name": "Antecâmara Leste",
+      "mobType": "Leão Dourado",
+      "levelRange": [
+        343,
+        355
+      ],
+      "center": {
+        "x": 42,
+        "y": 32
+      },
+      "radius": 9,
+      "maxAlive": 42,
+      "respawnSec": [
+        20,
+        30
+      ]
+    },
+    {
+      "id": "house_leo_z7",
+      "name": "Sala do Guardião (Aiolia de Leão)",
+      "mobType": "Aiolia de Leão",
+      "levelRange": [
+        347,
+        355
+      ],
+      "center": {
+        "x": 28,
+        "y": 12
+      },
+      "radius": 8,
+      "maxAlive": 40,
+      "respawnSec": [
+        26,
+        38
+      ]
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "zodiac_temple_facade",
+      "name": "Frontão da Casa de Leão",
+      "x": 28,
+      "y": 3,
+      "sizeTiles": [
+        6,
+        4
+      ]
+    },
+    {
+      "id": "guardian_altar",
+      "name": "Altar de Aiolia de Leão",
+      "x": 28,
+      "y": 11
+    }
+  ],
+  "portals": [
+    {
+      "x": 28,
+      "y": 96,
+      "targetRegion": "house_cancer",
+      "targetX": 28,
+      "targetY": 7,
+      "reqLevel": 1,
+      "recommendedLevel": 305,
+      "label": "Voltar à 4ª Casa: Câncer",
+      "requiresBossDefeated": false
+    },
+    {
+      "x": 28,
+      "y": 4,
+      "targetRegion": "house_virgo",
+      "targetX": 28,
+      "targetY": 92,
+      "reqLevel": 345,
+      "recommendedLevel": 345,
+      "label": "6ª Casa: Virgem (Rec. Nv.345+)",
+      "requiresBossDefeated": false
+    }
+  ],
+  "bossConfig": {
+    "bossName": "Aiolia de Leão",
+    "bossLevel": 355,
+    "requiresBossDefeatedDefault": false
+  },
+  "manualEdits": [],
+  "ambiente": {
+    "lightColor": "#FFD26B",
+    "ambientAlpha": 0.07,
+    "darknessColor": "#160D04",
+    "darknessAlpha": 0.18,
+    "particles": {
+      "type": "stardust",
+      "count": 48,
+      "color": "#FFD56E",
+      "windX": 14,
+      "windY": -16
+    },
+    "fog": {
+      "color": "rgba(255, 212, 108, 0.09)",
+      "bands": 2
+    },
+    "dayNightCycle": false,
+    "sunlight": null,
+    "aurora": {
+      "enabled": false
+    },
+    "lightPoints": [
+      {
+        "x": 28,
+        "y": 11,
+        "color": "#FFE088",
+        "radius": 220,
+        "label": "Altar de Aiolia de Leão"
+      }
+    ]
+  }
+}

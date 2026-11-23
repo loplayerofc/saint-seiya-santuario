@@ -1,0 +1,280 @@
+{
+  "id": "house_pisces",
+  "name": "12ª Casa: Peixes & Salão do Mestre",
+  "shortName": "Peixes",
+  "layoutType": "zodiac_house",
+  "size": {
+    "width": 56,
+    "height": 100
+  },
+  "seed": 812,
+  "lockSeed": true,
+  "levelRange": [
+    465,
+    495
+  ],
+  "recommendedLevel": 440,
+  "fragmentDrops": [
+    "frag_andromeda"
+  ],
+  "signature": "Jardim das Rosas Demoníacas com caminho sinuoso, rosas venenosas (perigo) e fonte",
+  "startTile": {
+    "x": 28,
+    "y": 92
+  },
+  "terrains": {
+    "base": "marble",
+    "wing": "grass",
+    "aisle": "marble",
+    "borderType": "greek_temple_and_mountain"
+  },
+  "props": {
+    "maxProps": 220,
+    "solid": [
+      "marble_fountain",
+      "anime_brazier",
+      "greek_column",
+      "greek_cypress"
+    ],
+    "decor": [
+      "poison_rose",
+      "demon_roses",
+      "zodiac_floor_ring",
+      "greek_stair_stone",
+      "gold_carpet_v"
+    ]
+  },
+  "hazards": [
+    {
+      "type": "poison_rose",
+      "label": "Rosa Demoníaca",
+      "pctPerSec": 0.018,
+      "color": "#FF6B8A"
+    }
+  ],
+  "safeZones": [
+    {
+      "id": "pz_house_pisces_entry",
+      "name": "Escadaria de Peixes",
+      "x0": 25,
+      "y0": 91,
+      "x1": 31,
+      "y1": 95
+    }
+  ],
+  "npcs": [],
+  "zones": [
+    {
+      "id": "house_pisces_z1",
+      "name": "Ala Sudoeste de Peixes",
+      "mobType": "Jardineiro das Rosas",
+      "levelRange": [
+        465,
+        475
+      ],
+      "center": {
+        "x": 14,
+        "y": 72
+      },
+      "radius": 9,
+      "maxAlive": 41,
+      "respawnSec": [
+        18,
+        26
+      ]
+    },
+    {
+      "id": "house_pisces_z2",
+      "name": "Ala Sudeste de Peixes",
+      "mobType": "Jardineiro das Rosas",
+      "levelRange": [
+        468,
+        477
+      ],
+      "center": {
+        "x": 42,
+        "y": 72
+      },
+      "radius": 9,
+      "maxAlive": 41,
+      "respawnSec": [
+        18,
+        26
+      ]
+    },
+    {
+      "id": "house_pisces_z3",
+      "name": "Salão Central Oeste",
+      "mobType": "Jardineiro das Rosas",
+      "levelRange": [
+        471,
+        481
+      ],
+      "center": {
+        "x": 14,
+        "y": 52
+      },
+      "radius": 9,
+      "maxAlive": 44,
+      "respawnSec": [
+        18,
+        28
+      ]
+    },
+    {
+      "id": "house_pisces_z4",
+      "name": "Salão Central Leste",
+      "mobType": "Rosa Demoníaca",
+      "levelRange": [
+        475,
+        485
+      ],
+      "center": {
+        "x": 42,
+        "y": 52
+      },
+      "radius": 9,
+      "maxAlive": 44,
+      "respawnSec": [
+        20,
+        28
+      ]
+    },
+    {
+      "id": "house_pisces_z5",
+      "name": "Antecâmara Oeste",
+      "mobType": "Rosa Demoníaca",
+      "levelRange": [
+        479,
+        489
+      ],
+      "center": {
+        "x": 14,
+        "y": 32
+      },
+      "radius": 9,
+      "maxAlive": 42,
+      "respawnSec": [
+        20,
+        30
+      ]
+    },
+    {
+      "id": "house_pisces_z6",
+      "name": "Antecâmara Leste",
+      "mobType": "Rosa Demoníaca",
+      "levelRange": [
+        483,
+        495
+      ],
+      "center": {
+        "x": 42,
+        "y": 32
+      },
+      "radius": 9,
+      "maxAlive": 42,
+      "respawnSec": [
+        20,
+        30
+      ]
+    },
+    {
+      "id": "house_pisces_z7",
+      "name": "Sala do Guardião (Afrodite de Peixes)",
+      "mobType": "Afrodite de Peixes",
+      "levelRange": [
+        487,
+        495
+      ],
+      "center": {
+        "x": 28,
+        "y": 12
+      },
+      "radius": 8,
+      "maxAlive": 40,
+      "respawnSec": [
+        26,
+        38
+      ]
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "zodiac_temple_facade",
+      "name": "Frontão da Casa de Peixes",
+      "x": 28,
+      "y": 3,
+      "sizeTiles": [
+        6,
+        4
+      ]
+    },
+    {
+      "id": "guardian_altar",
+      "name": "Altar de Afrodite de Peixes",
+      "x": 28,
+      "y": 11
+    }
+  ],
+  "portals": [
+    {
+      "x": 28,
+      "y": 96,
+      "targetRegion": "house_aquarius",
+      "targetX": 28,
+      "targetY": 7,
+      "reqLevel": 1,
+      "recommendedLevel": 420,
+      "label": "Voltar à 11ª Casa: Aquário",
+      "requiresBossDefeated": false
+    },
+    {
+      "x": 28,
+      "y": 4,
+      "targetRegion": "elysium",
+      "targetX": 4,
+      "targetY": 19,
+      "reqLevel": 450,
+      "recommendedLevel": 450,
+      "label": "Campos Elísios (Nv.450+)",
+      "requiresBossDefeated": false
+    }
+  ],
+  "bossConfig": {
+    "bossName": "Afrodite de Peixes",
+    "bossLevel": 495,
+    "requiresBossDefeatedDefault": false
+  },
+  "manualEdits": [],
+  "ambiente": {
+    "lightColor": "#FF98B4",
+    "ambientAlpha": 0.07,
+    "darknessColor": "#12060D",
+    "darknessAlpha": 0.2,
+    "particles": {
+      "type": "petals",
+      "count": 50,
+      "color": "#FF6B8A",
+      "windX": 18,
+      "windY": 24
+    },
+    "fog": {
+      "color": "rgba(255, 132, 168, 0.10)",
+      "bands": 2
+    },
+    "dayNightCycle": false,
+    "sunlight": null,
+    "aurora": {
+      "enabled": false
+    },
+    "lightPoints": [
+      {
+        "x": 28,
+        "y": 11,
+        "color": "#FFE088",
+        "radius": 220,
+        "label": "Altar de Afrodite de Peixes"
+      }
+    ]
+  }
+}

@@ -1,0 +1,303 @@
+{
+  "version": "1.0.0",
+  "armorSheetUrl": "assets/sprites/armor_sets_sheet.png",
+  "exigirProximidadeNpc": false,
+  "shortcutKey": "k",
+  "powerBonusLevel": 50,
+  "craftRarityWeights": {
+    "uncommon": 70,
+    "rare": 25,
+    "epic": 5
+  },
+  "muDialogues": {
+    "greeting": "Bem-vindo à Ferraria de Áries! Traga os materiais de cada constelação e restaurarei armaduras lendárias para sua jornada.",
+    "success": "O pó estelar respondeu ao martelo! Sua nova armadura brilha com o Cosmo da constelação.",
+    "successHighlight": "Excelente! Esta peça despertou com pureza rara — digna dos defensores de Atena!",
+    "fail": "Não foi possível completar a forja agora.",
+    "noMaterials": "Faltam materiais ou moedas para forjar esta peça. Caçe na faixa de nível recomendada para reuni-los.",
+    "fullInventory": "Sua Mochila está cheia (24/24). Libere espaço antes de forjar novas peças!",
+    "lockedLevel": "Seu Cosmo ainda precisa amadurecer até o nível exigido para suportar esta armadura."
+  },
+  "sets": [
+    {
+      "id": "pegasus",
+      "order": 0,
+      "name": "Pégaso",
+      "constellation": "Pegasus",
+      "starterSet": true,
+      "craftable": false,
+      "unlockLevel": 1,
+      "dropMinLevel": 0,
+      "dropMaxLevel": 0,
+      "color": "#52c4ff",
+      "armorSheetCol": 0,
+      "badgeLabel": "Set Inicial (Nv.1–99)",
+      "desc": "Único conjunto inicial dos Cavaleiros de Atena, usado até o nível 99. Já começa equipado no personagem (não dropa); a evolução seguinte (Dragão) libera no nível 100.",
+      "slotNames": {
+        "helm": "Diadema de Pégaso",
+        "chest": "Peitoral de Pégaso",
+        "gauntlets": "Manoplas de Pégaso",
+        "greaves": "Grevas de Pégaso",
+        "relic": "Insígnia de Pégaso"
+      },
+      "setBonuses": {
+        "twoPieces": {
+          "label": "2 peças: +8% HP Máximo • +2.0% Regen HP/s",
+          "hpPct": 0.08,
+          "hpRegenBonusPct": 0.02
+        },
+        "threePieces": {
+          "label": "3 peças: +10% Ataque Total • +2.8% Regen Cosmo/s",
+          "atkPct": 0.1,
+          "cosmoRegenBonusPct": 0.028
+        },
+        "fivePieces": {
+          "label": "5 peças: Cometa de Pégaso (+12% Crítico & +15% Dano Crítico)",
+          "critBonus": 0.12,
+          "critDmgBonus": 0.15
+        }
+      }
+    },
+    {
+      "id": "dragon",
+      "order": 1,
+      "name": "Dragão",
+      "constellation": "Draco",
+      "starterSet": false,
+      "craftable": true,
+      "unlockLevel": 100,
+      "powerLevel": 140,
+      "dropMinLevel": 1,
+      "dropMaxLevel": 199,
+      "color": "#4de89f",
+      "armorSheetCol": 1,
+      "badgeLabel": "Forja 1 • Nível 100+",
+      "desc": "Primeiro conjunto de forja após o set inicial de Pégaso (Nível 100+). Forjado sob as cachoeiras dos Cinco Picos de Rozan.",
+      "slotNames": {
+        "helm": "Elmo do Dragão",
+        "chest": "Peitoral do Dragão",
+        "gauntlets": "Manoplas do Dragão",
+        "greaves": "Grevas do Dragão",
+        "relic": "Medalhão do Dragão"
+      },
+      "setBonuses": {
+        "twoPieces": {
+          "label": "2 peças: +10% HP Máximo • +2.3% Regen HP/s",
+          "hpPct": 0.1,
+          "hpRegenBonusPct": 0.023
+        },
+        "threePieces": {
+          "label": "3 peças: +12% Ataque Total • +3.2% Regen Cosmo/s",
+          "atkPct": 0.12,
+          "cosmoRegenBonusPct": 0.032
+        },
+        "fivePieces": {
+          "label": "5 peças: Escudo de Rozan (+22% Defesa & -10% Dano Recebido)",
+          "defPct": 0.22,
+          "dmgReductionPct": 0.1
+        }
+      }
+    },
+    {
+      "id": "cygnus",
+      "order": 2,
+      "name": "Cisne",
+      "constellation": "Cygnus",
+      "starterSet": false,
+      "craftable": true,
+      "unlockLevel": 200,
+      "powerLevel": 240,
+      "dropMinLevel": 150,
+      "dropMaxLevel": 299,
+      "color": "#8be9ff",
+      "armorSheetCol": 2,
+      "badgeLabel": "Forja 2 • Nível 200+",
+      "desc": "Segundo conjunto em sequência (Nível 200+). Temperado no gelo eterno da Sibéria, potencializa ataques em área e congela inimigos.",
+      "slotNames": {
+        "helm": "Diadema do Cisne",
+        "chest": "Peitoral do Cisne",
+        "gauntlets": "Manoplas do Cisne",
+        "greaves": "Grevas do Cisne",
+        "relic": "Asas do Cisne"
+      },
+      "setBonuses": {
+        "twoPieces": {
+          "label": "2 peças: +12% Cosmo Máximo • +2.5% Regen HP/s",
+          "cosmoPct": 0.12,
+          "hpRegenBonusPct": 0.025
+        },
+        "threePieces": {
+          "label": "3 peças: +14% Ataque Total • +3.6% Regen Cosmo/s",
+          "atkPct": 0.14,
+          "cosmoRegenBonusPct": 0.036
+        },
+        "fivePieces": {
+          "label": "5 peças: Zero Absoluto (+18% Dano AoE & Slow Glacial 25% por 2.5s)",
+          "aoeDmgPct": 0.18,
+          "frostSlowPct": 0.25
+        }
+      }
+    },
+    {
+      "id": "andromeda",
+      "order": 3,
+      "name": "Andrômeda",
+      "constellation": "Andromeda",
+      "starterSet": false,
+      "craftable": true,
+      "unlockLevel": 300,
+      "powerLevel": 340,
+      "dropMinLevel": 250,
+      "dropMaxLevel": 399,
+      "color": "#ff80b5",
+      "armorSheetCol": 3,
+      "badgeLabel": "Forja 3 • Nível 300+",
+      "desc": "Terceiro conjunto em sequência (Nível 300+). Correntes protetoras que regeneram o cavaleiro em batalha e drenam energia dos adversários.",
+      "slotNames": {
+        "helm": "Diadema de Andrômeda",
+        "chest": "Peitoral de Andrômeda",
+        "gauntlets": "Manoplas de Andrômeda",
+        "greaves": "Grevas de Andrômeda",
+        "relic": "Estrela de Andrômeda"
+      },
+      "setBonuses": {
+        "twoPieces": {
+          "label": "2 peças: +14% HP Máximo • +3.0% Regen HP/s",
+          "hpPct": 0.14,
+          "hpRegenBonusPct": 0.03
+        },
+        "threePieces": {
+          "label": "3 peças: +16% Defesa Total • +4.0% Regen Cosmo/s",
+          "defPct": 0.16,
+          "cosmoRegenBonusPct": 0.04
+        },
+        "fivePieces": {
+          "label": "5 peças: Corrente Nebulosa (+1.6% Regen HP/s extra & 5% Dreno Vital ao atingir)",
+          "hpRegenBonusPct": 0.016,
+          "lifeStealPct": 0.05
+        }
+      }
+    },
+    {
+      "id": "unicorn",
+      "order": 4,
+      "name": "Unicórnio",
+      "constellation": "Monoceros",
+      "starterSet": false,
+      "craftable": true,
+      "unlockLevel": 400,
+      "powerLevel": 440,
+      "dropMinLevel": 350,
+      "dropMaxLevel": 499,
+      "color": "#c792ff",
+      "armorSheetCol": 5,
+      "badgeLabel": "Forja 4 • Nível 400+",
+      "desc": "Quarto conjunto em sequência (Nível 400+). Armadura ágil e veloz que garante mobilidade extrema e alta esquiva contra golpes letais.",
+      "slotNames": {
+        "helm": "Elmo do Unicórnio",
+        "chest": "Peitoral do Unicórnio",
+        "gauntlets": "Manoplas do Unicórnio",
+        "greaves": "Grevas do Unicórnio",
+        "relic": "Selo do Unicórnio"
+      },
+      "setBonuses": {
+        "twoPieces": {
+          "label": "2 peças: +15% HP & +8% Velocidade • +2.7% Regen HP/s",
+          "hpPct": 0.15,
+          "speedPct": 0.08,
+          "hpRegenBonusPct": 0.027
+        },
+        "threePieces": {
+          "label": "3 peças: +18% Ataque Total • +4.2% Regen Cosmo/s",
+          "atkPct": 0.18,
+          "cosmoRegenBonusPct": 0.042
+        },
+        "fivePieces": {
+          "label": "5 peças: Galope Veloz (+18% Esquiva & +15% Velocidade)",
+          "dodgeBonus": 0.18,
+          "speedPct": 0.15
+        }
+      }
+    },
+    {
+      "id": "lion_minor",
+      "order": 5,
+      "name": "Leão Menor",
+      "constellation": "Leo Minor",
+      "starterSet": false,
+      "craftable": true,
+      "unlockLevel": 500,
+      "powerLevel": 530,
+      "dropMinLevel": 450,
+      "dropMaxLevel": 549,
+      "color": "#ffd54f",
+      "armorSheetCol": 6,
+      "badgeLabel": "Forja 5 • Nível 500+",
+      "desc": "Quinto conjunto em sequência (Nível 500+). Armadura solar dourada voltada à força ofensiva bruta e técnicas devastadoras.",
+      "slotNames": {
+        "helm": "Elmo de Leão Menor",
+        "chest": "Peitoral de Leão Menor",
+        "gauntlets": "Manoplas de Leão Menor",
+        "greaves": "Grevas de Leão Menor",
+        "relic": "Emblema de Leão Menor"
+      },
+      "setBonuses": {
+        "twoPieces": {
+          "label": "2 peças: +16% HP Máximo • +2.9% Regen HP/s",
+          "hpPct": 0.16,
+          "hpRegenBonusPct": 0.029
+        },
+        "threePieces": {
+          "label": "3 peças: +20% Ataque Total • +4.6% Regen Cosmo/s",
+          "atkPct": 0.2,
+          "cosmoRegenBonusPct": 0.046
+        },
+        "fivePieces": {
+          "label": "5 peças: Rugido Solar (+20% Ataque Total & +12% Dano de Habilidades)",
+          "atkPct": 0.2,
+          "skillDmgPct": 0.12
+        }
+      }
+    },
+    {
+      "id": "phoenix",
+      "order": 6,
+      "name": "Fênix",
+      "constellation": "Phoenix",
+      "starterSet": false,
+      "craftable": true,
+      "unlockLevel": 550,
+      "powerLevel": 600,
+      "dropMinLevel": 500,
+      "dropMaxLevel": 600,
+      "color": "#ff6e40",
+      "armorSheetCol": 4,
+      "badgeLabel": "Forja 6 • Nível 550+",
+      "desc": "Sexto e supremo conjunto (Nível 550+). A armadura imortal das cinzas que permite renascer uma vez por combate com Cosmo e HP restaurados.",
+      "slotNames": {
+        "helm": "Elmo da Fênix",
+        "chest": "Peitoral da Fênix",
+        "gauntlets": "Manoplas da Fênix",
+        "greaves": "Grevas da Fênix",
+        "relic": "Chama da Fênix"
+      },
+      "setBonuses": {
+        "twoPieces": {
+          "label": "2 peças: +18% HP Máximo • +3.2% Regen HP/s",
+          "hpPct": 0.18,
+          "hpRegenBonusPct": 0.032
+        },
+        "threePieces": {
+          "label": "3 peças: +22% Ataque Total • +5.0% Regen Cosmo/s",
+          "atkPct": 0.22,
+          "cosmoRegenBonusPct": 0.05
+        },
+        "fivePieces": {
+          "label": "5 peças: Renascer da Fênix (Revive com 55% HP/Cosmo 1x por combate +15% ATK)",
+          "phoenixRevivePct": 0.55,
+          "atkPct": 0.15
+        }
+      }
+    }
+  ]
+}

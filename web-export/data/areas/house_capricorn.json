@@ -1,0 +1,273 @@
+{
+  "id": "house_capricorn",
+  "name": "10ª Casa: Capricórnio",
+  "shortName": "Capricórnio",
+  "layoutType": "zodiac_house",
+  "size": {
+    "width": 56,
+    "height": 100
+  },
+  "seed": 810,
+  "lockSeed": true,
+  "levelRange": [
+    425,
+    455
+  ],
+  "recommendedLevel": 410,
+  "fragmentDrops": [
+    "frag_pegasus",
+    "frag_dragon"
+  ],
+  "signature": "Penhascos com rochedos e espadas cravadas (Excalibur), caminho sinuoso",
+  "startTile": {
+    "x": 28,
+    "y": 92
+  },
+  "terrains": {
+    "base": "jamiel_rock",
+    "wing": "cliff_top",
+    "aisle": "stone_path",
+    "borderType": "greek_temple_and_mountain"
+  },
+  "props": {
+    "maxProps": 220,
+    "solid": [
+      "excalibur_sword",
+      "cliff_wall",
+      "dark_boulder",
+      "greek_column",
+      "greek_cypress"
+    ],
+    "decor": [
+      "zodiac_floor_ring",
+      "greek_stair_stone",
+      "gold_carpet_v"
+    ]
+  },
+  "hazards": [],
+  "safeZones": [
+    {
+      "id": "pz_house_capricorn_entry",
+      "name": "Escadaria de Capricórnio",
+      "x0": 25,
+      "y0": 91,
+      "x1": 31,
+      "y1": 95
+    }
+  ],
+  "npcs": [],
+  "zones": [
+    {
+      "id": "house_capricorn_z1",
+      "name": "Ala Sudoeste de Capricórnio",
+      "mobType": "Guardião de Capricórnio",
+      "levelRange": [
+        425,
+        435
+      ],
+      "center": {
+        "x": 14,
+        "y": 72
+      },
+      "radius": 9,
+      "maxAlive": 41,
+      "respawnSec": [
+        18,
+        26
+      ]
+    },
+    {
+      "id": "house_capricorn_z2",
+      "name": "Ala Sudeste de Capricórnio",
+      "mobType": "Guardião de Capricórnio",
+      "levelRange": [
+        428,
+        437
+      ],
+      "center": {
+        "x": 42,
+        "y": 72
+      },
+      "radius": 9,
+      "maxAlive": 41,
+      "respawnSec": [
+        18,
+        26
+      ]
+    },
+    {
+      "id": "house_capricorn_z3",
+      "name": "Salão Central Oeste",
+      "mobType": "Guardião de Capricórnio",
+      "levelRange": [
+        431,
+        441
+      ],
+      "center": {
+        "x": 14,
+        "y": 52
+      },
+      "radius": 9,
+      "maxAlive": 44,
+      "respawnSec": [
+        18,
+        28
+      ]
+    },
+    {
+      "id": "house_capricorn_z4",
+      "name": "Salão Central Leste",
+      "mobType": "Lâmina Sagrada",
+      "levelRange": [
+        435,
+        445
+      ],
+      "center": {
+        "x": 42,
+        "y": 52
+      },
+      "radius": 9,
+      "maxAlive": 44,
+      "respawnSec": [
+        20,
+        28
+      ]
+    },
+    {
+      "id": "house_capricorn_z5",
+      "name": "Antecâmara Oeste",
+      "mobType": "Lâmina Sagrada",
+      "levelRange": [
+        439,
+        449
+      ],
+      "center": {
+        "x": 14,
+        "y": 32
+      },
+      "radius": 9,
+      "maxAlive": 42,
+      "respawnSec": [
+        20,
+        30
+      ]
+    },
+    {
+      "id": "house_capricorn_z6",
+      "name": "Antecâmara Leste",
+      "mobType": "Lâmina Sagrada",
+      "levelRange": [
+        443,
+        455
+      ],
+      "center": {
+        "x": 42,
+        "y": 32
+      },
+      "radius": 9,
+      "maxAlive": 42,
+      "respawnSec": [
+        20,
+        30
+      ]
+    },
+    {
+      "id": "house_capricorn_z7",
+      "name": "Sala do Guardião (Shura de Capricórnio)",
+      "mobType": "Shura de Capricórnio",
+      "levelRange": [
+        447,
+        455
+      ],
+      "center": {
+        "x": 28,
+        "y": 12
+      },
+      "radius": 8,
+      "maxAlive": 40,
+      "respawnSec": [
+        26,
+        38
+      ]
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "zodiac_temple_facade",
+      "name": "Frontão da Casa de Capricórnio",
+      "x": 28,
+      "y": 3,
+      "sizeTiles": [
+        6,
+        4
+      ]
+    },
+    {
+      "id": "guardian_altar",
+      "name": "Altar de Shura de Capricórnio",
+      "x": 28,
+      "y": 11
+    }
+  ],
+  "portals": [
+    {
+      "x": 28,
+      "y": 96,
+      "targetRegion": "house_sagittarius",
+      "targetX": 28,
+      "targetY": 7,
+      "reqLevel": 1,
+      "recommendedLevel": 390,
+      "label": "Voltar à 9ª Casa: Sagitário",
+      "requiresBossDefeated": false
+    },
+    {
+      "x": 28,
+      "y": 4,
+      "targetRegion": "house_aquarius",
+      "targetX": 28,
+      "targetY": 92,
+      "reqLevel": 425,
+      "recommendedLevel": 425,
+      "label": "11ª Casa: Aquário (Nv.425+)",
+      "requiresBossDefeated": false
+    }
+  ],
+  "bossConfig": {
+    "bossName": "Shura de Capricórnio",
+    "bossLevel": 455,
+    "requiresBossDefeatedDefault": false
+  },
+  "manualEdits": [],
+  "ambiente": {
+    "lightColor": "#C4D0E8",
+    "ambientAlpha": 0.06,
+    "darknessColor": "#0A0B12",
+    "darknessAlpha": 0.22,
+    "particles": {
+      "type": "stardust",
+      "count": 34,
+      "color": "#DCE8FF",
+      "windX": -10,
+      "windY": -14
+    },
+    "fog": {
+      "color": "rgba(164, 182, 214, 0.09)",
+      "bands": 2
+    },
+    "dayNightCycle": false,
+    "sunlight": null,
+    "aurora": {
+      "enabled": false
+    },
+    "lightPoints": [
+      {
+        "x": 28,
+        "y": 11,
+        "color": "#FFE088",
+        "radius": 220,
+        "label": "Altar de Shura de Capricórnio"
+      }
+    ]
+  }
+}

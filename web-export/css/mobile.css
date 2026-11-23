@@ -1,0 +1,162 @@
+/* MOBILE HUD: Joystick Virtual + Botões grandes + Menus expansíveis sem cobrir exploração */
+body.layout-mobile .desktop-only {
+  display: none !important;
+}
+
+body.layout-mobile .hud-left-stack {
+  width: min(272px, 60vw);
+  gap: 4px;
+}
+
+body.layout-mobile .hud-top-center-stack {
+  top: calc(114px + var(--safe-top));
+  width: min(300px, 90vw);
+}
+
+body.layout-mobile .hud-top-right {
+  max-width: 38vw;
+}
+
+body.layout-mobile #minimap-canvas {
+  width: 104px;
+  height: 78px;
+}
+
+body.layout-mobile #hud-fps-badge {
+  display: none;
+}
+
+/* JOYSTICK VIRTUAL (CANTO INFERIOR ESQUERDO) */
+body.layout-mobile .virtual-joystick {
+  position: absolute;
+  left: calc(14px + var(--safe-left));
+  bottom: calc(58px + var(--safe-bottom));
+  z-index: 30;
+  width: 116px;
+  height: 116px;
+  touch-action: none;
+}
+
+body.layout-mobile .joystick-base {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: rgba(12, 20, 48, 0.56);
+  border: 2px solid rgba(245, 200, 76, 0.52);
+  backdrop-filter: none;
+}
+
+body.layout-mobile .joystick-knob {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 48px;
+  height: 48px;
+  margin-left: -24px;
+  margin-top: -24px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffd54f, #b98924);
+  border: 2px solid #fff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
+/* BOTÕES DE ATAQUE E HABILIDADES (CANTO INFERIOR DIREITO) */
+body.layout-mobile .mobile-combat-cluster {
+  position: absolute;
+  right: calc(12px + var(--safe-right));
+  bottom: calc(58px + var(--safe-bottom));
+  z-index: 30;
+  display: grid;
+  grid-template-columns: repeat(3, 52px);
+  gap: 8px;
+  align-items: center;
+}
+
+body.layout-mobile .touch-atk-btn {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  font-size: 26px;
+  background: linear-gradient(135deg, #c62828, #ef5350);
+  border: 2px solid #ffcdd2;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+}
+
+body.layout-mobile .touch-skill-btn {
+  --sk-accent: #76b9ff;
+  position: relative;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--sk-accent) 28%, rgba(16, 26, 62, 0.92)), rgba(7, 13, 34, 0.96));
+  border: 2px solid color-mix(in srgb, var(--sk-accent) 68%, #ffd54f 32%);
+  box-shadow: inset 0 1px 0 rgba(255, 240, 190, 0.35), 0 0 10px color-mix(in srgb, var(--sk-accent) 32%, transparent);
+}
+body.layout-mobile .touch-skill-btn.sk-tier-signature { border-color: var(--sk-accent); }
+body.layout-mobile .touch-skill-btn.sk-tier-shield { border-radius: 14px 14px 24px 24px; border-color: #ffd54f; }
+body.layout-mobile .touch-skill-btn.sk-tier-buff,
+body.layout-mobile .touch-skill-btn.sk-tier-ultimate { border-color: #ffe082; box-shadow: 0 0 14px color-mix(in srgb, var(--sk-accent) 52%, #ffd54f 48%); }
+body.layout-mobile .touch-skill-btn.primary { border-color: var(--sk-accent, var(--cosmo)); }
+body.layout-mobile .touch-skill-btn.ult { border-color: var(--sk-accent, var(--gold)); }
+body.layout-mobile .touch-skill-btn.on-cooldown { opacity: 0.52; }
+body.layout-mobile .sk-icon { font-size: 20px; display: inline-flex; align-items: center; justify-content: center; }
+body.layout-mobile .m-skill-thumb { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
+body.layout-mobile .touch-skill-page-btn {
+  grid-column: 1 / span 2;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  background: rgba(16, 32, 78, 0.88);
+  border: 1px solid rgba(255, 213, 79, 0.65);
+  color: #ffd54f;
+}
+body.layout-mobile .sk-cd { position: absolute; font-size: 11px; font-weight: 800; color: #fff; text-shadow: 0 1px 3px #000; }
+
+/* MENU COMPACTO INFERIOR */
+body.layout-mobile .mobile-menu-strip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(8px + var(--safe-bottom));
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: var(--bg-hud);
+  border: 1px solid var(--border-gold);
+}
+
+body.layout-mobile .m-pill {
+  width: 38px;
+  height: 36px;
+  font-size: 16px;
+  padding: 0;
+  border-radius: 50%;
+}
+body.layout-mobile .m-pill.active {
+  background: rgba(46, 125, 50, 0.45);
+  border-color: #66bb6a;
+}
+
+body.layout-mobile .interact-prompt {
+  bottom: calc(185px + var(--safe-bottom));
+}
+
+body.layout-mobile.orientation-landscape .virtual-joystick {
+  width: 102px;
+  height: 102px;
+  bottom: calc(48px + var(--safe-bottom));
+}
+body.layout-mobile.orientation-landscape .mobile-combat-cluster {
+  bottom: calc(48px + var(--safe-bottom));
+}

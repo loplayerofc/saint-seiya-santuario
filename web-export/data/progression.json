@@ -1,0 +1,446 @@
+{
+  "version": "2.0.0",
+  "maxLevel": 600,
+  "baseXp": 30,
+  "baseKillsPerHour": 700,
+  "autoChainMultipliers": true,
+  "xpSegments": [
+    {
+      "id": "easy_1_9",
+      "tierId": "easy",
+      "minLevel": 1,
+      "maxLevel": 9,
+      "exponent": 1.5,
+      "multiplier": 1
+    },
+    {
+      "id": "easy_10_19",
+      "tierId": "easy",
+      "minLevel": 10,
+      "maxLevel": 19,
+      "exponent": 2.08,
+      "multiplier": 0.27960140185290017
+    },
+    {
+      "id": "easy_20_39",
+      "tierId": "easy",
+      "minLevel": 20,
+      "maxLevel": 39,
+      "exponent": 2.55,
+      "multiplier": 0.0700688761938719
+    },
+    {
+      "id": "easy_40_69",
+      "tierId": "easy",
+      "minLevel": 40,
+      "maxLevel": 69,
+      "exponent": 2.18,
+      "multiplier": 0.2717809777288194
+    },
+    {
+      "id": "easy_70_100",
+      "tierId": "easy",
+      "minLevel": 70,
+      "maxLevel": 100,
+      "exponent": 2.48,
+      "multiplier": 0.07630699117938135
+    },
+    {
+      "id": "medium_101_400",
+      "tierId": "medium",
+      "minLevel": 101,
+      "maxLevel": 400,
+      "exponent": 1.12,
+      "multiplier": 40.0464782401529
+    },
+    {
+      "id": "hard_401_500",
+      "tierId": "hard",
+      "minLevel": 401,
+      "maxLevel": 500,
+      "exponent": 8.4,
+      "multiplier": 4.566333140245614e-18
+    },
+    {
+      "id": "extreme_501_600",
+      "tierId": "extreme",
+      "minLevel": 501,
+      "maxLevel": 600,
+      "exponent": 3.7,
+      "multiplier": 0.000022117020117305962
+    }
+  ],
+  "combatBalance": {
+    "armorTierMultipliers": [
+      1,
+      1.12,
+      1.26,
+      1.42
+    ],
+    "starBonusPerStar": 0.05,
+    "ascensionBonusPerLevel": 0.08,
+    "defConstant": 100,
+    "minDamage": 1,
+    "additiveMultipliers": true
+  },
+  "tiers": [
+    {
+      "id": "easy",
+      "name": "Fácil",
+      "color": "#66bb6a",
+      "minLevel": 1,
+      "maxLevel": 100,
+      "exponent": 1.5,
+      "targetHours": "20–26h (1→100)",
+      "expectedKillsPerHour": 700,
+      "combatTarget": {
+        "id": "easy",
+        "name": "Fácil",
+        "minLevel": 1,
+        "maxLevel": 100,
+        "ttkRangeSec": [
+          5,
+          10
+        ],
+        "ttkTargetSec": 7,
+        "ttdRangeSec": [
+          35,
+          70
+        ],
+        "ttdTargetSec": 48,
+        "maxHitPctHp": 0.09,
+        "bossMaxHitPctHp": 0.12,
+        "mobAttackIntervalSec": 2,
+        "bossAttackIntervalSec": 1.8,
+        "playerGrowth": {
+          "hpPerLevel": 42,
+          "atkPerLevel": 5.5,
+          "defPerLevel": 1.5,
+          "cosmoPerLevel": 3.5
+        }
+      },
+      "playerGrowth": {
+        "hpPerLevel": 42,
+        "cosmoPerLevel": 3.5,
+        "atkPerLevel": 5.5,
+        "defPerLevel": 1.5,
+        "hpRegenPctSafe": 0.08,
+        "hpRegenPctWild": 0.01,
+        "cosmoRegenPerSec": 2.5,
+        "cosmoRegenPct": 0.018
+      },
+      "deathPenalty": {
+        "xpLossPct": 0.01,
+        "goldLossPct": 0,
+        "respawnRegion": "sanctuary_athena",
+        "respawnX": 19,
+        "respawnY": 20,
+        "disableBotOnDeath": true
+      }
+    },
+    {
+      "id": "medium",
+      "name": "Média",
+      "color": "#4fc3f7",
+      "minLevel": 101,
+      "maxLevel": 400,
+      "exponent": 1.62,
+      "targetHours": "150–250h",
+      "expectedKillsPerHour": 700,
+      "combatTarget": {
+        "id": "medium",
+        "name": "Média",
+        "minLevel": 101,
+        "maxLevel": 400,
+        "ttkRangeSec": [
+          6,
+          10
+        ],
+        "ttkTargetSec": 7.6,
+        "ttdRangeSec": [
+          35,
+          55
+        ],
+        "ttdTargetSec": 43,
+        "maxHitPctHp": 0.14,
+        "bossMaxHitPctHp": 0.18,
+        "mobAttackIntervalSec": 1.95,
+        "bossAttackIntervalSec": 1.75,
+        "playerGrowth": {
+          "hpPerLevel": 64,
+          "atkPerLevel": 7.4,
+          "defPerLevel": 1.7,
+          "cosmoPerLevel": 4
+        }
+      },
+      "playerGrowth": {
+        "hpPerLevel": 64,
+        "cosmoPerLevel": 4,
+        "atkPerLevel": 7.4,
+        "defPerLevel": 1.7,
+        "hpRegenPctSafe": 0.08,
+        "hpRegenPctWild": 0.01,
+        "cosmoRegenPerSec": 3,
+        "cosmoRegenPct": 0.018
+      },
+      "deathPenalty": {
+        "xpLossPct": 0.03,
+        "goldLossPct": 0.01,
+        "respawnRegion": "sanctuary_athena",
+        "respawnX": 19,
+        "respawnY": 20,
+        "disableBotOnDeath": true
+      }
+    },
+    {
+      "id": "hard",
+      "name": "Difícil",
+      "color": "#ffa726",
+      "minLevel": 401,
+      "maxLevel": 500,
+      "exponent": 6.15,
+      "targetHours": "150–250h",
+      "expectedKillsPerHour": 700,
+      "combatTarget": {
+        "id": "hard",
+        "name": "Difícil",
+        "minLevel": 401,
+        "maxLevel": 500,
+        "ttkRangeSec": [
+          7,
+          10
+        ],
+        "ttkTargetSec": 8.2,
+        "ttdRangeSec": [
+          35,
+          50
+        ],
+        "ttdTargetSec": 40,
+        "maxHitPctHp": 0.2,
+        "bossMaxHitPctHp": 0.25,
+        "mobAttackIntervalSec": 1.85,
+        "bossAttackIntervalSec": 1.65,
+        "playerGrowth": {
+          "hpPerLevel": 92,
+          "atkPerLevel": 10.8,
+          "defPerLevel": 2.1,
+          "cosmoPerLevel": 4.5
+        }
+      },
+      "playerGrowth": {
+        "hpPerLevel": 92,
+        "cosmoPerLevel": 4.5,
+        "atkPerLevel": 10.8,
+        "defPerLevel": 2.1,
+        "hpRegenPctSafe": 0.08,
+        "hpRegenPctWild": 0.01,
+        "cosmoRegenPerSec": 3.5,
+        "cosmoRegenPct": 0.018
+      },
+      "deathPenalty": {
+        "xpLossPct": 0.06,
+        "goldLossPct": 0.02,
+        "respawnRegion": "sanctuary_athena",
+        "respawnX": 19,
+        "respawnY": 20,
+        "disableBotOnDeath": true
+      }
+    },
+    {
+      "id": "extreme",
+      "name": "Extrema",
+      "color": "#ef5350",
+      "minLevel": 501,
+      "maxLevel": 600,
+      "exponent": 4.45,
+      "targetHours": "300h+",
+      "expectedKillsPerHour": 700,
+      "combatTarget": {
+        "id": "extreme",
+        "name": "Extrema",
+        "minLevel": 501,
+        "maxLevel": 600,
+        "ttkRangeSec": [
+          8,
+          10
+        ],
+        "ttkTargetSec": 8.6,
+        "ttdRangeSec": [
+          35,
+          48
+        ],
+        "ttdTargetSec": 38,
+        "maxHitPctHp": 0.22,
+        "bossMaxHitPctHp": 0.25,
+        "mobAttackIntervalSec": 1.75,
+        "bossAttackIntervalSec": 1.6,
+        "playerGrowth": {
+          "hpPerLevel": 128,
+          "atkPerLevel": 14.5,
+          "defPerLevel": 2.7,
+          "cosmoPerLevel": 5.5
+        }
+      },
+      "playerGrowth": {
+        "hpPerLevel": 128,
+        "cosmoPerLevel": 5.5,
+        "atkPerLevel": 14.5,
+        "defPerLevel": 2.7,
+        "hpRegenPctSafe": 0.08,
+        "hpRegenPctWild": 0.01,
+        "cosmoRegenPerSec": 4,
+        "cosmoRegenPct": 0.018
+      },
+      "deathPenalty": {
+        "xpLossPct": 0.1,
+        "goldLossPct": 0.03,
+        "respawnRegion": "sanctuary_athena",
+        "respawnX": 19,
+        "respawnY": 20,
+        "disableBotOnDeath": true
+      }
+    }
+  ],
+  "levelDiffXpModifiers": [
+    {
+      "minDiff": -999,
+      "maxDiff": -25,
+      "multiplier": 0.1,
+      "label": "Muito fraco (10%)"
+    },
+    {
+      "minDiff": -24,
+      "maxDiff": -15,
+      "multiplier": 0.2,
+      "label": "Bem abaixo (20%)"
+    },
+    {
+      "minDiff": -14,
+      "maxDiff": -8,
+      "multiplier": 0.45,
+      "label": "Abaixo (45%)"
+    },
+    {
+      "minDiff": -7,
+      "maxDiff": -5,
+      "multiplier": 0.7,
+      "label": "Leve queda (70%)"
+    },
+    {
+      "minDiff": -4,
+      "maxDiff": 3,
+      "multiplier": 1,
+      "label": "Ideal (100%)"
+    },
+    {
+      "minDiff": 4,
+      "maxDiff": 8,
+      "multiplier": 1.15,
+      "label": "Desafiador (+15%)"
+    },
+    {
+      "minDiff": 9,
+      "maxDiff": 15,
+      "multiplier": 1.25,
+      "label": "Perigoso (+25%)"
+    },
+    {
+      "minDiff": 16,
+      "maxDiff": 999,
+      "multiplier": 1.3,
+      "label": "Extremo risco (+30%)"
+    }
+  ],
+  "skills": [
+    {
+      "slot": 0,
+      "id": "signature",
+      "name": "Golpe Assinatura",
+      "unlockLevel": 1,
+      "cost": 16,
+      "cosmoPct": 0.1,
+      "cooldown": 3.5,
+      "baseMult": 2.4,
+      "scalePerLevel": 0.0012,
+      "range": 240,
+      "type": "signature",
+      "desc": "Técnica principal da constelação do Cavaleiro."
+    },
+    {
+      "slot": 1,
+      "id": "cosmo_burst",
+      "name": "Explosão de Cosmo",
+      "unlockLevel": 25,
+      "cost": 24,
+      "cosmoPct": 0.15,
+      "cooldown": 7,
+      "baseMult": 2.9,
+      "scalePerLevel": 0.0015,
+      "range": 190,
+      "type": "aoe",
+      "desc": "Onda expansiva de Cosmo ao redor do Cavaleiro (Nv. 25+)."
+    },
+    {
+      "slot": 2,
+      "id": "athena_shield",
+      "name": "Escudo de Atena",
+      "unlockLevel": 60,
+      "cost": 26,
+      "cosmoPct": 0.17,
+      "cooldown": 10,
+      "baseMult": 0,
+      "healPct": 0.35,
+      "mitigation": 0.45,
+      "duration": 6,
+      "scalePerLevel": 0,
+      "range": 0,
+      "type": "shield",
+      "desc": "Restaura HP e reduz dano recebido por 6s (Nv. 60+)."
+    },
+    {
+      "slot": 3,
+      "id": "seventh_sense",
+      "name": "Sétimo Sentido",
+      "unlockLevel": 150,
+      "cost": 40,
+      "cosmoPct": 0.22,
+      "cooldown": 16,
+      "baseMult": 1.8,
+      "atkMult": 1.45,
+      "speedMult": 1.25,
+      "duration": 8,
+      "scalePerLevel": 0.0018,
+      "range": 210,
+      "type": "buff",
+      "desc": "Desperta o Sétimo Sentido, elevando ATK e velocidade (Nv. 150+)."
+    },
+    {
+      "slot": 4,
+      "id": "starlight_judgment",
+      "name": "Julgamento Estelar",
+      "unlockLevel": 320,
+      "cost": 55,
+      "cosmoPct": 0.25,
+      "cooldown": 12,
+      "baseMult": 3.8,
+      "scalePerLevel": 0.002,
+      "range": 240,
+      "type": "aoe",
+      "desc": "Chuva cósmica de alta potência das Doze Casas (Nv. 320+)."
+    },
+    {
+      "slot": 5,
+      "id": "divine_big_bang",
+      "name": "Big Bang Divino",
+      "unlockLevel": 501,
+      "cost": 75,
+      "cosmoPct": 0.29,
+      "cooldown": 18,
+      "baseMult": 5,
+      "scalePerLevel": 0.0025,
+      "range": 260,
+      "type": "aoe",
+      "desc": "Impacto cósmico supremo despertado nos Elísios (Nv. 501+)."
+    }
+  ]
+}

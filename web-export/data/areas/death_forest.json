@@ -1,0 +1,283 @@
+{
+  "id": "death_forest",
+  "name": "Rodório & Vila de Jamiel",
+  "layoutType": "open_field",
+  "size": {
+    "width": 90,
+    "height": 68
+  },
+  "seed": 211,
+  "lockSeed": true,
+  "levelRange": [
+    15,
+    45
+  ],
+  "recommendedLevel": 15,
+  "fragmentDrops": [
+    "frag_dragon"
+  ],
+  "startTile": {
+    "x": 4,
+    "y": 20
+  },
+  "terrains": {
+    "baseWest": "greece_ochre",
+    "secondaryWest": "greece_dry_grass",
+    "baseEast": "jamiel_rock",
+    "secondaryEast": "snow",
+    "road": "dirt_road",
+    "river": "water",
+    "borderType": "mountain_cliff_and_forest"
+  },
+  "props": {
+    "maxProps": 390,
+    "solid": [
+      "white_house_greek",
+      "village_well",
+      "warm_torch",
+      "purple_crystal_cluster",
+      "armor_grave",
+      "bandit_tent",
+      "cliff_wall",
+      "dark_boulder"
+    ],
+    "decor": [
+      "wooden_bridge",
+      "clothesline_laundry",
+      "pz_rune_tile"
+    ]
+  },
+  "hazards": [],
+  "safeZones": [
+    {
+      "id": "pz_rodorio_village",
+      "name": "Vila de Rodório",
+      "x0": 12,
+      "y0": 10,
+      "x1": 24,
+      "y1": 22
+    }
+  ],
+  "npcs": [
+    {
+      "id": "npc_shina_df",
+      "name": "Shina de Cobra",
+      "role": "Guia de Rodório & Jamiel",
+      "x": 14,
+      "y": 16
+    }
+  ],
+  "zones": [
+    {
+      "id": "df_z1",
+      "name": "Estrada de Rodório Norte",
+      "mobType": "Bandido de Rodório",
+      "levelRange": [
+        15,
+        22
+      ],
+      "center": {
+        "x": 30,
+        "y": 14
+      },
+      "radius": 9,
+      "maxAlive": 41,
+      "respawnSec": [
+        15,
+        22
+      ]
+    },
+    {
+      "id": "df_z2",
+      "name": "Acampamento dos Bandidos",
+      "mobType": "Líder dos Bandidos",
+      "levelRange": [
+        18,
+        28
+      ],
+      "center": {
+        "x": 20,
+        "y": 48
+      },
+      "radius": 10,
+      "maxAlive": 44,
+      "respawnSec": [
+        16,
+        24
+      ]
+    },
+    {
+      "id": "df_z3",
+      "name": "Trilhas da Montanha Sul",
+      "mobType": "Bandido de Rodório",
+      "levelRange": [
+        20,
+        30
+      ],
+      "center": {
+        "x": 34,
+        "y": 54
+      },
+      "radius": 10,
+      "maxAlive": 42,
+      "respawnSec": [
+        16,
+        24
+      ]
+    },
+    {
+      "id": "df_z4",
+      "name": "Desfiladeiro de Jamiel",
+      "mobType": "Soldado Negro Batedor",
+      "levelRange": [
+        26,
+        36
+      ],
+      "center": {
+        "x": 54,
+        "y": 18
+      },
+      "radius": 9,
+      "maxAlive": 44,
+      "respawnSec": [
+        18,
+        28
+      ]
+    },
+    {
+      "id": "df_z5",
+      "name": "Cemitério de Armaduras",
+      "mobType": "Soldado Negro Batedor",
+      "levelRange": [
+        30,
+        40
+      ],
+      "center": {
+        "x": 62,
+        "y": 48
+      },
+      "radius": 10,
+      "maxAlive": 47,
+      "respawnSec": [
+        20,
+        30
+      ]
+    },
+    {
+      "id": "df_z6",
+      "name": "Penhasco da Torre de Mu",
+      "mobType": "Mestre Negro de Jamiel",
+      "levelRange": [
+        35,
+        45
+      ],
+      "center": {
+        "x": 76,
+        "y": 34
+      },
+      "radius": 10,
+      "maxAlive": 45,
+      "respawnSec": [
+        22,
+        34
+      ]
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "rodorio_market_giant",
+      "name": "Praça de Rodório",
+      "x": 20,
+      "y": 16,
+      "sizeTiles": [
+        4,
+        4
+      ]
+    },
+    {
+      "id": "mu_tower_giant",
+      "name": "Torre de Mu de Áries",
+      "x": 77,
+      "y": 9,
+      "sizeTiles": [
+        4,
+        6
+      ]
+    },
+    {
+      "id": "jamiel_bridge",
+      "name": "Ponte do Abismo",
+      "x": 44,
+      "y": 19
+    },
+    {
+      "id": "armor_graveyard",
+      "name": "Cemitério de Armaduras",
+      "x": 62,
+      "y": 48
+    }
+  ],
+  "portals": [
+    {
+      "x": 2,
+      "y": 20,
+      "targetRegion": "sanctuary_athena",
+      "targetX": 37,
+      "targetY": 19,
+      "reqLevel": 1,
+      "recommendedLevel": 1,
+      "label": "Voltar ao Santuário",
+      "requiresBossDefeated": false
+    },
+    {
+      "x": 87,
+      "y": 34,
+      "targetRegion": "asgard",
+      "targetX": 4,
+      "targetY": 19,
+      "reqLevel": 35,
+      "recommendedLevel": 35,
+      "label": "Terras Gélidas de Asgard (Nv.35+)",
+      "requiresBossDefeated": false
+    }
+  ],
+  "manualEdits": [],
+  "ambiente": {
+    "lightColor": "#DDE4F2",
+    "ambientAlpha": 0.05,
+    "darknessColor": "#202448",
+    "darknessAlpha": 0.2,
+    "particles": {
+      "type": "snow",
+      "count": 30,
+      "color": "#EBF2FC",
+      "windX": 14,
+      "windY": 24
+    },
+    "fog": {
+      "color": "rgba(220, 232, 248, 0.13)",
+      "bands": 3
+    },
+    "dayNightCycle": false,
+    "sunlight": null,
+    "aurora": {
+      "enabled": false
+    },
+    "lightPoints": [
+      {
+        "x": 20,
+        "y": 16,
+        "color": "#FFB347",
+        "radius": 180,
+        "label": "Tochas de Rodório"
+      },
+      {
+        "x": 77,
+        "y": 10,
+        "color": "#9B4DFF",
+        "radius": 220,
+        "label": "Cristais de Jamiel"
+      }
+    ]
+  }
+}

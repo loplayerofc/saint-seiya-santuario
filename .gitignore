@@ -1,0 +1,19 @@
+# Dependências e builds
+node_modules/
+backend/node_modules/
+
+# Segredos e variáveis de ambiente (NUNCA subir para o GitHub!)
+.env
+backend/.env
+.env.*
+!.env.example
+!backend/.env.example
+
+# Banco local de desenvolvimento / uploads de conversa
+backend/data/db.json
+uploads/
+
+# Logs e sistema
+*.log
+.DS_Store
+Thumbs.db

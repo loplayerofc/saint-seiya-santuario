@@ -1,0 +1,157 @@
+{
+  "version": "2.1.0",
+  "maxStars": 21,
+  "starsPerRank": 7,
+  "unlockFragments": 50,
+  "unlockGoldCost": 15000,
+  "starCosts": {
+    "1": 50,
+    "2": 60,
+    "3": 80,
+    "4": 100,
+    "5": 130,
+    "6": 160,
+    "7": 200,
+    "8": 260,
+    "9": 300,
+    "10": 350,
+    "11": 410,
+    "12": 480,
+    "13": 560,
+    "14": 650,
+    "15": 780,
+    "16": 900,
+    "17": 1050,
+    "18": 1200,
+    "19": 1400,
+    "20": 1650,
+    "21": 2000
+  },
+  "starGoldCosts": {
+    "1": 15000,
+    "2": 5000,
+    "3": 8500,
+    "4": 14000,
+    "5": 22000,
+    "6": 34000,
+    "7": 50000,
+    "8": 85000,
+    "9": 125000,
+    "10": 175000,
+    "11": 240000,
+    "12": 320000,
+    "13": 420000,
+    "14": 550000,
+    "15": 750000,
+    "16": 1000000,
+    "17": 1350000,
+    "18": 1750000,
+    "19": 2250000,
+    "20": 2850000,
+    "21": 3600000
+  },
+  "ranks": [
+    {
+      "id": "bronze",
+      "name": "Bronze",
+      "minStar": 1,
+      "maxStar": 7,
+      "color": "#cd8c52",
+      "auraColor": "rgba(205, 140, 82, 0.40)",
+      "borderColor": "#cd8c52",
+      "glowShadow": "0 0 12px rgba(205, 140, 82, 0.50)"
+    },
+    {
+      "id": "silver",
+      "name": "Prata",
+      "minStar": 8,
+      "maxStar": 14,
+      "color": "#c5dff8",
+      "auraColor": "rgba(184, 214, 245, 0.52)",
+      "borderColor": "#b8d0eb",
+      "glowShadow": "0 0 16px rgba(184, 214, 245, 0.64)"
+    },
+    {
+      "id": "gold",
+      "name": "Ouro",
+      "minStar": 15,
+      "maxStar": 21,
+      "color": "#ffd54f",
+      "auraColor": "rgba(255, 213, 79, 0.66)",
+      "borderColor": "#f5c84c",
+      "glowShadow": "0 0 22px rgba(255, 213, 79, 0.80)"
+    }
+  ],
+  "starBonuses": {
+    "0": { "dmgPct": 0.00, "hpPct": 0.00, "cosmoPct": 0.00 },
+    "1": { "dmgPct": 0.04, "hpPct": 0.04, "cosmoPct": 0.04 },
+    "2": { "dmgPct": 0.08, "hpPct": 0.08, "cosmoPct": 0.07 },
+    "3": { "dmgPct": 0.13, "hpPct": 0.13, "cosmoPct": 0.11 },
+    "4": {
+      "dmgPct": 0.18,
+      "hpPct": 0.18,
+      "cosmoPct": 0.15,
+      "milestoneBonus": {
+        "label": "Bronze 4★: +15% Dano na Skill 2",
+        "skillSlot": 1,
+        "skillDmgBonusPct": 0.15
+      }
+    },
+    "5": { "dmgPct": 0.23, "hpPct": 0.23, "cosmoPct": 0.20 },
+    "6": { "dmgPct": 0.28, "hpPct": 0.28, "cosmoPct": 0.25 },
+    "7": { "dmgPct": 0.34, "hpPct": 0.34, "cosmoPct": 0.30 },
+    "8": {
+      "dmgPct": 0.42,
+      "hpPct": 0.42,
+      "cosmoPct": 0.36,
+      "milestoneBonus": {
+        "label": "Ascensão Prata 1★: -10% Cooldown nas Skills",
+        "cooldownReductionPct": 0.10
+      }
+    },
+    "9": { "dmgPct": 0.49, "hpPct": 0.49, "cosmoPct": 0.42 },
+    "10": { "dmgPct": 0.56, "hpPct": 0.56, "cosmoPct": 0.49 },
+    "11": {
+      "dmgPct": 0.64,
+      "hpPct": 0.64,
+      "cosmoPct": 0.56,
+      "milestoneBonus": {
+        "label": "Prata 4★: +15% Dano Global em Skills",
+        "allSkillDmgBonusPct": 0.15
+      }
+    },
+    "12": { "dmgPct": 0.72, "hpPct": 0.72, "cosmoPct": 0.63 },
+    "13": { "dmgPct": 0.81, "hpPct": 0.81, "cosmoPct": 0.70 },
+    "14": { "dmgPct": 0.90, "hpPct": 0.90, "cosmoPct": 0.78 },
+    "15": {
+      "dmgPct": 1.02,
+      "hpPct": 1.02,
+      "cosmoPct": 0.88,
+      "milestoneBonus": {
+        "label": "Ascensão Ouro 1★: -8% Cooldown adicional nas Skills",
+        "cooldownReductionPct": 0.08
+      }
+    },
+    "16": { "dmgPct": 1.14, "hpPct": 1.14, "cosmoPct": 0.98 },
+    "17": { "dmgPct": 1.27, "hpPct": 1.27, "cosmoPct": 1.09 },
+    "18": { "dmgPct": 1.40, "hpPct": 1.40, "cosmoPct": 1.20 },
+    "19": { "dmgPct": 1.54, "hpPct": 1.54, "cosmoPct": 1.31 },
+    "20": { "dmgPct": 1.69, "hpPct": 1.69, "cosmoPct": 1.43 },
+    "21": {
+      "dmgPct": 1.85,
+      "hpPct": 1.85,
+      "cosmoPct": 1.55,
+      "milestoneBonus": {
+        "label": "Ouro 7★ Supremo: +25% Dano Global em Skills",
+        "allSkillDmgBonusPct": 0.25
+      }
+    }
+  },
+  "characterStatWeights": {
+    "pegasus": { "dmg": 1.0, "hp": 1.0, "cosmo": 1.0 },
+    "dragon": { "dmg": 0.9, "hp": 1.25, "cosmo": 0.9 },
+    "cygnus": { "dmg": 1.1, "hp": 0.9, "cosmo": 1.2 },
+    "andromeda": { "dmg": 0.95, "hp": 1.15, "cosmo": 1.15 },
+    "phoenix": { "dmg": 1.2, "hp": 0.9, "cosmo": 1.0 }
+  }
+}

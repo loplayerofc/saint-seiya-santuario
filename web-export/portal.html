@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saint Seiya: Santuário — MMORPG Web</title>
+  <link rel="icon" type="image/png" href="assets/ui/seiya_portrait.png" />
+  <style>
+    :root {
+      --bg-page: #050a18;
+      --bg-card: #081026;
+      --bg-card-hover: #0d1836;
+      --gold-1: #ffe28a;
+      --gold-2: #e9b949;
+      --gold-3: #b78118;
+      --cyan: #52c4ff;
+      --green: #4ade80;
+      --red: #ff7875;
+      --border-gold: rgba(233, 185, 73, 0.38);
+      --border-gold-strong: rgba(255, 226, 138, 0.72);
+      --text: #eef3ff;
+      --muted: #9eb2d6;
+      --font-serif: Georgia, "Times New Roman", serif;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-page);
+      color: var(--text);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    /* NAVBAR */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 32px;
+      background: rgba(5, 10, 24, 0.94);
+      border-bottom: 1px solid rgba(233, 185, 73, 0.22);
+      backdrop-filter: blur(10px);
+    }
+    @media (max-width: 720px) { .navbar { padding: 10px 16px; } }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      flex-shrink: 0;
+    }
+    .brand-coin {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-serif);
+      font-weight: 900;
+      font-size: 16px;
+      color: #1c1303;
+      background: radial-gradient(circle at 30% 28%, #fff1b8, #e6b13c 60%, #9b6a0c 100%);
+      box-shadow: 0 0 14px rgba(233, 185, 73, 0.45);
+    }
+    .brand-text { line-height: 1.05; }
+    .brand-text strong {
+      display: block;
+      font-family: var(--font-serif);
+      font-size: 14px;
+      letter-spacing: 1px;
+      color: var(--gold-1);
+    }
+    .brand-text span {
+      font-size: 9.5px;
+      letter-spacing: 2.2px;
+      color: var(--cyan);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .nav-menu a, .nav-menu button {
+      background: none;
+      border: none;
+      padding: 4px 0;
+      font: inherit;
+      letter-spacing: inherit;
+      text-transform: inherit;
+      color: inherit;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+    .nav-menu a:hover, .nav-menu a.active, .nav-menu button:hover {
+      color: var(--gold-1);
+    }
+    @media (max-width: 900px) { .nav-menu { display: none; } }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .srv-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(130, 170, 255, 0.18);
+    }
+    @media (max-width: 600px) { .srv-pill { display: none; } }
+    .srv-dot { width: 7px; height: 7px; border-radius: 50%; background: #6b7280; }
+    .srv-dot.on { background: var(--green); box-shadow: 0 0 8px var(--green); }
+
+    .btn-link {
+      background: none;
+      border: none;
+      color: #dce6fa;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 6px 8px;
+    }
+    .btn-link:hover { color: var(--gold-1); }
+
+    .btn-gold {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 6px;
+      border: 1px solid #ffebb3;
+      background: linear-gradient(180deg, #ffd86f 0%, #d89b24 100%);
+      color: #171002;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(233, 185, 73, 0.28);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .btn-gold:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+    .btn-dark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(7, 13, 32, 0.84);
+      color: #eef4ff;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: border-color 0.14s ease, transform 0.14s ease;
+    }
+    .btn-dark:hover { border-color: var(--gold-2); color: var(--gold-1); transform: translateY(-1px); }
+
+    /* HERO */
+    .hero {
+      position: relative;
+      min-height: 560px;
+      display: flex;
+      align-items: center;
+      background:
+        linear-gradient(180deg, rgba(5, 10, 24, 0.25) 0%, rgba(5, 10, 24, 0.45) 75%, #050a18 100%),
+        linear-gradient(90deg, #050a18 0%, rgba(5, 10, 24, 0.94) 30%, rgba(5, 10, 24, 0.56) 54%, rgba(5, 10, 24, 0.22) 100%),
+        url("assets/ui/portal_pegasus_hero.jpg") right center / cover no-repeat;
+      border-bottom: 1px solid rgba(233, 185, 73, 0.18);
+    }
+    @media (max-width: 780px) {
+      .hero {
+        min-height: 460px;
+        background:
+          linear-gradient(180deg, rgba(5, 10, 24, 0.65) 0%, rgba(5, 10, 24, 0.85) 75%, #050a18 100%),
+          url("assets/ui/portal_pegasus_hero.jpg") center / cover no-repeat;
+      }
+    }
+    .wrap {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    .hero-content {
+      max-width: 540px;
+      padding: 58px 0;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 12px;
+    }
+    .hero-title {
+      margin: 0 0 16px;
+      font-family: var(--font-serif);
+      font-size: clamp(38px, 5.4vw, 62px);
+      line-height: 1.02;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      text-shadow: 0 6px 26px rgba(0, 0, 0, 0.78);
+    }
+    .hero-title .gold {
+      display: block;
+      background: linear-gradient(180deg, #ffe799 0%, #dca12d 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-title .white {
+      display: block;
+      color: #ffffff;
+    }
+    .hero-sub {
+      margin: 0 0 26px;
+      font-size: 15.5px;
+      line-height: 1.6;
+      color: #c9d7f2;
+      max-width: 440px;
+    }
+    .hero-ctas {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .hero-ctas .btn-gold, .hero-ctas .btn-dark {
+      padding: 13px 24px;
+      font-size: 12.5px;
+    }
+
+    /* SECTIONS */
+    .section {
+      padding: 46px 0;
+    }
+    .section-head {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .section-head.left { text-align: left; }
+    .section-head .eyebrow { margin-bottom: 6px; }
+    .section-head h2 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(26px, 3.2vw, 36px);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--gold-1);
+    }
+    .section-head p {
+      margin: 8px auto 0;
+      max-width: 560px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .section-head.left p { margin-left: 0; }
+
+    /* 3 FEATURE CARDS */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+    @media (max-width: 820px) { .features-grid { grid-template-columns: 1fr; } }
+    .feature-card {
+      background: linear-gradient(180deg, rgba(10, 18, 42, 0.94), rgba(6, 12, 29, 0.96));
+      border: 1px solid var(--border-gold);
+      border-radius: 10px;
+      padding: 24px;
+      box-shadow: inset 0 0 24px rgba(233, 185, 73, 0.04);
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .feature-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-gold-strong);
+    }
+    .feature-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      background: linear-gradient(180deg, #27a7ff, #0b64d4);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(39, 167, 255, 0.45);
+      margin-bottom: 16px;
+    }
+    .feature-card h3 {
+      margin: 0 0 8px;
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--gold-2);
+    }
+    .feature-card p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    /* 5 CONSTELAÇÕES */
+    .saints-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 1020px) { .saints-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 600px) { .saints-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .saint-card {
+      background: linear-gradient(180deg, rgba(10, 18, 42, 0.94), rgba(6, 12, 29, 0.96));
+      border: 1px solid var(--border-gold);
+      border-radius: 10px;
+      padding: 22px 16px;
+      text-align: center;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .saint-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-gold-strong);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    }
+    .saint-portrait {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      padding: 3px;
+      border: 1.5px solid var(--gold-2);
+      background: radial-gradient(circle, rgba(82, 196, 255, 0.25), rgba(5, 10, 24, 0.95));
+      box-shadow: 0 0 18px rgba(233, 185, 73, 0.22);
+    }
+    .saint-portrait img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+    }
+    .saint-card h3 {
+      margin: 0 0 4px;
+      font-family: var(--font-serif);
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #ffffff;
+    }
+    .saint-role {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 10px;
+    }
+    .saint-card p {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    /* RANKINGS */
+    .ranking-box {
+      background: linear-gradient(180deg, rgba(10, 18, 42, 0.95), rgba(6, 12, 29, 0.98));
+      border: 1px solid var(--border-gold);
+      border-radius: 10px;
+      padding: 24px;
+    }
+    .ranking-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .rank-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .rank-tab {
+      padding: 7px 14px;
+      border-radius: 6px;
+      border: 1px solid rgba(130, 170, 255, 0.22);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .rank-tab.active {
+      background: rgba(233, 185, 73, 0.16);
+      border-color: var(--gold-2);
+      color: var(--gold-1);
+    }
+    .my-rank-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border-radius: 7px;
+      background: rgba(233, 185, 73, 0.11);
+      border: 1px solid rgba(233, 185, 73, 0.4);
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 8px;
+      border: 1px solid rgba(130, 170, 255, 0.16);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    th {
+      background: rgba(12, 22, 48, 0.95);
+      color: var(--gold-2);
+      font-size: 11px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    tr:hover td { background: rgba(255, 255, 255, 0.03); }
+    tr.is-me td { background: rgba(233, 185, 73, 0.12); font-weight: 700; }
+    .online-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-right: 7px;
+      background: #4b5563;
+    }
+    .online-dot.on { background: var(--green); box-shadow: 0 0 6px var(--green); }
+    .saint-pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: rgba(82, 196, 255, 0.12);
+      border: 1px solid rgba(82, 196, 255, 0.25);
+      color: #bceaff;
+    }
+
+    /* DIÁRIO DO SANTUÁRIO (NOVIDADES) */
+    .news-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+    @media (max-width: 820px) { .news-grid { grid-template-columns: 1fr; } }
+    .news-card {
+      background: linear-gradient(180deg, rgba(10, 18, 42, 0.94), rgba(6, 12, 29, 0.96));
+      border: 1px solid var(--border-gold);
+      border-radius: 10px;
+      padding: 22px;
+    }
+    .news-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .news-tag {
+      padding: 3px 9px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      color: var(--cyan);
+      background: rgba(82, 196, 255, 0.12);
+      border: 1px solid rgba(82, 196, 255, 0.35);
+    }
+    .news-card h3 {
+      margin: 0 0 8px;
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      text-transform: uppercase;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+    .news-card p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    /* BANNER FINAL */
+    .cta-banner {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border-gold);
+      padding: 68px 24px;
+      text-align: center;
+      background:
+        linear-gradient(180deg, rgba(5, 10, 24, 0.56) 0%, rgba(5, 10, 24, 0.78) 100%),
+        url("assets/ui/portal_houses_cta.jpg") center / cover no-repeat;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+    }
+    .cta-banner h2 {
+      margin: 0 0 10px;
+      font-family: var(--font-serif);
+      font-size: clamp(26px, 3.6vw, 40px);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--gold-1);
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
+    }
+    .cta-banner p {
+      margin: 0 auto 24px;
+      max-width: 440px;
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: #d6e2f8;
+    }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid rgba(233, 185, 73, 0.18);
+      padding: 22px 32px;
+      margin-top: 24px;
+    }
+    .footer-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .footer-brand {
+      font-family: var(--font-serif);
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: var(--gold-2);
+    }
+    .footer-links {
+      display: flex;
+      gap: 20px;
+    }
+    .footer-links a:hover, .footer-links button:hover { color: var(--gold-1); }
+
+    /* MODAL CONTA */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(3, 7, 18, 0.82);
+      backdrop-filter: blur(6px);
+    }
+    .modal-card {
+      width: min(440px, 96vw);
+      background: linear-gradient(180deg, #0b142d 0%, #060b1a 100%);
+      border: 1.5px solid var(--border-gold-strong);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.72);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .modal-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .modal-title-wrap img {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--gold-2);
+      background: rgba(233, 185, 73, 0.1);
+      padding: 3px;
+      object-fit: contain;
+    }
+    .modal-head h3 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 18px;
+      color: var(--gold-1);
+    }
+    .modal-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .close-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.05);
+      color: #eef4ff;
+      cursor: pointer;
+      font-weight: 800;
+    }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      padding: 9px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(130, 170, 255, 0.22);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: rgba(233, 185, 73, 0.16);
+      border-color: var(--gold-2);
+      color: var(--gold-1);
+    }
+    .form-group { margin-bottom: 12px; }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      color: #c8d8f5;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid rgba(130, 170, 255, 0.28);
+      background: rgba(4, 8, 18, 0.92);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    .form-group input:focus { border-color: var(--gold-2); }
+    .form-hint { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .feedback { min-height: 18px; font-size: 12.5px; margin: 6px 0 10px; }
+    .feedback.err { color: var(--red); }
+    .feedback.ok { color: var(--green); }
+    .logged-card {
+      padding: 14px;
+      border-radius: 8px;
+      background: rgba(74, 222, 128, 0.09);
+      border: 1px solid rgba(74, 222, 128, 0.32);
+      margin-bottom: 14px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <a class="brand" href="#inicio">
+      <span class="brand-coin">S</span>
+      <span class="brand-text">
+        <strong>SAINT SEIYA</strong>
+        <span>Santuário</span>
+      </span>
+    </a>
+
+    <nav class="nav-menu">
+      <a href="#inicio" class="active">Início</a>
+      <a href="#constelacoes">Constelações</a>
+      <a href="#ranking">Ranking</a>
+      <a href="#novidades">Novidades</a>
+      <button type="button" id="nav-account-btn">Minha Conta</button>
+    </nav>
+
+    <div class="nav-right">
+      <div class="srv-pill">
+        <span id="srv-dot" class="srv-dot"></span>
+        <span id="srv-status-txt">Conectando...</span>
+      </div>
+      <div id="nav-auth-out" style="display:flex;align-items:center;gap:8px;">
+        <button type="button" id="nav-login-btn" class="btn-link">Entrar</button>
+        <button type="button" id="nav-register-btn" class="btn-gold">Criar Conta</button>
+      </div>
+      <div id="nav-auth-in" class="hidden" style="display:flex;align-items:center;gap:8px;">
+        <button type="button" id="nav-user-pill" class="btn-link" title="Gerenciar conta"></button>
+        <a class="btn-gold" href="/play">▶ Jogar Agora</a>
+      </div>
+    </div>
+  </header>
+
+  <section id="inicio" class="hero">
+    <div class="wrap">
+      <div class="hero-content">
+        <span class="eyebrow">MMORPG Web • Jogue Grátis no Navegador</span>
+        <h1 class="hero-title">
+          <span class="gold">SAINT SEIYA</span>
+          <span class="white">SANTUÁRIO</span>
+        </h1>
+        <p class="hero-sub">
+          Vista sua armadura, desperte seu Cosmo e prove que é digno de proteger o Santuário.
+        </p>
+        <div class="hero-ctas">
+          <button type="button" id="hero-create-btn" class="btn-gold">✦ Criar Conta Grátis</button>
+          <a class="btn-dark" href="/play">▶ Jogar no Navegador</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <section class="section" style="padding-bottom:24px;">
+      <div class="features-grid">
+        <article class="feature-card">
+          <div class="feature-icon">🔥</div>
+          <h3>Desperte Seu Cosmo</h3>
+          <p>Evolua de Bronze ★1 a Ouro ★7, treine nos Trainers e libere golpes lendários da sua constelação.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon">⚔️</div>
+          <h3>Combate em Tempo Real</h3>
+          <p>Habilidades sem trava, esquivas, bloqueios e Armaduras Forjáveis contra monstros e chefes épicos.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon">🗺️</div>
+          <h3>Mundo Para Explorar</h3>
+          <p>Do Santuário às Doze Casas, Asgard e Campos Elísios — 7 regiões abertas do nível 1 ao 600.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="constelacoes" class="section">
+      <div class="section-head">
+        <span class="eyebrow">Escolha Seu Caminho</span>
+        <h2>Cinco Constelações</h2>
+      </div>
+      <div class="saints-grid">
+        <article class="saint-card">
+          <div class="saint-portrait"><img src="assets/ui/seiya_portrait.png" alt="Pégaso" /></div>
+          <h3>Pégaso</h3>
+          <div class="saint-role">Ataque Rápido</div>
+          <p>Golpes em sequência e meteoros que crescem a cada acerto.</p>
+        </article>
+        <article class="saint-card">
+          <div class="saint-portrait"><img src="assets/ui/dragon_portrait.png" alt="Dragão" /></div>
+          <h3>Dragão</h3>
+          <div class="saint-role">Defesa</div>
+          <p>Escudo resistente e contra-ataques poderosos.</p>
+        </article>
+        <article class="saint-card">
+          <div class="saint-portrait"><img src="assets/ui/cygnus_portrait.png" alt="Cisne" /></div>
+          <h3>Cisne</h3>
+          <div class="saint-role">Controle</div>
+          <p>Congela inimigos e domina o campo de batalha.</p>
+        </article>
+        <article class="saint-card">
+          <div class="saint-portrait"><img src="assets/ui/andromeda_portrait.png" alt="Andrômeda" /></div>
+          <h3>Andrômeda</h3>
+          <div class="saint-role">Alcance</div>
+          <p>Correntes defensivas que golpeiam à distância.</p>
+        </article>
+        <article class="saint-card">
+          <div class="saint-portrait"><img src="assets/ui/phoenix_portrait.png" alt="Fênix" /></div>
+          <h3>Fênix</h3>
+          <div class="saint-role">Dano em Área</div>
+          <p>Chamas imortais que renascem e explodem em área.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="ranking" class="section">
+      <div class="ranking-box">
+        <div class="ranking-top">
+          <div class="section-head left" style="margin-bottom:0;">
+            <span class="eyebrow">Glória Eterna</span>
+            <h2 style="font-size:24px;">Rankings Globais do Santuário</h2>
+            <p style="margin-top:4px;">Top 50 cavaleiros ativos em cada categoria oficial.</p>
+          </div>
+          <button type="button" id="p-refresh-rank" class="btn-dark" style="padding:8px 14px;">↻ Atualizar</button>
+        </div>
+
+        <div class="rank-tabs" id="p-rank-tabs">
+          <button type="button" class="rank-tab active" data-cat="level">⭐ Level</button>
+          <button type="button" class="rank-tab" data-cat="cosmo">✨ Magic Level</button>
+          <button type="button" class="rank-tab" data-cat="attackSpeed">⚡ Vel. de Ataque</button>
+          <button type="button" class="rank-tab" data-cat="melee">⚔️ Combate</button>
+          <button type="button" class="rank-tab" data-cat="shielding">🛡️ Defesa (Shield)</button>
+          <button type="button" class="rank-tab" data-cat="dodge">💨 Esquiva</button>
+        </div>
+
+        <div id="p-my-rank" class="my-rank-bar hidden"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:64px;">#</th>
+                <th>Cavaleiro</th>
+                <th>Constelação</th>
+                <th>Level</th>
+                <th id="p-rank-col-label">Pontuação</th>
+              </tr>
+            </thead>
+            <tbody id="p-rank-body">
+              <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:22px;">Carregando registros do Santuário...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="novidades" class="section">
+      <div class="section-head left">
+        <span class="eyebrow">Diário do Santuário</span>
+        <h2>Novidades</h2>
+      </div>
+      <div class="news-grid">
+        <article class="news-card">
+          <div class="news-meta">
+            <span class="news-tag">Atualização</span>
+            <span>Novembro 2026</span>
+          </div>
+          <h3>Trainers &amp; Regeneração Cósmica</h3>
+          <p>Treinar nos bonecos do Santuário evolui Defesa, Vel. de Ataque e Magic Level muito mais rápido, com regeneração baseada em % da sua Vida e Cosmo.</p>
+        </article>
+        <article class="news-card">
+          <div class="news-meta">
+            <span class="news-tag">Forja</span>
+            <span>Oficina de Mu</span>
+          </div>
+          <h3>Conjuntos até Armadura de Fênix</h3>
+          <p>Forje Dragão, Cisne, Andrômeda, Unicórnio, Leão Menor e Fênix (Nv. 100 ao 550) e ative bônus especiais de 2, 3 e 5 peças.</p>
+        </article>
+        <article class="news-card">
+          <div class="news-meta">
+            <span class="news-tag">Sistema</span>
+            <span>100% Web</span>
+          </div>
+          <h3>Save na Nuvem &amp; 6 Rankings</h3>
+          <p>Jogue direto no navegador no PC ou celular com salvamento automático, recompensas offline e disputa em 6 rankings globais.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:16px;">
+      <div class="cta-banner">
+        <h2>As 12 Casas Esperam Por Você</h2>
+        <p>Crie sua conta em menos de um minuto e comece sua jornada no navegador como Cavaleiro de Bronze.</p>
+        <button type="button" id="banner-cta-btn" class="btn-gold" style="padding:13px 28px;font-size:13px;">Criar Minha Conta</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">SAINT SEIYA SANTUÁRIO</div>
+      <div class="footer-links">
+        <button type="button" id="footer-create-btn" class="btn-link" style="padding:0;font-weight:500;">Criar conta</button>
+        <a href="#ranking">Ranking</a>
+        <a href="/play">Jogar agora</a>
+      </div>
+      <div>© 2026 • QUE O COSMO ESTEJA COM VOCÊ</div>
+    </div>
+  </footer>
+
+  <!-- MODAL DE CONTA (CRIAR CONTA / ENTRAR) -->
+  <div id="portal-auth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Conta do Santuário">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title-wrap">
+          <img src="assets/ui/hud_crest_top.png" alt="Brasão de Atena" />
+          <div>
+            <h3 id="modal-auth-title">Aliste-se no Santuário</h3>
+            <p class="modal-sub" id="modal-auth-sub">Crie sua conta gratuita para salvar na nuvem e entrar no ranking.</p>
+          </div>
+        </div>
+        <button type="button" id="modal-auth-close" class="close-btn" title="Fechar">✕</button>
+      </div>
+
+      <div id="portal-logged-out">
+        <div class="auth-tabs">
+          <button type="button" id="p-tab-register" class="tab-btn active">Criar Conta</button>
+          <button type="button" id="p-tab-login" class="tab-btn">Entrar</button>
+        </div>
+
+        <form id="portal-auth-form">
+          <div class="form-group">
+            <label for="p-username">Nome do Cavaleiro</label>
+            <input id="p-username" type="text" required minlength="3" maxlength="24" pattern="[a-zA-Z0-9_.\-]+" placeholder="Ex: Seiya_Pegaso" autocomplete="username" />
+            <div class="form-hint" id="p-user-hint">De 3 a 24 caracteres (letras, números, _ ou -).</div>
+          </div>
+          <div class="form-group" id="p-email-group">
+            <label for="p-email">E-mail (opcional)</label>
+            <input id="p-email" type="email" maxlength="120" placeholder="seuemail@exemplo.com" autocomplete="email" />
+          </div>
+          <div class="form-group">
+            <label for="p-password">Senha secreta</label>
+            <input id="p-password" type="password" required minlength="4" maxlength="64" placeholder="Mínimo 4 caracteres" autocomplete="new-password" />
+          </div>
+          <div id="p-auth-feedback" class="feedback"></div>
+          <button type="submit" id="p-submit-btn" class="btn-gold" style="width:100%;padding:12px;">✨ Despertar Conta e Jogar</button>
+        </form>
+      </div>
+
+      <div id="portal-logged-in" class="hidden">
+        <div class="logged-card">
+          <div style="font-size:11.5px;color:var(--muted);">Cosmo sincronizado • Conta ativa</div>
+          <div style="font-size:20px;font-weight:800;color:var(--gold-1);margin-top:3px;" id="p-active-user">-</div>
+        </div>
+        <a class="btn-gold" href="/play" style="width:100%;padding:12px;margin-bottom:10px;">▶ Entrar no Santuário Agora</a>
+        <button type="button" id="p-logout-btn" class="btn-dark" style="width:100%;padding:11px;">Trocar de Conta / Sair</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const TOKEN_KEY = "ss_idle_mmorpg_token_v1";
+      const USER_KEY = "ss_idle_username";
+      const BACKEND_KEY = "ss_idle_mmorpg_backend_url";
+      const API_BASE = (localStorage.getItem(BACKEND_KEY) || "/api").replace(/\/+$/, "");
+
+      const SAINT_LABELS = {
+        pegasus: "Pégaso",
+        dragon: "Dragão",
+        cygnus: "Cisne",
+        andromeda: "Andrômeda",
+        phoenix: "Fênix",
+        unicorn: "Unicórnio",
+        lion_minor: "Leão Menor"
+      };
+      const CAT_LABELS = {
+        level: "Level",
+        cosmo: "Magic Level",
+        attackSpeed: "Vel. de Ataque",
+        melee: "Combate",
+        shielding: "Defesa (Shield)",
+        dodge: "Esquiva"
+      };
+
+      let authMode = "register";
+      let activeCategory = "level";
+
+      const el = (id) => document.getElementById(id);
+      const escapeHtml = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+
+      function getToken() { return localStorage.getItem(TOKEN_KEY) || ""; }
+      function getUser() { return localStorage.getItem(USER_KEY) || ""; }
+
+      function openAuthModal(mode = "register") {
+        setAuthMode(mode);
+        el("portal-auth-modal").classList.remove("hidden");
+        setTimeout(() => {
+          if (!getToken()) el("p-username")?.focus();
+        }, 40);
+      }
+
+      function closeAuthModal() {
+        el("portal-auth-modal").classList.add("hidden");
+      }
+
+      function renderAuthState() {
+        const token = getToken();
+        const user = getUser();
+        const loggedIn = Boolean(token && user);
+
+        el("portal-logged-out").classList.toggle("hidden", loggedIn);
+        el("portal-logged-in").classList.toggle("hidden", !loggedIn);
+        el("nav-auth-out").classList.toggle("hidden", loggedIn);
+        el("nav-auth-in").classList.toggle("hidden", !loggedIn);
+
+        if (loggedIn) {
+          el("p-active-user").textContent = user;
+          el("nav-user-pill").textContent = "🛡️ " + user;
+          el("hero-create-btn").textContent = "▶ Continuar como " + user;
+          el("banner-cta-btn").textContent = "▶ Entrar no Santuário";
+        } else {
+          el("hero-create-btn").textContent = "✦ Criar Conta Grátis";
+          el("banner-cta-btn").textContent = "Criar Minha Conta";
+        }
+      }
+
+      function setAuthMode(mode) {
+        authMode = mode;
+        const isReg = mode === "register";
+        el("p-tab-register").classList.toggle("active", isReg);
+        el("p-tab-login").classList.toggle("active", !isReg);
+        el("p-email-group").classList.toggle("hidden", !isReg);
+        el("p-user-hint").classList.toggle("hidden", !isReg);
+        el("modal-auth-title").textContent = isReg ? "Aliste-se no Santuário" : "Bem-vindo de Volta";
+        el("modal-auth-sub").textContent = isReg
+          ? "Crie sua conta gratuita para salvar na nuvem e entrar no ranking."
+          : "Entre com seu nome de Cavaleiro ou e-mail cadastrado.";
+        el("p-submit-btn").textContent = isReg ? "✨ Despertar Conta e Jogar" : "⚔️ Entrar no Santuário";
+        el("p-password").setAttribute("autocomplete", isReg ? "new-password" : "current-password");
+        el("p-auth-feedback").textContent = "";
+      }
+
+      el("nav-login-btn").addEventListener("click", () => openAuthModal("login"));
+      el("nav-register-btn").addEventListener("click", () => openAuthModal("register"));
+      el("nav-account-btn").addEventListener("click", () => openAuthModal(getToken() ? "login" : "register"));
+      el("nav-user-pill").addEventListener("click", () => openAuthModal("login"));
+      el("footer-create-btn").addEventListener("click", () => openAuthModal("register"));
+
+      el("hero-create-btn").addEventListener("click", () => {
+        if (getToken()) window.location.href = "/play";
+        else openAuthModal("register");
+      });
+      el("banner-cta-btn").addEventListener("click", () => {
+        if (getToken()) window.location.href = "/play";
+        else openAuthModal("register");
+      });
+
+      el("modal-auth-close").addEventListener("click", closeAuthModal);
+      el("portal-auth-modal").addEventListener("click", (e) => {
+        if (e.target === el("portal-auth-modal")) closeAuthModal();
+      });
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeAuthModal();
+      });
+
+      el("p-tab-register").addEventListener("click", () => setAuthMode("register"));
+      el("p-tab-login").addEventListener("click", () => setAuthMode("login"));
+
+      el("portal-auth-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const fb = el("p-auth-feedback");
+        const username = el("p-username").value.trim();
+        const email = el("p-email").value.trim();
+        const password = el("p-password").value;
+        fb.className = "feedback";
+        fb.textContent = "Conectando ao Santuário...";
+
+        try {
+          const endpoint = authMode === "register" ? "/auth/register" : "/auth/login";
+          const payload = authMode === "register" ? { username, email, password } : { username, password };
+          const res = await fetch(API_BASE + endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+          localStorage.setItem(TOKEN_KEY, data.token);
+          localStorage.setItem(USER_KEY, data.username);
+          fb.className = "feedback ok";
+          fb.textContent = "Cosmo confirmado! Abrindo o jogo...";
+          renderAuthState();
+          setTimeout(() => { window.location.href = "/play"; }, 420);
+        } catch (err) {
+          fb.className = "feedback err";
+          fb.textContent = err.message || "Não foi possível conectar.";
+        }
+      });
+
+      el("p-logout-btn").addEventListener("click", () => {
+        localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(USER_KEY);
+        renderAuthState();
+        loadLeaderboard();
+        closeAuthModal();
+      });
+
+      async function loadHealth() {
+        try {
+          const res = await fetch(API_BASE + "/health");
+          const d = await res.json();
+          if (!res.ok || !d.ok) throw new Error("Offline");
+          el("srv-dot").classList.add("on");
+          const onlineTxt = d.onlineCount === 1 ? "1 online" : `${d.onlineCount || 0} online`;
+          const accTxt = d.totalAccounts === 1 ? "1 conta" : `${d.totalAccounts || 0} contas`;
+          el("srv-status-txt").textContent = `Online • ${onlineTxt} • ${accTxt}`;
+        } catch (_) {
+          el("srv-dot").classList.remove("on");
+          el("srv-status-txt").textContent = "Offline";
+        }
+      }
+
+      async function loadLeaderboard() {
+        const body = el("p-rank-body");
+        const myBar = el("p-my-rank");
+        el("p-rank-col-label").textContent = CAT_LABELS[activeCategory] || "Pontuação";
+        try {
+          const headers = {};
+          const tok = getToken();
+          if (tok) headers["Authorization"] = "Bearer " + tok;
+          const res = await fetch(`${API_BASE}/leaderboard?category=${encodeURIComponent(activeCategory)}&limit=50`, { headers });
+          const data = await res.json();
+          const list = data.leaderboard || [];
+          const curUser = getUser().toLowerCase();
+
+          if (data.myRank) {
+            myBar.classList.remove("hidden");
+            myBar.innerHTML = `<span>Sua posição em <b>${escapeHtml(CAT_LABELS[activeCategory])}</b>: <b>#${data.myRank.rank}</b></span><span><b>${escapeHtml(data.myRank.name)}</b> • ${data.myRank.value}</span>`;
+          } else {
+            myBar.classList.add("hidden");
+          }
+
+          if (list.length === 0) {
+            body.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px;">Nenhum cavaleiro registrado ainda. Crie sua conta e inaugure o <b>#1</b> do Santuário!</td></tr>`;
+            return;
+          }
+
+          body.innerHTML = list.map((row) => {
+            const isMe = curUser && row.name.toLowerCase() === curUser;
+            const saintName = SAINT_LABELS[row.saintId] || row.saintId || "Pégaso";
+            return `
+              <tr class="${isMe ? "is-me" : ""}">
+                <td><b>#${row.rank}</b></td>
+                <td><span class="online-dot ${row.online ? "on" : ""}" title="${row.online ? "Online" : "Offline"}"></span>${escapeHtml(row.name)}${isMe ? " (Você)" : ""}</td>
+                <td><span class="saint-pill">${escapeHtml(saintName)} ★${row.stars || 1}</span></td>
+                <td>Nv.${row.level}</td>
+                <td><b>${row.value}</b></td>
+              </tr>
+            `;
+          }).join("");
+        } catch (_) {
+          body.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--red);padding:18px;">Não foi possível carregar o ranking agora.</td></tr>`;
+        }
+      }
+
+      el("p-rank-tabs").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-cat]");
+        if (!btn) return;
+        activeCategory = btn.dataset.cat;
+        document.querySelectorAll("#p-rank-tabs .rank-tab").forEach((b) => b.classList.toggle("active", b === btn));
+        loadLeaderboard();
+      });
+
+      el("p-refresh-rank").addEventListener("click", () => {
+        loadHealth();
+        loadLeaderboard();
+      });
+
+      renderAuthState();
+      loadHealth();
+      loadLeaderboard();
+      setInterval(loadHealth, 30000);
+    })();
+  </script>
+</body>
+</html>

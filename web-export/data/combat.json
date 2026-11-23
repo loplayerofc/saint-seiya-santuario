@@ -1,0 +1,79 @@
+{
+  "version": "1.0.0",
+  "tickIntervalMs": 150,
+  "tileSize": 64,
+  "meleeRangeTiles": 1.35,
+  "maxBattleListRangeTiles": 12,
+  "lineOfSightCheck": true,
+  "defaultAttackIntervalSec": 2.0,
+  "attackIntervalByCharacter": {
+    "pegasus": 1.85,
+    "dragon": 2.15,
+    "cygnus": 1.95,
+    "andromeda": 1.90,
+    "phoenix": 1.80
+  },
+  "defaultStance": "balanced",
+  "defaultChaseMode": "stand",
+  "autoTargetNextDefault": true,
+  "stances": {
+    "full_attack": {
+      "id": "full_attack",
+      "name": "Ataque Total",
+      "icon": "⚔️",
+      "dmgMult": 1.25,
+      "defMult": 0.72,
+      "hitBonus": 0.04,
+      "dodgeBonus": -0.03,
+      "desc": "+25% Dano, -28% Defesa"
+    },
+    "balanced": {
+      "id": "balanced",
+      "name": "Equilibrado",
+      "icon": "⚖️",
+      "dmgMult": 1.00,
+      "defMult": 1.00,
+      "hitBonus": 0.00,
+      "dodgeBonus": 0.00,
+      "desc": "Ataque e Defesa padrão"
+    },
+    "defensive": {
+      "id": "defensive",
+      "name": "Defensivo",
+      "icon": "🛡️",
+      "dmgMult": 0.78,
+      "defMult": 1.32,
+      "hitBonus": -0.02,
+      "dodgeBonus": 0.05,
+      "desc": "-22% Dano, +32% Defesa, +5% Esquiva"
+    }
+  },
+  "chaseModes": {
+    "stand": { "id": "stand", "name": "Parado", "icon": "🧍" },
+    "chase": { "id": "chase", "name": "Perseguir", "icon": "🏃" }
+  },
+  "damageTypes": {
+    "physical": { "id": "physical", "name": "Físico", "color": "#ffffff" },
+    "cosmic": { "id": "cosmic", "name": "Cósmico", "color": "#52c4ff" },
+    "fire": { "id": "fire", "name": "Fogo", "color": "#ff7043" },
+    "ice": { "id": "ice", "name": "Gelo", "color": "#80deea" }
+  },
+  "hitFormula": {
+    "baseHitChance": 0.88,
+    "minHitChance": 0.58,
+    "maxHitChance": 0.99,
+    "levelDiffHitFactor": 0.004,
+    "baseCritMult": 1.55,
+    "damageVarianceMin": 0.85,
+    "damageVarianceMax": 1.15,
+    "baseDodgeChance": 0.05,
+    "maxDodgeChance": 0.45
+  },
+  "regionMonsterResists": {
+    "asgard": { "ice": 0.25, "fire": -0.15 },
+    "queen_island": { "fire": 0.25, "ice": -0.15 },
+    "secret_cavern": { "cosmic": -0.10, "physical": 0.10 },
+    "elysium": { "physical": 0.12, "cosmic": -0.05 }
+  },
+  "bossExtraResist": 0.08
+}

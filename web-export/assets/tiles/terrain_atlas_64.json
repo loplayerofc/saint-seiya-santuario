@@ -1,0 +1,150 @@
+{
+  "tileSize": 64,
+  "cols": 8,
+  "rows": 13,
+  "terrains": {
+    "asgard_snow": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "asgard_ice_smooth": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "asgard_ice_cracked": [
+      10,
+      11,
+      12,
+      13
+    ],
+    "asgard_trail": [
+      14,
+      15,
+      16,
+      17
+    ],
+    "asgard_water": [
+      18,
+      19,
+      20,
+      21
+    ],
+    "sanc_grass": [
+      22,
+      23,
+      24,
+      25,
+      26,
+      27
+    ],
+    "sanc_dirt": [
+      28,
+      29,
+      30,
+      31
+    ],
+    "sanc_marble": [
+      32,
+      33,
+      34,
+      35,
+      36
+    ],
+    "sanc_stone_path": [
+      37,
+      38,
+      39,
+      40
+    ],
+    "df_dark_earth": [
+      41,
+      42,
+      43,
+      44
+    ],
+    "df_dirt_road": [
+      45,
+      46,
+      47,
+      48
+    ],
+    "sanc_water": [
+      49,
+      50,
+      51,
+      52
+    ],
+    "df_cobble": [
+      53,
+      54,
+      55,
+      56
+    ],
+    "df_crystal_ground": [
+      57,
+      58,
+      59,
+      60
+    ],
+    "qi_basalt": [
+      61,
+      62,
+      63,
+      64
+    ],
+    "qi_lava_stone": [
+      65,
+      66,
+      67,
+      68
+    ],
+    "cliff_top": [
+      69,
+      70,
+      71,
+      72
+    ],
+    "greece_ochre": [
+      73,
+      74,
+      75,
+      76
+    ],
+    "greece_dry_grass": [
+      77,
+      78,
+      79,
+      80
+    ],
+    "jamiel_rock": [
+      81,
+      82,
+      83,
+      84
+    ],
+    "magma_river": [
+      85,
+      86,
+      87,
+      88
+    ],
+    "poseidon_marble": [
+      89,
+      90,
+      91,
+      92
+    ],
+    "crimson_sand": [
+      93,
+      94,
+      95,
+      96
+    ]
+  }
+}

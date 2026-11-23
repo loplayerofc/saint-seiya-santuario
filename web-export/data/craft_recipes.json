@@ -1,0 +1,47 @@
+{
+  "version": "1.2.0",
+  "recipes": {
+    "dragon": {
+      "helm":      { "goldCost": 15000, "materials": { "mat_dragon_1": 100, "mat_dragon_2": 50, "mat_dragon_3": 50, "mat_dragon_4": 20, "mat_dragon_5": 5 } },
+      "chest":     { "goldCost": 20000, "materials": { "mat_dragon_1": 100, "mat_dragon_2": 50, "mat_dragon_3": 50, "mat_dragon_4": 20, "mat_dragon_5": 5 } },
+      "gauntlets": { "goldCost": 16000, "materials": { "mat_dragon_1": 100, "mat_dragon_2": 50, "mat_dragon_3": 50, "mat_dragon_4": 20, "mat_dragon_5": 5 } },
+      "greaves":   { "goldCost": 16000, "materials": { "mat_dragon_1": 100, "mat_dragon_2": 50, "mat_dragon_3": 50, "mat_dragon_4": 20, "mat_dragon_5": 5 } },
+      "relic":     { "goldCost": 18000, "materials": { "mat_dragon_1": 100, "mat_dragon_2": 50, "mat_dragon_3": 50, "mat_dragon_4": 20, "mat_dragon_5": 5 } }
+    },
+    "cygnus": {
+      "helm":      { "goldCost": 45000, "materials": { "mat_cygnus_1": 100, "mat_cygnus_2": 50, "mat_cygnus_3": 50, "mat_cygnus_4": 20, "mat_cygnus_5": 5 } },
+      "chest":     { "goldCost": 58000, "materials": { "mat_cygnus_1": 100, "mat_cygnus_2": 50, "mat_cygnus_3": 50, "mat_cygnus_4": 20, "mat_cygnus_5": 5 } },
+      "gauntlets": { "goldCost": 48000, "materials": { "mat_cygnus_1": 100, "mat_cygnus_2": 50, "mat_cygnus_3": 50, "mat_cygnus_4": 20, "mat_cygnus_5": 5 } },
+      "greaves":   { "goldCost": 48000, "materials": { "mat_cygnus_1": 100, "mat_cygnus_2": 50, "mat_cygnus_3": 50, "mat_cygnus_4": 20, "mat_cygnus_5": 5 } },
+      "relic":     { "goldCost": 54000, "materials": { "mat_cygnus_1": 100, "mat_cygnus_2": 50, "mat_cygnus_3": 50, "mat_cygnus_4": 20, "mat_cygnus_5": 5 } }
+    },
+    "andromeda": {
+      "helm":      { "goldCost": 95000,  "materials": { "mat_andromeda_1": 100, "mat_andromeda_2": 50, "mat_andromeda_3": 50, "mat_andromeda_4": 20, "mat_andromeda_5": 5 } },
+      "chest":     { "goldCost": 120000, "materials": { "mat_andromeda_1": 100, "mat_andromeda_2": 50, "mat_andromeda_3": 50, "mat_andromeda_4": 20, "mat_andromeda_5": 5 } },
+      "gauntlets": { "goldCost": 100000, "materials": { "mat_andromeda_1": 100, "mat_andromeda_2": 50, "mat_andromeda_3": 50, "mat_andromeda_4": 20, "mat_andromeda_5": 5 } },
+      "greaves":   { "goldCost": 100000, "materials": { "mat_andromeda_1": 100, "mat_andromeda_2": 50, "mat_andromeda_3": 50, "mat_andromeda_4": 20, "mat_andromeda_5": 5 } },
+      "relic":     { "goldCost": 115000, "materials": { "mat_andromeda_1": 100, "mat_andromeda_2": 50, "mat_andromeda_3": 50, "mat_andromeda_4": 20, "mat_andromeda_5": 5 } }
+    },
+    "unicorn": {
+      "helm":      { "goldCost": 180000, "materials": { "mat_unicorn_1": 100, "mat_unicorn_2": 50, "mat_unicorn_3": 50, "mat_unicorn_4": 20, "mat_unicorn_5": 5 } },
+      "chest":     { "goldCost": 225000, "materials": { "mat_unicorn_1": 100, "mat_unicorn_2": 50, "mat_unicorn_3": 50, "mat_unicorn_4": 20, "mat_unicorn_5": 5 } },
+      "gauntlets": { "goldCost": 190000, "materials": { "mat_unicorn_1": 100, "mat_unicorn_2": 50, "mat_unicorn_3": 50, "mat_unicorn_4": 20, "mat_unicorn_5": 5 } },
+      "greaves":   { "goldCost": 190000, "materials": { "mat_unicorn_1": 100, "mat_unicorn_2": 50, "mat_unicorn_3": 50, "mat_unicorn_4": 20, "mat_unicorn_5": 5 } },
+      "relic":     { "goldCost": 210000, "materials": { "mat_unicorn_1": 100, "mat_unicorn_2": 50, "mat_unicorn_3": 50, "mat_unicorn_4": 20, "mat_unicorn_5": 5 } }
+    },
+    "lion_minor": {
+      "helm":      { "goldCost": 310000, "materials": { "mat_lion_minor_1": 100, "mat_lion_minor_2": 50, "mat_lion_minor_3": 50, "mat_lion_minor_4": 20, "mat_lion_minor_5": 5 } },
+      "chest":     { "goldCost": 390000, "materials": { "mat_lion_minor_1": 100, "mat_lion_minor_2": 50, "mat_lion_minor_3": 50, "mat_lion_minor_4": 20, "mat_lion_minor_5": 5 } },
+      "gauntlets": { "goldCost": 330000, "materials": { "mat_lion_minor_1": 100, "mat_lion_minor_2": 50, "mat_lion_minor_3": 50, "mat_lion_minor_4": 20, "mat_lion_minor_5": 5 } },
+      "greaves":   { "goldCost": 330000, "materials": { "mat_lion_minor_1": 100, "mat_lion_minor_2": 50, "mat_lion_minor_3": 50, "mat_lion_minor_4": 20, "mat_lion_minor_5": 5 } },
+      "relic":     { "goldCost": 370000, "materials": { "mat_lion_minor_1": 100, "mat_lion_minor_2": 50, "mat_lion_minor_3": 50, "mat_lion_minor_4": 20, "mat_lion_minor_5": 5 } }
+    },
+    "phoenix": {
+      "helm":      { "goldCost": 480000, "materials": { "mat_phoenix_1": 100, "mat_phoenix_2": 50, "mat_phoenix_3": 50, "mat_phoenix_4": 20, "mat_phoenix_5": 5 } },
+      "chest":     { "goldCost": 600000, "materials": { "mat_phoenix_1": 100, "mat_phoenix_2": 50, "mat_phoenix_3": 50, "mat_phoenix_4": 20, "mat_phoenix_5": 5 } },
+      "gauntlets": { "goldCost": 500000, "materials": { "mat_phoenix_1": 100, "mat_phoenix_2": 50, "mat_phoenix_3": 50, "mat_phoenix_4": 20, "mat_phoenix_5": 5 } },
+      "greaves":   { "goldCost": 500000, "materials": { "mat_phoenix_1": 100, "mat_phoenix_2": 50, "mat_phoenix_3": 50, "mat_phoenix_4": 20, "mat_phoenix_5": 5 } },
+      "relic":     { "goldCost": 560000, "materials": { "mat_phoenix_1": 100, "mat_phoenix_2": 50, "mat_phoenix_3": 50, "mat_phoenix_4": 20, "mat_phoenix_5": 5 } }
+    }
+  }
+}

@@ -1,0 +1,272 @@
+{
+  "id": "house_libra",
+  "name": "7ª Casa: Libra",
+  "shortName": "Libra",
+  "layoutType": "zodiac_house",
+  "size": {
+    "width": 56,
+    "height": 100
+  },
+  "seed": 807,
+  "lockSeed": true,
+  "levelRange": [
+    365,
+    395
+  ],
+  "recommendedLevel": 365,
+  "fragmentDrops": [
+    "frag_dragon"
+  ],
+  "signature": "Salão das armas e da balança, racks de armas e plataformas com estátuas",
+  "startTile": {
+    "x": 28,
+    "y": 92
+  },
+  "terrains": {
+    "base": "marble",
+    "wing": "marble",
+    "aisle": "stone_path",
+    "borderType": "greek_temple_and_mountain"
+  },
+  "props": {
+    "maxProps": 220,
+    "solid": [
+      "weapon_rack",
+      "libra_scales",
+      "golden_zodiac_statue",
+      "greek_column",
+      "greek_cypress"
+    ],
+    "decor": [
+      "zodiac_floor_ring",
+      "greek_stair_stone",
+      "gold_carpet_v"
+    ]
+  },
+  "hazards": [],
+  "safeZones": [
+    {
+      "id": "pz_house_libra_entry",
+      "name": "Escadaria de Libra",
+      "x0": 25,
+      "y0": 91,
+      "x1": 31,
+      "y1": 95
+    }
+  ],
+  "npcs": [],
+  "zones": [
+    {
+      "id": "house_libra_z1",
+      "name": "Ala Sudoeste de Libra",
+      "mobType": "Guardião de Libra",
+      "levelRange": [
+        365,
+        375
+      ],
+      "center": {
+        "x": 14,
+        "y": 72
+      },
+      "radius": 9,
+      "maxAlive": 41,
+      "respawnSec": [
+        18,
+        26
+      ]
+    },
+    {
+      "id": "house_libra_z2",
+      "name": "Ala Sudeste de Libra",
+      "mobType": "Guardião de Libra",
+      "levelRange": [
+        368,
+        377
+      ],
+      "center": {
+        "x": 42,
+        "y": 72
+      },
+      "radius": 9,
+      "maxAlive": 41,
+      "respawnSec": [
+        18,
+        26
+      ]
+    },
+    {
+      "id": "house_libra_z3",
+      "name": "Salão Central Oeste",
+      "mobType": "Guardião de Libra",
+      "levelRange": [
+        371,
+        381
+      ],
+      "center": {
+        "x": 14,
+        "y": 52
+      },
+      "radius": 9,
+      "maxAlive": 44,
+      "respawnSec": [
+        18,
+        28
+      ]
+    },
+    {
+      "id": "house_libra_z4",
+      "name": "Salão Central Leste",
+      "mobType": "Autômato da Balança",
+      "levelRange": [
+        375,
+        385
+      ],
+      "center": {
+        "x": 42,
+        "y": 52
+      },
+      "radius": 9,
+      "maxAlive": 44,
+      "respawnSec": [
+        20,
+        28
+      ]
+    },
+    {
+      "id": "house_libra_z5",
+      "name": "Antecâmara Oeste",
+      "mobType": "Autômato da Balança",
+      "levelRange": [
+        379,
+        389
+      ],
+      "center": {
+        "x": 14,
+        "y": 32
+      },
+      "radius": 9,
+      "maxAlive": 42,
+      "respawnSec": [
+        20,
+        30
+      ]
+    },
+    {
+      "id": "house_libra_z6",
+      "name": "Antecâmara Leste",
+      "mobType": "Autômato da Balança",
+      "levelRange": [
+        383,
+        395
+      ],
+      "center": {
+        "x": 42,
+        "y": 32
+      },
+      "radius": 9,
+      "maxAlive": 42,
+      "respawnSec": [
+        20,
+        30
+      ]
+    },
+    {
+      "id": "house_libra_z7",
+      "name": "Sala do Guardião (Dohko de Libra)",
+      "mobType": "Dohko de Libra",
+      "levelRange": [
+        387,
+        395
+      ],
+      "center": {
+        "x": 28,
+        "y": 12
+      },
+      "radius": 8,
+      "maxAlive": 40,
+      "respawnSec": [
+        26,
+        38
+      ]
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "zodiac_temple_facade",
+      "name": "Frontão da Casa de Libra",
+      "x": 28,
+      "y": 3,
+      "sizeTiles": [
+        6,
+        4
+      ]
+    },
+    {
+      "id": "guardian_altar",
+      "name": "Altar de Dohko de Libra",
+      "x": 28,
+      "y": 11
+    }
+  ],
+  "portals": [
+    {
+      "x": 28,
+      "y": 96,
+      "targetRegion": "house_virgo",
+      "targetX": 28,
+      "targetY": 7,
+      "reqLevel": 1,
+      "recommendedLevel": 345,
+      "label": "Voltar à 6ª Casa: Virgem",
+      "requiresBossDefeated": false
+    },
+    {
+      "x": 28,
+      "y": 4,
+      "targetRegion": "house_scorpio",
+      "targetX": 28,
+      "targetY": 92,
+      "reqLevel": 380,
+      "recommendedLevel": 380,
+      "label": "8ª Casa: Escorpião (Nv.380+)",
+      "requiresBossDefeated": false
+    }
+  ],
+  "bossConfig": {
+    "bossName": "Dohko de Libra",
+    "bossLevel": 395,
+    "requiresBossDefeatedDefault": false
+  },
+  "manualEdits": [],
+  "ambiente": {
+    "lightColor": "#FFE498",
+    "ambientAlpha": 0.06,
+    "darknessColor": "#100D05",
+    "darknessAlpha": 0.18,
+    "particles": {
+      "type": "stardust",
+      "count": 36,
+      "color": "#FFE694",
+      "windX": 10,
+      "windY": -14
+    },
+    "fog": {
+      "color": "rgba(255, 224, 140, 0.08)",
+      "bands": 2
+    },
+    "dayNightCycle": false,
+    "sunlight": null,
+    "aurora": {
+      "enabled": false
+    },
+    "lightPoints": [
+      {
+        "x": 28,
+        "y": 11,
+        "color": "#FFE088",
+        "radius": 220,
+        "label": "Altar de Dohko de Libra"
+      }
+    ]
+  }
+}

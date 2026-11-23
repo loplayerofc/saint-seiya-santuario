@@ -1,0 +1,488 @@
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) {
+    module.exports = factory(
+      require("./progression.js"),
+      require("./starSystem.js"),
+      require("./fragmentSystem.js"),
+      require("./trainingSystem.js")
+    );
+  } else {
+    root.CharacterManager = factory(
+      root.ProgressionSystem,
+      root.StarSystem,
+      root.FragmentSystem,
+      root.TrainingSystem
+    );
+  }
+}(typeof window !== "undefined" ? window : globalThis, function (ProgressionSystem, StarSystem, FragmentSystem, TrainingSystem) {
+  "use strict";
+
+  let charsCfg = {
+    version: "1.0.0",
+    progressionMode: "shared",
+    switchCooldownSec: 10,
+    requireOutOfCombat: true,
+    combatExitGraceSec: 4,
+    characters: []
+  };
+
+  function getDeps(deps) {
+    return {
+      PS: (deps && deps.ProgressionSystem) || ProgressionSystem || (typeof window !== "undefined" ? window.ProgressionSystem : null),
+      SS: (deps && deps.StarSystem) || StarSystem || (typeof window !== "undefined" ? window.StarSystem : null),
+      FS: (deps && deps.FragmentSystem) || FragmentSystem || (typeof window !== "undefined" ? window.FragmentSystem : null)
+    };
+  }
+
+  function init(cfg) {
+    if (cfg && typeof cfg === "object") {
+      charsCfg = JSON.parse(JSON.stringify(cfg));
+    }
+    return charsCfg;
+  }
+
+  function getConfig() {
+    return charsCfg;
+  }
+
+  function getAllCharacters(cfg = charsCfg) {
+    return (cfg && Array.isArray(cfg.characters)) ? cfg.characters : [];
+  }
+
+  function getCharacterDef(charId, cfg = charsCfg) {
+    const list = getAllCharacters(cfg);
+    return list.find((c) => c.id === charId) || list[0] || null;
+  }
+
+  function getProgressionMode(cfg = charsCfg) {
+    return (cfg && cfg.progressionMode === "independent") ? "independent" : "shared";
+  }
+
+  function ensureState(state, cfg = charsCfg, deps = null) {
+    if (!state) return state;
+    const { PS, FS } = getDeps(deps);
+    if (FS && FS.ensureFragmentsState) FS.ensureFragmentsState(state);
+    else {
+      if (!state.fragments) state.fragments = {};
+      if (!state.fragmentPity) state.fragmentPity = {};
+    }
+
+    if (!state.characters || typeof state.characters !== "object") state.characters = {};
+    if (!state.botConfigsByChar || typeof state.botConfigsByChar !== "object") state.botConfigsByChar = {};
+
+    const list = getAllCharacters(cfg);
+    const defaultXpReq = PS ? PS.getXpRequired(1) : 65;
+
+    for (const ch of list) {
+      const existing = state.characters[ch.id];
+      if (!existing) {
+        const isStarter = Boolean(ch.unlockedByDefault) || state.saintId === ch.id;
+        state.characters[ch.id] = {
+          unlocked: isStarter,
+          stars: isStarter ? Math.max(1, state.saintId === ch.id ? Number(state.stars || 1) : 1) : 0,
+          level: state.saintId === ch.id ? Math.max(1, Number(state.level || 1)) : 1,
+          xp: state.saintId === ch.id ? Math.max(0, Number(state.xp || 0)) : 0,
+          xpToNext: state.saintId === ch.id ? Number(state.xpToNext || defaultXpReq) : defaultXpReq
+        };
+      } else if (ch.unlockedByDefault && !existing.unlocked) {
+        existing.unlocked = true;
+        existing.stars = Math.max(1, existing.stars || 1);
+      }
+    }
+
+    if (!state.saintId || !state.characters[state.saintId] || !state.characters[state.saintId].unlocked) {
+      const firstUnlocked = list.find((c) => state.characters[c.id]?.unlocked) || list[0];
+      if (firstUnlocked) state.saintId = firstUnlocked.id;
+    }
+
+    const activeCharState = state.characters[state.saintId];
+    if (activeCharState) {
+      state.stars = Math.max(1, activeCharState.stars || 1);
+    }
+
+    if (typeof state.lastCharSwitchAt !== "number") state.lastCharSwitchAt = 0;
+    return state;
+  }
+
+  function getCharacterState(state, charId, cfg = charsCfg) {
+    ensureState(state, cfg);
+    return state.characters[charId] || { unlocked: false, stars: 0, level: 1, xp: 0, xpToNext: 65 };
+  }
+
+  function getEffectiveProgress(state, charId = null, cfg = charsCfg, deps = null) {
+    const { PS } = getDeps(deps);
+    const id = charId || state?.saintId || "pegasus";
+    if (getProgressionMode(cfg) === "independent") {
+      const cs = getCharacterState(state, id, cfg);
+      const lv = Math.max(1, Math.floor(Number(cs.level || 1)));
+      return {
+        mode: "independent",
+        level: lv,
+        xp: Math.max(0, Number(cs.xp || 0)),
+        xpToNext: PS ? PS.getXpRequired(lv) : Number(cs.xpToNext || 65)
+      };
+    }
+    const lv = Math.max(1, Math.floor(Number((state && state.level) || 1)));
+    return {
+      mode: "shared",
+      level: lv,
+      xp: Math.max(0, Number((state && state.xp) || 0)),
+      xpToNext: PS ? PS.getXpRequired(lv) : Number((state && state.xpToNext) || 65)
+    };
+  }
+
+  function getStatusLabel(state, charId, cfg = charsCfg, deps = null) {
+    const { SS, FS } = getDeps(deps);
+    const ch = getCharacterDef(charId, cfg);
+    const cs = getCharacterState(state, charId, cfg);
+    if (!ch) return { code: "locked", label: "Bloqueado" };
+    if (state.saintId === charId && cs.unlocked) return { code: "active", label: "Ativo" };
+    if (cs.unlocked) return { code: "available", label: "Disponível" };
+    const frags = FS ? FS.getFragmentCount(state, ch.fragmentId) : 0;
+    const cost = SS ? SS.getUnlockCost(ch) : 50;
+    return frags >= cost
+      ? { code: "unlockable", label: "Pronto p/ Desbloquear" }
+      : { code: "locked", label: "Bloqueado" };
+  }
+
+  function isInCombat(nowMs, lastCombatAtMs, cfg = charsCfg) {
+    const graceMs = Math.max(0, Number(cfg?.combatExitGraceSec ?? 4)) * 1000;
+    if (!lastCombatAtMs) return false;
+    return (nowMs - lastCombatAtMs) < graceMs;
+  }
+
+  function getSwitchCooldownRemaining(state, nowMs = Date.now(), cfg = charsCfg) {
+    const cdMs = Math.max(0, Number(cfg?.switchCooldownSec ?? 10)) * 1000;
+    const last = Number((state && state.lastCharSwitchAt) || 0);
+    if (!last) return 0;
+    return Math.max(0, (last + cdMs - nowMs) / 1000);
+  }
+
+  function canSwitchCharacter(state, targetId, nowMs = Date.now(), lastCombatAtMs = 0, cfg = charsCfg) {
+    ensureState(state, cfg);
+    const ch = getCharacterDef(targetId, cfg);
+    if (!ch) return { ok: false, reason: "Personagem inexistente." };
+    const cs = getCharacterState(state, targetId, cfg);
+    if (!cs.unlocked) return { ok: false, reason: `${ch.name} ainda está bloqueado.` };
+    if (state.saintId === targetId) return { ok: false, reason: `${ch.name} já está ativo.` };
+    if (cfg?.requireOutOfCombat !== false && isInCombat(nowMs, lastCombatAtMs, cfg)) {
+      return { ok: false, reason: "Não é possível trocar em combate!" };
+    }
+    const rem = getSwitchCooldownRemaining(state, nowMs, cfg);
+    if (rem > 0) {
+      return { ok: false, reason: `Aguarde ${Math.ceil(rem)}s para trocar novamente.` };
+    }
+    return { ok: true, reason: "" };
+  }
+
+  function switchCharacter(state, targetId, nowMs = Date.now(), lastCombatAtMs = 0, cfg = charsCfg, deps = null) {
+    const check = canSwitchCharacter(state, targetId, nowMs, lastCombatAtMs, cfg);
+    if (!check.ok) return check;
+    const prevId = state.saintId;
+    const cs = getCharacterState(state, targetId, cfg);
+    state.saintId = targetId;
+    state.stars = Math.max(1, cs.stars || 1);
+    state.lastCharSwitchAt = nowMs;
+
+    if (getProgressionMode(cfg) === "independent") {
+      const { PS } = getDeps(deps);
+      state.level = Math.max(1, cs.level || 1);
+      state.xp = Math.max(0, cs.xp || 0);
+      state.xpToNext = PS ? PS.getXpRequired(state.level) : (cs.xpToNext || 65);
+    }
+
+    return { ok: true, prevId, activeId: targetId, character: getCharacterDef(targetId, cfg) };
+  }
+
+  function unlockCharacter(state, charId, cfg = charsCfg, deps = null) {
+    ensureState(state, cfg, deps);
+    const { SS, FS } = getDeps(deps);
+    const ch = getCharacterDef(charId, cfg);
+    if (!ch) return { ok: false, error: "Personagem não encontrado." };
+    const cs = getCharacterState(state, charId, cfg);
+    if (cs.unlocked) return { ok: false, error: "Personagem já desbloqueado." };
+    const cost = SS ? SS.getUnlockCost(ch) : Number(ch.unlockFragments || 50);
+    const goldCost = SS && SS.getUnlockGoldCost ? SS.getUnlockGoldCost(ch) : 15000;
+    const have = FS ? FS.getFragmentCount(state, ch.fragmentId) : 0;
+    const haveGold = Math.max(0, Number(state.gold || 0));
+    if (have < cost) {
+      return { ok: false, error: `Fragmentos insuficientes (${have}/${cost}).` };
+    }
+    if (haveGold < goldCost) {
+      return { ok: false, error: `Moedas insuficientes (${haveGold.toLocaleString("pt-BR")}/${goldCost.toLocaleString("pt-BR")}).` };
+    }
+    if (FS) FS.consumeFragments(state, ch.fragmentId, cost);
+    state.gold = haveGold - goldCost;
+    cs.unlocked = true;
+    cs.unlockedViaFragments = true;
+    cs.stars = 1;
+    return { ok: true, character: ch, stars: 1, consumed: cost, goldSpent: goldCost, remainingGold: state.gold, remainingFragments: FS ? FS.getFragmentCount(state, ch.fragmentId) : 0 };
+  }
+
+  function reconcileStarterLocks(state, cfg = charsCfg) {
+    if (!state || state.starterRosterMigratedV1) return state;
+    ensureState(state, cfg);
+    const list = getAllCharacters(cfg);
+    for (const ch of list) {
+      const cs = state.characters[ch.id];
+      if (!cs) continue;
+      if (!ch.unlockedByDefault && !cs.unlockedViaFragments) {
+        cs.unlocked = false;
+        cs.stars = 0;
+      }
+    }
+    if (!state.characters[state.saintId]?.unlocked) {
+      const starter = list.find((c) => Boolean(c.unlockedByDefault)) || list[0];
+      if (starter) {
+        state.saintId = starter.id;
+        state.stars = Math.max(1, state.characters[starter.id]?.stars || 1);
+      }
+    }
+    state.starterRosterMigratedV1 = true;
+    return state;
+  }
+
+  function evolveCharacterStar(state, charId, cfg = charsCfg, deps = null) {
+    ensureState(state, cfg, deps);
+    const { SS, FS } = getDeps(deps);
+    const ch = getCharacterDef(charId, cfg);
+    if (!ch) return { ok: false, error: "Personagem não encontrado." };
+    const cs = getCharacterState(state, charId, cfg);
+    if (!cs.unlocked) return { ok: false, error: "Desbloqueie o personagem antes de evoluir estrelas." };
+    const maxStars = SS ? SS.getMaxStars() : 21;
+    const curStars = Math.max(1, cs.stars || 1);
+    if (curStars >= maxStars) return { ok: false, error: "Estrela máxima alcançada." };
+    const cost = SS ? SS.getEvolutionCost(curStars) : 100;
+    const goldCost = SS && SS.getEvolutionGoldCost ? SS.getEvolutionGoldCost(curStars) : 5000;
+    const have = FS ? FS.getFragmentCount(state, ch.fragmentId) : 0;
+    const haveGold = Math.max(0, Number(state.gold || 0));
+    if (have < cost) {
+      return { ok: false, error: `Fragmentos insuficientes (${have}/${cost}).` };
+    }
+    if (haveGold < goldCost) {
+      return { ok: false, error: `Moedas insuficientes (${haveGold.toLocaleString("pt-BR")}/${goldCost.toLocaleString("pt-BR")}).` };
+    }
+    if (FS) FS.consumeFragments(state, ch.fragmentId, cost);
+    state.gold = haveGold - goldCost;
+    cs.stars = curStars + 1;
+    if (state.saintId === charId) state.stars = cs.stars;
+    const newRank = SS ? SS.getRankForStars(cs.stars) : { id: "bronze", name: "Bronze" };
+    const prevRank = SS ? SS.getRankForStars(curStars) : newRank;
+    const rankDisplay = SS && SS.getRankDisplay ? SS.getRankDisplay(cs.stars) : { rank: newRank, tierStars: ((cs.stars - 1) % 7) + 1, maxTierStars: 7, label: `${newRank.name} ${((cs.stars - 1) % 7) + 1}★` };
+    return {
+      ok: true,
+      character: ch,
+      prevStars: curStars,
+      newStars: cs.stars,
+      rank: newRank,
+      rankDisplay,
+      isPromotion: prevRank.id !== newRank.id,
+      consumed: cost,
+      goldSpent: goldCost,
+      remainingGold: state.gold,
+      remainingFragments: FS ? FS.getFragmentCount(state, ch.fragmentId) : 0
+    };
+  }
+
+  function computeCharacterStats(state, charId, armorTierDef, slots, buffs, progCfg = null, cfg = charsCfg, deps = null) {
+    const { PS, SS } = getDeps(deps);
+    const ch = getCharacterDef(charId || state?.saintId, cfg);
+    const cs = getCharacterState(state, ch?.id || "pegasus", cfg);
+    const prog = getEffectiveProgress(state, ch?.id, cfg, deps);
+
+    const base = (ch && ch.baseStats) || { hp: 210, cosmo: 100, atk: 18, def: 6, speed: 215, hpRegenMult: 1, cosmoRegenMult: 1 };
+    const passive = (ch && ch.passive) || {};
+    const saintLike = {
+      baseAtk: Number(base.atk || 18),
+      baseDef: Number(base.def || 6),
+      baseHp: Number(base.hp || 210),
+      baseSpeed: Number(base.speed || 215)
+    };
+
+    // Calcula status base sem multiplicador de estrela (passando stars: 1 e starBonusPerStar: 0)
+    const cleanState = Object.assign({}, state, {
+      level: prog.level,
+      stars: 1
+    });
+    const noStarProgCfg = progCfg ? Object.assign({}, progCfg, {
+      combatBalance: Object.assign({}, progCfg.combatBalance || {}, { starBonusPerStar: 0 })
+    }) : null;
+
+    const baseComputed = PS
+      ? PS.computePlayerStats(cleanState, saintLike, armorTierDef, slots, buffs, noStarProgCfg || undefined)
+      : { atk: saintLike.baseAtk, def: saintLike.baseDef, maxHp: saintLike.baseHp, maxCosmo: 100, speed: saintLike.baseSpeed, critChance: 0.08, hpRegenPctSafe: 0.08, hpRegenPctWild: 0.005, cosmoRegenPerSec: 5, tier: { id: "easy", name: "Fácil" } };
+
+    // Corrige maxCosmo se baseStats.cosmo != 100
+    const cosmoOffset = Number(base.cosmo || 100) - 100;
+    const baseMaxCosmo = Math.max(50, baseComputed.maxCosmo + cosmoOffset);
+    const defWithPassive = Math.round(baseComputed.def * (1 + Number(passive.defBonusPct || 0)));
+
+    const withoutStars = {
+      atk: baseComputed.atk,
+      def: defWithPassive,
+      maxHp: baseComputed.maxHp,
+      maxCosmo: baseMaxCosmo
+    };
+
+    const starCount = cs.unlocked ? Math.max(1, cs.stars || 1) : 1;
+    const starBonus = SS ? SS.getStarBonus(starCount, ch?.id) : { dmgMult: 1, hpMult: 1, cosmoMult: 1, dmgPct: 0, hpPct: 0, cosmoPct: 0, cooldownReductionPct: 0, skillSlotBonuses: {}, allSkillDmgBonusPct: 0, milestonesUnlocked: [] };
+    const rank = SS ? SS.getRankForStars(starCount) : { id: "bronze", name: "Bronze", color: "#cd8c52" };
+    const rankDisplay = SS && SS.getRankDisplay ? SS.getRankDisplay(starCount) : { rank, tierStars: ((starCount - 1) % 7) + 1, maxTierStars: 7, label: `${rank.name} ${((starCount - 1) % 7) + 1}★` };
+
+    const TSys = (deps && deps.TrainingSystem) || TrainingSystem || (typeof window !== "undefined" ? window.TrainingSystem : null);
+    const tBonus = TSys
+      ? TSys.getTrainingSkillBonuses(state, ch?.id)
+      : { meleeDmgMult: 1, hitBonus: 0, attackSpeedMult: 1, skillDmgMult: 1, maxCosmoMult: 1, cosmoRegenBonus: 0, defMult: 1, blockMitigationBonus: 0, dodgeBonus: 0 };
+
+    // Bônus de estrelas, treino e conjunto de armadura aplicados de forma aditiva sobre a base
+    const CraftMgr = (deps && deps.CraftManager) || (typeof window !== "undefined" ? window.CraftManager : null);
+    const setBon = CraftMgr && typeof CraftMgr.computeEquippedSetBonuses === "function"
+      ? CraftMgr.computeEquippedSetBonuses(state)
+      : { atkPct: 0, hpPct: 0, defPct: 0, cosmoPct: 0, speedPct: 0, critBonus: 0, critDmgBonus: 0, dmgReductionPct: 0, aoeDmgPct: 0, frostSlowPct: 0, hpRegenBonusPct: 0, cosmoRegenBonusPct: 0, pieceHpRegenPct: 0, pieceCosmoRegenPct: 0, pieceHpRegenPerSec: 0, pieceCosmoRegenPerSec: 0, lifeStealPct: 0, dodgeBonus: 0, skillDmgPct: 0, phoenixRevivePct: 0, activeSets: [], counts: {} };
+
+    const trainAtkPct = (tBonus.meleeDmgMult || 1) - 1;
+    const trainCosmoPct = (tBonus.maxCosmoMult || 1) - 1;
+    const trainDefPct = (tBonus.defMult || 1) - 1;
+
+    const classAtkPct = Number(passive.atkPct || 0);
+    const classHpPct = Number(passive.hpPct || 0);
+    const classCosmoPct = Number(passive.cosmoPct || 0);
+
+    const finalAtk = Math.round(withoutStars.atk * (1 + (starBonus.dmgPct || 0) + trainAtkPct + (setBon.atkPct || 0) + classAtkPct));
+    const finalHp = Math.round(withoutStars.maxHp * (1 + (starBonus.hpPct || 0) + (setBon.hpPct || 0) + classHpPct));
+    const finalCosmo = Math.round(withoutStars.maxCosmo * (1 + (starBonus.cosmoPct || 0) + trainCosmoPct + (setBon.cosmoPct || 0) + classCosmoPct));
+    const finalDef = Math.round(withoutStars.def * (1 + (starBonus.hpPct || 0) * 0.5 + trainDefPct + (setBon.defPct || 0)));
+
+    const pieceHpPct = Number(setBon.pieceHpRegenPct || 0);
+    const pieceCosmoPct = Number(setBon.pieceCosmoRegenPct || 0);
+    const setHpPct = Number(setBon.hpRegenBonusPct || 0);
+    const setCosmoPct = Number(setBon.cosmoRegenBonusPct || 0);
+    const baseCosmoFlat = Number(baseComputed.cosmoRegenFlat ?? 2.5) * Number(base.cosmoRegenMult || 1);
+    const baseCosmoPct = Number(baseComputed.cosmoRegenPct ?? 0.018) * Number(base.cosmoRegenMult || 1);
+    const trainCosmoRegenPct = Number(tBonus.cosmoRegenPctBonus || 0);
+    const totalCosmoRegenPct = Number((baseCosmoPct + pieceCosmoPct + setCosmoPct + trainCosmoRegenPct).toFixed(5));
+    const totalCosmoRegenPerSec = Number((baseCosmoFlat + (tBonus.cosmoRegenBonus || 0) + Number(setBon.pieceCosmoRegenPerSec || 0) + finalCosmo * totalCosmoRegenPct).toFixed(2));
+
+    return {
+      atk: finalAtk,
+      def: finalDef,
+      maxHp: finalHp,
+      maxCosmo: finalCosmo,
+      speed: Math.round(baseComputed.speed * (1 + (setBon.speedPct || 0))),
+      speedTierBonus: baseComputed.speedTierBonus || 0,
+      speedTierCount: baseComputed.speedTierCount || 0,
+      critChance: Math.min(0.75, baseComputed.critChance + Number(passive.critBonus || 0) + (setBon.critBonus || 0)),
+      critDmgBonus: (setBon.critDmgBonus || 0) + Number(passive.critDmgBonus || 0),
+      dmgReductionPct: Math.min(0.45, (setBon.dmgReductionPct || 0) + Number(passive.dmgReductionPct || 0)),
+      aoeDmgPct: (setBon.aoeDmgPct || 0) + Number(passive.aoeDmgPct || 0),
+      frostSlowPct: Math.max(setBon.frostSlowPct || 0, Number(passive.slowPct || 0)),
+      lifeStealPct: (setBon.lifeStealPct || 0) + Number(passive.lifeStealPct || 0),
+      phoenixRevivePct: Math.max(setBon.phoenixRevivePct || 0, Number(passive.phoenixRevivePct || 0)),
+      attackSpeedMult: Number((Number(passive.attackSpeedMult || 1.0) * Number(tBonus.attackSpeedMult || 1.0)).toFixed(3)),
+      critCosmoBonus: Number(passive.critCosmoBonus || 0),
+      combatHpRegenPct: Number(passive.combatHpRegenPct || 0) + pieceHpPct + setHpPct,
+      hitBonus: tBonus.hitBonus || 0,
+      dodgeBonus: (tBonus.dodgeBonus || 0) + (setBon.dodgeBonus || 0),
+      skillDmgMult: (tBonus.skillDmgMult || 1) + (setBon.skillDmgPct || 0),
+      blockMitigationBonus: tBonus.blockMitigationBonus || 0,
+      hpRegenBonusPct: setHpPct,
+      cosmoRegenBonusPct: setCosmoPct,
+      pieceHpRegenPct: pieceHpPct,
+      pieceCosmoRegenPct: pieceCosmoPct,
+      pieceHpRegenPerSec: Number(setBon.pieceHpRegenPerSec || 0),
+      pieceCosmoRegenPerSec: Number(setBon.pieceCosmoRegenPerSec || 0),
+      hpRegenFlatPerSec: Number(setBon.pieceHpRegenPerSec || 0),
+      hpRegenPctSafe: baseComputed.hpRegenPctSafe * Number(base.hpRegenMult || 1) + pieceHpPct + setHpPct,
+      hpRegenPctWild: baseComputed.hpRegenPctWild * Number(base.hpRegenMult || 1) + pieceHpPct + setHpPct,
+      cosmoRegenPct: totalCosmoRegenPct,
+      cosmoRegenPerSec: totalCosmoRegenPerSec,
+      training: tBonus,
+      setBonuses: setBon,
+      tier: baseComputed.tier,
+      level: prog.level,
+      stars: starCount,
+      rank,
+      rankDisplay,
+      passive,
+      starBonus,
+      withoutStars,
+      withStars: { atk: finalAtk, def: finalDef, maxHp: finalHp, maxCosmo: finalCosmo }
+    };
+  }
+
+  function getCharacterSkills(state, charId = null, maxCosmo = 100, cfg = charsCfg, deps = null) {
+    const { SS } = getDeps(deps);
+    const ch = getCharacterDef(charId || state?.saintId, cfg);
+    const cs = getCharacterState(state, ch?.id || "pegasus", cfg);
+    const prog = getEffectiveProgress(state, ch?.id, cfg, deps);
+    const lv = prog.level;
+    const poolCosmo = Math.max(100, Number(maxCosmo || 100));
+    const starBonus = SS ? SS.getStarBonus(cs.unlocked ? (cs.stars || 1) : 1, ch?.id) : { cooldownReductionPct: 0, skillSlotBonuses: {}, allSkillDmgBonusPct: 0 };
+    const passiveSkillBonus = Number((ch && ch.passive && ch.passive.skillDmgBonus) || 0);
+
+    const rawSkills = (ch && Array.isArray(ch.skills)) ? ch.skills : [];
+    return rawSkills.map((sk, idx) => {
+      const slot = sk.slot ?? idx;
+      const unlockLv = Number(sk.unlockLevel || 1);
+      const baseMult = Number(sk.baseMult || 2.0);
+      const lvScale = 1 + (lv - 1) * Number(sk.scalePerLevel || 0);
+      const starSlotBonus = Number((starBonus.skillSlotBonuses && starBonus.skillSlotBonuses[slot]) || 0);
+      const totalDmgMult = 1 + starSlotBonus + Number(starBonus.allSkillDmgBonusPct || 0) + passiveSkillBonus;
+      const mult = Number((baseMult * lvScale * totalDmgMult).toFixed(3));
+
+      const baseCost = Number(sk.cost || 18);
+      const cosmoPct = Number(sk.cosmoPct ?? (0.10 + idx * 0.04));
+      const cost = Math.max(baseCost, Math.round(baseCost * 0.4 + poolCosmo * cosmoPct));
+      const cooldown = Number((Number(sk.cooldown || 5) * (1 - Number(starBonus.cooldownReductionPct || 0))).toFixed(2));
+
+      return {
+        slot,
+        id: sk.id,
+        name: sk.name,
+        icon: sk.icon || "✨",
+        iconUrl: sk.iconUrl || null,
+        fxSheet: sk.fxSheet || null,
+        fxRow: typeof sk.fxRow === "number" ? sk.fxRow : null,
+        fxMode: sk.fxMode || null,
+        unlockLevel: unlockLv,
+        unlocked: lv >= unlockLv,
+        cost,
+        cooldown,
+        mult,
+        range: Number(sk.range || 200),
+        type: sk.type || "aoe",
+        healPct: Number(sk.healPct || 0),
+        healOnHitPct: Number(sk.healOnHitPct || 0),
+        shatterBonus: Number(sk.shatterBonus || 0),
+        mitigation: Number(sk.mitigation || 0),
+        atkMult: Number(sk.atkMult || 1.45),
+        speedMult: Number(sk.speedMult || 1.25),
+        duration: Number(sk.duration || 0),
+        slowPct: Number(sk.slowPct || (ch?.passive?.slowPct || 0)),
+        slowDuration: Number(sk.slowDuration || (ch?.passive?.slowDuration || 0)),
+        desc: sk.desc || ""
+      };
+    });
+  }
+
+  return {
+    init,
+    getConfig,
+    getAllCharacters,
+    getCharacterDef,
+    getProgressionMode,
+    ensureState,
+    reconcileStarterLocks,
+    getCharacterState,
+    getEffectiveProgress,
+    getStatusLabel,
+    isInCombat,
+    getSwitchCooldownRemaining,
+    canSwitchCharacter,
+    switchCharacter,
+    unlockCharacter,
+    evolveCharacterStar,
+    computeCharacterStats,
+    getCharacterSkills
+  };
+}));

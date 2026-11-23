@@ -1,0 +1,398 @@
+/* DESKTOP HUD COMPACTA: Barra inferior de habilidades + atalhos para janelas flutuantes */
+body.layout-desktop .mobile-only {
+  display: none !important;
+}
+
+body.layout-desktop .desktop-bottom-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  margin: 0 auto;
+  width: fit-content;
+  max-width: calc(100vw - 16px);
+  z-index: 20;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+body.layout-desktop .skill-bar-frame-wrap {
+  position: relative;
+  width: min(720px, calc(100vw - 140px));
+  flex-shrink: 0;
+  user-select: none;
+  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.85));
+}
+
+body.layout-desktop .skill-bar-art {
+  display: block;
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+/* Mapeamento exato das 12 janelas transparentes de cada arte de Barra de Skills */
+body.layout-desktop .desktop-bottom-bar.saint-pegasus .skill-bar-frame-wrap {
+  --sb-left: 3.1%; --sb-right: 2.9%; --sb-top: 12%; --sb-bottom: 17%;
+}
+body.layout-desktop .desktop-bottom-bar.saint-dragon .skill-bar-frame-wrap {
+  --sb-left: 5.5%; --sb-right: 5.4%; --sb-top: 18%; --sb-bottom: 20%;
+}
+body.layout-desktop .desktop-bottom-bar.saint-cygnus .skill-bar-frame-wrap {
+  --sb-left: 6.8%; --sb-right: 3.4%; --sb-top: 21%; --sb-bottom: 34%;
+}
+body.layout-desktop .desktop-bottom-bar.saint-andromeda .skill-bar-frame-wrap {
+  --sb-left: 5.9%; --sb-right: 5.8%; --sb-top: 31%; --sb-bottom: 34%;
+}
+body.layout-desktop .desktop-bottom-bar.saint-phoenix .skill-bar-frame-wrap {
+  --sb-left: 5.3%; --sb-right: 5.3%; --sb-top: 27%; --sb-bottom: 20%;
+}
+
+body.layout-desktop .skills-row {
+  position: absolute;
+  left: var(--sb-left, 5%);
+  right: var(--sb-right, 5%);
+  top: var(--sb-top, 18%);
+  bottom: var(--sb-bottom, 20%);
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 2px;
+  align-items: stretch;
+  background: rgba(6, 9, 16, 0.9);
+  border-radius: 4px;
+}
+
+body.layout-desktop .skills-row.combo-12 {
+  gap: 2px;
+}
+
+body.layout-desktop .skill-slot-btn,
+body.layout-desktop .skills-row.combo-12 .skill-slot-btn {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 1px;
+  border-radius: 3px;
+  border: none !important;
+  background: rgba(8, 12, 20, 0.92) !important;
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.8) !important;
+  transition: transform 0.12s ease, filter 0.14s ease;
+}
+
+body.layout-desktop .skill-slot-btn .skill-frame-ornament,
+body.layout-desktop .skill-slot-btn .skill-role-gem {
+  display: none !important;
+}
+
+body.layout-desktop .skill-slot-btn:hover:not(.locked) {
+  filter: brightness(1.18);
+  transform: scale(1.04);
+  z-index: 3;
+}
+
+body.layout-desktop .skill-slot-btn img,
+body.layout-desktop .skills-row.combo-12 .skill-slot-btn img {
+  position: relative;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+  object-fit: cover;
+}
+
+body.layout-desktop .skill-slot-btn .skill-key {
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  z-index: 4;
+  padding: 0 2.5px;
+  font-size: 7.5px;
+  font-weight: 800;
+  line-height: 1.15;
+  border-radius: 3px;
+  background: rgba(8, 12, 22, 0.9);
+  border: 1px solid rgba(226, 178, 72, 0.78);
+  color: #ffe382;
+  text-shadow: 0 1px 1px #000;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+body.layout-desktop .skill-slot-btn.on-cooldown .skill-key {
+  opacity: 0;
+}
+
+body.layout-desktop .skill-slot-btn .skill-cd-badge {
+  position: absolute;
+  top: auto;
+  left: auto;
+  bottom: 1px;
+  right: 1px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: rgba(6, 10, 22, 0.88);
+  font-size: 7.5px;
+  font-weight: 800;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: #96ecff;
+  text-shadow: 0 1px 1px #000;
+  pointer-events: none;
+}
+
+body.layout-desktop .skill-slot-btn.locked .skill-cd-badge {
+  font-size: 7px;
+  color: #ffd54f;
+}
+
+body.layout-desktop .skill-slot-btn.on-cooldown .skill-cd-badge {
+  inset: 0;
+  padding: 0;
+  border-radius: 0;
+  z-index: 5;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 8, 18, 0.72);
+  color: #ffd54f;
+  font-size: 10.5px;
+}
+
+body.layout-desktop .skill-slot-btn.locked {
+  opacity: 0.42;
+  filter: grayscale(0.75);
+}
+
+body.layout-desktop .skill-slot-btn.no-cosmo {
+  box-shadow: inset 0 0 10px rgba(220, 40, 40, 0.72) !important;
+}
+
+body.layout-desktop .potions-hotbar {
+  display: flex;
+  gap: 5px;
+  padding-left: 6px;
+  border-left: 1px solid rgba(240, 194, 78, 0.42);
+}
+
+/* Doc de utilidades compacto abaixo do painel do Cavaleiro (Poções + Buff [G] + Boss 500) */
+body.layout-desktop .hud-utility-dock {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 10px;
+  width: fit-content;
+  margin-top: 2px;
+}
+
+body.layout-desktop .hud-buff-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 42px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1.5px solid var(--buff-color, #52c4ff);
+  background: linear-gradient(180deg, rgba(20, 36, 82, 0.92) 0%, rgba(9, 17, 42, 0.96) 100%);
+  color: #f4f8ff;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+}
+body.layout-desktop .hud-buff-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 12px var(--buff-color, #52c4ff);
+}
+body.layout-desktop .hud-buff-btn.active {
+  box-shadow: 0 0 14px var(--buff-color, #52c4ff), inset 0 0 10px rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+body.layout-desktop .hud-buff-btn.on-cooldown {
+  opacity: 0.62;
+  border-color: rgba(160, 182, 220, 0.45);
+}
+body.layout-desktop .hud-buff-btn .skill-key {
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  padding: 0 4px;
+  font-size: 9px;
+}
+body.layout-desktop .hud-buff-ico {
+  font-size: 14px;
+}
+body.layout-desktop .hud-buff-lbl {
+  min-width: 34px;
+  text-align: center;
+}
+
+body.layout-desktop .hud-boss-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: rgba(10, 18, 44, 0.85);
+  border: 1px solid rgba(245, 200, 76, 0.45);
+  color: #ffe57f;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+body.layout-desktop .hud-boss-pill.boss-alive {
+  border-color: #ff7043;
+  color: #ffccbc;
+  background: rgba(110, 24, 14, 0.85);
+}
+
+/* Frame do cavaleiro em uso integrado à barra de skills */
+body.layout-desktop .hotbar-knight-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 9px 3px 4px;
+  margin-right: 4px;
+  border-radius: 10px;
+  border: 1.5px solid #e0ab38;
+  background: linear-gradient(180deg, rgba(16, 30, 72, 0.94) 0%, rgba(7, 14, 36, 0.98) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 232, 160, 0.25), 0 2px 10px rgba(0, 0, 0, 0.55);
+  color: #fff;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+body.layout-desktop .hotbar-knight-badge:hover {
+  transform: translateY(-1px);
+  border-color: #ffd54f;
+}
+body.layout-desktop .hotbar-knight-badge canvas {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  border: 1.5px solid #cd8c52;
+  background: rgba(6, 12, 30, 0.9);
+  flex-shrink: 0;
+}
+body.layout-desktop .hotbar-knight-badge.rank-silver canvas {
+  border-color: #c5dff8;
+  box-shadow: 0 0 8px rgba(184, 214, 245, 0.45);
+}
+body.layout-desktop .hotbar-knight-badge.rank-gold canvas {
+  border-color: #ffd54f;
+  box-shadow: 0 0 10px rgba(255, 213, 79, 0.6);
+}
+body.layout-desktop .hk-badge-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.15;
+}
+body.layout-desktop .hk-badge-meta strong {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #f4f8ff;
+}
+body.layout-desktop .hk-badge-meta small {
+  font-size: 10px;
+  font-weight: 700;
+}
+
+body.layout-desktop .pot-slot-btn {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  padding: 2px;
+  border-radius: 8px;
+  border: 1.5px solid #e0ab38;
+  background: linear-gradient(180deg, rgba(25, 45, 102, 0.9) 0%, rgba(11, 20, 48, 0.94) 100%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+body.layout-desktop .pot-slot-btn img {
+  width: 26px;
+  height: 26px;
+  image-rendering: pixelated;
+}
+body.layout-desktop .pot-slot-btn .skill-key {
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  padding: 0 4px;
+  font-size: 9px;
+}
+body.layout-desktop .pot-qty {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: rgba(5, 9, 20, 0.86);
+  font-size: 9px;
+  line-height: 1.15;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+  text-shadow: 0 1px 1px #000;
+}
+body.layout-desktop .skill-slot-btn.on-cooldown img {
+  filter: brightness(0.62) saturate(0.75);
+}
+body.layout-desktop .hud-buff-btn .skill-key,
+body.layout-desktop .pot-slot-btn .skill-key {
+  padding: 2px 5px; border-radius: 4px; background: rgba(7, 10, 24, 0.9);
+  border: 1px solid var(--border-gold); color: var(--gold); font-size: 9px; font-weight: 800;
+}
+body.layout-desktop .skill-info { display: flex; flex-direction: column; line-height: 1.1; }
+body.layout-desktop .skill-info strong { font-size: 11px; white-space: nowrap; }
+body.layout-desktop .skill-info small { font-size: 10px; color: var(--cosmo); }
+
+body.layout-desktop .desktop-action-group,
+body.layout-desktop .desktop-menu-toggles {
+  display: flex;
+  gap: 5px;
+}
+
+body.layout-desktop .strike-btn {
+  padding: 8px 10px; font-size: 12px; font-weight: 700;
+  background: linear-gradient(135deg, #2753b5, #3d84e6);
+}
+body.layout-desktop .toggle-btn { padding: 8px 10px; font-size: 11px; font-weight: 700; }
+body.layout-desktop .toggle-btn.active { background: rgba(46, 125, 50, 0.42); border-color: #66bb6a; color: #b9f6ca; }
+
+body.layout-desktop .menu-pill-btn {
+  padding: 6px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  border: 1.5px solid rgba(223, 169, 56, 0.55);
+  background: linear-gradient(180deg, #1b316b 0%, #0d193d 100%);
+  color: #eef5ff;
+}
+body.layout-desktop .menu-pill-btn:hover {
+  border-color: #ffd54f;
+  color: #ffd54f;
+}

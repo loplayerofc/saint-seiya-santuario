@@ -1,0 +1,15 @@
+{
+  "name": "saint-seiya-idle-mmorpg-backend",
+  "version": "1.1.0",
+  "description": "Backend autoritativo para contas, persistência PostgreSQL/JSON e rankings do Saint Seiya Idle MMORPG 2D (Web).",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

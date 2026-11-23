@@ -1,0 +1,80 @@
+/* ==========================================================================
+   DESIGN SYSTEM TOKENS — Saint Seiya Open World MMORPG
+   Arquivo único de tokens visuais (cores, contrastes, espaçamentos,
+   tipografia, bordas, sombras, raios e raridades).
+   ========================================================================== */
+:root {
+  /* Fundos (Azul-Marinho Cósmico) */
+  --ds-bg-deep: #060b1d;
+  --ds-bg-panel: #0a1638;
+  --ds-bg-panel-elevated: #0f2152;
+  --ds-bg-surface: #132861;
+  --ds-bg-surface-hover: #1a357d;
+  --ds-bg-slot: #0b183d;
+  --ds-bg-slot-empty: rgba(7, 16, 44, 0.72);
+  --ds-bg-header: linear-gradient(90deg, rgba(20, 50, 122, 0.96), rgba(11, 29, 78, 0.98));
+
+  /* Bordas */
+  --ds-border-subtle: rgba(130, 178, 255, 0.28);
+  --ds-border-strong: rgba(130, 195, 255, 0.55);
+  --ds-border-gold: #f5c84c;
+  --ds-border-gold-dim: rgba(245, 200, 76, 0.48);
+
+  /* Acentos */
+  --ds-gold: #ffd54f;
+  --ds-gold-strong: #f5c84c;
+  --ds-ice: #72e6ff;
+  --ds-cosmo: #52c4ff;
+  --ds-success: #66bb6a;
+  --ds-success-bg: rgba(46, 125, 50, 0.34);
+  --ds-danger: #ff7979;
+  --ds-danger-bg: rgba(183, 28, 28, 0.34);
+  --ds-warning: #ffb74d;
+  --ds-warning-bg: rgba(230, 126, 34, 0.28);
+
+  /* Textos com contraste mínimo WCAG AA (>= 4.5:1 em fundo escuro) */
+  --ds-text-primary: #f2f6ff;
+  --ds-text-secondary: #c2d4f6;
+  --ds-text-muted: #9fb7e4;
+
+  /* Raridades de Itens */
+  --ds-rarity-common: #9aa7bd;
+  --ds-rarity-common-glow: rgba(154, 167, 189, 0.25);
+  --ds-rarity-uncommon: #66bb6a;
+  --ds-rarity-uncommon-glow: rgba(102, 187, 106, 0.32);
+  --ds-rarity-rare: #4fc3f7;
+  --ds-rarity-rare-glow: rgba(79, 195, 247, 0.38);
+  --ds-rarity-epic: #ce93d8;
+  --ds-rarity-epic-glow: rgba(186, 104, 200, 0.42);
+  --ds-rarity-gold: #ffd54f;
+  --ds-rarity-gold-glow: rgba(255, 213, 79, 0.48);
+
+  /* Espaçamentos */
+  --ds-space-1: 4px;
+  --ds-space-2: 8px;
+  --ds-space-3: 12px;
+  --ds-space-4: 16px;
+  --ds-space-5: 20px;
+
+  /* Raios */
+  --ds-radius-sm: 6px;
+  --ds-radius-md: 9px;
+  --ds-radius-lg: 12px;
+  --ds-radius-xl: 14px;
+  --ds-radius-pill: 999px;
+
+  /* Tipografia */
+  --ds-font-title: 15px;
+  --ds-font-subtitle: 12.5px;
+  --ds-font-body: 12px;
+  --ds-font-value: 13px;
+  --ds-font-caption: 10.5px;
+
+  /* Sombras e Z-index */
+  --ds-shadow-window: 0 0 0 1.5px #4f3308, inset 0 1px 0 rgba(255, 236, 170, 0.34), 0 0 32px rgba(56, 178, 255, 0.24), 0 24px 64px rgba(0, 0, 0, 0.86);
+  --ds-shadow-card: 0 6px 18px rgba(0, 0, 0, 0.45);
+  --ds-z-drawer: 210;
+  --ds-z-context: 350;
+  --ds-z-modal: 400;
+  --ds-z-tooltip: 500;
+}

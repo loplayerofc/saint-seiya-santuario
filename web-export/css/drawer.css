@@ -1,0 +1,1093 @@
+/* ==========================================================================
+   HUB CENTRAL (JANELA PRINCIPAL DO JOGO) — css/drawer.css
+   Componentes modulares: Janela, Barra de Recursos, SlotItem, Paperdoll,
+   Cartões de Personagem, Estrelas, Skills, Missões, Ranking e Regiões.
+   ========================================================================== */
+
+@keyframes dsDrawerIn {
+  from { opacity: 0; transform: translate(-50%, -48%) scale(0.97); }
+  to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+@keyframes dsUnlockPulse {
+  0%, 100% { box-shadow: 0 0 8px rgba(255, 213, 79, 0.45); border-color: #ffd54f; }
+  50%      { box-shadow: 0 0 18px rgba(255, 213, 79, 0.85); border-color: #fff3b0; }
+}
+
+@keyframes dsNewItemGlow {
+  0%, 100% { box-shadow: 0 0 8px rgba(114, 230, 255, 0.45); }
+  50%      { box-shadow: 0 0 15px rgba(255, 213, 79, 0.78); }
+}
+
+@keyframes dsStarFlash {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(1.25); filter: drop-shadow(0 0 10px #ffd54f); }
+  100% { transform: scale(1); }
+}
+
+/* ---------- 1. ESTRUTURA DA JANELA ---------- */
+.floating-drawer {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(980px, 96vw);
+  height: min(740px, 85dvh);
+  max-height: 87dvh;
+  z-index: var(--ds-z-drawer);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 86% 10%, rgba(72, 168, 255, 0.22), transparent 45%),
+    radial-gradient(circle at 12% 85%, rgba(245, 200, 76, 0.08), transparent 40%),
+    linear-gradient(180deg, rgba(14, 34, 88, 0.98) 0%, rgba(8, 20, 58, 0.99) 62%, rgba(5, 12, 38, 0.99) 100%);
+  border: 2px solid var(--ds-border-gold);
+  border-radius: var(--ds-radius-xl);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 232, 160, 0.28);
+  animation: dsDrawerIn 0.16s ease-out;
+}
+
+.drawer-head {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-2);
+  padding: 10px 14px;
+  background: linear-gradient(180deg, rgba(20, 48, 120, 0.94) 0%, rgba(10, 26, 72, 0.96) 100%);
+  border-bottom: 1.5px solid rgba(245, 200, 76, 0.45);
+}
+
+.drawer-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 1px;
+}
+.drawer-tabs::-webkit-scrollbar { display: none; }
+
+.tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  min-height: 36px;
+  white-space: nowrap;
+  font-size: var(--ds-font-body);
+  font-weight: 700;
+  border-radius: var(--ds-radius-md);
+  border: 1px solid var(--ds-border-subtle);
+  background: rgba(10, 26, 70, 0.78);
+  color: var(--ds-text-secondary);
+  transition: all 0.14s ease;
+}
+.tab-btn:hover {
+  border-color: var(--ds-ice);
+  color: var(--ds-text-primary);
+  background: var(--ds-bg-surface);
+}
+.tab-btn.active {
+  background: linear-gradient(180deg, #1d62cf 0%, #103a8d 100%);
+  border-color: var(--ds-gold);
+  color: #fff2b2;
+  box-shadow: 0 0 12px rgba(79, 195, 247, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.tab-ico {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  opacity: 0.92;
+}
+
+.drawer-head-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.drawer-hotkey-hint {
+  font-size: var(--ds-font-caption);
+  color: var(--ds-text-muted);
+  padding: 3px 7px;
+  border-radius: var(--ds-radius-sm);
+  background: rgba(6, 14, 38, 0.65);
+  border: 1px solid rgba(130, 178, 255, 0.18);
+}
+
+.close-drawer-btn {
+  width: 34px;
+  height: 34px;
+  font-size: 15px;
+  font-weight: 800;
+  border-radius: var(--ds-radius-md);
+  border: 1px solid var(--ds-border-subtle);
+  background: rgba(16, 36, 88, 0.88);
+  color: var(--ds-text-primary);
+}
+.close-drawer-btn:hover {
+  border-color: var(--ds-danger);
+  background: var(--ds-danger-bg);
+}
+
+/* Barra de Recursos Fixa (sempre visível em todas as abas) */
+.drawer-resource-bar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 14px;
+  background: rgba(6, 14, 42, 0.9);
+  border-bottom: 1px solid var(--ds-border-subtle);
+  font-size: var(--ds-font-body);
+}
+
+.resource-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.res-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--ds-radius-pill);
+  background: rgba(15, 32, 82, 0.85);
+  border: 1px solid rgba(130, 178, 255, 0.25);
+  font-variant-numeric: tabular-nums;
+  cursor: default;
+}
+.res-pill img {
+  width: 14px;
+  height: 14px;
+  image-rendering: pixelated;
+}
+.res-pill b {
+  color: var(--ds-text-primary);
+  font-weight: 800;
+}
+.res-pill.gold b { color: var(--ds-gold); }
+.res-pill.cosmo b { color: var(--ds-ice); }
+.res-pill.frag b { color: #ffe57f; }
+.res-pill.hero-chip {
+  background: rgba(24, 52, 122, 0.88);
+  border-color: var(--ds-border-gold-dim);
+  color: var(--ds-text-secondary);
+}
+
+/* Badges reutilizáveis */
+.ds-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--ds-radius-pill);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+}
+.ds-badge.info    { background: #1976d2; color: #e3f2fd; }
+.ds-badge.gold    { background: #c68b0f; color: #fff8e1; border: 1px solid #ffd54f; }
+.ds-badge.success { background: #2e7d32; color: #e8f5e9; border: 1px solid #81c784; }
+.ds-badge.danger  { background: #c62828; color: #ffebee; }
+
+.drawer-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--ds-space-3);
+}
+.drawer-body::-webkit-scrollbar { width: 8px; }
+.drawer-body::-webkit-scrollbar-thumb {
+  background: rgba(130, 178, 255, 0.35);
+  border-radius: 999px;
+}
+
+/* ---------- BOTÕES REUTILIZÁVEIS ---------- */
+.ds-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 6px 11px;
+  border-radius: var(--ds-radius-md);
+  font-size: var(--ds-font-body);
+  font-weight: 700;
+  border: 1px solid var(--ds-border-strong);
+  background: linear-gradient(180deg, #1d3c8c, #122866);
+  color: var(--ds-text-primary);
+  transition: transform 0.1s ease, border-color 0.14s ease, filter 0.14s ease;
+}
+.ds-btn:hover:not(:disabled) { border-color: var(--ds-gold); filter: brightness(1.08); }
+.ds-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.ds-btn.primary {
+  background: linear-gradient(135deg, #9a6c14, #d69c29);
+  border-color: var(--ds-gold);
+  color: #fffbe6;
+}
+.ds-btn.secondary {
+  background: rgba(15, 34, 84, 0.9);
+  border-color: var(--ds-border-subtle);
+  color: var(--ds-text-secondary);
+}
+.ds-btn.danger {
+  background: linear-gradient(180deg, #9b262c, #6e181d);
+  border-color: rgba(255, 128, 128, 0.6);
+  color: #ffecec;
+}
+.ds-btn.success {
+  background: linear-gradient(180deg, #2e7d32, #1b5e20);
+  border-color: #81c784;
+  color: #e8ffe9;
+}
+
+/* Barra de Progresso reutilizável */
+.ds-progress {
+  width: 100%;
+  height: 7px;
+  border-radius: var(--ds-radius-pill);
+  background: rgba(4, 10, 28, 0.92);
+  border: 1px solid rgba(130, 178, 255, 0.18);
+  overflow: hidden;
+}
+.ds-progress-fill {
+  height: 100%;
+  border-radius: var(--ds-radius-pill);
+  background: linear-gradient(90deg, #4fc3f7, #ffd54f);
+  transition: width 0.2s ease;
+}
+.ds-progress-fill.warn   { background: linear-gradient(90deg, #fb8c00, #ffd54f); }
+.ds-progress-fill.danger { background: linear-gradient(90deg, #e53935, #ff7043); }
+.ds-progress-fill.done   { background: linear-gradient(90deg, #43a047, #a5d6a7); }
+
+/* ---------- 2. MOCHILA / INVENTÁRIO ---------- */
+.inv-toolbar-pro {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 9px 10px;
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-bg-panel);
+  border: 1px solid var(--ds-border-subtle);
+}
+
+.inv-toolbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mochila-subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.inv-controls-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.inv-search-input,
+.inv-sort-select {
+  height: 30px;
+  padding: 0 9px;
+  border-radius: var(--ds-radius-md);
+  border: 1px solid var(--ds-border-subtle);
+  background: rgba(6, 14, 40, 0.92);
+  color: var(--ds-text-primary);
+  font-size: var(--ds-font-body);
+}
+.inv-search-input { width: 165px; }
+.inv-search-input::placeholder { color: var(--ds-text-muted); }
+
+.mochila-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: var(--ds-space-3);
+  align-items: start;
+}
+
+.mochila-left-col,
+.mochila-right-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-2);
+  background:
+    radial-gradient(circle at 50% 18%, rgba(44, 128, 255, 0.14), transparent 65%),
+    linear-gradient(180deg, rgba(12, 31, 84, 0.9) 0%, rgba(6, 16, 48, 0.95) 100%);
+  border: 1.5px solid var(--ds-border-gold-dim);
+  border-radius: var(--ds-radius-lg);
+  padding: 10px;
+}
+
+.inv-capacity-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 8px;
+  border-radius: var(--ds-radius-md);
+  background: rgba(6, 13, 36, 0.85);
+  border: 1px solid var(--ds-border-subtle);
+  font-size: var(--ds-font-caption);
+}
+.inv-capacity-bar .ds-progress { flex: 1; height: 6px; }
+.inv-capacity-bar.near-full { border-color: var(--ds-warning); color: var(--ds-warning); }
+.inv-capacity-bar.full { border-color: var(--ds-danger); color: var(--ds-danger); }
+
+/* Grade de Slots Fixos 56x56px (6–8 colunas) */
+.mochila-grid-pro {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 56px);
+  justify-content: start;
+  gap: 7px;
+  padding: 2px;
+}
+
+.slot-item {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-bg-slot);
+  border: 1.5px solid var(--ds-border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.slot-item:hover {
+  transform: translateY(-1px);
+  border-color: var(--ds-gold);
+  box-shadow: 0 0 12px rgba(255, 213, 79, 0.38);
+  z-index: 2;
+}
+.slot-item.selected {
+  border-color: var(--ds-ice);
+  box-shadow: 0 0 0 2px rgba(114, 230, 255, 0.45), 0 0 14px rgba(114, 230, 255, 0.4);
+}
+.slot-item.empty {
+  background: var(--ds-bg-slot-empty);
+  border: 1px dashed rgba(130, 178, 255, 0.2);
+  cursor: default;
+  pointer-events: none;
+}
+.slot-item.is-new {
+  animation: dsNewItemGlow 1.6s infinite;
+}
+.slot-item.drag-over {
+  border-color: var(--ds-ice);
+  background: rgba(34, 82, 178, 0.55);
+}
+
+/* Raridades em SlotItem */
+.slot-item.rarity-common   { border-color: var(--ds-rarity-common);   box-shadow: inset 0 0 8px var(--ds-rarity-common-glow); }
+.slot-item.rarity-uncommon { border-color: var(--ds-rarity-uncommon); box-shadow: inset 0 0 10px var(--ds-rarity-uncommon-glow); }
+.slot-item.rarity-rare     { border-color: var(--ds-rarity-rare);     box-shadow: inset 0 0 11px var(--ds-rarity-rare-glow); }
+.slot-item.rarity-epic     { border-color: var(--ds-rarity-epic);     box-shadow: inset 0 0 12px var(--ds-rarity-epic-glow); }
+.slot-item.rarity-gold     { border-color: var(--ds-rarity-gold);     box-shadow: inset 0 0 14px var(--ds-rarity-gold-glow); }
+
+.slot-item img,
+.slot-item .pixel-icon {
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.slot-badge-tl {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: rgba(5, 10, 28, 0.88);
+  font-size: 9px;
+  font-weight: 800;
+  color: var(--ds-text-secondary);
+  line-height: 1.25;
+  pointer-events: none;
+}
+.slot-badge-tr {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  font-size: 10px;
+  line-height: 1;
+  text-shadow: 0 1px 2px #000;
+  pointer-events: none;
+}
+.slot-badge-br {
+  position: absolute;
+  bottom: 2px;
+  right: 3px;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: rgba(5, 10, 28, 0.88);
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.25;
+  pointer-events: none;
+}
+
+.inv-empty-state {
+  grid-column: 1 / -1;
+  padding: 18px 12px;
+  text-align: center;
+  border-radius: var(--ds-radius-md);
+  background: rgba(7, 15, 42, 0.72);
+  border: 1px dashed var(--ds-border-subtle);
+  color: var(--ds-text-secondary);
+  font-size: var(--ds-font-body);
+}
+
+/* Painel de Detalhes do Item Selecionado */
+.inv-detail-card {
+  padding: 9px 10px;
+  border-radius: var(--ds-radius-md);
+  background: rgba(6, 13, 36, 0.9);
+  border: 1px solid var(--ds-border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.inv-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.inv-detail-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.inv-detail-title strong {
+  font-size: var(--ds-font-subtitle);
+  display: block;
+}
+.inv-detail-title small {
+  font-size: var(--ds-font-caption);
+  color: var(--ds-text-secondary);
+}
+.inv-detail-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: var(--ds-font-caption);
+}
+.inv-stat-chip {
+  padding: 2px 7px;
+  border-radius: var(--ds-radius-sm);
+  background: rgba(16, 36, 86, 0.85);
+  border: 1px solid rgba(130, 178, 255, 0.22);
+}
+.inv-delta-up   { color: #81c784; font-weight: 800; }
+.inv-delta-down { color: #ff8a80; font-weight: 800; }
+.inv-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ---------- 3. PAPERDOLL & EQUIPAMENTOS ---------- */
+.mochila-hero-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.mochila-hero-title {
+  font-size: var(--ds-font-title);
+  font-weight: 800;
+  color: var(--ds-gold);
+}
+.mochila-rank-pill {
+  padding: 2px 8px;
+  border-radius: var(--ds-radius-pill);
+  font-size: var(--ds-font-caption);
+  font-weight: 800;
+  border: 1px solid currentColor;
+  background: rgba(6, 14, 38, 0.8);
+}
+
+.mochila-paperdoll {
+  display: grid;
+  grid-template-columns: 62px 1fr 62px;
+  gap: 8px;
+  align-items: center;
+}
+.mochila-slots-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+.mochila-relic-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+.gear-slot-box {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-bg-slot);
+  border: 1.5px solid var(--ds-border-subtle);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  color: var(--ds-text-secondary);
+  transition: border-color 0.14s ease, box-shadow 0.14s ease, transform 0.12s ease;
+}
+.gear-slot-box.equipped {
+  cursor: pointer;
+}
+.gear-slot-box.equipped:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 12px rgba(255, 213, 79, 0.5);
+}
+.gear-slot-box.highlight-target {
+  border-color: var(--ds-ice) !important;
+  box-shadow: 0 0 14px rgba(114, 230, 255, 0.72) !important;
+  transform: scale(1.04);
+}
+.gear-slot-box.rarity-common   { border-color: var(--ds-rarity-common); }
+.gear-slot-box.rarity-uncommon { border-color: var(--ds-rarity-uncommon); }
+.gear-slot-box.rarity-rare     { border-color: var(--ds-rarity-rare); }
+.gear-slot-box.rarity-epic     { border-color: var(--ds-rarity-epic); }
+.gear-slot-box.rarity-gold     { border-color: var(--ds-rarity-gold); }
+
+.gear-slot-lbl {
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--ds-text-secondary);
+  margin-top: 2px;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mochila-hero-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 152px;
+  padding: 10px 6px;
+  border-radius: var(--ds-radius-lg);
+  background:
+    radial-gradient(circle at 50% 42%, rgba(44, 112, 224, 0.48) 0%, rgba(9, 20, 54, 0.94) 76%);
+  border: 1.5px solid rgba(245, 200, 76, 0.42);
+  box-shadow: inset 0 0 22px rgba(82, 196, 255, 0.16);
+  overflow: hidden;
+}
+
+.hero-stars-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.ds-star {
+  font-size: 12px;
+  line-height: 1;
+}
+.ds-star.lit {
+  color: var(--ds-gold);
+  text-shadow: 0 0 6px rgba(255, 213, 79, 0.78);
+}
+.ds-star.dim {
+  color: #32436e;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.6);
+}
+.ds-star.flash {
+  animation: dsStarFlash 0.55s ease;
+}
+
+.equip-set-banner {
+  padding: 6px 9px;
+  border-radius: var(--ds-radius-md);
+  background: rgba(14, 36, 88, 0.72);
+  border: 1px solid rgba(245, 200, 76, 0.32);
+  font-size: var(--ds-font-caption);
+  color: var(--ds-text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.equip-set-banner b { color: var(--ds-gold); }
+
+.equip-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.equip-stat-card {
+  padding: 6px 8px;
+  border-radius: var(--ds-radius-md);
+  background: rgba(6, 14, 38, 0.88);
+  border: 1px solid var(--ds-border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.equip-stat-card small {
+  font-size: 9.5px;
+  color: var(--ds-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.equip-stat-card b {
+  font-size: var(--ds-font-value);
+  color: var(--ds-text-primary);
+}
+.equip-stat-card span {
+  font-size: 10px;
+  color: #81c784;
+}
+
+/* ---------- 4. ABA PERSONAGENS ---------- */
+.character-roster-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.char-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: var(--ds-radius-lg);
+  background: linear-gradient(180deg, rgba(14, 36, 92, 0.92) 0%, rgba(8, 18, 52, 0.96) 100%);
+  border: 1.5px solid var(--ds-border-subtle);
+  text-align: left;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.char-card:hover { transform: translateY(-2px); border-color: var(--ds-gold); }
+.char-card.selected { border-color: var(--ds-ice); box-shadow: 0 0 14px rgba(114, 230, 255, 0.35); }
+.char-card.state-active { border-color: var(--ds-success); background: linear-gradient(180deg, rgba(20, 56, 46, 0.88), rgba(8, 22, 46, 0.96)); }
+.char-card.state-available { border-color: rgba(79, 195, 247, 0.65); }
+.char-card.state-unlockable { animation: dsUnlockPulse 1.5s infinite; }
+.char-card.state-locked { opacity: 0.78; filter: saturate(0.75); }
+
+.char-avatar-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+.char-lock-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 10, 26, 0.56);
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+.char-status-badge.active     { background: rgba(46, 125, 50, 0.88); color: #e2ffe3; border: 1px solid #81c784; }
+.char-status-badge.available  { background: rgba(25, 118, 210, 0.86); color: #e1f5fe; border: 1px solid #4fc3f7; }
+.char-status-badge.unlockable { background: rgba(196, 138, 16, 0.94); color: #fff8e1; border: 1px solid #ffd54f; }
+.char-status-badge.locked     { background: rgba(34, 46, 78, 0.92); color: var(--ds-text-secondary); border: 1px solid rgba(159, 183, 228, 0.35); }
+
+/* Seções Colapsáveis na Aba Personagens */
+.ds-section-box {
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-bg-panel);
+  border: 1px solid var(--ds-border-subtle);
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+.ds-section-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 11px;
+  border: none;
+  border-radius: 0;
+  background: rgba(16, 40, 102, 0.65);
+  color: var(--ds-gold);
+  font-size: var(--ds-font-subtitle);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.ds-section-toggle:hover { background: rgba(24, 56, 138, 0.72); }
+.ds-section-content {
+  padding: 9px 11px;
+}
+.ds-section-box.collapsed .ds-section-content { display: none; }
+
+/* Grade de 12 Habilidades por Ícones */
+.char-skills-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  gap: 8px;
+}
+.char-skill-tile {
+  position: relative;
+  height: 60px;
+  padding: 3px;
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-bg-slot);
+  border: 1.5px solid var(--ds-border-strong);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.char-skill-tile.equipped-hotbar {
+  border-color: var(--ds-gold);
+  box-shadow: 0 0 10px rgba(255, 213, 79, 0.35);
+}
+.char-skill-tile.locked {
+  opacity: 0.52;
+  filter: grayscale(0.7);
+  border-color: var(--ds-border-subtle);
+}
+.char-skill-tile img {
+  width: 38px;
+  height: 38px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+.char-skill-key {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: rgba(5, 10, 28, 0.9);
+  font-size: 9px;
+  font-weight: 800;
+  color: var(--ds-gold);
+}
+.char-skill-bar-tag {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  font-size: 9px;
+  color: var(--ds-ice);
+  font-weight: 800;
+}
+.char-skill-cost {
+  position: absolute;
+  bottom: 2px;
+  right: 3px;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: rgba(5, 10, 28, 0.9);
+  font-size: 9px;
+  font-weight: 800;
+  color: var(--ds-text-primary);
+}
+
+/* Marcos ★1–★7 */
+.char-star-track-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+.char-star-step {
+  padding: 6px 4px;
+  border-radius: var(--ds-radius-md);
+  background: rgba(6, 14, 38, 0.85);
+  border: 1px solid rgba(130, 178, 255, 0.2);
+  text-align: center;
+  font-size: 10px;
+  color: var(--ds-text-muted);
+}
+.char-star-step.lit {
+  border-color: var(--ds-gold);
+  background: rgba(130, 92, 16, 0.32);
+  color: #fff3c4;
+}
+.char-star-step b { display: block; font-size: 11px; color: var(--ds-gold); }
+
+/* ---------- 5. MISSÕES, RANKING & REGIÕES ---------- */
+.quests-subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.quest-card-pro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-bg-panel);
+  border: 1px solid var(--ds-border-subtle);
+  margin-bottom: 8px;
+}
+.quest-card-pro.ready {
+  border-color: var(--ds-success);
+  box-shadow: 0 0 12px rgba(102, 187, 106, 0.26);
+}
+.quest-card-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.quest-rewards-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: var(--ds-font-caption);
+  color: var(--ds-text-secondary);
+}
+
+.quest-card-pro.active-quest {
+  background: linear-gradient(135deg, rgba(16, 36, 90, 0.92) 0%, rgba(10, 22, 56, 0.96) 100%);
+  border: 1.5px solid rgba(245, 200, 76, 0.6);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
+}
+.quest-roadmap-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: var(--ds-radius-lg);
+  background: rgba(6, 14, 38, 0.72);
+  border: 1px solid var(--ds-border-subtle);
+}
+.quest-roadmap-head {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ds-gold);
+  margin-bottom: 8px;
+}
+.quest-roadmap-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 8px;
+}
+.quest-road-item {
+  padding: 8px 10px;
+  border-radius: var(--ds-radius-md);
+  background: rgba(10, 21, 56, 0.82);
+  border: 1px solid rgba(130, 178, 255, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.quest-road-item.current {
+  border-color: var(--ds-gold);
+  background: rgba(34, 48, 96, 0.85);
+}
+.quest-road-item.done {
+  border-color: rgba(102, 187, 106, 0.55);
+  background: rgba(14, 42, 32, 0.68);
+}
+.quest-road-rew {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #ffe57f;
+}
+
+/* Ranking em Tabela */
+.rank-table-wrap {
+  overflow-x: auto;
+  border-radius: var(--ds-radius-md);
+  border: 1px solid var(--ds-border-subtle);
+  background: rgba(6, 13, 36, 0.86);
+}
+.rank-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--ds-font-body);
+}
+.rank-table th,
+.rank-table td {
+  padding: 7px 10px;
+  text-align: left;
+  border-bottom: 1px solid rgba(130, 178, 255, 0.14);
+}
+.rank-table th {
+  font-size: var(--ds-font-caption);
+  text-transform: uppercase;
+  color: var(--ds-gold);
+  background: rgba(14, 34, 88, 0.78);
+}
+.rank-table tr.is-player {
+  background: rgba(255, 213, 79, 0.14);
+  color: #fff6c9;
+  font-weight: 800;
+}
+
+/* Regiões em Cards Ricos */
+.regions-grid-pro {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 10px;
+}
+.region-card-pro {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 13px;
+  border-radius: var(--ds-radius-lg);
+  background: linear-gradient(180deg, rgba(13, 28, 72, 0.9) 0%, rgba(7, 15, 42, 0.94) 100%);
+  border: 1px solid var(--ds-border-subtle);
+  transition: transform 0.12s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.region-card-pro:hover:not(.locked) {
+  transform: translateY(-2px);
+  border-color: rgba(245, 200, 76, 0.65);
+}
+.region-card-pro.active { border-color: var(--ds-gold); box-shadow: 0 0 14px rgba(245, 200, 76, 0.34); }
+.region-card-pro.locked { opacity: 0.65; }
+.region-meta-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: var(--ds-font-caption);
+}
+.region-tag {
+  padding: 2px 7px;
+  border-radius: var(--ds-radius-sm);
+  background: rgba(8, 18, 48, 0.9);
+  border: 1px solid rgba(130, 178, 255, 0.22);
+  color: var(--ds-text-secondary);
+}
+.region-tag.frag { border-color: var(--ds-border-gold-dim); color: #ffe57f; }
+
+/* ---------- MENU DE CONTEXTO & MODAL DE CONFIRMAÇÃO ---------- */
+.ds-context-menu {
+  position: fixed;
+  z-index: var(--ds-z-context);
+  min-width: 170px;
+  padding: 5px;
+  border-radius: var(--ds-radius-md);
+  background: rgba(8, 20, 56, 0.98);
+  border: 1.5px solid var(--ds-gold);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ds-context-item {
+  width: 100%;
+  text-align: left;
+  padding: 7px 10px;
+  border: none;
+  border-radius: var(--ds-radius-sm);
+  background: transparent;
+  color: var(--ds-text-primary);
+  font-size: var(--ds-font-body);
+  font-weight: 600;
+}
+.ds-context-item:hover { background: rgba(40, 88, 195, 0.55); }
+.ds-context-item.danger { color: #ff9a9a; }
+
+.ds-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ds-z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(3, 7, 20, 0.72);
+  backdrop-filter: none;
+}
+.ds-confirm-card {
+  width: min(440px, 94vw);
+  padding: 14px 16px;
+  border-radius: var(--ds-radius-xl);
+  background: linear-gradient(180deg, #102560 0%, #09153b 100%);
+  border: 2px solid var(--ds-gold);
+  box-shadow: var(--ds-shadow-window);
+}
+.ds-confirm-card h4 {
+  margin: 0 0 8px;
+  font-size: var(--ds-font-title);
+  color: var(--ds-gold);
+}
+.ds-confirm-list {
+  max-height: 180px;
+  overflow-y: auto;
+  margin: 8px 0;
+  padding: 6px 8px;
+  border-radius: var(--ds-radius-md);
+  background: rgba(5, 11, 32, 0.82);
+  border: 1px solid var(--ds-border-subtle);
+  font-size: var(--ds-font-body);
+}
+.ds-confirm-list-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 3px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.ds-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* Tooltip Rico */
+.game-tooltip {
+  z-index: var(--ds-z-tooltip);
+  max-width: 290px;
+  padding: 9px 11px;
+  line-height: 1.42;
+  background: rgba(7, 16, 46, 0.97);
+  border: 1.5px solid var(--ds-gold);
+  border-radius: var(--ds-radius-md);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.85);
+}
+
+/* ---------- 7. RESPONSIVO MOBILE ---------- */
+@media (max-width: 780px) {
+  .floating-drawer {
+    width: 98vw;
+    height: 88dvh;
+    max-height: 90dvh;
+  }
+  .drawer-hotkey-hint { display: none; }
+  .tab-btn { min-height: 44px; padding: 8px 12px; }
+  .close-drawer-btn { width: 44px; height: 44px; }
+  .ds-btn { min-height: 44px; }
+  .mochila-split { grid-template-columns: 1fr; }
+  .character-roster-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .char-star-track-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .equip-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .inv-search-input { width: 100%; }
+}

@@ -1,0 +1,280 @@
+{
+  "id": "house_cancer",
+  "name": "4ª Casa: Câncer",
+  "shortName": "Câncer",
+  "layoutType": "zodiac_house",
+  "size": {
+    "width": 56,
+    "height": 100
+  },
+  "seed": 804,
+  "lockSeed": true,
+  "levelRange": [
+    305,
+    335
+  ],
+  "recommendedLevel": 305,
+  "fragmentDrops": [
+    "frag_dragon"
+  ],
+  "signature": "Templo espectral com abismo central, pontes, chamas espectrais e rostos de almas (Yomotsu)",
+  "startTile": {
+    "x": 28,
+    "y": 92
+  },
+  "terrains": {
+    "base": "cobble",
+    "wing": "dark_earth",
+    "aisle": "cobble",
+    "borderType": "greek_temple_and_mountain"
+  },
+  "props": {
+    "maxProps": 220,
+    "solid": [
+      "soul_wall",
+      "hades_gravestone",
+      "dark_armor_pile",
+      "greek_column",
+      "greek_cypress"
+    ],
+    "decor": [
+      "spectral_flame",
+      "zodiac_floor_ring",
+      "greek_stair_stone",
+      "gold_carpet_v"
+    ]
+  },
+  "hazards": [
+    {
+      "type": "spectral_flame",
+      "label": "Chama do Yomotsu",
+      "pctPerSec": 0.015,
+      "color": "#7CE8FF"
+    }
+  ],
+  "safeZones": [
+    {
+      "id": "pz_house_cancer_entry",
+      "name": "Escadaria de Câncer",
+      "x0": 25,
+      "y0": 91,
+      "x1": 31,
+      "y1": 95
+    }
+  ],
+  "npcs": [],
+  "zones": [
+    {
+      "id": "house_cancer_z1",
+      "name": "Ala Sudoeste de Câncer",
+      "mobType": "Alma do Yomotsu",
+      "levelRange": [
+        305,
+        315
+      ],
+      "center": {
+        "x": 14,
+        "y": 72
+      },
+      "radius": 9,
+      "maxAlive": 41,
+      "respawnSec": [
+        18,
+        26
+      ]
+    },
+    {
+      "id": "house_cancer_z2",
+      "name": "Ala Sudeste de Câncer",
+      "mobType": "Alma do Yomotsu",
+      "levelRange": [
+        308,
+        317
+      ],
+      "center": {
+        "x": 42,
+        "y": 72
+      },
+      "radius": 9,
+      "maxAlive": 41,
+      "respawnSec": [
+        18,
+        26
+      ]
+    },
+    {
+      "id": "house_cancer_z3",
+      "name": "Salão Central Oeste",
+      "mobType": "Alma do Yomotsu",
+      "levelRange": [
+        311,
+        321
+      ],
+      "center": {
+        "x": 14,
+        "y": 52
+      },
+      "radius": 9,
+      "maxAlive": 44,
+      "respawnSec": [
+        18,
+        28
+      ]
+    },
+    {
+      "id": "house_cancer_z4",
+      "name": "Salão Central Leste",
+      "mobType": "Sentinelas Fúnebres",
+      "levelRange": [
+        315,
+        325
+      ],
+      "center": {
+        "x": 42,
+        "y": 52
+      },
+      "radius": 9,
+      "maxAlive": 44,
+      "respawnSec": [
+        20,
+        28
+      ]
+    },
+    {
+      "id": "house_cancer_z5",
+      "name": "Antecâmara Oeste",
+      "mobType": "Sentinelas Fúnebres",
+      "levelRange": [
+        319,
+        329
+      ],
+      "center": {
+        "x": 14,
+        "y": 32
+      },
+      "radius": 9,
+      "maxAlive": 42,
+      "respawnSec": [
+        20,
+        30
+      ]
+    },
+    {
+      "id": "house_cancer_z6",
+      "name": "Antecâmara Leste",
+      "mobType": "Sentinelas Fúnebres",
+      "levelRange": [
+        323,
+        335
+      ],
+      "center": {
+        "x": 42,
+        "y": 32
+      },
+      "radius": 9,
+      "maxAlive": 42,
+      "respawnSec": [
+        20,
+        30
+      ]
+    },
+    {
+      "id": "house_cancer_z7",
+      "name": "Sala do Guardião (Máscara da Morte de Câncer)",
+      "mobType": "Máscara da Morte de Câncer",
+      "levelRange": [
+        327,
+        335
+      ],
+      "center": {
+        "x": 28,
+        "y": 12
+      },
+      "radius": 8,
+      "maxAlive": 40,
+      "respawnSec": [
+        26,
+        38
+      ]
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "zodiac_temple_facade",
+      "name": "Frontão da Casa de Câncer",
+      "x": 28,
+      "y": 3,
+      "sizeTiles": [
+        6,
+        4
+      ]
+    },
+    {
+      "id": "guardian_altar",
+      "name": "Altar de Máscara da Morte de Câncer",
+      "x": 28,
+      "y": 11
+    }
+  ],
+  "portals": [
+    {
+      "x": 28,
+      "y": 96,
+      "targetRegion": "house_gemini",
+      "targetX": 28,
+      "targetY": 7,
+      "reqLevel": 1,
+      "recommendedLevel": 285,
+      "label": "Voltar à 3ª Casa: Gêmeos",
+      "requiresBossDefeated": false
+    },
+    {
+      "x": 28,
+      "y": 4,
+      "targetRegion": "house_leo",
+      "targetX": 28,
+      "targetY": 92,
+      "reqLevel": 325,
+      "recommendedLevel": 325,
+      "label": "5ª Casa: Leão (Rec. Nv.325+)",
+      "requiresBossDefeated": false
+    }
+  ],
+  "bossConfig": {
+    "bossName": "Máscara da Morte de Câncer",
+    "bossLevel": 335,
+    "requiresBossDefeatedDefault": false
+  },
+  "manualEdits": [],
+  "ambiente": {
+    "lightColor": "#52D8FF",
+    "ambientAlpha": 0.09,
+    "darknessColor": "#04080E",
+    "darknessAlpha": 0.3,
+    "particles": {
+      "type": "spores",
+      "count": 46,
+      "color": "#6BE6FF",
+      "windX": 6,
+      "windY": -22
+    },
+    "fog": {
+      "color": "rgba(68, 194, 240, 0.14)",
+      "bands": 3
+    },
+    "dayNightCycle": false,
+    "sunlight": null,
+    "aurora": {
+      "enabled": false
+    },
+    "lightPoints": [
+      {
+        "x": 28,
+        "y": 11,
+        "color": "#FFE088",
+        "radius": 220,
+        "label": "Altar de Máscara da Morte de Câncer"
+      }
+    ]
+  }
+}

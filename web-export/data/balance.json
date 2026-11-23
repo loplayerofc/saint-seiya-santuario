@@ -1,0 +1,140 @@
+{
+  "version": "2.0.0",
+  "damageFormula": {
+    "varianceMin": 0.85,
+    "varianceMax": 1.15,
+    "defConstant": 100,
+    "minDamage": 1,
+    "critMultiplier": 1.55
+  },
+  "invulnerabilityWindow": {
+    "enabled": true,
+    "heavyHitThresholdPctHp": 0.16,
+    "durationSec": 0.45
+  },
+  "playerDefaults": {
+    "attackIntervalSec": 1.85,
+    "starterGearBonus": {
+      "hp": 35,
+      "atk": 5,
+      "def": 2
+    }
+  },
+  "starterZone": {
+    "regionId": "sanctuary_athena",
+    "minLevel": 1,
+    "maxLevel": 15,
+    "allowBosses": false,
+    "allowMiniBosses": true,
+    "maxHitPctHp": 0.08,
+    "targetHitsToKill": 4.2,
+    "minHitsToSurvive": 14,
+    "monsterAttackIntervalSec": 1.85
+  },
+  "tiers": {
+    "easy": {
+      "id": "easy",
+      "name": "Fácil",
+      "minLevel": 1,
+      "maxLevel": 100,
+      "ttkRangeSec": [
+        6,
+        15.5
+      ],
+      "ttkTargetSec": 8.0,
+      "ttdRangeSec": [
+        20,
+        62
+      ],
+      "ttdTargetSec": 30.0,
+      "maxHitPctHp": 0.14,
+      "bossMaxHitPctHp": 0.18,
+      "mobAttackIntervalSec": 1.85,
+      "bossAttackIntervalSec": 1.65,
+      "playerGrowth": {
+        "hpPerLevel": 42,
+        "atkPerLevel": 5.5,
+        "defPerLevel": 1.5,
+        "cosmoPerLevel": 3.5
+      }
+    },
+    "medium": {
+      "id": "medium",
+      "name": "Média",
+      "minLevel": 101,
+      "maxLevel": 400,
+      "ttkRangeSec": [
+        7,
+        15.5
+      ],
+      "ttkTargetSec": 8.6,
+      "ttdRangeSec": [
+        14,
+        52
+      ],
+      "ttdTargetSec": 22.0,
+      "maxHitPctHp": 0.18,
+      "bossMaxHitPctHp": 0.22,
+      "mobAttackIntervalSec": 1.75,
+      "bossAttackIntervalSec": 1.55,
+      "playerGrowth": {
+        "hpPerLevel": 64,
+        "atkPerLevel": 7.4,
+        "defPerLevel": 1.7,
+        "cosmoPerLevel": 4.0
+      }
+    },
+    "hard": {
+      "id": "hard",
+      "name": "Difícil",
+      "minLevel": 401,
+      "maxLevel": 500,
+      "ttkRangeSec": [
+        7.5,
+        15.5
+      ],
+      "ttkTargetSec": 9.2,
+      "ttdRangeSec": [
+        14,
+        50
+      ],
+      "ttdTargetSec": 21.0,
+      "maxHitPctHp": 0.22,
+      "bossMaxHitPctHp": 0.26,
+      "mobAttackIntervalSec": 1.65,
+      "bossAttackIntervalSec": 1.5,
+      "playerGrowth": {
+        "hpPerLevel": 92,
+        "atkPerLevel": 10.8,
+        "defPerLevel": 2.1,
+        "cosmoPerLevel": 4.5
+      }
+    },
+    "extreme": {
+      "id": "extreme",
+      "name": "Extrema",
+      "minLevel": 501,
+      "maxLevel": 600,
+      "ttkRangeSec": [
+        8,
+        15.5
+      ],
+      "ttkTargetSec": 9.5,
+      "ttdRangeSec": [
+        14,
+        50
+      ],
+      "ttdTargetSec": 20.0,
+      "maxHitPctHp": 0.25,
+      "bossMaxHitPctHp": 0.28,
+      "mobAttackIntervalSec": 1.55,
+      "bossAttackIntervalSec": 1.42,
+      "playerGrowth": {
+        "hpPerLevel": 128,
+        "atkPerLevel": 14.5,
+        "defPerLevel": 2.7,
+        "cosmoPerLevel": 5.5
+      }
+    }
+  }
+}

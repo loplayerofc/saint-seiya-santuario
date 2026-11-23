@@ -1,0 +1,191 @@
+{
+  "firstLayout": "LoadingScene",
+  "gdVersion": {
+    "build": 99,
+    "major": 5,
+    "minor": 4,
+    "revision": 0
+  },
+  "properties": {
+    "adaptGameResolutionAtRuntime": true,
+    "antialiasingMode": "MSAA",
+    "antialisingEnabledOnMobile": false,
+    "author": "Saint Seiya Web Team",
+    "description": "Saint Seiya Open World MMORPG 2D estilo OT Tibia exclusivo para navegadores web com exportacao HTML5.",
+    "folderProject": false,
+    "maxFPS": 60,
+    "minFPS": 20,
+    "name": "Saint Seiya Open World MMORPG 2D",
+    "orientation": "default",
+    "packageName": "com.santuario.saintseiyaopenworld",
+    "pixelsRounding": true,
+    "scaleMode": "nearest",
+    "sizeOnStartupMode": "adaptWidth",
+    "useDeprecatedZeroAsDefaultZOrder": false,
+    "version": "2.0.0",
+    "windowWidth": 1280,
+    "windowHeight": 720,
+    "extensionProperties": [],
+    "platformSpecificAssets": {},
+    "loadingScreen": {
+      "backgroundColor": 461850,
+      "backgroundFadeInDuration": 0.2,
+      "backgroundImageResourceName": "",
+      "gdevelopLogoStyle": "none",
+      "logoAndProgressFadeInDuration": 0.2,
+      "logoAndProgressLogoInterval": 0.2,
+      "minDuration": 0.5,
+      "progressBarColor": 16107596,
+      "progressBarHeight": 14,
+      "progressBarMaxWidth": 420,
+      "progressBarMinWidth": 200,
+      "progressBarWidthPercent": 60,
+      "showGDevelopSplash": false
+    },
+    "projectUuid": "7f32d14e-4b22-419c-98a1-9b30f270e5a1"
+  },
+  "resources": {
+    "resources": [
+      { "alwaysLoaded": true, "file": "assets/tiles/world_tiles_64.png", "kind": "image", "metadata": "", "name": "world_tiles_64.png", "smoothed": false, "userAdded": true },
+      { "alwaysLoaded": true, "file": "assets/sprites/saints/pegasus.png", "kind": "image", "metadata": "", "name": "pegasus.png", "smoothed": false, "userAdded": true },
+      { "alwaysLoaded": true, "file": "assets/sprites/saints/dragon.png", "kind": "image", "metadata": "", "name": "dragon.png", "smoothed": false, "userAdded": true },
+      { "alwaysLoaded": true, "file": "assets/sprites/saints/cygnus.png", "kind": "image", "metadata": "", "name": "cygnus.png", "smoothed": false, "userAdded": true },
+      { "alwaysLoaded": true, "file": "assets/sprites/saints/andromeda.png", "kind": "image", "metadata": "", "name": "andromeda.png", "smoothed": false, "userAdded": true },
+      { "alwaysLoaded": true, "file": "assets/sprites/saints/phoenix.png", "kind": "image", "metadata": "", "name": "phoenix.png", "smoothed": false, "userAdded": true },
+      { "alwaysLoaded": true, "file": "assets/sprites/enemies_sheet.png", "kind": "image", "metadata": "", "name": "enemies_sheet.png", "smoothed": false, "userAdded": true },
+      { "alwaysLoaded": false, "file": "assets/sprites/fx_sheet.png", "kind": "image", "metadata": "", "name": "fx_sheet.png", "smoothed": true, "userAdded": true },
+      { "alwaysLoaded": true, "file": "assets/sprites/items_sheet.png", "kind": "image", "metadata": "", "name": "items_sheet.png", "smoothed": false, "userAdded": true }
+    ],
+    "resourceFolders": []
+  },
+  "variables": [
+    { "name": "SaintId", "type": "string", "value": "pegasus" },
+    { "name": "RegionId", "type": "string", "value": "sanctuary_athena" },
+    { "name": "Level", "type": "number", "value": 1 },
+    { "name": "XP", "type": "number", "value": 0 },
+    { "name": "Gold", "type": "number", "value": 80 },
+    { "name": "Shards", "type": "number", "value": 6 },
+    { "name": "Stars", "type": "number", "value": 1 },
+    { "name": "Tier", "type": "number", "value": 0 },
+    { "name": "Ascension", "type": "number", "value": 0 },
+    { "name": "AutoAssist", "type": "boolean", "value": true },
+    { "name": "LayoutMode", "type": "string", "value": "desktop" },
+    { "name": "Orientation", "type": "string", "value": "landscape" },
+    { "name": "InputType", "type": "string", "value": "mouse" },
+    { "name": "BackendUrl", "type": "string", "value": "/api" },
+    { "name": "AuthToken", "type": "string", "value": "" }
+  ],
+  "objects": [],
+  "objectsGroups": [],
+  "layouts": [
+    {
+      "name": "LoadingScene",
+      "b": 26,
+      "r": 7,
+      "v": 11,
+      "standardSortMethod": true,
+      "stopSoundsOnStartup": true,
+      "title": "Carregando Mundo Aberto",
+      "layers": [
+        { "name": "", "visibility": true, "cameras": [{ "defaultSize": true, "defaultViewport": true }], "effects": [] }
+      ],
+      "objects": [],
+      "instances": [],
+      "behaviorsSharedData": [],
+      "variables": [],
+      "events": [
+        {
+          "type": "BuiltinCommonInstructions::Standard",
+          "conditions": [{ "type": { "value": "DepartScene" }, "parameters": [""] }],
+          "actions": [{ "type": { "value": "ChangeScene" }, "parameters": ["", "\"SanctuaryOpenWorld\"", "true"] }]
+        }
+      ]
+    },
+    {
+      "name": "SanctuaryOpenWorld",
+      "b": 24,
+      "r": 8,
+      "v": 11,
+      "standardSortMethod": true,
+      "stopSoundsOnStartup": false,
+      "title": "Santuario de Atena — Mundo Aberto",
+      "layers": [
+        { "name": "World", "visibility": true, "cameras": [{ "defaultSize": true, "defaultViewport": true }], "effects": [] },
+        { "name": "Effects", "visibility": true, "cameras": [{ "defaultSize": true, "defaultViewport": true }], "effects": [] },
+        { "name": "HUD_Desktop", "visibility": true, "cameras": [{ "defaultSize": true, "defaultViewport": true }], "effects": [] },
+        { "name": "HUD_Mobile", "visibility": false, "cameras": [{ "defaultSize": true, "defaultViewport": true }], "effects": [] }
+      ],
+      "objects": [
+        {
+          "name": "HeroSaint",
+          "type": "Sprite",
+          "variables": [],
+          "effects": [],
+          "behaviors": [],
+          "animations": [
+            {
+              "name": "Down",
+              "useMultipleDirections": false,
+              "directions": [
+                {
+                  "looping": true,
+                  "timeBetweenFrames": 0.16,
+                  "sprites": [{ "image": "pegasus.png", "originPoint": { "name": "origine", "x": 48, "y": 86 }, "points": [], "hasCustomCollisionMask": false }]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "MonsterUnit",
+          "type": "Sprite",
+          "variables": [
+            { "name": "HP", "type": "number", "value": 90 },
+            { "name": "HomeX", "type": "number", "value": 2368 },
+            { "name": "HomeY", "type": "number", "value": 1216 },
+            { "name": "AIState", "type": "string", "value": "patrol" }
+          ],
+          "effects": [],
+          "behaviors": [],
+          "animations": [
+            {
+              "name": "Patrol",
+              "useMultipleDirections": false,
+              "directions": [
+                {
+                  "looping": true,
+                  "timeBetweenFrames": 0.2,
+                  "sprites": [{ "image": "enemies_sheet.png", "originPoint": { "name": "origine", "x": 64, "y": 116 }, "points": [], "hasCustomCollisionMask": false }]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "instances": [
+        { "angle": 0, "customSize": false, "layer": "World", "name": "HeroSaint", "persistentUuid": "hero-open-001", "x": 1248, "y": 1184, "zOrder": 5, "initialVariables": [] },
+        { "angle": 0, "customSize": false, "layer": "World", "name": "MonsterUnit", "persistentUuid": "mob-open-001", "x": 2368, "y": 1216, "zOrder": 5, "initialVariables": [] }
+      ],
+      "behaviorsSharedData": [],
+      "variables": [],
+      "events": [
+        {
+          "type": "BuiltinCommonInstructions::JsCode",
+          "inlineCode": "const dt = runtimeScene.getElapsedTime() / 1000;\nif (gdjs.SaintSeiyaResponsive) gdjs.SaintSeiyaResponsive.updateLayout(runtimeScene);\nconst heroes = runtimeScene.getObjects('HeroSaint');\nif (heroes.length && gdjs.SaintSeiyaMovement && gdjs.SaintSeiyaOpenWorld) {\n  gdjs.SaintSeiyaMovement.step(runtimeScene, heroes[0], 0, 0, dt);\n  gdjs.SaintSeiyaOpenWorld.followPlayerCamera(runtimeScene, heroes[0], 4096, 3072, dt);\n}\n",
+          "parameterObjects": "",
+          "useStrict": true
+        }
+      ]
+    }
+  ],
+  "externalEvents": [],
+  "externalLayouts": [],
+  "externalSourceFiles": [
+    { "name": "extensions/OpenWorldMap.js" },
+    { "name": "extensions/PlayerMovement.js" },
+    { "name": "extensions/MonsterAI.js" },
+    { "name": "extensions/NpcSystem.js" },
+    { "name": "extensions/ResponsiveAdapter.js" },
+    { "name": "extensions/BackendSyncClient.js" }
+  ]
+}

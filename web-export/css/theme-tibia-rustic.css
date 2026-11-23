@@ -1,0 +1,252 @@
+/* ==========================================================================
+   TEMA TIBIA RÚSTICO (Madeira Escura, Pedra Antiga, Metal & Dourado Gasto)
+   Carregado após theme-ouro.css: substitui o bege claro por estética RPG sombria
+   mantendo 100% das funções da HUD, barras, hotkeys, chat, minimapa, craft e bot.
+   ========================================================================== */
+
+:root,
+:root[data-theme="gold"] {
+  --ouro-pearl: #251c14;
+  --ouro-ivory: #1c150f;
+  --ouro-sand: #140f0b;
+  --ouro-sand-dark: #4f3c24;
+
+  --ouro-bright: #e9c266;
+  --ouro-gold: #be913c;
+  --ouro-mid: #8e6927;
+  --ouro-dark: #5c4217;
+  --ouro-bronze: #3b2a12;
+
+  --ouro-grad-metallic: linear-gradient(135deg, #c99b44 0%, #8e6825 45%, #5b4014 82%, #b88b37 100%);
+  --ouro-grad-btn: linear-gradient(180deg, #4b3926 0%, #302418 52%, #1d150e 100%);
+  --ouro-grad-ivory: linear-gradient(180deg, #271e15 0%, #1b140e 58%, #130e0a 100%);
+  --ouro-grad-hud-glass: linear-gradient(180deg, rgba(34, 26, 18, 0.96) 0%, rgba(20, 15, 11, 0.95) 100%);
+
+  --ouro-text-main: #ede0c4;
+  --ouro-text-secondary: #b9a37d;
+  --ouro-text-on-gold: #fff3d1;
+
+  --ouro-success-text: #72d594;
+  --ouro-warning-text: #f0b254;
+  --ouro-danger-text: #f07b79;
+
+  --ds-bg-deep: #120d09;
+  --ds-bg-panel: #1b140e;
+  --ds-bg-panel-elevated: #241b13;
+  --ds-bg-surface: #1e1711;
+  --ds-bg-surface-hover: #2d2319;
+  --ds-bg-slot: #15100c;
+  --ds-bg-slot-empty: rgba(18, 13, 9, 0.85);
+  --ds-bg-header: linear-gradient(180deg, #33271b 0%, #211911 100%);
+
+  --ds-border-subtle: rgba(164, 128, 62, 0.32);
+  --ds-border-strong: #8e6927;
+  --ds-border-gold: #9a742f;
+  --ds-border-gold-dim: rgba(154, 116, 47, 0.45);
+
+  --ds-gold: #e4bc62;
+  --ds-gold-strong: #f0cb73;
+  --ds-text-primary: #ede0c4;
+  --ds-text-secondary: #b9a37d;
+  --ds-text-muted: #9b8662;
+
+  --ds-shadow-window:
+    0 0 0 1.5px #4e3916,
+    0 0 0 3px #8a6627,
+    0 0 0 4.5px #22170c,
+    inset 0 1px 0 rgba(235, 198, 120, 0.16),
+    0 18px 46px rgba(0, 0, 0, 0.78);
+}
+
+html,
+body {
+  background: #0f0b08 !important;
+  color: var(--ouro-text-main) !important;
+}
+
+/* Janela lateral (Mochila, Personagens, Regiões, Ranking, Bot, Missões) */
+[data-theme="gold"] .floating-drawer {
+  background:
+    linear-gradient(180deg, #271e15 0%, #1a140e 60%, #120d09 100%) !important;
+  border-color: #7c5f2b !important;
+  color: var(--ouro-text-main) !important;
+}
+
+[data-theme="gold"] .floating-drawer::before {
+  border-color: rgba(166, 126, 56, 0.32) !important;
+}
+
+[data-theme="gold"] .drawer-head,
+[data-theme="gold"] .bl-head,
+[data-theme="gold"] .bot-win-head,
+[data-theme="gold"] .modal-head {
+  background: linear-gradient(180deg, #36291c 0%, #221a12 100%) !important;
+  color: #f0cf7b !important;
+  border-bottom: 1px solid #6b5228 !important;
+  box-shadow: inset 0 1px 0 rgba(240, 204, 122, 0.18), 0 2px 10px rgba(0, 0, 0, 0.48) !important;
+}
+
+[data-theme="gold"] .drawer-resource-bar {
+  background: linear-gradient(90deg, rgba(24, 18, 13, 0.96), rgba(38, 29, 20, 0.96), rgba(24, 18, 13, 0.96)) !important;
+  border-bottom: 1px solid rgba(154, 116, 47, 0.32) !important;
+}
+
+[data-theme="gold"] .res-pill,
+[data-theme="gold"] .mochila-rank-pill,
+[data-theme="gold"] .mini-btn,
+[data-theme="gold"] .inv-filter-btn,
+[data-theme="gold"] .ornate-icon-btn,
+[data-theme="gold"] .mini-icon-btn,
+[data-theme="gold"] .sys-btn,
+[data-theme="gold"] .dchat-tab,
+[data-theme="gold"] .dchat-min-btn {
+  background: linear-gradient(180deg, #32261b 0%, #201811 100%) !important;
+  border-color: #6c5329 !important;
+  color: #eadbb9 !important;
+  box-shadow: inset 0 1px 0 rgba(235, 198, 120, 0.14), 0 2px 6px rgba(0, 0, 0, 0.48) !important;
+}
+
+[data-theme="gold"] .tab-btn:hover,
+[data-theme="gold"] .inv-filter-btn:hover,
+[data-theme="gold"] .mini-btn:hover,
+[data-theme="gold"] .ornate-icon-btn:hover,
+[data-theme="gold"] .mini-icon-btn:hover,
+[data-theme="gold"] .sys-btn:hover {
+  background: linear-gradient(180deg, #433324 0%, #2b2016 100%) !important;
+  border-color: #b48a3e !important;
+  color: #fff2cf !important;
+}
+
+[data-theme="gold"] .tab-btn.active,
+[data-theme="gold"] .inv-filter-btn.active,
+[data-theme="gold"] .dchat-tab.active {
+  background: linear-gradient(180deg, #7d5b22 0%, #523911 100%) !important;
+  border-color: #cfa24c !important;
+  color: #fff4d6 !important;
+}
+
+/* Cards internos, slots, equipamentos e tooltips */
+[data-theme="gold"] .inv-detail-card,
+[data-theme="gold"] .char-card,
+[data-theme="gold"] .character-detail-panel,
+[data-theme="gold"] .bot-section-card,
+[data-theme="gold"] .game-tooltip {
+  background: linear-gradient(180deg, #241b13 0%, #17110c 100%) !important;
+  border-color: #6b5229 !important;
+  color: #ede0c4 !important;
+  box-shadow: inset 0 1px 0 rgba(235, 198, 120, 0.12), 0 6px 18px rgba(0, 0, 0, 0.6) !important;
+}
+
+[data-theme="gold"] .char-card.state-active {
+  background: linear-gradient(180deg, #3b2d1b 0%, #251b11 100%) !important;
+  border-color: #cfa24c !important;
+}
+
+[data-theme="gold"] .char-card.state-locked {
+  background: linear-gradient(180deg, #1b1510 0%, #120e0a 100%) !important;
+  opacity: 0.86;
+}
+
+[data-theme="gold"] .char-lock-overlay {
+  text-shadow: 0 1px 3px #000000, 0 0 8px rgba(235, 190, 90, 0.45) !important;
+}
+
+[data-theme="gold"] .slot-item,
+[data-theme="gold"] .gear-slot-box,
+[data-theme="gold"] .inv-detail-title > span:first-child {
+  background: radial-gradient(circle at 50% 42%, #241b13 0%, #17110c 70%, #0f0b08 100%) !important;
+  border-color: #5e4823 !important;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.72) !important;
+}
+
+[data-theme="gold"] .slot-item.rarity-common   { background: radial-gradient(circle at 50% 44%, #26221e 0%, #181512 72%, #100e0c 100%) !important; }
+[data-theme="gold"] .slot-item.rarity-uncommon { background: radial-gradient(circle at 50% 44%, #182a1e 0%, #111e15 72%, #0b140e 100%) !important; }
+[data-theme="gold"] .slot-item.rarity-rare     { background: radial-gradient(circle at 50% 44%, #162738 0%, #0f1b28 72%, #0a121b 100%) !important; }
+[data-theme="gold"] .slot-item.rarity-epic     { background: radial-gradient(circle at 50% 44%, #281938 0%, #1b1127 72%, #120b1a 100%) !important; }
+[data-theme="gold"] .slot-item.rarity-gold     { background: radial-gradient(circle at 50% 44%, #3c2b12 0%, #281c0c 70%, #1a1207 100%) !important; }
+
+[data-theme="gold"] .slot-item.selected {
+  box-shadow: 0 0 0 2px #d9ab50, 0 0 12px rgba(233, 194, 102, 0.45) !important;
+}
+
+[data-theme="gold"] .gear-slot-lbl {
+  background: rgba(16, 12, 8, 0.86) !important;
+  color: #d6c29a !important;
+}
+
+[data-theme="gold"] .gear-slot-box.rarity-uncommon { box-shadow: inset 0 0 0 1px rgba(61, 170, 106, 0.45), 0 2px 8px rgba(0, 0, 0, 0.6) !important; }
+[data-theme="gold"] .gear-slot-box.rarity-rare     { box-shadow: inset 0 0 0 1px rgba(63, 167, 245, 0.45), 0 2px 10px rgba(0, 0, 0, 0.6) !important; }
+[data-theme="gold"] .gear-slot-box.rarity-epic     { box-shadow: inset 0 0 0 1px rgba(155, 93, 229, 0.45), 0 2px 10px rgba(0, 0, 0, 0.6) !important; }
+[data-theme="gold"] .gear-slot-box.rarity-gold     { box-shadow: inset 0 0 0 1px rgba(240, 194, 80, 0.65), 0 0 12px rgba(210, 154, 48, 0.42) !important; }
+
+[data-theme="gold"] .char-star-step.lit {
+  background: linear-gradient(180deg, #694c1d, #443010) !important;
+  color: #fff2c4 !important;
+}
+
+[data-theme="gold"] .region-tag.frag {
+  background: linear-gradient(180deg, #4b3617, #2f210d) !important;
+  color: #f3cf78 !important;
+}
+
+/* Chat acoplado, inputs & seletores */
+[data-theme="gold"] .docked-chat-head,
+[data-theme="gold"] .docked-chat-form {
+  background: rgba(24, 18, 12, 0.94) !important;
+  border-color: rgba(142, 105, 39, 0.36) !important;
+}
+
+[data-theme="gold"] .docked-chat-messages {
+  background: rgba(14, 10, 7, 0.72) !important;
+  color: #e6d7b8 !important;
+}
+
+[data-theme="gold"] .dchat-ch-general { color: #e4bc62 !important; }
+[data-theme="gold"] .dchat-ch-help    { color: #7ac4ff !important; }
+[data-theme="gold"] .dchat-log-loot   { color: #f0c259 !important; }
+[data-theme="gold"] .dchat-log-info   { color: #7ac4ff !important; }
+
+[data-theme="gold"] .docked-chat-form input,
+[data-theme="gold"] .bl-sort-sel,
+[data-theme="gold"] .bot-section-card select,
+[data-theme="gold"] input,
+[data-theme="gold"] select,
+[data-theme="gold"] textarea {
+  background: #120e0a !important;
+  border-color: #5e4723 !important;
+  color: #ede0c4 !important;
+}
+
+/* HUD principal: Topbar, Status, Minimapa, Hotbar & Craft */
+[data-theme="gold"] .hud-panel,
+[data-theme="gold"] .desktop-topbar,
+[data-theme="gold"] .minimap-panel,
+[data-theme="gold"] .docked-chat,
+[data-theme="gold"] .battle-list-panel,
+[data-theme="gold"] .skills-panel,
+[data-theme="gold"] .bot-window,
+[data-theme="gold"] .modal-box,
+[data-theme="gold"] .craft-modal-card {
+  background: linear-gradient(180deg, rgba(35, 27, 19, 0.96) 0%, rgba(20, 15, 10, 0.96) 100%) !important;
+  border-color: #7b5d2b !important;
+  color: #ede0c4 !important;
+}
+
+[data-theme="gold"] .minimap-canvas-wrap canvas {
+  border-color: #7c5f2b !important;
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.85) !important;
+}
+
+[data-theme="gold"] .tp-bar-track {
+  background: #120d09 !important;
+  border-color: rgba(200, 72, 72, 0.55) !important;
+}
+
+[data-theme="gold"] .loading-screen {
+  background: radial-gradient(circle at 50% 38%, #261d14 0%, #120d09 68%, #090705 100%) !important;
+}
+[data-theme="gold"] .loading-card {
+  background: linear-gradient(180deg, #251c14 0%, #16100b 100%) !important;
+  border-color: #8a672a !important;
+  color: #ede0c4 !important;
+}

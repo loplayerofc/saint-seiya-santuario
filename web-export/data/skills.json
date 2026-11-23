@@ -1,0 +1,544 @@
+{
+  "version": "1.0.0",
+  "groups": {
+    "attack": {
+      "id": "attack",
+      "name": "Ataque",
+      "cooldownSec": 0
+    },
+    "heal_defense": {
+      "id": "heal_defense",
+      "name": "Cura / Defesa",
+      "cooldownSec": 0
+    },
+    "support": {
+      "id": "support",
+      "name": "Suporte",
+      "cooldownSec": 0
+    }
+  },
+  "slotDefaults": [
+    {
+      "slot": 0,
+      "group": "attack",
+      "shape": "single",
+      "rangeTiles": 4.0,
+      "reqStars": 1,
+      "requireLoS": true
+    },
+    {
+      "slot": 1,
+      "group": "attack",
+      "shape": "circle",
+      "rangeTiles": 3.2,
+      "radiusTiles": 3.0,
+      "reqStars": 1,
+      "requireLoS": false
+    },
+    {
+      "slot": 2,
+      "group": "attack",
+      "shape": "circle",
+      "rangeTiles": 3.5,
+      "reqStars": 1,
+      "requireLoS": false,
+      "radiusTiles": 3.5
+    },
+    {
+      "slot": 3,
+      "group": "attack",
+      "shape": "circle",
+      "rangeTiles": 3.4,
+      "radiusTiles": 3.4,
+      "reqStars": 1,
+      "requireLoS": false
+    }
+  ],
+  "characterSkillMeta": {
+    "pegasus": {
+      "0": {
+        "damageType": "cosmic",
+        "shape": "single",
+        "rangeTiles": 4.2,
+        "group": "attack",
+        "fxColor": "#52c4ff"
+      },
+      "1": {
+        "damageType": "cosmic",
+        "shape": "line",
+        "rangeTiles": 4.6,
+        "lineWidthPx": 66,
+        "group": "attack",
+        "fxColor": "#6be0ff"
+      },
+      "2": {
+        "damageType": "cosmic",
+        "shape": "circle",
+        "radiusTiles": 3.2,
+        "group": "attack",
+        "fxColor": "#7be8ff",
+        "rangeTiles": 3.8
+      },
+      "3": {
+        "damageType": "cosmic",
+        "shape": "circle",
+        "rangeTiles": 3.8,
+        "group": "attack",
+        "fxColor": "#ffd54f",
+        "radiusTiles": 3.4
+      },
+      "4": {
+        "damageType": "cosmic",
+        "shape": "circle",
+        "radiusTiles": 3.3,
+        "group": "attack",
+        "fxColor": "#ffca28",
+        "rangeTiles": 3.8
+      },
+      "5": {
+        "damageType": "cosmic",
+        "shape": "circle",
+        "radiusTiles": 3.5,
+        "group": "attack",
+        "fxColor": "#40c4ff",
+        "rangeTiles": 3.8
+      },
+      "6": {
+        "damageType": "cosmic",
+        "shape": "line",
+        "rangeTiles": 5.2,
+        "lineWidthPx": 70,
+        "group": "attack",
+        "fxColor": "#80d8ff"
+      },
+      "7": {
+        "damageType": "cosmic",
+        "shape": "circle",
+        "rangeTiles": 3.8,
+        "group": "attack",
+        "fxColor": "#b3e5fc",
+        "radiusTiles": 3.4
+      },
+      "8": {
+        "damageType": "cosmic",
+        "shape": "circle",
+        "radiusTiles": 4.0,
+        "group": "attack",
+        "fxColor": "#ffe082",
+        "rangeTiles": 3.8
+      },
+      "9": {
+        "damageType": "fire",
+        "shape": "circle",
+        "radiusTiles": 3.8,
+        "group": "attack",
+        "fxColor": "#ff7043",
+        "rangeTiles": 3.8
+      },
+      "10": {
+        "damageType": "cosmic",
+        "shape": "circle",
+        "radiusTiles": 4.4,
+        "group": "attack",
+        "fxColor": "#29b6f6",
+        "rangeTiles": 3.8
+      },
+      "11": {
+        "damageType": "cosmic",
+        "shape": "circle",
+        "radiusTiles": 4.8,
+        "group": "attack",
+        "fxColor": "#82b1ff",
+        "rangeTiles": 3.8
+      }
+    },
+    "dragon": {
+      "0": {
+        "damageType": "physical",
+        "shape": "single",
+        "rangeTiles": 3.8,
+        "group": "attack",
+        "fxColor": "#4de89f"
+      },
+      "1": {
+        "damageType": "cosmic",
+        "shape": "circle",
+        "radiusTiles": 3.4,
+        "group": "attack",
+        "fxColor": "#4de89f",
+        "rangeTiles": 3.8
+      },
+      "2": {
+        "damageType": "physical",
+        "shape": "circle",
+        "rangeTiles": 3.8,
+        "group": "attack",
+        "fxColor": "#4de89f",
+        "radiusTiles": 3.4
+      },
+      "3": {
+        "damageType": "cosmic",
+        "shape": "circle",
+        "radiusTiles": 3.3,
+        "group": "attack",
+        "fxColor": "#ffd54f",
+        "rangeTiles": 3.8
+      },
+      "4": {
+        "damageType": "physical",
+        "shape": "line",
+        "rangeTiles": 4.7,
+        "lineWidthPx": 66,
+        "group": "attack",
+        "fxColor": "#69f0ae"
+      },
+      "5": {
+        "damageType": "physical",
+        "shape": "circle",
+        "radiusTiles": 3.4,
+        "group": "attack",
+        "fxColor": "#00e676",
+        "rangeTiles": 3.8
+      },
+      "6": {
+        "damageType": "cosmic",
+        "shape": "circle",
+        "radiusTiles": 3.6,
+        "group": "attack",
+        "fxColor": "#4de89f",
+        "rangeTiles": 3.8
+      },
+      "7": {
+        "damageType": "cosmic",
+        "shape": "circle",
+        "radiusTiles": 3.8,
+        "group": "attack",
+        "fxColor": "#b9f6ca",
+        "rangeTiles": 3.8
+      },
+      "8": {
+        "damageType": "cosmic",
+        "shape": "circle",
+        "rangeTiles": 3.8,
+        "group": "attack",
+        "fxColor": "#ffd54f",
+        "radiusTiles": 3.4
+      },
+      "9": {
+        "damageType": "fire",
+        "shape": "circle",
+        "radiusTiles": 3.9,
+        "group": "attack",
+        "fxColor": "#aeea00",
+        "rangeTiles": 3.8
+      },
+      "10": {
+        "damageType": "cosmic",
+        "shape": "circle",
+        "radiusTiles": 4.5,
+        "group": "attack",
+        "fxColor": "#00e676",
+        "rangeTiles": 3.8
+      },
+      "11": {
+        "damageType": "cosmic",
+        "shape": "circle",
+        "radiusTiles": 4.9,
+        "group": "attack",
+        "fxColor": "#69f0ae",
+        "rangeTiles": 3.8
+      }
+    },
+    "cygnus": {
+      "0": {
+        "damageType": "ice",
+        "shape": "single",
+        "rangeTiles": 4.2,
+        "group": "attack",
+        "fxColor": "#80deea"
+      },
+      "1": {
+        "damageType": "ice",
+        "shape": "line",
+        "rangeTiles": 4.6,
+        "lineWidthPx": 66,
+        "group": "attack",
+        "fxColor": "#80e8ff"
+      },
+      "2": {
+        "damageType": "ice",
+        "shape": "circle",
+        "radiusTiles": 2.8,
+        "group": "attack",
+        "fxColor": "#9ae5ff",
+        "rangeTiles": 3.8
+      },
+      "3": {
+        "damageType": "ice",
+        "shape": "circle",
+        "radiusTiles": 3.3,
+        "group": "attack",
+        "fxColor": "#4dd0e1",
+        "rangeTiles": 3.8
+      },
+      "4": {
+        "damageType": "ice",
+        "shape": "circle",
+        "radiusTiles": 3.5,
+        "group": "attack",
+        "fxColor": "#64b5f6",
+        "rangeTiles": 3.8
+      },
+      "5": {
+        "damageType": "ice",
+        "shape": "circle",
+        "radiusTiles": 3.5,
+        "group": "attack",
+        "fxColor": "#b3e5fc",
+        "rangeTiles": 3.8
+      },
+      "6": {
+        "damageType": "ice",
+        "shape": "line",
+        "rangeTiles": 5.2,
+        "lineWidthPx": 70,
+        "group": "attack",
+        "fxColor": "#84ffff"
+      },
+      "7": {
+        "damageType": "ice",
+        "shape": "circle",
+        "radiusTiles": 3.8,
+        "group": "attack",
+        "fxColor": "#80deea",
+        "rangeTiles": 3.8
+      },
+      "8": {
+        "damageType": "ice",
+        "shape": "circle",
+        "radiusTiles": 4.1,
+        "group": "attack",
+        "fxColor": "#b3e5fc",
+        "rangeTiles": 3.8
+      },
+      "9": {
+        "damageType": "ice",
+        "shape": "circle",
+        "radiusTiles": 4.0,
+        "group": "attack",
+        "fxColor": "#40c4ff",
+        "rangeTiles": 3.8
+      },
+      "10": {
+        "damageType": "ice",
+        "shape": "circle",
+        "radiusTiles": 4.5,
+        "group": "attack",
+        "fxColor": "#e1f5fe",
+        "rangeTiles": 3.8
+      },
+      "11": {
+        "damageType": "ice",
+        "shape": "circle",
+        "radiusTiles": 4.9,
+        "group": "attack",
+        "fxColor": "#9ae5ff",
+        "rangeTiles": 3.8
+      }
+    },
+    "andromeda": {
+      "0": {
+        "damageType": "cosmic",
+        "shape": "single",
+        "rangeTiles": 4.2,
+        "group": "attack",
+        "fxColor": "#ff80b5"
+      },
+      "1": {
+        "damageType": "cosmic",
+        "shape": "circle",
+        "rangeTiles": 3.8,
+        "group": "attack",
+        "fxColor": "#ff9ec8",
+        "radiusTiles": 3.4
+      },
+      "2": {
+        "damageType": "cosmic",
+        "shape": "line",
+        "rangeTiles": 4.6,
+        "lineWidthPx": 66,
+        "group": "attack",
+        "fxColor": "#ea80fc"
+      },
+      "3": {
+        "damageType": "cosmic",
+        "shape": "circle",
+        "radiusTiles": 3.3,
+        "group": "attack",
+        "fxColor": "#ff80ab",
+        "rangeTiles": 3.8
+      },
+      "4": {
+        "damageType": "cosmic",
+        "shape": "circle",
+        "radiusTiles": 3.4,
+        "group": "attack",
+        "fxColor": "#f48fb1",
+        "rangeTiles": 3.8
+      },
+      "5": {
+        "damageType": "cosmic",
+        "shape": "circle",
+        "radiusTiles": 3.7,
+        "group": "attack",
+        "fxColor": "#e040fb",
+        "rangeTiles": 3.8
+      },
+      "6": {
+        "damageType": "cosmic",
+        "shape": "line",
+        "rangeTiles": 5.1,
+        "lineWidthPx": 70,
+        "group": "attack",
+        "fxColor": "#ff80b5"
+      },
+      "7": {
+        "damageType": "cosmic",
+        "shape": "circle",
+        "radiusTiles": 3.6,
+        "group": "attack",
+        "fxColor": "#ffd54f",
+        "rangeTiles": 3.8
+      },
+      "8": {
+        "damageType": "cosmic",
+        "shape": "circle",
+        "radiusTiles": 4.0,
+        "group": "attack",
+        "fxColor": "#ff80b5",
+        "rangeTiles": 3.8
+      },
+      "9": {
+        "damageType": "cosmic",
+        "shape": "circle",
+        "radiusTiles": 3.9,
+        "group": "attack",
+        "fxColor": "#f06292",
+        "rangeTiles": 3.8
+      },
+      "10": {
+        "damageType": "cosmic",
+        "shape": "circle",
+        "radiusTiles": 4.5,
+        "group": "attack",
+        "fxColor": "#ff4081",
+        "rangeTiles": 3.8
+      },
+      "11": {
+        "damageType": "cosmic",
+        "shape": "circle",
+        "radiusTiles": 4.9,
+        "group": "attack",
+        "fxColor": "#ff80b5",
+        "rangeTiles": 3.8
+      }
+    },
+    "phoenix": {
+      "0": {
+        "damageType": "fire",
+        "shape": "single",
+        "rangeTiles": 4.2,
+        "group": "attack",
+        "fxColor": "#ff7043"
+      },
+      "1": {
+        "damageType": "fire",
+        "shape": "circle",
+        "radiusTiles": 3.3,
+        "group": "attack",
+        "fxColor": "#ea80fc",
+        "rangeTiles": 3.8
+      },
+      "2": {
+        "damageType": "fire",
+        "shape": "circle",
+        "rangeTiles": 3.8,
+        "group": "attack",
+        "fxColor": "#ffab40",
+        "radiusTiles": 3.4
+      },
+      "3": {
+        "damageType": "fire",
+        "shape": "circle",
+        "radiusTiles": 3.4,
+        "group": "attack",
+        "fxColor": "#ff9100",
+        "rangeTiles": 3.8
+      },
+      "4": {
+        "damageType": "fire",
+        "shape": "circle",
+        "radiusTiles": 3.5,
+        "group": "attack",
+        "fxColor": "#ffd54f",
+        "rangeTiles": 3.8
+      },
+      "5": {
+        "damageType": "fire",
+        "shape": "circle",
+        "radiusTiles": 3.7,
+        "group": "attack",
+        "fxColor": "#ff6d00",
+        "rangeTiles": 3.8
+      },
+      "6": {
+        "damageType": "fire",
+        "shape": "line",
+        "rangeTiles": 5.2,
+        "lineWidthPx": 70,
+        "group": "attack",
+        "fxColor": "#ff8f00"
+      },
+      "7": {
+        "damageType": "fire",
+        "shape": "circle",
+        "radiusTiles": 3.8,
+        "group": "attack",
+        "fxColor": "#ffab40",
+        "rangeTiles": 3.8
+      },
+      "8": {
+        "damageType": "fire",
+        "shape": "circle",
+        "radiusTiles": 4.1,
+        "group": "attack",
+        "fxColor": "#ff5722",
+        "rangeTiles": 3.8
+      },
+      "9": {
+        "damageType": "fire",
+        "shape": "circle",
+        "radiusTiles": 4.1,
+        "group": "attack",
+        "fxColor": "#ff3d00",
+        "rangeTiles": 3.8
+      },
+      "10": {
+        "damageType": "fire",
+        "shape": "circle",
+        "radiusTiles": 4.5,
+        "group": "attack",
+        "fxColor": "#ff4081",
+        "rangeTiles": 3.8
+      },
+      "11": {
+        "damageType": "fire",
+        "shape": "circle",
+        "radiusTiles": 4.9,
+        "group": "attack",
+        "fxColor": "#ffd180",
+        "rangeTiles": 3.8
+      }
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "version": "1.0.0",
+  "tileSizePx": 64,
+  "notes": "Manifesto completo de sprites para arte final (pixel art ou IA). Todos os placeholders atuais já estão no atlas procedural/combinado em 64x64 px.",
+  "atlases": {
+    "terrain": {
+      "image": "assets/tiles/terrain_atlas_64.png",
+      "meta": "assets/tiles/terrain_atlas_64.json",
+      "cellSize": "64x64"
+    },
+    "props": {
+      "image": "assets/tiles/props_atlas_64.png",
+      "meta": "assets/tiles/props_atlas_64.json",
+      "cellSize": "64x64"
+    },
+    "biomes": {
+      "image": "assets/tiles/biome_tiles_64.png",
+      "cellSize": "64x64"
+    }
+  },
+  "requiredSprites": [
+    { "id": "asgard_snow", "theme": "asgard", "kind": "terrain", "sizePx": 64, "variants": 6, "status": "ready_in_terrain_atlas", "desc": "Neve azul-acinzentada suave com variações de vento, pedrinhas e rocha aflorada" },
+    { "id": "asgard_ice_smooth", "theme": "asgard", "kind": "terrain", "sizePx": 64, "variants": 4, "status": "procedural_placeholder", "desc": "Gelo liso translúcido com reflexos suaves" },
+    { "id": "asgard_ice_cracked", "theme": "asgard", "kind": "terrain", "sizePx": 64, "variants": 4, "status": "ready_in_terrain_atlas", "desc": "Gelo azul rachado para lagos e margem congelada" },
+    { "id": "asgard_trail", "theme": "asgard", "kind": "terrain", "sizePx": 64, "variants": 4, "status": "procedural_placeholder", "desc": "Trilha batida de pedra/terra na neve ligando acampamento, pontes e Valhalla" },
+    { "id": "asgard_water", "theme": "asgard", "kind": "terrain_animated", "sizePx": 64, "variants": 4, "status": "procedural_placeholder", "desc": "4 frames animados de rio glacial com brilhos e blocos de gelo" },
+    { "id": "autotile_masks", "theme": "all", "kind": "autotile_4bit", "sizePx": 64, "variants": 16, "status": "procedural_runtime_edge_blend", "desc": "Máscaras de transição 4 vizinhos (N/S/L/O) + cantos internos entre neve↔gelo, neve↔trilha, gelo↔água, grama↔terra" },
+    { "id": "snow_pine_and_canopy", "theme": "asgard", "kind": "prop_tall_canopy", "sizePx": 64, "variants": 2, "status": "ready_in_props_atlas", "desc": "Pinheiro nevado + copa superior separada para Camada 5 acima do jogador" },
+    { "id": "fallen_log", "theme": "asgard", "kind": "prop_solid", "sizePx": 64, "variants": 2, "status": "procedural_placeholder", "desc": "Tronco caído coberto de neve" },
+    { "id": "ice_boulder_stalagmite", "theme": "asgard", "kind": "prop_solid", "sizePx": 64, "variants": 3, "status": "procedural_placeholder", "desc": "Rocha gelada, cristais e estalagmites de gelo" },
+    { "id": "nordic_banner_totem", "theme": "asgard", "kind": "prop_solid", "sizePx": 64, "variants": 3, "status": "procedural_placeholder", "desc": "Estandarte nórdico de Asgard, totem rúnico com olhos brilhantes e pedra rúnica" },
+    { "id": "campfire_tent", "theme": "asgard", "kind": "prop_solid_light", "sizePx": 64, "variants": 2, "status": "procedural_placeholder", "desc": "Fogueira com brilho quente e tenda de acampamento nevada" },
+    { "id": "frozen_skeleton", "theme": "asgard", "kind": "prop_solid", "sizePx": 64, "variants": 1, "status": "procedural_placeholder", "desc": "Esqueleto congelado meio enterrado na neve" },
+    { "id": "ice_bridge", "theme": "asgard", "kind": "bridge", "sizePx": 64, "variants": 2, "status": "procedural_placeholder", "desc": "Ponte de gelo esculpida com corrimãos para travessia do rio glacial" },
+    { "id": "snow_footprints_pebbles", "theme": "asgard", "kind": "ground_decor", "sizePx": 64, "variants": 4, "status": "procedural_placeholder", "desc": "Pegadas na neve e pedrinhas sem colisão (Camada 3)" },
+    { "id": "sanctuary_props", "theme": "sanctuary_athena", "kind": "props", "sizePx": 64, "variants": 12, "status": "ready_in_props_atlas", "desc": "Coluna grega inteira/quebrada, estátua de Atena, braseiro dourado, fonte, oliveira + copa, boneco de treino, bandeira" },
+    { "id": "death_forest_props", "theme": "death_forest", "kind": "props", "sizePx": 64, "variants": 8, "status": "ready_in_props_atlas", "desc": "Pilar gótico, estátua negra, altar sombrio, braseiro roxo, restos de armadura, portão de ferro" },
+    { "id": "volcanic_props", "theme": "queen_island", "kind": "props", "sizePx": 64, "variants": 8, "status": "ready_in_props_atlas", "desc": "Cristais obsidiana/rubi, mini-vulcão, árvore queimada, braseiro, estátua petrificada, arco vulcânico" }
+  ]
+}

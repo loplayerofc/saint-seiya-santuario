@@ -1,0 +1,280 @@
+{
+  "id": "house_scorpio",
+  "name": "8ª Casa: Escorpião",
+  "shortName": "Escorpião",
+  "layoutType": "zodiac_house",
+  "size": {
+    "width": 56,
+    "height": 100
+  },
+  "seed": 808,
+  "lockSeed": true,
+  "levelRange": [
+    385,
+    415
+  ],
+  "recommendedLevel": 380,
+  "fragmentDrops": [
+    "frag_cygnus"
+  ],
+  "signature": "Deserto carmesim, areia vermelha, espinhos e estátuas de escorpião",
+  "startTile": {
+    "x": 28,
+    "y": 92
+  },
+  "terrains": {
+    "base": "crimson_sand",
+    "wing": "crimson_sand",
+    "aisle": "stone_path",
+    "borderType": "greek_temple_and_mountain"
+  },
+  "props": {
+    "maxProps": 220,
+    "solid": [
+      "scorpion_statue",
+      "red_crystals",
+      "greek_column",
+      "greek_cypress"
+    ],
+    "decor": [
+      "crimson_spike",
+      "crimson_sand_dunes",
+      "zodiac_floor_ring",
+      "greek_stair_stone",
+      "gold_carpet_v"
+    ]
+  },
+  "hazards": [
+    {
+      "type": "crimson_spike",
+      "label": "Espinho Escarlate",
+      "pctPerSec": 0.015,
+      "color": "#FF6E74"
+    }
+  ],
+  "safeZones": [
+    {
+      "id": "pz_house_scorpio_entry",
+      "name": "Escadaria de Escorpião",
+      "x0": 25,
+      "y0": 91,
+      "x1": 31,
+      "y1": 95
+    }
+  ],
+  "npcs": [],
+  "zones": [
+    {
+      "id": "house_scorpio_z1",
+      "name": "Ala Sudoeste de Escorpião",
+      "mobType": "Escorpião Carmesim",
+      "levelRange": [
+        385,
+        395
+      ],
+      "center": {
+        "x": 14,
+        "y": 72
+      },
+      "radius": 9,
+      "maxAlive": 41,
+      "respawnSec": [
+        18,
+        26
+      ]
+    },
+    {
+      "id": "house_scorpio_z2",
+      "name": "Ala Sudeste de Escorpião",
+      "mobType": "Escorpião Carmesim",
+      "levelRange": [
+        388,
+        397
+      ],
+      "center": {
+        "x": 42,
+        "y": 72
+      },
+      "radius": 9,
+      "maxAlive": 41,
+      "respawnSec": [
+        18,
+        26
+      ]
+    },
+    {
+      "id": "house_scorpio_z3",
+      "name": "Salão Central Oeste",
+      "mobType": "Escorpião Carmesim",
+      "levelRange": [
+        391,
+        401
+      ],
+      "center": {
+        "x": 14,
+        "y": 52
+      },
+      "radius": 9,
+      "maxAlive": 44,
+      "respawnSec": [
+        18,
+        28
+      ]
+    },
+    {
+      "id": "house_scorpio_z4",
+      "name": "Salão Central Leste",
+      "mobType": "Guardião de Escorpião",
+      "levelRange": [
+        395,
+        405
+      ],
+      "center": {
+        "x": 42,
+        "y": 52
+      },
+      "radius": 9,
+      "maxAlive": 44,
+      "respawnSec": [
+        20,
+        28
+      ]
+    },
+    {
+      "id": "house_scorpio_z5",
+      "name": "Antecâmara Oeste",
+      "mobType": "Guardião de Escorpião",
+      "levelRange": [
+        399,
+        409
+      ],
+      "center": {
+        "x": 14,
+        "y": 32
+      },
+      "radius": 9,
+      "maxAlive": 42,
+      "respawnSec": [
+        20,
+        30
+      ]
+    },
+    {
+      "id": "house_scorpio_z6",
+      "name": "Antecâmara Leste",
+      "mobType": "Guardião de Escorpião",
+      "levelRange": [
+        403,
+        415
+      ],
+      "center": {
+        "x": 42,
+        "y": 32
+      },
+      "radius": 9,
+      "maxAlive": 42,
+      "respawnSec": [
+        20,
+        30
+      ]
+    },
+    {
+      "id": "house_scorpio_z7",
+      "name": "Sala do Guardião (Milo de Escorpião)",
+      "mobType": "Milo de Escorpião",
+      "levelRange": [
+        407,
+        415
+      ],
+      "center": {
+        "x": 28,
+        "y": 12
+      },
+      "radius": 8,
+      "maxAlive": 40,
+      "respawnSec": [
+        26,
+        38
+      ]
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "zodiac_temple_facade",
+      "name": "Frontão da Casa de Escorpião",
+      "x": 28,
+      "y": 3,
+      "sizeTiles": [
+        6,
+        4
+      ]
+    },
+    {
+      "id": "guardian_altar",
+      "name": "Altar de Milo de Escorpião",
+      "x": 28,
+      "y": 11
+    }
+  ],
+  "portals": [
+    {
+      "x": 28,
+      "y": 96,
+      "targetRegion": "house_libra",
+      "targetX": 28,
+      "targetY": 7,
+      "reqLevel": 1,
+      "recommendedLevel": 360,
+      "label": "Voltar à 7ª Casa: Libra",
+      "requiresBossDefeated": false
+    },
+    {
+      "x": 28,
+      "y": 4,
+      "targetRegion": "house_sagittarius",
+      "targetX": 28,
+      "targetY": 92,
+      "reqLevel": 395,
+      "recommendedLevel": 395,
+      "label": "9ª Casa: Sagitário (Nv.395+)",
+      "requiresBossDefeated": false
+    }
+  ],
+  "bossConfig": {
+    "bossName": "Milo de Escorpião",
+    "bossLevel": 415,
+    "requiresBossDefeatedDefault": false
+  },
+  "manualEdits": [],
+  "ambiente": {
+    "lightColor": "#FF6A6E",
+    "ambientAlpha": 0.07,
+    "darknessColor": "#140406",
+    "darknessAlpha": 0.24,
+    "particles": {
+      "type": "embers",
+      "count": 40,
+      "color": "#FF6E74",
+      "windX": 12,
+      "windY": -22
+    },
+    "fog": {
+      "color": "rgba(214, 58, 72, 0.10)",
+      "bands": 2
+    },
+    "dayNightCycle": false,
+    "sunlight": null,
+    "aurora": {
+      "enabled": false
+    },
+    "lightPoints": [
+      {
+        "x": 28,
+        "y": 11,
+        "color": "#FFE088",
+        "radius": 220,
+        "label": "Altar de Milo de Escorpião"
+      }
+    ]
+  }
+}

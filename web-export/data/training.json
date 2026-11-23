@@ -1,0 +1,67 @@
+{
+  "version": "1.2.0",
+  "storageMode": "perCharacter",
+  "maxSkillLevel": 150,
+  "startingSkillLevel": 1,
+  "softCapHalfLife": 80,
+  "curve": {
+    "basePoints": 20,
+    "growthRate": 1.055
+  },
+  "levelCompatibility": {
+    "minDiff": -15,
+    "maxDiff": 25,
+    "bonusMult": 1.25,
+    "lowMobMult": 0.40,
+    "trainerMult": 2.25
+  },
+  "skills": [
+    {
+      "id": "cosmo",
+      "name": "Magic Level",
+      "icon": "✨",
+      "desc": "Sobe muito mais rápido treinando técnicas nos Trainers. Aumenta Dano das Magias, Cosmo Máx. e Regeneração.",
+      "pointsPerCosmoSpent": 0.22,
+      "skillDmgPctPerLevel": 0.010,
+      "maxCosmoPctPerLevel": 0.0075,
+      "cosmoRegenPctPerLevel": 0.0006,
+      "cosmoRegenPerLevel": 0.10
+    },
+    {
+      "id": "attackSpeed",
+      "name": "Vel. de Ataque",
+      "icon": "⚡",
+      "desc": "Sobe muito mais rápido golpeando os Trainers. Aumenta a Velocidade dos Ataques Básicos.",
+      "pointsPerAction": 3.2,
+      "attackSpeedPctPerLevel": 0.0115
+    },
+    {
+      "id": "melee",
+      "name": "Combate (Melee)",
+      "icon": "⚔️",
+      "desc": "Sobe ao treinar golpes físicos nos Trainers ou monstros. Aumenta Dano Físico e Chance de Acerto.",
+      "pointsPerAction": 2.6,
+      "dmgPctPerLevel": 0.0075,
+      "hitPctPerLevel": 0.0025
+    },
+    {
+      "id": "shielding",
+      "name": "Defesa (Shield)",
+      "icon": "🛡️",
+      "desc": "Sobe muito mais rápido no sparring dos Trainers ou bloqueando monstros. Aumenta Defesa e Mitigação.",
+      "pointsPerHit": 3.0,
+      "defPctPerLevel": 0.0085,
+      "blockMitPerLevel": 0.0015,
+      "maxBlockMitBonus": 0.10
+    },
+    {
+      "id": "dodge",
+      "name": "Esquiva (Dodge)",
+      "icon": "💨",
+      "desc": "Sobe ao esquivar ou enfrentar golpes no treino e combate. Aumenta Chance de Esquiva.",
+      "pointsOnDodge": 5.5,
+      "pointsOnHitTaken": 1.4,
+      "dodgePctPerLevel": 0.0025
+    }
+  ]
+}

@@ -1,0 +1,273 @@
+{
+  "id": "house_sagittarius",
+  "name": "9ª Casa: Sagitário",
+  "shortName": "Sagitário",
+  "layoutType": "zodiac_house",
+  "size": {
+    "width": 56,
+    "height": 100
+  },
+  "seed": 809,
+  "lockSeed": true,
+  "levelRange": [
+    405,
+    435
+  ],
+  "recommendedLevel": 395,
+  "fragmentDrops": [
+    "frag_pegasus"
+  ],
+  "signature": "Terraços em degraus e arcos dourados, estátuas de centauros",
+  "startTile": {
+    "x": 28,
+    "y": 92
+  },
+  "terrains": {
+    "base": "marble",
+    "wing": "greece_ochre",
+    "aisle": "stone_path",
+    "borderType": "greek_temple_and_mountain"
+  },
+  "props": {
+    "maxProps": 220,
+    "solid": [
+      "centaur_statue",
+      "sanctuary_altar",
+      "athena_banner",
+      "greek_column",
+      "greek_cypress"
+    ],
+    "decor": [
+      "greek_stair_stone",
+      "zodiac_floor_ring",
+      "greek_stair_stone",
+      "gold_carpet_v"
+    ]
+  },
+  "hazards": [],
+  "safeZones": [
+    {
+      "id": "pz_house_sagittarius_entry",
+      "name": "Escadaria de Sagitário",
+      "x0": 25,
+      "y0": 91,
+      "x1": 31,
+      "y1": 95
+    }
+  ],
+  "npcs": [],
+  "zones": [
+    {
+      "id": "house_sagittarius_z1",
+      "name": "Ala Sudoeste de Sagitário",
+      "mobType": "Arqueiro de Sagitário",
+      "levelRange": [
+        405,
+        415
+      ],
+      "center": {
+        "x": 14,
+        "y": 72
+      },
+      "radius": 9,
+      "maxAlive": 41,
+      "respawnSec": [
+        18,
+        26
+      ]
+    },
+    {
+      "id": "house_sagittarius_z2",
+      "name": "Ala Sudeste de Sagitário",
+      "mobType": "Arqueiro de Sagitário",
+      "levelRange": [
+        408,
+        417
+      ],
+      "center": {
+        "x": 42,
+        "y": 72
+      },
+      "radius": 9,
+      "maxAlive": 41,
+      "respawnSec": [
+        18,
+        26
+      ]
+    },
+    {
+      "id": "house_sagittarius_z3",
+      "name": "Salão Central Oeste",
+      "mobType": "Arqueiro de Sagitário",
+      "levelRange": [
+        411,
+        421
+      ],
+      "center": {
+        "x": 14,
+        "y": 52
+      },
+      "radius": 9,
+      "maxAlive": 44,
+      "respawnSec": [
+        18,
+        28
+      ]
+    },
+    {
+      "id": "house_sagittarius_z4",
+      "name": "Salão Central Leste",
+      "mobType": "Centauro Dourado",
+      "levelRange": [
+        415,
+        425
+      ],
+      "center": {
+        "x": 42,
+        "y": 52
+      },
+      "radius": 9,
+      "maxAlive": 44,
+      "respawnSec": [
+        20,
+        28
+      ]
+    },
+    {
+      "id": "house_sagittarius_z5",
+      "name": "Antecâmara Oeste",
+      "mobType": "Centauro Dourado",
+      "levelRange": [
+        419,
+        429
+      ],
+      "center": {
+        "x": 14,
+        "y": 32
+      },
+      "radius": 9,
+      "maxAlive": 42,
+      "respawnSec": [
+        20,
+        30
+      ]
+    },
+    {
+      "id": "house_sagittarius_z6",
+      "name": "Antecâmara Leste",
+      "mobType": "Centauro Dourado",
+      "levelRange": [
+        423,
+        435
+      ],
+      "center": {
+        "x": 42,
+        "y": 32
+      },
+      "radius": 9,
+      "maxAlive": 42,
+      "respawnSec": [
+        20,
+        30
+      ]
+    },
+    {
+      "id": "house_sagittarius_z7",
+      "name": "Sala do Guardião (Aiolos de Sagitário)",
+      "mobType": "Aiolos de Sagitário",
+      "levelRange": [
+        427,
+        435
+      ],
+      "center": {
+        "x": 28,
+        "y": 12
+      },
+      "radius": 8,
+      "maxAlive": 40,
+      "respawnSec": [
+        26,
+        38
+      ]
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "zodiac_temple_facade",
+      "name": "Frontão da Casa de Sagitário",
+      "x": 28,
+      "y": 3,
+      "sizeTiles": [
+        6,
+        4
+      ]
+    },
+    {
+      "id": "guardian_altar",
+      "name": "Altar de Aiolos de Sagitário",
+      "x": 28,
+      "y": 11
+    }
+  ],
+  "portals": [
+    {
+      "x": 28,
+      "y": 96,
+      "targetRegion": "house_scorpio",
+      "targetX": 28,
+      "targetY": 7,
+      "reqLevel": 1,
+      "recommendedLevel": 375,
+      "label": "Voltar à 8ª Casa: Escorpião",
+      "requiresBossDefeated": false
+    },
+    {
+      "x": 28,
+      "y": 4,
+      "targetRegion": "house_capricorn",
+      "targetX": 28,
+      "targetY": 92,
+      "reqLevel": 410,
+      "recommendedLevel": 410,
+      "label": "10ª Casa: Capricórnio (Nv.410+)",
+      "requiresBossDefeated": false
+    }
+  ],
+  "bossConfig": {
+    "bossName": "Aiolos de Sagitário",
+    "bossLevel": 435,
+    "requiresBossDefeatedDefault": false
+  },
+  "manualEdits": [],
+  "ambiente": {
+    "lightColor": "#FFE89E",
+    "ambientAlpha": 0.06,
+    "darknessColor": "#120E04",
+    "darknessAlpha": 0.18,
+    "particles": {
+      "type": "stardust",
+      "count": 42,
+      "color": "#FFE694",
+      "windX": 14,
+      "windY": -16
+    },
+    "fog": {
+      "color": "rgba(255, 224, 140, 0.08)",
+      "bands": 2
+    },
+    "dayNightCycle": false,
+    "sunlight": null,
+    "aurora": {
+      "enabled": false
+    },
+    "lightPoints": [
+      {
+        "x": 28,
+        "y": 11,
+        "color": "#FFE088",
+        "radius": 220,
+        "label": "Altar de Aiolos de Sagitário"
+      }
+    ]
+  }
+}

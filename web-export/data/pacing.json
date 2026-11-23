@@ -1,0 +1,76 @@
+{
+  "version": "2.0.0",
+  "baseKillsPerHour": 700,
+  "killsPerHourScenarios": {
+    "slow": 500,
+    "default": 700,
+    "fast": 900
+  },
+  "xpCurve": {
+    "maxLevel": 600,
+    "baseXp": 30,
+    "autoChainMultipliers": true,
+    "segments": [
+      { "id": "easy_1_9", "tierId": "easy", "minLevel": 1, "maxLevel": 9, "exponent": 1.50 },
+      { "id": "easy_10_19", "tierId": "easy", "minLevel": 10, "maxLevel": 19, "exponent": 2.08 },
+      { "id": "easy_20_39", "tierId": "easy", "minLevel": 20, "maxLevel": 39, "exponent": 2.55 },
+      { "id": "easy_40_69", "tierId": "easy", "minLevel": 40, "maxLevel": 69, "exponent": 2.18 },
+      { "id": "easy_70_100", "tierId": "easy", "minLevel": 70, "maxLevel": 100, "exponent": 2.48 },
+      { "id": "medium_101_400", "tierId": "medium", "minLevel": 101, "maxLevel": 400, "exponent": 1.12 },
+      { "id": "hard_401_500", "tierId": "hard", "minLevel": 401, "maxLevel": 500, "exponent": 8.40 },
+      { "id": "extreme_501_600", "tierId": "extreme", "minLevel": 501, "maxLevel": 600, "exponent": 3.70 }
+    ]
+  },
+  "targets": {
+    "windows": [
+      { "id": "lv_1_10", "label": "Nível 1 → 10", "minLevel": 1, "maxLevel": 10, "targetHoursMin": 0.16, "targetHoursMax": 0.25, "warnThresholdMult": 2.0 },
+      { "id": "lv_10_20", "label": "Nível 10 → 20", "minLevel": 10, "maxLevel": 20, "targetHoursMin": 0.35, "targetHoursMax": 0.65, "warnThresholdMult": 2.0 },
+      { "id": "lv_20_40", "label": "Nível 20 → 40", "minLevel": 20, "maxLevel": 40, "targetHoursMin": 2.0, "targetHoursMax": 3.0, "warnThresholdMult": 2.0 },
+      { "id": "lv_40_70", "label": "Nível 40 → 70", "minLevel": 40, "maxLevel": 70, "targetHoursMin": 6.0, "targetHoursMax": 8.0, "warnThresholdMult": 2.0 },
+      { "id": "lv_70_100", "label": "Nível 70 → 100", "minLevel": 70, "maxLevel": 100, "targetHoursMin": 12.0, "targetHoursMax": 16.0, "warnThresholdMult": 2.0 },
+      { "id": "lv_101_400", "label": "Nível 101 → 400 (Média)", "minLevel": 101, "maxLevel": 400, "targetHoursMin": 150.0, "targetHoursMax": 250.0, "warnThresholdMult": 2.0 },
+      { "id": "lv_401_500", "label": "Nível 401 → 500 (Difícil)", "minLevel": 401, "maxLevel": 500, "targetHoursMin": 150.0, "targetHoursMax": 250.0, "warnThresholdMult": 2.0 },
+      { "id": "lv_501_600", "label": "Nível 501 → 600 (Extrema)", "minLevel": 501, "maxLevel": 600, "targetHoursMin": 300.0, "targetHoursMax": 550.0, "warnThresholdMult": 2.0 }
+    ],
+    "combat": {
+      "ttkSecMin": 5.0,
+      "ttkSecMax": 10.0,
+      "ttdSecMin": 35.0,
+      "hitHpCaps": {
+        "map1": 0.06,
+        "easy": 0.12,
+        "medium": 0.18,
+        "hard": 0.25,
+        "extreme": 0.25
+      },
+      "maxSimultaneousAttackers": 3
+    },
+    "spawning": {
+      "respawnSecMin": 15,
+      "respawnSecMax": 40,
+      "safePlayerRadiusTiles": 6,
+      "cullUpdateRadiusTiles": 24,
+      "cullRenderRadiusTiles": 16,
+      "globalActiveMonsterCap": 280
+    }
+  },
+  "levelDiffXpModifiers": [
+    { "minDiff": -999, "maxDiff": -25, "multiplier": 0.10, "label": "Muito fraco (10%)" },
+    { "minDiff": -24, "maxDiff": -15, "multiplier": 0.20, "label": "Bem abaixo (20%)" },
+    { "minDiff": -14, "maxDiff": -8, "multiplier": 0.45, "label": "Abaixo (45%)" },
+    { "minDiff": -7, "maxDiff": -5, "multiplier": 0.70, "label": "Leve queda (70%)" },
+    { "minDiff": -4, "maxDiff": 3, "multiplier": 1.00, "label": "Ideal (100%)" },
+    { "minDiff": 4, "maxDiff": 8, "multiplier": 1.15, "label": "Desafiador (+15%)" },
+    { "minDiff": 9, "maxDiff": 15, "multiplier": 1.25, "label": "Perigoso (+25%)" },
+    { "minDiff": 16, "maxDiff": 999, "multiplier": 1.30, "label": "Extremo risco (+30%)" }
+  ],
+  "mapBands": [
+    { "order": 1, "regionId": "sanctuary_athena", "name": "Santuário de Atena", "minLevel": 1, "maxLevel": 15, "recommendedExitLevel": 15, "nextRegionId": "death_forest", "tier": "easy", "dropPrefix": "map1" },
+    { "order": 2, "regionId": "death_forest", "name": "Rodório & Vila de Jamiel", "minLevel": 15, "maxLevel": 35, "recommendedExitLevel": 35, "nextRegionId": "asgard", "tier": "easy", "dropPrefix": "map2" },
+    { "order": 3, "regionId": "asgard", "name": "Terras Gélidas de Asgard", "minLevel": 35, "maxLevel": 60, "recommendedExitLevel": 60, "nextRegionId": "queen_island", "tier": "easy", "dropPrefix": "map3" },
+    { "order": 4, "regionId": "queen_island", "name": "Ilha da Rainha da Morte & Templo do Mar", "minLevel": 60, "maxLevel": 100, "recommendedExitLevel": 100, "nextRegionId": "secret_cavern", "tier": "easy", "dropPrefix": "map4" },
+    { "order": 5, "regionId": "secret_cavern", "name": "Caverna Secreta & Abismo", "minLevel": 100, "maxLevel": 250, "recommendedExitLevel": 250, "nextRegionId": "twelve_houses", "tier": "medium", "dropPrefix": "map5" },
+    { "order": 6, "regionId": "twelve_houses", "name": "Doze Casas do Zodíaco", "minLevel": 250, "maxLevel": 450, "recommendedExitLevel": 450, "nextRegionId": "elysium", "tier": "hard", "dropPrefix": "map6" },
+    { "order": 7, "regionId": "elysium", "name": "Campos Elísios", "minLevel": 450, "maxLevel": 600, "recommendedExitLevel": 600, "nextRegionId": null, "tier": "extreme", "dropPrefix": "map7" }
+  ]
+}

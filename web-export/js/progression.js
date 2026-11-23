@@ -1,0 +1,573 @@
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) {
+    module.exports = factory();
+  } else {
+    root.ProgressionSystem = factory();
+  }
+}(typeof window !== "undefined" ? window : globalThis, function () {
+  "use strict";
+
+  const DEFAULT_PROGRESSION = {
+    version: "fallback",
+    maxLevel: 600,
+    baseXp: 65,
+    autoChainMultipliers: true,
+    tiers: [
+      {
+        id: "easy",
+        name: "Fácil",
+        color: "#66bb6a",
+        minLevel: 1,
+        maxLevel: 100,
+        exponent: 1.65,
+        multiplier: 1.0,
+        expectedKillsPerHour: 240,
+        playerGrowth: { hpPerLevel: 32, cosmoPerLevel: 3.5, atkPerLevel: 4.2, defPerLevel: 2.0, hpRegenPctSafe: 0.08, hpRegenPctWild: 0.0035, cosmoRegenPerSec: 2.5, cosmoRegenPct: 0.005 },
+        deathPenalty: { xpLossPct: 0.01, goldLossPct: 0, respawnRegion: "sanctuary_athena", respawnX: 19, respawnY: 20, disableBotOnDeath: true }
+      },
+      {
+        id: "medium",
+        name: "Média",
+        color: "#4fc3f7",
+        minLevel: 101,
+        maxLevel: 400,
+        exponent: 1.95,
+        multiplier: 0.251188643150958,
+        expectedKillsPerHour: 220,
+        playerGrowth: { hpPerLevel: 52, cosmoPerLevel: 4.0, atkPerLevel: 6.8, defPerLevel: 3.4, hpRegenPctSafe: 0.08, hpRegenPctWild: 0.0030, cosmoRegenPerSec: 3.5, cosmoRegenPct: 0.005 },
+        deathPenalty: { xpLossPct: 0.03, goldLossPct: 0.01, respawnRegion: "sanctuary_athena", respawnX: 19, respawnY: 20, disableBotOnDeath: true }
+      },
+      {
+        id: "hard",
+        name: "Difícil",
+        color: "#ffa726",
+        minLevel: 401,
+        maxLevel: 500,
+        exponent: 2.65,
+        multiplier: 0.003950206559316886,
+        expectedKillsPerHour: 200,
+        playerGrowth: { hpPerLevel: 82, cosmoPerLevel: 4.5, atkPerLevel: 10.5, defPerLevel: 5.2, hpRegenPctSafe: 0.08, hpRegenPctWild: 0.0025, cosmoRegenPerSec: 4.5, cosmoRegenPct: 0.005 },
+        deathPenalty: { xpLossPct: 0.06, goldLossPct: 0.02, respawnRegion: "sanctuary_athena", respawnX: 19, respawnY: 20, disableBotOnDeath: true }
+      },
+      {
+        id: "extreme",
+        name: "Extrema",
+        color: "#ef5350",
+        minLevel: 501,
+        maxLevel: 600,
+        exponent: 3.75,
+        multiplier: 0.00001083770520624413,
+        expectedKillsPerHour: 175,
+        playerGrowth: { hpPerLevel: 125, cosmoPerLevel: 5.5, atkPerLevel: 16.0, defPerLevel: 8.0, hpRegenPctSafe: 0.08, hpRegenPctWild: 0.0020, cosmoRegenPerSec: 5.5, cosmoRegenPct: 0.005 },
+        deathPenalty: { xpLossPct: 0.10, goldLossPct: 0.03, respawnRegion: "sanctuary_athena", respawnX: 19, respawnY: 20, disableBotOnDeath: true }
+      }
+    ],
+    levelDiffXpModifiers: [
+      { minDiff: -999, maxDiff: -30, multiplier: 0.05, label: "Muito fraco (5%)" },
+      { minDiff: -29, maxDiff: -20, multiplier: 0.15, label: "Fraco (15%)" },
+      { minDiff: -19, maxDiff: -12, multiplier: 0.35, label: "Abaixo (35%)" },
+      { minDiff: -11, maxDiff: -6, multiplier: 0.65, label: "Leve queda (65%)" },
+      { minDiff: -5, maxDiff: -3, multiplier: 0.85, label: "Próximo (85%)" },
+      { minDiff: -2, maxDiff: 3, multiplier: 1.00, label: "Ideal (100%)" },
+      { minDiff: 4, maxDiff: 8, multiplier: 1.15, label: "Desafiador (+15%)" },
+      { minDiff: 9, maxDiff: 15, multiplier: 1.30, label: "Perigoso (+30%)" },
+      { minDiff: 16, maxDiff: 999, multiplier: 1.45, label: "Extremo risco (+45%)" }
+    ],
+    skills: []
+  };
+
+  let progCfg = normalizeProgressionConfig(DEFAULT_PROGRESSION);
+  let monstersCfg = { areas: {}, monsters: [] };
+  let dropsCfg = {
+    sellPriceFormula: {
+      rarityBase: { common: 22, uncommon: 45, rare: 95, epic: 230, gold: 560 },
+      levelScalePerLevel: 0.045
+    },
+    tables: {}
+  };
+  let pacingCfg = null;
+
+  function chainSegments(segments, autoChain = true) {
+    if (!Array.isArray(segments) || segments.length === 0) return [];
+    let prevMult = 1.0;
+    let prevExp = Number(segments[0].exponent || 1.5);
+    return segments.map((s, idx) => {
+      const next = Object.assign({}, s);
+      const exp = Number(next.exponent || 1.5);
+      if (autoChain !== false) {
+        if (idx === 0) {
+          next.multiplier = typeof next.multiplier === "number" ? next.multiplier : 1.0;
+        } else {
+          const boundary = Math.max(1, Number(next.minLevel) - 1);
+          next.multiplier = prevMult * Math.pow(boundary, prevExp - exp);
+        }
+      }
+      prevMult = Number(next.multiplier || 1.0);
+      prevExp = exp;
+      return next;
+    });
+  }
+
+  function normalizeProgressionConfig(raw) {
+    const cfg = JSON.parse(JSON.stringify(raw || DEFAULT_PROGRESSION));
+    if (Array.isArray(cfg.xpSegments) && cfg.xpSegments.length > 0) {
+      cfg.xpSegments = chainSegments(cfg.xpSegments, cfg.autoChainMultipliers !== false);
+    }
+    if (Array.isArray(cfg.tiers) && cfg.tiers.length > 0 && cfg.autoChainMultipliers !== false) {
+      cfg.tiers = chainSegments(cfg.tiers, true);
+    }
+    return cfg;
+  }
+
+  function init(newProg, newMonsters, newDrops, newPacing) {
+    if (newPacing) pacingCfg = newPacing;
+    if (newProg) progCfg = normalizeProgressionConfig(newProg);
+    if (newMonsters) monstersCfg = newMonsters;
+    if (newDrops) dropsCfg = newDrops;
+    return { progCfg, monstersCfg, dropsCfg, pacingCfg };
+  }
+
+  function getConfig() {
+    return { progCfg, monstersCfg, dropsCfg, pacingCfg };
+  }
+
+  function getPacingConfig() {
+    return pacingCfg;
+  }
+
+  function getMaxLevel(cfg = progCfg) {
+    return Number((cfg && cfg.maxLevel) || 600);
+  }
+
+  function getDifficultyTier(level, cfg = progCfg) {
+    const c = cfg || progCfg;
+    const lv = Math.max(1, Math.min(getMaxLevel(c), Math.floor(Number(level) || 1)));
+    const tiers = c.tiers || DEFAULT_PROGRESSION.tiers;
+    for (const t of tiers) {
+      if (lv >= t.minLevel && lv <= t.maxLevel) return t;
+    }
+    return tiers[tiers.length - 1];
+  }
+
+  function getXpRequired(level, cfg = progCfg) {
+    const c = cfg || progCfg;
+    const maxLv = getMaxLevel(c);
+    const lv = Math.max(1, Math.floor(Number(level) || 1));
+    if (lv >= maxLv) return 0;
+    const base = Number(c.baseXp || 30);
+    if (Array.isArray(c.xpSegments) && c.xpSegments.length > 0) {
+      let seg = c.xpSegments[c.xpSegments.length - 1];
+      for (const s of c.xpSegments) {
+        if (lv >= s.minLevel && lv <= s.maxLevel) {
+          seg = s;
+          break;
+        }
+      }
+      const exp = Number(seg.exponent || 1.5);
+      const mult = Number(seg.multiplier || 1.0);
+      return Math.max(1, Math.round(base * Math.pow(lv, exp) * mult));
+    }
+    const tier = getDifficultyTier(lv, c);
+    const exp = Number(tier.exponent || 1.65);
+    const mult = Number(tier.multiplier || 1.0);
+    return Math.max(1, Math.round(base * Math.pow(lv, exp) * mult));
+  }
+
+  function getLevelDiffXpModifier(playerLevel, monsterLevel, cfg = progCfg) {
+    const c = cfg || progCfg;
+    const pLv = Math.max(1, Math.floor(Number(playerLevel) || 1));
+    const mLv = Math.max(1, Math.floor(Number(monsterLevel) || 1));
+    const diff = mLv - pLv;
+    const bands = c.levelDiffXpModifiers || DEFAULT_PROGRESSION.levelDiffXpModifiers;
+    for (const b of bands) {
+      if (diff >= b.minDiff && diff <= b.maxDiff) {
+        return { diff, multiplier: Number(b.multiplier), label: b.label || "" };
+      }
+    }
+    return { diff, multiplier: 1.0, label: "Ideal (100%)" };
+  }
+
+  function computeMonsterXpGain(playerLevel, monster, cfg = progCfg) {
+    const baseXp = Math.max(1, Number((monster && (monster.xpBase ?? monster.xp)) || 10));
+    const mLv = Number((monster && monster.level) || 1);
+    const mod = getLevelDiffXpModifier(playerLevel, mLv, cfg);
+    const xp = Math.max(1, Math.round(baseXp * mod.multiplier));
+    return {
+      xp,
+      baseXp,
+      multiplier: mod.multiplier,
+      diff: mod.diff,
+      label: mod.label
+    };
+  }
+
+  function accumulateGrowth(level, cfg = progCfg) {
+    const lv = Math.max(1, Math.min(getMaxLevel(cfg), Math.floor(Number(level) || 1)));
+    let hp = 0;
+    let cosmo = 0;
+    let atk = 0;
+    let def = 0;
+    const tiers = (cfg && cfg.tiers) || DEFAULT_PROGRESSION.tiers;
+    for (const t of tiers) {
+      const lo = Math.max(2, t.minLevel);
+      const hi = Math.min(lv, t.maxLevel);
+      if (hi < lo) continue;
+      const count = hi - lo + 1;
+      const g = t.playerGrowth || {};
+      hp += count * Number(g.hpPerLevel || 0);
+      cosmo += count * Number(g.cosmoPerLevel || 0);
+      atk += count * Number(g.atkPerLevel || 0);
+      def += count * Number(g.defPerLevel || 0);
+    }
+    return { hp, cosmo, atk, def };
+  }
+
+  function computePlayerStats(state, saintDef, armorTierDef, slots, buffs, cfg = progCfg) {
+    const c = cfg || progCfg;
+    const lv = Math.max(1, Math.floor(Number((state && state.level) || 1)));
+    const tier = getDifficultyTier(lv, c);
+    const growth = accumulateGrowth(lv, c);
+    const saint = saintDef || { baseAtk: 18, baseDef: 6, baseHp: 210, baseSpeed: 215 };
+    const armor = armorTierDef || { atkMult: 1, hpMult: 1 };
+    const cb = (c && c.combatBalance) || {};
+    const up = (state && state.upgrades) || {};
+    const eq = (state && state.equipment) || {};
+
+    let eqAtk = 0;
+    let eqHp = 0;
+    let eqDef = 0;
+    for (const s of slots || []) {
+      const item = eq[s.key];
+      if (item) {
+        eqAtk += Number(item.atk || 0);
+        eqHp += Number(item.hp || 0);
+        eqDef += Number(item.def || 0);
+      }
+    }
+
+    const starStep = Number(cb.starBonusPerStar ?? 0.05);
+    const ascStep = Number(cb.ascensionBonusPerLevel ?? 0.08);
+    const starPct = ((Number(state?.stars) || 1) - 1) * starStep;
+    const ascPct = (Number(state?.ascension) || 0) * ascStep;
+    const b = buffs || {};
+    const seventhMult = (b.seventhSenseTimer || 0) > 0 ? 1.45 : 1.0;
+
+    const g = tier.playerGrowth || {};
+    const atkScale = Number(g.atkPerLevel || 3.8);
+    const hpScale = Number(g.hpPerLevel || 32);
+    const defScale = Number(g.defPerLevel || 0.85);
+
+    const rawAtk = saint.baseAtk + growth.atk + ((Number(up.atkLevel) || 1) - 1) * (atkScale * 0.45) + eqAtk;
+    const rawHp = saint.baseHp + growth.hp + ((Number(up.hpLevel) || 1) - 1) * (hpScale * 0.45) + eqHp;
+    const rawDef = saint.baseDef + growth.def + ((Number(up.hpLevel) || 1) - 1) * (defScale * 0.45) + eqDef;
+    const maxCosmo = Math.round(100 + growth.cosmo + ((Number(up.cosmoLevel) || 1) - 1) * 3.5);
+
+    const armorAtkPct = Number(armor.atkMult || 1) - 1;
+    const armorHpPct = Number(armor.hpMult || 1) - 1;
+    // Bônus aplicados de forma aditiva sobre a base (evita explosão multiplicativa)
+    const totalAtkMult = Math.max(0.5, 1 + armorAtkPct + starPct + ascPct);
+    const totalDefMult = Math.max(0.5, 1 + armorAtkPct * 0.6 + starPct + ascPct);
+    const totalHpMult = Math.max(0.5, 1 + armorHpPct + starPct + ascPct);
+    const cosmoRegenFlat = Number(g.cosmoRegenPerSec || 2.5);
+    const cosmoRegenPct = Number(g.cosmoRegenPct ?? 0.018);
+    const cosmoRegenTotal = cosmoRegenFlat + maxCosmo * cosmoRegenPct;
+    const speedTierCount = Math.floor(lv / 50);
+    const speedTierBonus = speedTierCount * 18;
+    const baseSpeedWithTier = (saint.baseSpeed || 215) + speedTierBonus;
+
+    return {
+      atk: Math.round(rawAtk * totalAtkMult * seventhMult),
+      def: Math.round(rawDef * totalDefMult),
+      maxHp: Math.round(rawHp * totalHpMult),
+      maxCosmo,
+      speed: Math.round(baseSpeedWithTier * ((b.seventhSenseTimer || 0) > 0 ? 1.25 : 1)),
+      speedTierBonus,
+      speedTierCount,
+      critChance: Math.min(0.45, 0.08 + ((Number(state?.stars) || 1) - 1) * 0.025 + Math.floor(lv / 100) * 0.02),
+      hpRegenPctSafe: Number(g.hpRegenPctSafe || 0.08),
+      hpRegenPctWild: Number(g.hpRegenPctWild || 0.01),
+      cosmoRegenFlat,
+      cosmoRegenPct,
+      cosmoRegenPerSec: Number(cosmoRegenTotal.toFixed(2)),
+      tier
+    };
+  }
+
+  function computeDamage({ attackerAtk, defenderDef = 0, skillMult = 1.0, isCrit = false, critMult = 1.55, mitigation = 0, variance = 1.0, stanceMult = 1.0, starMult = 1.0, targetMaxHp = 0, maxHitPctHp = null }, cfg = progCfg) {
+    const cb = (cfg && cfg.combatBalance) || {};
+    const defConst = Math.max(1, Number(cb.defConstant ?? 100));
+    const minDmg = Math.max(1, Number(cb.minDamage ?? 1));
+    const atk = Math.max(1, Number(attackerAtk || 1));
+    const def = Math.max(0, Number(defenderDef || 0));
+    const mult = Math.max(0.1, Number(skillMult || 1.0)) * Math.max(0.1, Number(stanceMult || 1.0)) * Math.max(0.1, Number(starMult || 1.0));
+    const defFactor = defConst / (defConst + def);
+    const withCrit = atk * Number(variance || 1.0) * defFactor * mult * (isCrit ? critMult : 1.0);
+    let finalDmg = Math.max(minDmg, Math.round(withCrit * (1 - Math.max(0, Math.min(0.85, Number(mitigation || 0))))));
+    let capped = false;
+    if (maxHitPctHp != null && targetMaxHp > 0) {
+      const cap = Math.max(1, Math.floor(targetMaxHp * maxHitPctHp));
+      if (finalDmg > cap) {
+        finalDmg = cap;
+        capped = true;
+      }
+    }
+    return { damage: finalDmg, isCrit: Boolean(isCrit), defFactor, capped };
+  }
+
+  function getSkillsForSaint(saintDef, playerLevel = 1, cfg = progCfg, maxCosmo = 100) {
+    const c = cfg || progCfg;
+    const lv = Math.max(1, Math.floor(Number(playerLevel) || 1));
+    const defs = Array.isArray(c.skills) && c.skills.length > 0 ? c.skills : DEFAULT_PROGRESSION.skills;
+    const sig = (saintDef && saintDef.signatureSkill) || {};
+    const poolCosmo = Math.max(100, Number(maxCosmo || 100));
+
+    return defs.map((sk, idx) => {
+      const unlockLv = Number(sk.unlockLevel || 1);
+      const baseMult = idx === 0 && sig.mult ? Number(sig.mult) : Number(sk.baseMult || 2.0);
+      const scaledMult = Number((baseMult * (1 + (lv - 1) * Number(sk.scalePerLevel || 0))).toFixed(3));
+      const baseCost = idx === 0 && sig.cost ? Number(sig.cost) : Number(sk.cost || 18);
+      const cosmoPct = Number(sk.cosmoPct ?? (0.08 + idx * 0.04));
+      const scaledCost = Math.max(baseCost, Math.round(baseCost * 0.4 + poolCosmo * cosmoPct));
+      return {
+        slot: sk.slot ?? idx,
+        id: sk.id,
+        name: idx === 0 && sig.name ? sig.name : sk.name,
+        icon: idx === 0 && sig.icon ? sig.icon : "✨",
+        unlockLevel: unlockLv,
+        unlocked: lv >= unlockLv,
+        cost: scaledCost,
+        cooldown: idx === 0 && sig.cooldown ? Number(sig.cooldown) : Number(sk.cooldown || 5),
+        mult: scaledMult,
+        range: idx === 0 && sig.range ? Number(sig.range) : Number(sk.range || 200),
+        type: sk.type || "aoe",
+        healPct: Number(sk.healPct || 0),
+        mitigation: Number(sk.mitigation || 0),
+        duration: Number(sk.duration || 0),
+        desc: idx === 0 && sig.desc ? sig.desc : sk.desc
+      };
+    });
+  }
+
+  function pickWeightedRarity(weights, rng) {
+    const entries = Object.entries(weights || { common: 100 });
+    const total = entries.reduce((sum, [, w]) => sum + Math.max(0, Number(w || 0)), 0);
+    if (total <= 0) return "common";
+    let roll = rng() * total;
+    for (const [rarity, w] of entries) {
+      roll -= Math.max(0, Number(w || 0));
+      if (roll <= 0) return rarity;
+    }
+    return entries[0][0];
+  }
+
+  function getItemSellPrice(item, dCfg = dropsCfg) {
+    const formula = (dCfg && dCfg.sellPriceFormula) || dropsCfg.sellPriceFormula;
+    const rarityBase = formula.rarityBase || { common: 22, uncommon: 45, rare: 95, epic: 230, gold: 560 };
+    const base = Number(rarityBase[item?.rarity] || rarityBase.common || 22);
+    const lv = Math.max(1, Number(item?.level || 1));
+    const scale = 1 + (lv - 1) * Number(formula.levelScalePerLevel || 0.045);
+    return Math.max(5, Math.round(base * scale));
+  }
+
+  function rollMonsterDrops(monster, dCfg = dropsCfg, rng = Math.random, slots = null, rarities = null) {
+    const tableId = (monster && monster.dropTableId) || (monster?.isBoss ? "boss_easy" : "mob_easy");
+    const table = (dCfg && dCfg.tables && dCfg.tables[tableId]) || [];
+    const lv = Math.max(1, Number((monster && monster.level) || 1));
+    const slotPool = slots || [
+      { key: "helm", label: "Diadema" },
+      { key: "chest", label: "Peitoral" },
+      { key: "gauntlets", label: "Manoplas" },
+      { key: "greaves", label: "Grevas" },
+      { key: "relic", label: "Relíquia" }
+    ];
+    const rarityTable = rarities || {
+      common: { mult: 1.0 },
+      uncommon: { mult: 1.3 },
+      rare: { mult: 1.65 },
+      epic: { mult: 2.5 },
+      gold: { mult: 3.9 }
+    };
+
+    const drops = [];
+    for (const entry of table) {
+      if (rng() > Number(entry.chance || 0)) continue;
+      const minQ = Math.max(1, Number(entry.minQty || 1));
+      const maxQ = Math.max(minQ, Number(entry.maxQty || minQ));
+      const qty = minQ + Math.floor(rng() * (maxQ - minQ + 1));
+
+      if (entry.kind === "consumable") {
+        drops.push({
+          kind: "consumable",
+          itemId: entry.itemId,
+          name: entry.name || entry.itemId,
+          qty,
+          rarity: entry.rarity || "uncommon"
+        });
+      }
+      // Drops de equipamentos/armaduras 100% removidos: o personagem começa apenas com o Set Inicial (Pégaso)
+      // equipado e evolui todos os sets seguintes em sequência exclusiva pela Ferraria (craft de materiais).
+    }
+    return drops;
+  }
+
+  function computeDeathPenalty(state, cfg = progCfg) {
+    const lv = Math.max(1, Math.floor(Number((state && state.level) || 1)));
+    const tier = getDifficultyTier(lv, cfg);
+    const dp = tier.deathPenalty || {
+      xpLossPct: 0.01,
+      goldLossPct: 0,
+      respawnRegion: "sanctuary_athena",
+      respawnX: 19,
+      respawnY: 20,
+      disableBotOnDeath: true
+    };
+    const req = Math.max(1, getXpRequired(lv, cfg) || Number(state?.xpToNext || 65));
+    const curXp = Math.max(0, Number((state && state.xp) || 0));
+    // Perda proporcional à barra do nível atual (nunca reduz nível abaixo do atual; nunca negativa)
+    const rawXpLoss = Math.round(req * Number(dp.xpLossPct || 0));
+    const xpLost = Math.min(curXp, rawXpLoss);
+    const curGold = Math.max(0, Number((state && state.gold) || 0));
+    const goldLost = Math.min(curGold, Math.round(curGold * Number(dp.goldLossPct || 0)));
+
+    return {
+      tierId: tier.id,
+      tierName: tier.name,
+      xpLossPct: Number(dp.xpLossPct || 0),
+      xpLost,
+      goldLost,
+      newXp: Math.max(0, curXp - xpLost),
+      newGold: Math.max(0, curGold - goldLost),
+      respawnRegion: dp.respawnRegion || "sanctuary_athena",
+      respawnX: Number(dp.respawnX || 19),
+      respawnY: Number(dp.respawnY || 20),
+      disableBotOnDeath: dp.disableBotOnDeath !== false
+    };
+  }
+
+  function getMonstersForRegion(regionId, mCfg = monstersCfg) {
+    const list = (mCfg && mCfg.monsters) || [];
+    return list.filter((m) => m.regionId === regionId);
+  }
+
+  function estimateKillsForNextLevel(state, areaMonsters = null, cfg = progCfg, mCfg = monstersCfg) {
+    const lv = Math.max(1, Math.floor(Number((state && state.level) || 1)));
+    const maxLv = getMaxLevel(cfg);
+    if (lv >= maxLv) {
+      return { isMax: true, killsNeeded: 0, xpRemaining: 0, targetMonsterName: "Nível Máximo", targetMonsterLevel: maxLv, xpPerKill: 0, minutesEst: 0 };
+    }
+    const req = getXpRequired(lv, cfg);
+    const curXp = Math.max(0, Number((state && state.xp) || 0));
+    const xpRemaining = Math.max(0, req - curXp);
+    const kph = Number((pacingCfg && pacingCfg.baseKillsPerHour) || (cfg && cfg.baseKillsPerHour) || 700);
+
+    const pool = (Array.isArray(areaMonsters) && areaMonsters.length > 0)
+      ? areaMonsters
+      : ((mCfg && mCfg.monsters) || []);
+
+    const nonBoss = pool.filter((m) => m && !m.isBoss && !m.isMiniBoss);
+    const inBand = nonBoss.filter((m) => Math.abs((m.level || 1) - lv) <= 6);
+    const candidates = inBand.length > 0 ? inBand : nonBoss;
+
+    let bestMob = null;
+    let bestScore = -Infinity;
+    for (const m of candidates) {
+      const gain = computeMonsterXpGain(lv, m, cfg);
+      const dist = Math.abs((m.level || 1) - lv);
+      const score = gain.xp * (dist <= 3 ? 1.0 : 0.7) - dist * 5;
+      if (score > bestScore) {
+        bestScore = score;
+        bestMob = { mob: m, gain };
+      }
+    }
+
+    if (!bestMob) {
+      const approxBase = Math.max(8, Math.round(8 * Math.pow(lv, 1.05)));
+      const killsNeeded = Math.max(1, Math.ceil(xpRemaining / approxBase));
+      return {
+        isMax: false,
+        killsNeeded,
+        xpRemaining,
+        targetMonsterName: "Monstro Equivalente",
+        targetMonsterLevel: lv,
+        xpPerKill: approxBase,
+        minutesEst: Number(((killsNeeded / kph) * 60).toFixed(1))
+      };
+    }
+
+    const killsNeeded = Math.max(1, Math.ceil(xpRemaining / Math.max(1, bestMob.gain.xp)));
+    return {
+      isMax: false,
+      killsNeeded,
+      xpRemaining,
+      targetMonsterName: bestMob.mob.name,
+      targetMonsterLevel: bestMob.mob.level,
+      xpPerKill: bestMob.gain.xp,
+      xpMultiplier: bestMob.gain.multiplier,
+      minutesEst: Number(((killsNeeded / kph) * 60).toFixed(1))
+    };
+  }
+
+  function buildBalanceTable(cfg = progCfg, mCfg = monstersCfg) {
+    const maxLv = getMaxLevel(cfg);
+    const rows = [];
+    let cumXp = 0;
+    const allMobs = ((mCfg && mCfg.monsters) || []).filter((m) => !m.isBoss && !m.isMiniBoss);
+    const kphSlow = Number((pacingCfg && pacingCfg.killsPerHourScenarios?.slow) || 500);
+    const kphMid = Number((pacingCfg && pacingCfg.killsPerHourScenarios?.default) || cfg.baseKillsPerHour || 700);
+    const kphFast = Number((pacingCfg && pacingCfg.killsPerHourScenarios?.fast) || 900);
+
+    for (let lv = 1; lv <= maxLv; lv++) {
+      const tier = getDifficultyTier(lv, cfg);
+      const req = getXpRequired(lv, cfg);
+      let sampleMob = null;
+      let bestDist = Infinity;
+      for (const m of allMobs) {
+        const d = Math.abs(m.level - lv);
+        if (d < bestDist) {
+          bestDist = d;
+          sampleMob = m;
+        }
+      }
+      if (!sampleMob) sampleMob = { level: lv, xpBase: Math.max(8, Math.round(8 * Math.pow(lv, 1.05))) };
+      const xpPerKill = computeMonsterXpGain(lv, sampleMob, cfg).xp;
+      const killsEst = req > 0 ? Number((req / Math.max(1, xpPerKill)).toFixed(1)) : 0;
+      rows.push({
+        level: lv,
+        tier: tier.name,
+        xpRequired: req,
+        cumulativeXp: cumXp,
+        mobName: sampleMob.name || `Mob Nv.${sampleMob.level}`,
+        mobLevel: sampleMob.level,
+        mobXpRef: xpPerKill,
+        killsPerLevel: killsEst,
+        hoursEst: Number((killsEst / kphMid).toFixed(4)),
+        hoursAt500: Number((killsEst / kphSlow).toFixed(4)),
+        hoursAt700: Number((killsEst / kphMid).toFixed(4)),
+        hoursAt900: Number((killsEst / kphFast).toFixed(4))
+      });
+      cumXp += req;
+    }
+    return rows;
+  }
+
+  return {
+    init,
+    getConfig,
+    getPacingConfig,
+    getMaxLevel,
+    getDifficultyTier,
+    getXpRequired,
+    getLevelDiffXpModifier,
+    computeMonsterXpGain,
+    computePlayerStats,
+    computeDamage,
+    getSkillsForSaint,
+    rollMonsterDrops,
+    getItemSellPrice,
+    computeDeathPenalty,
+    getMonstersForRegion,
+    estimateKillsForNextLevel,
+    buildBalanceTable,
+    normalizeProgressionConfig
+  };
+}));

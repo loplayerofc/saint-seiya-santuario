@@ -1,0 +1,277 @@
+{
+  "id": "asgard",
+  "name": "Terras Gélidas de Asgard",
+  "layoutType": "open_field",
+  "size": {
+    "width": 90,
+    "height": 68
+  },
+  "seed": 317,
+  "lockSeed": true,
+  "levelRange": [
+    35,
+    65
+  ],
+  "recommendedLevel": 35,
+  "fragmentDrops": [
+    "frag_cygnus"
+  ],
+  "startTile": {
+    "x": 4,
+    "y": 19
+  },
+  "terrains": {
+    "base": "snow",
+    "secondary": "ice_smooth",
+    "cracked": "ice_cracked",
+    "road": "snow_trail",
+    "water": "glacial_water",
+    "borderType": "ice_wall_and_snow_pines"
+  },
+  "props": {
+    "maxProps": 400,
+    "solid": [
+      "snow_pine",
+      "ice_boulder",
+      "ice_crystal",
+      "stalagmite",
+      "nordic_rune",
+      "nordic_banner",
+      "valhalla_ruin",
+      "asgard_statue",
+      "nordic_totem",
+      "frozen_skeleton",
+      "campfire",
+      "camp_tent"
+    ],
+    "decor": [
+      "ice_bridge",
+      "snow_footprints",
+      "ice_pebbles"
+    ]
+  },
+  "hazards": [],
+  "safeZones": [
+    {
+      "id": "pz_asgard_camp",
+      "name": "Acampamento da Entrada",
+      "x0": 3,
+      "y0": 14,
+      "x1": 11,
+      "y1": 24
+    }
+  ],
+  "npcs": [],
+  "zones": [
+    {
+      "id": "asg_z1",
+      "name": "Matilha de Fenrir",
+      "mobType": "Lobo Glacial",
+      "levelRange": [
+        35,
+        45
+      ],
+      "center": {
+        "x": 22,
+        "y": 48
+      },
+      "radius": 10,
+      "maxAlive": 45,
+      "respawnSec": [
+        16,
+        24
+      ]
+    },
+    {
+      "id": "asg_z2",
+      "name": "Floresta Nevada Norte",
+      "mobType": "Lobo Glacial",
+      "levelRange": [
+        38,
+        48
+      ],
+      "center": {
+        "x": 24,
+        "y": 16
+      },
+      "radius": 10,
+      "maxAlive": 44,
+      "respawnSec": [
+        16,
+        24
+      ]
+    },
+    {
+      "id": "asg_z3",
+      "name": "Acampamento Nórdico",
+      "mobType": "Guerreiro Nórdico",
+      "levelRange": [
+        42,
+        52
+      ],
+      "center": {
+        "x": 34,
+        "y": 34
+      },
+      "radius": 9,
+      "maxAlive": 42,
+      "respawnSec": [
+        18,
+        26
+      ]
+    },
+    {
+      "id": "asg_z4",
+      "name": "Margens do Lago Congelado",
+      "mobType": "Guerreiro Nórdico",
+      "levelRange": [
+        46,
+        56
+      ],
+      "center": {
+        "x": 52,
+        "y": 52
+      },
+      "radius": 10,
+      "maxAlive": 45,
+      "respawnSec": [
+        18,
+        28
+      ]
+    },
+    {
+      "id": "asg_z5",
+      "name": "Planície das Valquírias",
+      "mobType": "Valquíria das Neves",
+      "levelRange": [
+        50,
+        60
+      ],
+      "center": {
+        "x": 72,
+        "y": 20
+      },
+      "radius": 10,
+      "maxAlive": 47,
+      "respawnSec": [
+        20,
+        30
+      ]
+    },
+    {
+      "id": "asg_z6",
+      "name": "Portões de Valhalla",
+      "mobType": "Guardião de Odin",
+      "levelRange": [
+        55,
+        65
+      ],
+      "center": {
+        "x": 76,
+        "y": 50
+      },
+      "radius": 10,
+      "maxAlive": 44,
+      "respawnSec": [
+        24,
+        35
+      ]
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "odin_statue_giant",
+      "name": "Estátua de Odin & Balmung",
+      "x": 66,
+      "y": 44,
+      "sizeTiles": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "valhalla_palace_giant",
+      "name": "Palácio Valhalla",
+      "x": 60,
+      "y": 7,
+      "sizeTiles": [
+        6,
+        4
+      ]
+    },
+    {
+      "id": "frozen_lake",
+      "name": "Lago Congelado de Asgard",
+      "x": 45,
+      "y": 30
+    }
+  ],
+  "portals": [
+    {
+      "x": 2,
+      "y": 19,
+      "targetRegion": "death_forest",
+      "targetX": 85,
+      "targetY": 34,
+      "reqLevel": 1,
+      "recommendedLevel": 15,
+      "label": "Voltar a Rodório & Jamiel",
+      "requiresBossDefeated": false
+    },
+    {
+      "x": 87,
+      "y": 34,
+      "targetRegion": "queen_island",
+      "targetX": 4,
+      "targetY": 19,
+      "reqLevel": 60,
+      "recommendedLevel": 60,
+      "label": "Ilha da Rainha da Morte (Nv.60+)",
+      "requiresBossDefeated": false
+    }
+  ],
+  "manualEdits": [],
+  "ambiente": {
+    "lightColor": "#A8D4F5",
+    "ambientAlpha": 0.06,
+    "darknessColor": "#162040",
+    "darknessAlpha": 0.22,
+    "particles": {
+      "type": "snow",
+      "count": 74,
+      "color": "#EEF6FF",
+      "windX": -26,
+      "windY": 44
+    },
+    "fog": {
+      "color": "rgba(182, 212, 240, 0.16)",
+      "bands": 4
+    },
+    "dayNightCycle": false,
+    "sunlight": null,
+    "aurora": {
+      "enabled": true,
+      "colors": [
+        "rgba(72, 238, 194, 0.17)",
+        "rgba(88, 178, 255, 0.14)",
+        "rgba(156, 128, 255, 0.09)"
+      ]
+    },
+    "lightPoints": [
+      {
+        "x": 6,
+        "y": 17,
+        "color": "#FF9E3D",
+        "radius": 160,
+        "label": "Fogueira de Entrada"
+      },
+      {
+        "x": 66,
+        "y": 44,
+        "color": "#70D8FF",
+        "radius": 240,
+        "label": "Estátua de Odin"
+      }
+    ]
+  }
+}

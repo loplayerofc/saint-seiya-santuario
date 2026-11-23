@@ -1,0 +1,364 @@
+{
+  "id": "sanctuary_athena",
+  "name": "Santuário de Atena",
+  "layoutType": "open_field",
+  "size": {
+    "width": 96,
+    "height": 72
+  },
+  "seed": 109,
+  "lockSeed": true,
+  "levelRange": [
+    1,
+    31
+  ],
+  "recommendedLevel": 1,
+  "fragmentDrops": [
+    "frag_pegasus"
+  ],
+  "startTile": {
+    "x": 19,
+    "y": 20
+  },
+  "terrains": {
+    "base": "greece_ochre",
+    "secondary": "greece_dry_grass",
+    "plaza": "marble",
+    "road": "stone_path",
+    "water": "water",
+    "borderType": "cypress_forest_and_cliff"
+  },
+  "props": {
+    "maxProps": 420,
+    "solid": [
+      "greek_cypress",
+      "olive_tree",
+      "greek_column",
+      "greek_pediment_ruin",
+      "anime_brazier",
+      "athena_banner",
+      "training_dummy",
+      "amphora_gold"
+    ],
+    "decor": [
+      "garden_flowers",
+      "zodiac_floor_ring",
+      "greek_stair_stone",
+      "pz_rune_tile"
+    ]
+  },
+  "hazards": [],
+  "safeZones": [
+    {
+      "id": "pz_sanctuary_plaza",
+      "name": "Praça do Santuário",
+      "x0": 11,
+      "y0": 3,
+      "x1": 28,
+      "y1": 28
+    },
+    {
+      "id": "pz_sanctuary_trainers",
+      "name": "Campo dos Trainers",
+      "x0": 2,
+      "y0": 13,
+      "x1": 11,
+      "y1": 25
+    }
+  ],
+  "npcs": [
+    {
+      "id": "npc_athena",
+      "name": "Saori / Atena",
+      "role": "Bênção & Teleporte",
+      "x": 19,
+      "y": 7
+    },
+    {
+      "id": "npc_mu",
+      "name": "Mu de Áries",
+      "role": "Ferreiro de Armaduras",
+      "x": 15,
+      "y": 20
+    },
+    {
+      "id": "npc_marin",
+      "name": "Marin de Águia",
+      "role": "Mestra de Treino",
+      "x": 23,
+      "y": 20
+    },
+    {
+      "id": "npc_kiki",
+      "name": "Kiki",
+      "role": "Suprimentos & Missões",
+      "x": 19,
+      "y": 25
+    },
+    {
+      "id": "npc_aiolia",
+      "name": "Aiolia de Leão",
+      "role": "Mentor Dourado",
+      "x": 25,
+      "y": 15
+    }
+  ],
+  "zones": [
+    {
+      "id": "sanc_z1",
+      "name": "Campo de Treino Oeste",
+      "mobType": "Soldado Aprendiz",
+      "levelRange": [
+        1,
+        5
+      ],
+      "center": {
+        "x": 8,
+        "y": 44
+      },
+      "radius": 9,
+      "maxAlive": 42,
+      "respawnSec": [
+        15,
+        20
+      ]
+    },
+    {
+      "id": "sanc_z2",
+      "name": "Pátio de Treino Sul",
+      "mobType": "Guarda de Treino",
+      "levelRange": [
+        4,
+        10
+      ],
+      "center": {
+        "x": 24,
+        "y": 54
+      },
+      "radius": 10,
+      "maxAlive": 45,
+      "respawnSec": [
+        16,
+        22
+      ]
+    },
+    {
+      "id": "sanc_z3",
+      "name": "Bosque das Oliveiras",
+      "mobType": "Guarda de Treino",
+      "levelRange": [
+        8,
+        15
+      ],
+      "center": {
+        "x": 44,
+        "y": 54
+      },
+      "radius": 10,
+      "maxAlive": 44,
+      "respawnSec": [
+        18,
+        25
+      ]
+    },
+    {
+      "id": "sanc_z4",
+      "name": "Campos Externos Leste",
+      "mobType": "Soldado do Santuário",
+      "levelRange": [
+        12,
+        20
+      ],
+      "center": {
+        "x": 52,
+        "y": 24
+      },
+      "radius": 11,
+      "maxAlive": 48,
+      "respawnSec": [
+        18,
+        26
+      ]
+    },
+    {
+      "id": "sanc_z5",
+      "name": "Ruínas Dóricas Norte",
+      "mobType": "Soldado do Santuário",
+      "levelRange": [
+        16,
+        25
+      ],
+      "center": {
+        "x": 76,
+        "y": 16
+      },
+      "radius": 10,
+      "maxAlive": 44,
+      "respawnSec": [
+        20,
+        28
+      ]
+    },
+    {
+      "id": "sanc_z6",
+      "name": "Fronteira do Santuário",
+      "mobType": "Capitão da Guarda",
+      "levelRange": [
+        22,
+        31
+      ],
+      "center": {
+        "x": 80,
+        "y": 48
+      },
+      "radius": 11,
+      "maxAlive": 45,
+      "respawnSec": [
+        22,
+        32
+      ]
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "fire_clock_giant",
+      "name": "Relógio de Fogo",
+      "x": 19,
+      "y": 12,
+      "sizeTiles": [
+        4,
+        4
+      ]
+    },
+    {
+      "id": "athena_statue_giant",
+      "name": "Estátua de Atena",
+      "x": 19,
+      "y": 2,
+      "sizeTiles": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "zodiac_temple_facade",
+      "name": "Escadaria das Doze Casas",
+      "x": 42,
+      "y": 3,
+      "sizeTiles": [
+        6,
+        4
+      ]
+    },
+    {
+      "id": "zodiac_temple_facade_hill",
+      "name": "Santuário da Encosta (Estilo Zodíaco)",
+      "x": 50,
+      "y": 7,
+      "sizeTiles": [
+        6,
+        4
+      ]
+    },
+    {
+      "id": "zodiac_temple_facade_south",
+      "name": "Santuário de Treino (Casa do Zodíaco)",
+      "x": 19,
+      "y": 40,
+      "sizeTiles": [
+        6,
+        4
+      ]
+    },
+    {
+      "id": "sanctuary_trainers",
+      "name": "Campo dos Trainers (Vel. Ataque & Magic Lv)",
+      "x": 6,
+      "y": 19
+    },
+    {
+      "id": "training_arena",
+      "name": "Arena Seiya vs Cássios",
+      "x": 7,
+      "y": 34
+    }
+  ],
+  "portals": [
+    {
+      "x": 35,
+      "y": 19,
+      "targetRegion": "death_forest",
+      "targetX": 4,
+      "targetY": 20,
+      "reqLevel": 15,
+      "recommendedLevel": 15,
+      "label": "Rodório & Jamiel (Nv.15+)",
+      "requiresBossDefeated": false
+    },
+    {
+      "x": 92,
+      "y": 34,
+      "targetRegion": "death_forest",
+      "targetX": 4,
+      "targetY": 20,
+      "reqLevel": 15,
+      "recommendedLevel": 15,
+      "label": "Rodório & Jamiel (Nv.15+)",
+      "requiresBossDefeated": false
+    },
+    {
+      "x": 41,
+      "y": 9,
+      "targetRegion": "twelve_houses",
+      "targetX": 44,
+      "targetY": 94,
+      "reqLevel": 250,
+      "recommendedLevel": 250,
+      "label": "Escadaria das Doze Casas (Nv.250+)",
+      "requiresBossDefeated": false
+    }
+  ],
+  "manualEdits": [],
+  "ambiente": {
+    "lightColor": "#FFE8A8",
+    "ambientAlpha": 0.06,
+    "darknessColor": "#22244C",
+    "darknessAlpha": 0.15,
+    "particles": {
+      "type": "dust",
+      "count": 36,
+      "color": "#FFF0BC",
+      "windX": 14,
+      "windY": 16
+    },
+    "fog": {
+      "color": "rgba(255, 236, 186, 0.08)",
+      "bands": 2
+    },
+    "dayNightCycle": true,
+    "sunlight": {
+      "enabled": true,
+      "color": "rgba(255, 236, 172, 0.22)",
+      "midColor": "rgba(255, 216, 140, 0.08)"
+    },
+    "aurora": {
+      "enabled": false
+    },
+    "lightPoints": [
+      {
+        "x": 19,
+        "y": 14,
+        "color": "#68D8FF",
+        "radius": 240,
+        "label": "Relógio de Fogo"
+      },
+      {
+        "x": 19,
+        "y": 5,
+        "color": "#FFE89C",
+        "radius": 220,
+        "label": "Estátua de Atena"
+      }
+    ]
+  }
+}

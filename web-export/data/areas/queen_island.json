@@ -1,0 +1,274 @@
+{
+  "id": "queen_island",
+  "name": "Ilha da Rainha da Morte & Templo do Mar",
+  "layoutType": "open_field",
+  "size": {
+    "width": 92,
+    "height": 70
+  },
+  "seed": 521,
+  "lockSeed": true,
+  "levelRange": [
+    60,
+    90
+  ],
+  "recommendedLevel": 60,
+  "fragmentDrops": [
+    "frag_phoenix"
+  ],
+  "startTile": {
+    "x": 4,
+    "y": 19
+  },
+  "terrains": {
+    "base": "basalt",
+    "secondary": "lava_stone",
+    "road": "dark_dirt_road",
+    "river": "magma_river",
+    "seaBorder": "water",
+    "borderType": "volcanic_coast_sea"
+  },
+  "props": {
+    "maxProps": 390,
+    "solid": [
+      "red_crystals",
+      "volcano_vent",
+      "burnt_tree",
+      "fire_brazier",
+      "ember_rocks",
+      "burnt_shack",
+      "black_phoenix_banner",
+      "bandit_tent",
+      "greek_column"
+    ],
+    "decor": [
+      "sanctuary_stair",
+      "crates_stack"
+    ]
+  },
+  "hazards": [],
+  "safeZones": [
+    {
+      "id": "pz_queen_shore",
+      "name": "Enseada de Desembarque",
+      "x0": 2,
+      "y0": 15,
+      "x1": 8,
+      "y1": 23
+    }
+  ],
+  "npcs": [],
+  "zones": [
+    {
+      "id": "qi_z1",
+      "name": "Acampamento dos Acólitos",
+      "mobType": "Acólito das Chamas",
+      "levelRange": [
+        60,
+        70
+      ],
+      "center": {
+        "x": 16,
+        "y": 15
+      },
+      "radius": 9,
+      "maxAlive": 42,
+      "respawnSec": [
+        16,
+        24
+      ]
+    },
+    {
+      "id": "qi_z2",
+      "name": "Costa Negra Oeste",
+      "mobType": "Cavaleiro Negro de Elite",
+      "levelRange": [
+        64,
+        74
+      ],
+      "center": {
+        "x": 18,
+        "y": 34
+      },
+      "radius": 10,
+      "maxAlive": 44,
+      "respawnSec": [
+        18,
+        26
+      ]
+    },
+    {
+      "id": "qi_z3",
+      "name": "Templo do Mar (Mestre da Ilha)",
+      "mobType": "Mestre da Ilha Negra",
+      "levelRange": [
+        68,
+        78
+      ],
+      "center": {
+        "x": 25,
+        "y": 52
+      },
+      "radius": 9,
+      "maxAlive": 41,
+      "respawnSec": [
+        20,
+        28
+      ]
+    },
+    {
+      "id": "qi_z4",
+      "name": "Campos de Brasas Norte",
+      "mobType": "Acólito das Chamas",
+      "levelRange": [
+        72,
+        82
+      ],
+      "center": {
+        "x": 66,
+        "y": 16
+      },
+      "radius": 10,
+      "maxAlive": 45,
+      "respawnSec": [
+        18,
+        26
+      ]
+    },
+    {
+      "id": "qi_z5",
+      "name": "Margem do Rio de Lava",
+      "mobType": "Cavaleiro Negro de Elite",
+      "levelRange": [
+        76,
+        86
+      ],
+      "center": {
+        "x": 70,
+        "y": 34
+      },
+      "radius": 10,
+      "maxAlive": 45,
+      "respawnSec": [
+        20,
+        30
+      ]
+    },
+    {
+      "id": "qi_z6",
+      "name": "Rochedo de Treino de Ikki",
+      "mobType": "General da Ilha",
+      "levelRange": [
+        80,
+        90
+      ],
+      "center": {
+        "x": 68,
+        "y": 52
+      },
+      "radius": 10,
+      "maxAlive": 44,
+      "respawnSec": [
+        24,
+        36
+      ]
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "queen_volcano_giant",
+      "name": "Vulcão & Rios de Lava",
+      "x": 45,
+      "y": 7,
+      "sizeTiles": [
+        6,
+        5
+      ]
+    },
+    {
+      "id": "ikki_rock_giant",
+      "name": "Rochedo de Treino de Ikki",
+      "x": 68,
+      "y": 48,
+      "sizeTiles": [
+        4,
+        4
+      ]
+    },
+    {
+      "id": "guilty_ruin",
+      "name": "Ruína do Mestre Guilty",
+      "x": 23,
+      "y": 46
+    },
+    {
+      "id": "sea_temple",
+      "name": "Plataforma do Templo do Mar",
+      "x": 25,
+      "y": 54
+    }
+  ],
+  "portals": [
+    {
+      "x": 2,
+      "y": 19,
+      "targetRegion": "asgard",
+      "targetX": 85,
+      "targetY": 34,
+      "reqLevel": 1,
+      "recommendedLevel": 35,
+      "label": "Voltar a Asgard",
+      "requiresBossDefeated": false
+    },
+    {
+      "x": 89,
+      "y": 34,
+      "targetRegion": "secret_cavern",
+      "targetX": 4,
+      "targetY": 33,
+      "reqLevel": 100,
+      "recommendedLevel": 100,
+      "label": "Caverna Secreta & Abismo (Nv.100+)",
+      "requiresBossDefeated": false
+    }
+  ],
+  "manualEdits": [],
+  "ambiente": {
+    "lightColor": "#FF6A2E",
+    "ambientAlpha": 0.08,
+    "darknessColor": "#281224",
+    "darknessAlpha": 0.24,
+    "particles": {
+      "type": "embers",
+      "count": 58,
+      "color": "#FF8C32",
+      "windX": 18,
+      "windY": -36
+    },
+    "fog": {
+      "color": "rgba(74, 34, 28, 0.20)",
+      "bands": 4
+    },
+    "dayNightCycle": false,
+    "sunlight": null,
+    "aurora": {
+      "enabled": false
+    },
+    "lightPoints": [
+      {
+        "x": 45,
+        "y": 8,
+        "color": "#FF6422",
+        "radius": 280,
+        "label": "Cratera do Vulcão"
+      },
+      {
+        "x": 68,
+        "y": 48,
+        "color": "#FF8428",
+        "radius": 210,
+        "label": "Rochedo de Ikki"
+      }
+    ]
+  }
+}

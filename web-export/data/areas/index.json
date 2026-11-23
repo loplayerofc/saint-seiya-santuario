@@ -1,0 +1,186 @@
+{
+  "version": "2.0.0",
+  "catalogFile": "tiles_props_catalog.json",
+  "areas": [
+    {
+      "id": "sanctuary_athena",
+      "name": "Santuário de Atena",
+      "file": "sanctuary_athena.json",
+      "layoutType": "open_field",
+      "levelRange": [
+        1,
+        31
+      ]
+    },
+    {
+      "id": "death_forest",
+      "name": "Rodório & Vila de Jamiel",
+      "file": "death_forest.json",
+      "layoutType": "open_field",
+      "levelRange": [
+        15,
+        45
+      ]
+    },
+    {
+      "id": "asgard",
+      "name": "Terras Gélidas de Asgard",
+      "file": "asgard.json",
+      "layoutType": "open_field",
+      "levelRange": [
+        35,
+        65
+      ]
+    },
+    {
+      "id": "queen_island",
+      "name": "Ilha da Rainha da Morte & Templo do Mar",
+      "file": "queen_island.json",
+      "layoutType": "open_field",
+      "levelRange": [
+        60,
+        90
+      ]
+    },
+    {
+      "id": "secret_cavern",
+      "name": "Caverna Secreta & Abismo",
+      "file": "secret_cavern.json",
+      "layoutType": "cavern",
+      "levelRange": [
+        100,
+        130
+      ]
+    },
+    {
+      "id": "twelve_houses",
+      "name": "1ª Casa: Áries & Escadaria Zodiacal",
+      "file": "twelve_houses.json",
+      "layoutType": "zodiac_house",
+      "levelRange": [
+        250,
+        280
+      ]
+    },
+    {
+      "id": "house_taurus",
+      "name": "2ª Casa: Touro",
+      "file": "house_taurus.json",
+      "layoutType": "zodiac_house",
+      "levelRange": [
+        265,
+        295
+      ]
+    },
+    {
+      "id": "house_gemini",
+      "name": "3ª Casa: Gêmeos",
+      "file": "house_gemini.json",
+      "layoutType": "zodiac_house",
+      "levelRange": [
+        285,
+        315
+      ]
+    },
+    {
+      "id": "house_cancer",
+      "name": "4ª Casa: Câncer",
+      "file": "house_cancer.json",
+      "layoutType": "zodiac_house",
+      "levelRange": [
+        305,
+        335
+      ]
+    },
+    {
+      "id": "house_leo",
+      "name": "5ª Casa: Leão",
+      "file": "house_leo.json",
+      "layoutType": "zodiac_house",
+      "levelRange": [
+        325,
+        355
+      ]
+    },
+    {
+      "id": "house_virgo",
+      "name": "6ª Casa: Virgem",
+      "file": "house_virgo.json",
+      "layoutType": "zodiac_house",
+      "levelRange": [
+        345,
+        375
+      ]
+    },
+    {
+      "id": "house_libra",
+      "name": "7ª Casa: Libra",
+      "file": "house_libra.json",
+      "layoutType": "zodiac_house",
+      "levelRange": [
+        365,
+        395
+      ]
+    },
+    {
+      "id": "house_scorpio",
+      "name": "8ª Casa: Escorpião",
+      "file": "house_scorpio.json",
+      "layoutType": "zodiac_house",
+      "levelRange": [
+        385,
+        415
+      ]
+    },
+    {
+      "id": "house_sagittarius",
+      "name": "9ª Casa: Sagitário",
+      "file": "house_sagittarius.json",
+      "layoutType": "zodiac_house",
+      "levelRange": [
+        405,
+        435
+      ]
+    },
+    {
+      "id": "house_capricorn",
+      "name": "10ª Casa: Capricórnio",
+      "file": "house_capricorn.json",
+      "layoutType": "zodiac_house",
+      "levelRange": [
+        425,
+        455
+      ]
+    },
+    {
+      "id": "house_aquarius",
+      "name": "11ª Casa: Aquário",
+      "file": "house_aquarius.json",
+      "layoutType": "zodiac_house",
+      "levelRange": [
+        445,
+        475
+      ]
+    },
+    {
+      "id": "house_pisces",
+      "name": "12ª Casa: Peixes & Salão do Mestre",
+      "file": "house_pisces.json",
+      "layoutType": "zodiac_house",
+      "levelRange": [
+        465,
+        495
+      ]
+    },
+    {
+      "id": "elysium",
+      "name": "Campos Elísios & Castelo de Hades",
+      "file": "elysium.json",
+      "layoutType": "open_field",
+      "levelRange": [
+        495,
+        600
+      ]
+    }
+  ]
+}

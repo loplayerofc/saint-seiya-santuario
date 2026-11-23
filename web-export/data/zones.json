@@ -1,0 +1,1105 @@
+{
+  "version": "2.0.0",
+  "globalConfig": {
+    "globalActiveMonsterCap": 240,
+    "cullUpdateRadiusTiles": 24,
+    "cullRenderRadiusTiles": 16,
+    "safePlayerRadiusTiles": 6,
+    "maxSimultaneousAttackers": 3,
+    "respawnSecMin": 15,
+    "respawnSecMax": 40
+  },
+  "maps": {
+    "sanctuary_athena": {
+      "name": "Santuário de Atena",
+      "zones": [
+        {
+          "id": "sanc_west_academy",
+          "name": "Pátio de Treino Oeste",
+          "levelRange": [
+            1,
+            3
+          ],
+          "targetCount": 40,
+          "bounds": [
+            {
+              "x0": 2,
+              "y0": 30,
+              "x1": 14,
+              "y1": 68
+            }
+          ],
+          "patrolRadiusTiles": 2.5,
+          "aggroRadiusTiles": 3.5,
+          "respawnSec": [
+            15,
+            20
+          ],
+          "composition": [
+            {
+              "monsterId": "m_map1_01",
+              "weight": 62
+            },
+            {
+              "monsterId": "m_map1_02",
+              "weight": 38
+            }
+          ]
+        },
+        {
+          "id": "sanc_east_fields",
+          "name": "Campos Externos Leste",
+          "levelRange": [
+            3,
+            6
+          ],
+          "targetCount": 45,
+          "bounds": [
+            {
+              "x0": 34,
+              "y0": 4,
+              "x1": 62,
+              "y1": 34
+            }
+          ],
+          "patrolRadiusTiles": 3,
+          "aggroRadiusTiles": 4.2,
+          "respawnSec": [
+            17,
+            24
+          ],
+          "composition": [
+            {
+              "monsterId": "m_map1_02",
+              "weight": 42
+            },
+            {
+              "monsterId": "m_map1_03",
+              "weight": 58
+            }
+          ]
+        },
+        {
+          "id": "sanc_south_woods",
+          "name": "Bosque Sul do Santuário",
+          "levelRange": [
+            6,
+            11
+          ],
+          "targetCount": 43,
+          "bounds": [
+            {
+              "x0": 16,
+              "y0": 36,
+              "x1": 62,
+              "y1": 68
+            }
+          ],
+          "patrolRadiusTiles": 3,
+          "aggroRadiusTiles": 4.5,
+          "respawnSec": [
+            20,
+            28
+          ],
+          "composition": [
+            {
+              "monsterId": "m_map1_03",
+              "weight": 25
+            },
+            {
+              "monsterId": "m_map1_04",
+              "weight": 48
+            },
+            {
+              "monsterId": "m_map1_05",
+              "weight": 27
+            }
+          ]
+        },
+        {
+          "id": "sanc_far_frontier",
+          "name": "Fronteira Leste & Posto Avançado",
+          "levelRange": [
+            8,
+            15
+          ],
+          "targetCount": 40,
+          "bounds": [
+            {
+              "x0": 64,
+              "y0": 5,
+              "x1": 93,
+              "y1": 67
+            }
+          ],
+          "patrolRadiusTiles": 3.5,
+          "aggroRadiusTiles": 5,
+          "respawnSec": [
+            24,
+            38
+          ],
+          "composition": [
+            {
+              "monsterId": "m_map1_04",
+              "weight": 45
+            },
+            {
+              "monsterId": "m_map1_05",
+              "weight": 55
+            }
+          ],
+          "fixedSpawns": [
+            {
+              "monsterId": "m_map1_mb1",
+              "count": 2
+            }
+          ]
+        }
+      ]
+    },
+    "death_forest": {
+      "name": "Rodório & Vila de Jamiel",
+      "zones": [
+        {
+          "id": "df_rodorio_gate",
+          "name": "Entrada de Rodório",
+          "levelRange": [
+            15,
+            22
+          ],
+          "targetCount": 40,
+          "bounds": [
+            {
+              "x0": 6,
+              "y0": 4,
+              "x1": 34,
+              "y1": 30
+            }
+          ],
+          "patrolRadiusTiles": 3,
+          "aggroRadiusTiles": 4.2,
+          "respawnSec": [
+            16,
+            24
+          ],
+          "composition": [
+            {
+              "monsterId": "m_map2_01",
+              "weight": 55
+            },
+            {
+              "monsterId": "m_map2_02",
+              "weight": 45
+            }
+          ]
+        },
+        {
+          "id": "df_mountain_trails",
+          "name": "Trilhas da Montanha",
+          "levelRange": [
+            22,
+            29
+          ],
+          "targetCount": 40,
+          "bounds": [
+            {
+              "x0": 6,
+              "y0": 32,
+              "x1": 45,
+              "y1": 64
+            }
+          ],
+          "patrolRadiusTiles": 3.2,
+          "aggroRadiusTiles": 4.5,
+          "respawnSec": [
+            18,
+            26
+          ],
+          "composition": [
+            {
+              "monsterId": "m_map2_02",
+              "weight": 25
+            },
+            {
+              "monsterId": "m_map2_03",
+              "weight": 45
+            },
+            {
+              "monsterId": "m_map2_04",
+              "weight": 30
+            }
+          ]
+        },
+        {
+          "id": "df_jamiel_ruins",
+          "name": "Ruínas de Jamiel",
+          "levelRange": [
+            28,
+            33
+          ],
+          "targetCount": 40,
+          "bounds": [
+            {
+              "x0": 36,
+              "y0": 4,
+              "x1": 64,
+              "y1": 34
+            }
+          ],
+          "patrolRadiusTiles": 3.2,
+          "aggroRadiusTiles": 4.8,
+          "respawnSec": [
+            20,
+            32
+          ],
+          "composition": [
+            {
+              "monsterId": "m_map2_04",
+              "weight": 45
+            },
+            {
+              "monsterId": "m_map2_05",
+              "weight": 55
+            }
+          ],
+          "fixedSpawns": [
+            {
+              "monsterId": "m_map2_06",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "id": "df_jamiel_sanctum",
+          "name": "Santuário Oculto de Jamiel",
+          "levelRange": [
+            31,
+            35
+          ],
+          "targetCount": 40,
+          "bounds": [
+            {
+              "x0": 47,
+              "y0": 35,
+              "x1": 86,
+              "y1": 64
+            },
+            {
+              "x0": 66,
+              "y0": 4,
+              "x1": 86,
+              "y1": 34
+            }
+          ],
+          "patrolRadiusTiles": 3,
+          "aggroRadiusTiles": 5,
+          "respawnSec": [
+            24,
+            40
+          ],
+          "composition": [
+            {
+              "monsterId": "m_map2_05",
+              "weight": 45
+            },
+            {
+              "monsterId": "m_map2_07",
+              "weight": 55
+            }
+          ],
+          "fixedSpawns": [
+            {
+              "monsterId": "m_map2_08",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    },
+    "asgard": {
+      "name": "Terras Gélidas de Asgard",
+      "zones": [
+        {
+          "id": "asg_ice_pass",
+          "name": "Desfiladeiro Gelado",
+          "levelRange": [
+            35,
+            43
+          ],
+          "targetCount": 40,
+          "bounds": [
+            {
+              "x0": 6,
+              "y0": 4,
+              "x1": 34,
+              "y1": 31
+            }
+          ],
+          "patrolRadiusTiles": 3,
+          "aggroRadiusTiles": 4.4,
+          "respawnSec": [
+            17,
+            25
+          ],
+          "composition": [
+            {
+              "monsterId": "m_map3_01",
+              "weight": 55
+            },
+            {
+              "monsterId": "m_map3_02",
+              "weight": 45
+            }
+          ]
+        },
+        {
+          "id": "asg_fenrir_woods",
+          "name": "Bosque de Fenrir",
+          "levelRange": [
+            42,
+            50
+          ],
+          "targetCount": 40,
+          "bounds": [
+            {
+              "x0": 6,
+              "y0": 33,
+              "x1": 45,
+              "y1": 64
+            }
+          ],
+          "patrolRadiusTiles": 3.2,
+          "aggroRadiusTiles": 4.8,
+          "respawnSec": [
+            19,
+            28
+          ],
+          "composition": [
+            {
+              "monsterId": "m_map3_02",
+              "weight": 40
+            },
+            {
+              "monsterId": "m_map3_03",
+              "weight": 60
+            }
+          ]
+        },
+        {
+          "id": "asg_snow_wall",
+          "name": "Muralha das Neves",
+          "levelRange": [
+            49,
+            57
+          ],
+          "targetCount": 40,
+          "bounds": [
+            {
+              "x0": 36,
+              "y0": 4,
+              "x1": 64,
+              "y1": 34
+            }
+          ],
+          "patrolRadiusTiles": 3.2,
+          "aggroRadiusTiles": 5,
+          "respawnSec": [
+            22,
+            34
+          ],
+          "composition": [
+            {
+              "monsterId": "m_map3_04",
+              "weight": 55
+            },
+            {
+              "monsterId": "m_map3_05",
+              "weight": 45
+            }
+          ],
+          "fixedSpawns": [
+            {
+              "monsterId": "m_map3_06",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "id": "asg_valhalla",
+          "name": "Altar de Valhalla",
+          "levelRange": [
+            55,
+            60
+          ],
+          "targetCount": 40,
+          "bounds": [
+            {
+              "x0": 47,
+              "y0": 35,
+              "x1": 86,
+              "y1": 64
+            },
+            {
+              "x0": 66,
+              "y0": 4,
+              "x1": 86,
+              "y1": 34
+            }
+          ],
+          "patrolRadiusTiles": 3,
+          "aggroRadiusTiles": 5.2,
+          "respawnSec": [
+            24,
+            40
+          ],
+          "composition": [
+            {
+              "monsterId": "m_map3_05",
+              "weight": 45
+            },
+            {
+              "monsterId": "m_map3_07",
+              "weight": 55
+            }
+          ],
+          "fixedSpawns": [
+            {
+              "monsterId": "m_map3_08",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    },
+    "queen_island": {
+      "name": "Ilha da Rainha da Morte & Templo do Mar",
+      "zones": [
+        {
+          "id": "qi_volcanic_shore",
+          "name": "Costa Vulcânica",
+          "levelRange": [
+            60,
+            72
+          ],
+          "targetCount": 40,
+          "bounds": [
+            {
+              "x0": 6,
+              "y0": 4,
+              "x1": 34,
+              "y1": 32
+            }
+          ],
+          "patrolRadiusTiles": 3,
+          "aggroRadiusTiles": 4.5,
+          "respawnSec": [
+            18,
+            26
+          ],
+          "composition": [
+            {
+              "monsterId": "m_map4_01",
+              "weight": 55
+            },
+            {
+              "monsterId": "m_map4_02",
+              "weight": 45
+            }
+          ]
+        },
+        {
+          "id": "qi_sea_temple",
+          "name": "Templo do Mar",
+          "levelRange": [
+            72,
+            85
+          ],
+          "targetCount": 42,
+          "bounds": [
+            {
+              "x0": 6,
+              "y0": 34,
+              "x1": 46,
+              "y1": 66
+            }
+          ],
+          "patrolRadiusTiles": 3.2,
+          "aggroRadiusTiles": 4.8,
+          "respawnSec": [
+            20,
+            30
+          ],
+          "composition": [
+            {
+              "monsterId": "m_map4_03",
+              "weight": 52
+            },
+            {
+              "monsterId": "m_map4_04",
+              "weight": 48
+            }
+          ]
+        },
+        {
+          "id": "qi_coral_abyss",
+          "name": "Abismo Submerso",
+          "levelRange": [
+            84,
+            94
+          ],
+          "targetCount": 42,
+          "bounds": [
+            {
+              "x0": 36,
+              "y0": 4,
+              "x1": 65,
+              "y1": 34
+            }
+          ],
+          "patrolRadiusTiles": 3.2,
+          "aggroRadiusTiles": 5,
+          "respawnSec": [
+            22,
+            35
+          ],
+          "composition": [
+            {
+              "monsterId": "m_map4_04",
+              "weight": 40
+            },
+            {
+              "monsterId": "m_map4_06",
+              "weight": 60
+            }
+          ],
+          "fixedSpawns": [
+            {
+              "monsterId": "m_map4_05",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "id": "qi_black_crater",
+          "name": "Cratera da Rainha Negra",
+          "levelRange": [
+            92,
+            100
+          ],
+          "targetCount": 40,
+          "bounds": [
+            {
+              "x0": 48,
+              "y0": 35,
+              "x1": 88,
+              "y1": 66
+            },
+            {
+              "x0": 67,
+              "y0": 4,
+              "x1": 88,
+              "y1": 34
+            }
+          ],
+          "patrolRadiusTiles": 3,
+          "aggroRadiusTiles": 5.5,
+          "respawnSec": [
+            25,
+            40
+          ],
+          "composition": [
+            {
+              "monsterId": "m_map4_06",
+              "weight": 40
+            },
+            {
+              "monsterId": "m_map4_08",
+              "weight": 60
+            }
+          ],
+          "fixedSpawns": [
+            {
+              "monsterId": "m_map4_07",
+              "count": 2
+            },
+            {
+              "monsterId": "m_map4_09",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    },
+    "secret_cavern": {
+      "name": "Caverna Secreta & Abismo",
+      "zones": [
+        {
+          "id": "sc_crypt_entry",
+          "name": "Entrada da Cripta",
+          "levelRange": [
+            100,
+            140
+          ],
+          "targetCount": 40,
+          "bounds": [
+            {
+              "x0": 3,
+              "y0": 5,
+              "x1": 38,
+              "y1": 30
+            }
+          ],
+          "patrolRadiusTiles": 3,
+          "aggroRadiusTiles": 4.8,
+          "respawnSec": [
+            18,
+            28
+          ],
+          "composition": [
+            {
+              "monsterId": "m_map5_01",
+              "weight": 52
+            },
+            {
+              "monsterId": "m_map5_02",
+              "weight": 48
+            }
+          ]
+        },
+        {
+          "id": "sc_dark_galeries",
+          "name": "Galerias de Poseidon",
+          "levelRange": [
+            140,
+            185
+          ],
+          "targetCount": 40,
+          "bounds": [
+            {
+              "x0": 3,
+              "y0": 32,
+              "x1": 42,
+              "y1": 62
+            }
+          ],
+          "patrolRadiusTiles": 3.2,
+          "aggroRadiusTiles": 5,
+          "respawnSec": [
+            20,
+            32
+          ],
+          "composition": [
+            {
+              "monsterId": "m_map5_02",
+              "weight": 35
+            },
+            {
+              "monsterId": "m_map5_03",
+              "weight": 65
+            }
+          ],
+          "fixedSpawns": [
+            {
+              "monsterId": "m_map5_04",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "id": "sc_abyss_chasm",
+          "name": "Fenda Abissal",
+          "levelRange": [
+            185,
+            228
+          ],
+          "targetCount": 40,
+          "bounds": [
+            {
+              "x0": 40,
+              "y0": 4,
+              "x1": 84,
+              "y1": 32
+            }
+          ],
+          "patrolRadiusTiles": 3.2,
+          "aggroRadiusTiles": 5.2,
+          "respawnSec": [
+            22,
+            35
+          ],
+          "composition": [
+            {
+              "monsterId": "m_map5_05",
+              "weight": 55
+            },
+            {
+              "monsterId": "m_map5_06",
+              "weight": 45
+            }
+          ],
+          "fixedSpawns": [
+            {
+              "monsterId": "m_map5_07",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "id": "sc_deep_altar",
+          "name": "Santuário da Sacerdotisa",
+          "levelRange": [
+            225,
+            250
+          ],
+          "targetCount": 40,
+          "bounds": [
+            {
+              "x0": 44,
+              "y0": 34,
+              "x1": 84,
+              "y1": 62
+            }
+          ],
+          "patrolRadiusTiles": 3,
+          "aggroRadiusTiles": 5.5,
+          "respawnSec": [
+            26,
+            40
+          ],
+          "composition": [
+            {
+              "monsterId": "m_map5_06",
+              "weight": 35
+            },
+            {
+              "monsterId": "m_map5_08",
+              "weight": 65
+            }
+          ],
+          "fixedSpawns": [
+            {
+              "monsterId": "m_map5_09",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    },
+    "twelve_houses": {
+      "name": "Doze Casas do Zodíaco",
+      "zones": [
+        {
+          "id": "th_aries_hall",
+          "name": "Câmara de Áries",
+          "levelRange": [
+            250,
+            310
+          ],
+          "targetCount": 40,
+          "bounds": [
+            {
+              "x0": 10,
+              "y0": 53,
+              "x1": 77,
+              "y1": 65
+            }
+          ],
+          "patrolRadiusTiles": 2.8,
+          "aggroRadiusTiles": 4.8,
+          "respawnSec": [
+            20,
+            30
+          ],
+          "composition": [
+            {
+              "monsterId": "m_map6_01",
+              "weight": 52
+            },
+            {
+              "monsterId": "m_map6_02",
+              "weight": 48
+            }
+          ]
+        },
+        {
+          "id": "th_taurus_hall",
+          "name": "Câmara de Touro & Leão",
+          "levelRange": [
+            310,
+            360
+          ],
+          "targetCount": 40,
+          "bounds": [
+            {
+              "x0": 10,
+              "y0": 37,
+              "x1": 77,
+              "y1": 49
+            }
+          ],
+          "patrolRadiusTiles": 3,
+          "aggroRadiusTiles": 5,
+          "respawnSec": [
+            22,
+            34
+          ],
+          "composition": [
+            {
+              "monsterId": "m_map6_02",
+              "weight": 35
+            },
+            {
+              "monsterId": "m_map6_03",
+              "weight": 65
+            }
+          ],
+          "fixedSpawns": [
+            {
+              "monsterId": "m_map6_04",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "id": "th_gemini_hall",
+          "name": "Câmara de Gêmeos & Virgem",
+          "levelRange": [
+            360,
+            420
+          ],
+          "targetCount": 40,
+          "bounds": [
+            {
+              "x0": 10,
+              "y0": 21,
+              "x1": 77,
+              "y1": 33
+            }
+          ],
+          "patrolRadiusTiles": 3,
+          "aggroRadiusTiles": 5.2,
+          "respawnSec": [
+            24,
+            36
+          ],
+          "composition": [
+            {
+              "monsterId": "m_map6_05",
+              "weight": 52
+            },
+            {
+              "monsterId": "m_map6_06",
+              "weight": 48
+            }
+          ],
+          "fixedSpawns": [
+            {
+              "monsterId": "m_map6_07",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "id": "th_pope_chamber",
+          "name": "Salão do Grande Mestre",
+          "levelRange": [
+            420,
+            450
+          ],
+          "targetCount": 40,
+          "bounds": [
+            {
+              "x0": 10,
+              "y0": 5,
+              "x1": 77,
+              "y1": 17
+            }
+          ],
+          "patrolRadiusTiles": 2.8,
+          "aggroRadiusTiles": 5.5,
+          "respawnSec": [
+            28,
+            40
+          ],
+          "composition": [
+            {
+              "monsterId": "m_map6_06",
+              "weight": 35
+            },
+            {
+              "monsterId": "m_map6_08",
+              "weight": 65
+            }
+          ],
+          "fixedSpawns": [
+            {
+              "monsterId": "m_map6_09",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    },
+    "elysium": {
+      "name": "Campos Elísios",
+      "zones": [
+        {
+          "id": "ely_outer_gardens",
+          "name": "Jardins Celestiais",
+          "levelRange": [
+            450,
+            495
+          ],
+          "targetCount": 40,
+          "bounds": [
+            {
+              "x0": 6,
+              "y0": 4,
+              "x1": 34,
+              "y1": 31
+            }
+          ],
+          "patrolRadiusTiles": 3,
+          "aggroRadiusTiles": 5,
+          "respawnSec": [
+            20,
+            30
+          ],
+          "composition": [
+            {
+              "monsterId": "m_map7_01",
+              "weight": 52
+            },
+            {
+              "monsterId": "m_map7_02",
+              "weight": 48
+            }
+          ]
+        },
+        {
+          "id": "ely_sleep_temple",
+          "name": "Templo de Hypnos & Thanatos",
+          "levelRange": [
+            495,
+            545
+          ],
+          "targetCount": 40,
+          "bounds": [
+            {
+              "x0": 6,
+              "y0": 33,
+              "x1": 45,
+              "y1": 64
+            }
+          ],
+          "patrolRadiusTiles": 3.2,
+          "aggroRadiusTiles": 5.2,
+          "respawnSec": [
+            24,
+            35
+          ],
+          "composition": [
+            {
+              "monsterId": "m_map7_02",
+              "weight": 35
+            },
+            {
+              "monsterId": "m_map7_03",
+              "weight": 65
+            }
+          ],
+          "fixedSpawns": [
+            {
+              "monsterId": "m_map7_04",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "id": "ely_divine_shadow",
+          "name": "Bosque das Sombras Divinas",
+          "levelRange": [
+            545,
+            580
+          ],
+          "targetCount": 40,
+          "bounds": [
+            {
+              "x0": 36,
+              "y0": 4,
+              "x1": 64,
+              "y1": 34
+            }
+          ],
+          "patrolRadiusTiles": 3.2,
+          "aggroRadiusTiles": 5.4,
+          "respawnSec": [
+            26,
+            38
+          ],
+          "composition": [
+            {
+              "monsterId": "m_map7_05",
+              "weight": 55
+            },
+            {
+              "monsterId": "m_map7_06",
+              "weight": 45
+            }
+          ],
+          "fixedSpawns": [
+            {
+              "monsterId": "m_map7_07",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "id": "ely_hades_mausoleum",
+          "name": "Mausoléu de Hades",
+          "levelRange": [
+            580,
+            600
+          ],
+          "targetCount": 40,
+          "bounds": [
+            {
+              "x0": 47,
+              "y0": 35,
+              "x1": 86,
+              "y1": 64
+            },
+            {
+              "x0": 66,
+              "y0": 4,
+              "x1": 86,
+              "y1": 34
+            }
+          ],
+          "patrolRadiusTiles": 3,
+          "aggroRadiusTiles": 5.8,
+          "respawnSec": [
+            28,
+            40
+          ],
+          "composition": [
+            {
+              "monsterId": "m_map7_06",
+              "weight": 35
+            },
+            {
+              "monsterId": "m_map7_08",
+              "weight": 65
+            }
+          ],
+          "fixedSpawns": [
+            {
+              "monsterId": "m_map7_09",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
