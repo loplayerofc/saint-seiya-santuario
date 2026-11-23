@@ -2,14 +2,14 @@ const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
 
-const PS = require("/home/user/web-export/js/progression.js");
-const WorldMaps = require("/home/user/web-export/js/maps.js");
-const progCfg = JSON.parse(fs.readFileSync("/home/user/web-export/data/progression.json", "utf8"));
-const monstersCfg = JSON.parse(fs.readFileSync("/home/user/web-export/data/monsters.json", "utf8"));
-const dropsCfg = JSON.parse(fs.readFileSync("/home/user/web-export/data/drops.json", "utf8"));
-const pacingCfg = JSON.parse(fs.readFileSync("/home/user/web-export/data/pacing.json", "utf8"));
-const zonesCfg = JSON.parse(fs.readFileSync("/home/user/web-export/data/zones.json", "utf8"));
-const balanceCfg = JSON.parse(fs.readFileSync("/home/user/web-export/data/balance.json", "utf8"));
+const PS = require("../web-export/js/progression.js");
+const WorldMaps = require("../web-export/js/maps.js");
+const progCfg = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "web-export", "data", "progression.json"), "utf8"));
+const monstersCfg = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "web-export", "data", "monsters.json"), "utf8"));
+const dropsCfg = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "web-export", "data", "drops.json"), "utf8"));
+const pacingCfg = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "web-export", "data", "pacing.json"), "utf8"));
+const zonesCfg = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "web-export", "data", "zones.json"), "utf8"));
+const balanceCfg = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "web-export", "data", "balance.json"), "utf8"));
 
 PS.init(progCfg, monstersCfg, dropsCfg, pacingCfg);
 
@@ -50,7 +50,7 @@ test("2. Curva contínua de XP (sem saltos abruptos nas transições 100->101, 4
 });
 
 test("3. Ritmo de horas por faixa e sub-janelas do pacing.json (0 alertas)", () => {
-  const { generateBalanceReport } = require("/home/user/scripts/simulate_combat.js");
+  const { generateBalanceReport } = require("../scripts/simulate_combat.js");
   const rep = generateBalanceReport(false);
   const byId = Object.fromEntries(rep.winResults.map((w) => [w.id, w]));
 

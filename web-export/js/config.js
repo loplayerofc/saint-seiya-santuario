@@ -1,5 +1,5 @@
 window.SSConfig = {
-  GAME_VERSION: "2.1.0-openworld",
+  GAME_VERSION: "2.5.1-reload-diagnostico",
   TILE_SIZE: 64,
   XP_RATE_MULT: 8.0,
   POTION_COOLDOWN_SEC: 3.5,
@@ -425,7 +425,9 @@ window.SSConfig = {
   createInitialState() {
     return {
       version: this.GAME_VERSION,
+      // Nome do personagem (exibido no mundo) e nome do invocador/conta (exibido acima dele).
       playerName: "Seiya",
+      accountName: "",
       saintId: "pegasus",
       regionId: "sanctuary_athena",
       posX: 19 * 64 + 32,

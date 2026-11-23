@@ -3,3 +3,20 @@
 
 /index.html
   Cache-Control: no-cache
+
+# JS/CSS/manifest sempre revalidados: o servidor publica versão nova e o
+# cliente recarrega sozinho (js/versionSync.js -> /api/version).
+/*.js
+  Cache-Control: no-cache, must-revalidate
+
+/js/**
+  Cache-Control: no-cache, must-revalidate
+
+/*.css
+  Cache-Control: no-cache, must-revalidate
+
+/css/**
+  Cache-Control: no-cache, must-revalidate
+
+/play
+  Cache-Control: no-cache, must-revalidate

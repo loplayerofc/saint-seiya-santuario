@@ -16,7 +16,7 @@ MMORPG 2D de **mundo aberto top-down** exclusivo para navegadores web via HTTPS 
      - **Ilha da Rainha da Morte** (`48×38` tiles): região avançada com Cavaleiros Negros e Cérberos.
 
 2. **Movimentação em 8 Direções & Colisões (`js/engine.js`)**:
-   - **Desktop**: `WASD` ou `Setas` (8 direções normalizadas), `Shift` para correr, `Espaço` para atacar, `1–4` habilidades, `Tab` para alternar alvo, `F` para interagir com NPCs/portais.
+   - **Desktop**: `WASD` ou `Setas` (8 direções normalizadas), `Shift` para correr, `Espaço` para atacar, `1–9`/`0`/`-`/`=` habilidades (editáveis nas Configurações), `Tab` para alternar alvo, `F` para interagir com NPCs/portais.
    - **Mobile**: **Joystick Virtual Analógico** suave no canto inferior esquerdo + botões grandes de ataque e habilidades no canto inferior direito.
    - Colisão deslizante contra paredes, árvores, rios, montanhas, estátuas e colunas, com câmera suave seguindo o jogador.
 
@@ -30,3 +30,78 @@ MMORPG 2D de **mundo aberto top-down** exclusivo para navegadores web via HTTPS 
 5. **NPCs Interativos, Progressão RPG & HUD Compacta**:
    - NPCs no mapa (*Saori/Atena*, *Mu de Áries*, *Marin*, *Kiki*, *Aioria*, *Shina*) oferecendo diálogos, missões, loja (compra/venda/poções), ferreiro/evolução de armadura (`Bronze → Prata → Ouro → Divina`), despertar de Estrelas (`★`), Ascensão Cósmica e teleporte.
    - **HUD Compacta de MMORPG**: barras de HP/Cosmo/XP no canto superior esquerdo, **Minimap ao vivo** no canto superior direito e janelas flutuantes expansíveis (`[C]`, `[E]`, `[I]`, `[Q]`, `[M]`, `[Enter]`) que não ocupam o mapa durante a exploração.
+
+6. **Mundo Compartilhado com 5 Instâncias por Mapa (`js/worldSync.js`, `backend/worldInstances.js`)**:
+   - **Não é mais um jogo solo**: todos os jogadores do mesmo mapa entram na mesma instância e se vêem em tempo real (posição, direção, sprite do Cavaleiro, nível e barra de HP).
+   - **5 canais fixos por mapa**: `PvE 1`, `PvE 2`, `PvE 3` (somente monstros) e `PvP 1`, `PvP 2` (jogadores sinalizados como alvos).
+   - Seletor rápido no HUD (pílula ao lado do Minimapa), na aba **Mapa do Mundo** e nas **Configurações**; a escolha é salva por navegador.
+   - Sincronização leve por HTTP a cada ~260 ms (com interpolação suave no cliente), presença expira automaticamente em 12 s e há reconexão automática quando o servidor volta.
+   - **Bônus das instâncias PvP (`PvP 1`/`PvP 2`)**: **+50% de XP sobre o XP padrão de cada monstro** e **+50% sobre a chance base de drop de cada item** (multiplicador `1.5` aplicado no sorteio, respeitando o teto de 100%). Vale para drops de monstros, fragmentos de personagem e materiais de craft; nas instâncias PvE o valor permanece o padrão. O bônus aparece na pílula de instância, no modal de instâncias e nos textos flutuantes/log durante a caça.
+
+7. **Nome do Invocador + Nome do Personagem**:
+   - O mapa desenha **duas linhas** acima de cada Cavaleiro: `✦ @conta` (nome do invocador que criou a conta) em dourado e, abaixo, o nome do personagem com o nível.
+   - O nome do personagem pode ser editado em **Configurações → Nome do Personagem**; o nome da conta é o usuário autenticado.
+
+8. **Atalhos de Habilidade Editáveis (`js/keybinds.js`)**:
+   - A numeração da barra inferior agora vem da **mesma fonte** usada pelo teclado: não há mais divergência entre o número exibido e a tecla que dispara a habilidade.
+   - Padrão: `1–9`, `0`, `-`, `=` para os 12 slots. Em **Configurações → Atalhos das Habilidades** é possível clicar em um slot e pressionar qualquer tecla (Esc cancela), trocar teclas em conflito automaticamente e restaurar o padrão.
+   - A numeração permanece visível mesmo com a habilidade em recarga ou bloqueada por nível.
+
+9. **Acesso só com conta criada (`js/authGate.js`, `portal.html`, `backend/server.js`)**:
+   - O portal **não tem mais entrada de convidado** ("Jogar no Navegador"): quem não tem conta vê apenas **Criar Conta** e **Já tenho conta — Entrar**.
+   - O backend valida a sessão do jogo (`/play`, `/game` e `/index.html`) pelo cookie `ss_session` e devolve o visitante ao portal com o modal de acesso (`/?entrar=1`); token inválido ou de conta removida também é barrado.
+   - Dentro do cliente existe uma segunda camada (`js/authGate.js`): sem token + usuário no `localStorage`, o jogo **não inicializa** e mostra a tela *Acesso restrito ao Santuário* com os botões de cadastro/login.
+   - Consequência: não existe mais partida como "Visitante-XXXX"; nome do invocador, ranking e progresso na nuvem ficam sempre ligados a uma conta real.
+
+10. **Atualização em produção sem F5 (`js/versionSync.js`, `GET /api/version`, `scripts/deploy.sh`)**:
+   - O backend calcula no boot um **`version`** (hash dos arquivos do cliente/servidor) e o **`startedAt`**; o cliente consulta `/api/version` a cada 15 s.
+   - Quando você publica e **reinicia o servidor**, quem está jogando: salva o progresso, vê o aviso **“Servidor atualizado — reconectando…”** e a página recarrega sozinha já na versão nova, voltando autenticado e na mesma instância.
+   - Queda temporária do servidor **não** dispara reload: o cliente espera voltar (o `WorldSync` já reconecta a instância).
+   - Diagnóstico no jogo: **Configurações → Versão do Jogo** (`cliente X • servidor Y`, aviso “servidor sem /api/version” quando a build é antiga) e botão **🔄 Verificar atualizações**; o console (F12) mostra linhas `[VersionSync]`. O portal exibe `• v<hash>` ou `• build antiga` na pílula de status.
+   - Se `/api/version` responder 404 em produção, a build publicada é antiga (ex.: Render publicando `main` sem o merge) — checklist completo em **PUBLICACAO.md → Parte 4 → “Se o restart não recarrega”**.
+   - `bash scripts/deploy.sh` faz `git pull --ff-only` + restart (systemd/pm2) + conferência em `/api/version`. Guia completo em **PUBLICACAO.md → Parte 4**.
+
+11. **Ranking Global (`backend/ranking.js`, `js/network.js`, `js/ui.js`, `portal.html`)**:
+   - Seis categorias: **Level**, **Magic Level**, **Vel. Ataque**, **Combate**, **Defesa (Shield)** e **Esquiva**.
+   - O **nível** é sempre exibido: a métrica usa o **maior valor válido** entre `level` do save e `characters[santoAtivo].level` (saves antigos com nível defasado não aparecem mais como nível 1), com piso 1 e teto 600.
+   - A coluna de nível aparece em **todas** as categorias, com o nome do invocador (`@conta`) ao lado do personagem e destaque para a sua própria linha.
+
+---
+
+## Rodando localmente
+
+```bash
+# Backend autoritativo + servidor estático do cliente (porta 8080)
+node backend/server.js
+# Abra http://localhost:8080
+```
+
+Variáveis úteis: `PORT`, `HOST`, `SERVE_STATIC`, `TOKEN_SECRET`, `DATABASE_URL` (PostgreSQL) — veja `backend/.env.example`. `BUILD_ID` (opcional) fixa a versão publicada em `/api/version`.
+
+### Publicar no servidor online
+
+```bash
+# 1) manda o código para o repositório (Render/Vercel publicam sozinhos no push)
+git push origin arena/1fedfe2d-saint-seiya-santuario   # ou faça o merge em main
+
+# 2) no VPS: baixa e reinicia — os jogadores conectados recebem o reload automático
+bash scripts/deploy.sh
+```
+
+- **Render** (`render.yaml`): novo deploy a cada push na branch configurada; *Manual Deploy → Restart service* só reinicia.
+- **VPS**: `scripts/deploy.sh` (`git pull --ff-only` + systemd/pm2) ou `git pull && sudo systemctl restart saint-seiya` (unit pronta em `config/saint-seiya.service`).
+- Conferir: `curl -s https://seudominio.com/api/version` — `version`/`startedAt` mudam depois do restart.
+- Detalhes, rsync e checklist: **PUBLICACAO.md → Parte 4**.
+
+## Testes
+
+```bash
+node tests/worldInstances.test.js   # instâncias: 3 PvE + 2 PvP, isolamento por mapa/canal, TTL
+node tests/keybinds.test.js         # numeração/atalhos editáveis e persistência
+node tests/combat.test.js           # combate, progressão e treino
+node tests/progression.test.js      # progressão 1-600, drops e balanceamento
+node tests/ranking.test.js          # ranking: nível nunca vazio/defasado, skills e limites
+node tests/pvpBonus.test.js         # bônus PvP: +50% XP e +50% chance de drop
+node tests/authGate.test.js         # acesso ao jogo: só entra quem criou conta
+node tests/versionSync.test.js      # deploy/reload automático dos clientes conectados
+```

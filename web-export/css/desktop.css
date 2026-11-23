@@ -118,24 +118,34 @@ body.layout-desktop .skills-row.combo-12 .skill-slot-btn img {
 
 body.layout-desktop .skill-slot-btn .skill-key {
   position: absolute;
-  top: 1px;
-  left: 1px;
-  z-index: 4;
-  padding: 0 2.5px;
-  font-size: 7.5px;
-  font-weight: 800;
-  line-height: 1.15;
-  border-radius: 3px;
-  background: rgba(8, 12, 22, 0.9);
-  border: 1px solid rgba(226, 178, 72, 0.78);
+  top: 3px;
+  left: 3px;
+  z-index: 5;
+  min-width: 13px;
+  padding: 0 3px;
+  font-size: 8.5px;
+  font-weight: 900;
+  line-height: 1.25;
+  text-align: center;
+  border-radius: 4px;
+  background: rgba(8, 12, 22, 0.92);
+  border: 1px solid rgba(226, 178, 72, 0.85);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
   color: #ffe382;
   text-shadow: 0 1px 1px #000;
   white-space: nowrap;
   pointer-events: none;
 }
 
-body.layout-desktop .skill-slot-btn.on-cooldown .skill-key {
-  opacity: 0;
+/* A numeração do atalho nunca some (inclusive em recarga) e fica sempre legível. */
+body.layout-desktop .skill-slot-btn.on-cooldown .skill-key,
+body.layout-desktop .skill-slot-btn.locked .skill-key {
+  opacity: 1;
+}
+body.layout-desktop .skill-slot-btn.locked .skill-key {
+  color: #ffd08a;
+  border-color: rgba(226, 178, 72, 0.55);
+  background: rgba(20, 14, 6, 0.88);
 }
 
 body.layout-desktop .skill-slot-btn .skill-cd-badge {

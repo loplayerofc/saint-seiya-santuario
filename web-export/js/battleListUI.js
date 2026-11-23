@@ -248,9 +248,9 @@ window.BattleListUI = (function () {
     }
 
     const html = entries.slice(0, 32).map((e) => {
-      const icon = e.kind === "npc" ? "💬" : (e.kind === "player" ? "🛡️" : (e.isBoss ? "👑" : (e.isAttackingPlayer ? "🔥" : "⚔️")));
+      const icon = e.kind === "npc" ? "💬" : (e.kind === "player" ? (e.isPvp ? "⚔️" : "🛡️") : (e.isBoss ? "👑" : (e.isAttackingPlayer ? "🔥" : "⚔️")));
       const barCol = hpColor(e.hpPct);
-      const cls = "bl-row" + (e.isTarget ? " is-target" : "") + (e.isAttackingPlayer ? " is-aggro" : "") + (e.isBoss ? " is-boss" : "");
+      const cls = "bl-row" + (e.isTarget ? " is-target" : "") + (e.isAttackingPlayer ? " is-aggro" : "") + (e.isBoss ? " is-boss" : "") + (e.isPvp ? " is-pvp" : "");
       const lvCls = e.level > 0 ? levelTierClass(e.level, playerLv) : "";
       const lvBadge = e.level > 0 ? `<span class="bl-lv ${lvCls}">Nv.${e.level}</span>` : `<span class="bl-lv">NPC</span>`;
       const hpTag = e.kind === "monster" ? `${Math.round(e.hpPct)}%` : "";
@@ -259,8 +259,8 @@ window.BattleListUI = (function () {
           <span class="bl-ico">${icon}</span>
           <span class="bl-main">
             <span class="bl-top">
-              <strong class="bl-name">${e.isTarget ? "🎯 " : ""}${escapeHtml(e.name)}</strong>
-              <small class="bl-meta">${lvBadge} • ${e.distTiles}t</small>
+              <strong class="bl-name">${e.isTarget ? "🎯 " : ""}${escapeHtml(e.name)}${e.account ? ` <span class="bl-account">@${escapeHtml(e.account)}</span>` : ""}</strong>
+              <small class="bl-meta">${lvBadge}${e.isPvp ? ' • <span class="bl-pvp-tag">PvP</span>' : ""} • ${e.distTiles}t</small>
             </span>
             <span class="bl-bar-row">
               <span class="bl-hp-track">

@@ -1091,3 +1091,24 @@
   .equip-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .inv-search-input { width: 100%; }
 }
+
+/* Ranking: nome do invocador e nível sempre legíveis */
+.rank-table .rank-account {
+  font-size: 10px;
+  font-weight: 700;
+  color: #ffd54f;
+  opacity: 0.92;
+}
+.rank-table .rank-level {
+  white-space: nowrap;
+  font-weight: 800;
+  color: #ffe58f;
+}
+.rank-table th,
+.rank-table td {
+  white-space: nowrap;
+}
+.rank-table td:nth-child(2) {
+  white-space: normal;
+  min-width: 120px;
+}

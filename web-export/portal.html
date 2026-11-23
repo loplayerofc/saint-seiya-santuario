@@ -478,6 +478,8 @@
       border: 1px solid rgba(82, 196, 255, 0.25);
       color: #bceaff;
     }
+    .acc-tag { font-size: 11px; font-weight: 700; color: #ffd54f; opacity: 0.92; }
+    .lvl-cell { white-space: nowrap; font-weight: 800; color: #ffe58f; }
 
     /* DIÁRIO DO SANTUÁRIO (NOVIDADES) */
     .news-grid {
@@ -748,7 +750,7 @@
         </p>
         <div class="hero-ctas">
           <button type="button" id="hero-create-btn" class="btn-gold">✦ Criar Conta Grátis</button>
-          <a class="btn-dark" href="/play">▶ Jogar no Navegador</a>
+          <button type="button" id="hero-login-btn" class="btn-dark">⚔️ Já tenho conta — Entrar</button>
         </div>
       </div>
     </div>
@@ -903,7 +905,7 @@
       <div class="footer-links">
         <button type="button" id="footer-create-btn" class="btn-link" style="padding:0;font-weight:500;">Criar conta</button>
         <a href="#ranking">Ranking</a>
-        <a href="/play">Jogar agora</a>
+        <button type="button" id="footer-login-btn" class="btn-link" style="padding:0;font-weight:500;">Entrar</button>
       </div>
       <div>© 2026 • QUE O COSMO ESTEJA COM VOCÊ</div>
     </div>
@@ -993,6 +995,25 @@
       function getToken() { return localStorage.getItem(TOKEN_KEY) || ""; }
       function getUser() { return localStorage.getItem(USER_KEY) || ""; }
 
+      // O jogo só abre com conta: guardamos o token também em cookie para o
+      // backend liberar /play (e apagar o cookie no logout).
+      const SESSION_COOKIE = "ss_session";
+      const SESSION_MAX_AGE = 60 * 60 * 24 * 30;
+      function setSessionCookie(token) {
+        if (!token) return;
+        document.cookie = `${SESSION_COOKIE}=${encodeURIComponent(token)}; path=/; max-age=${SESSION_MAX_AGE}; samesite=lax`;
+      }
+      function clearSessionCookie() {
+        document.cookie = `${SESSION_COOKIE}=; path=/; max-age=0; samesite=lax`;
+        document.cookie = `${SESSION_COOKIE}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
+      }
+
+      function authQueryMode() {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("entrar") !== "1" && !/^#entrar/.test(window.location.hash)) return null;
+        return params.get("modo") === "cadastro" ? "register" : "login";
+      }
+
       function openAuthModal(mode = "register") {
         setAuthMode(mode);
         el("portal-auth-modal").classList.remove("hidden");
@@ -1047,6 +1068,8 @@
       el("nav-account-btn").addEventListener("click", () => openAuthModal(getToken() ? "login" : "register"));
       el("nav-user-pill").addEventListener("click", () => openAuthModal("login"));
       el("footer-create-btn").addEventListener("click", () => openAuthModal("register"));
+      el("hero-login-btn").addEventListener("click", () => openAuthModal("login"));
+      el("footer-login-btn").addEventListener("click", () => openAuthModal("login"));
 
       el("hero-create-btn").addEventListener("click", () => {
         if (getToken()) window.location.href = "/play";
@@ -1089,6 +1112,7 @@
           if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
           localStorage.setItem(TOKEN_KEY, data.token);
           localStorage.setItem(USER_KEY, data.username);
+          setSessionCookie(data.token);
           fb.className = "feedback ok";
           fb.textContent = "Cosmo confirmado! Abrindo o jogo...";
           renderAuthState();
@@ -1102,6 +1126,7 @@
       el("p-logout-btn").addEventListener("click", () => {
         localStorage.removeItem(TOKEN_KEY);
         localStorage.removeItem(USER_KEY);
+        clearSessionCookie();
         renderAuthState();
         loadLeaderboard();
         closeAuthModal();
@@ -1115,7 +1140,19 @@
           el("srv-dot").classList.add("on");
           const onlineTxt = d.onlineCount === 1 ? "1 online" : `${d.onlineCount || 0} online`;
           const accTxt = d.totalAccounts === 1 ? "1 conta" : `${d.totalAccounts || 0} contas`;
-          el("srv-status-txt").textContent = `Online • ${onlineTxt} • ${accTxt}`;
+          // Mostra a build publicada: se não houver "version", o servidor está
+          // rodando uma build antiga (sem reload automático dos clientes).
+          const buildTxt = d.version ? ` • v${String(d.version).slice(0, 7)}` : " • build antiga";
+          el("srv-status-txt").textContent = `Online • ${onlineTxt} • ${accTxt}${buildTxt}`;
+          const pill = el("srv-status-txt").closest(".srv-pill");
+          if (pill) {
+            pill.title = d.version
+              ? `Build publicada: ${d.version} (reiniciada em ${new Date(d.startedAt || Date.now()).toLocaleString()})`
+              : "Servidor sem /api/version: publique a build atual (merge + deploy) para ativar o reload automático dos jogadores.";
+          }
+          if (!d.version) {
+            console.warn("[Portal] servidor sem /api/version — build antiga em produção. Faça o deploy do branch atual.");
+          }
         } catch (_) {
           el("srv-dot").classList.remove("on");
           el("srv-status-txt").textContent = "Offline";
@@ -1148,14 +1185,17 @@
           }
 
           body.innerHTML = list.map((row) => {
-            const isMe = curUser && row.name.toLowerCase() === curUser;
+            const isMe = curUser && (row.name.toLowerCase() === curUser
+              || (row.account && String(row.account).toLowerCase() === curUser));
+            const lvl = Math.max(1, Math.floor(Number(row.level || (activeCategory === "level" ? row.value : 1)) || 1));
+            const accTag = row.account ? ` <span class="acc-tag">@${escapeHtml(row.account)}</span>` : "";
             const saintName = SAINT_LABELS[row.saintId] || row.saintId || "Pégaso";
             return `
               <tr class="${isMe ? "is-me" : ""}">
                 <td><b>#${row.rank}</b></td>
-                <td><span class="online-dot ${row.online ? "on" : ""}" title="${row.online ? "Online" : "Offline"}"></span>${escapeHtml(row.name)}${isMe ? " (Você)" : ""}</td>
+                <td><span class="online-dot ${row.online ? "on" : ""}" title="${row.online ? "Online" : "Offline"}"></span>${escapeHtml(row.name)}${isMe ? " (Você)" : ""}${accTag}</td>
                 <td><span class="saint-pill">${escapeHtml(saintName)} ★${row.stars || 1}</span></td>
-                <td>Nv.${row.level}</td>
+                <td class="lvl-cell">Nv.${lvl}</td>
                 <td><b>${row.value}</b></td>
               </tr>
             `;
@@ -1178,10 +1218,37 @@
         loadLeaderboard();
       });
 
+      // Sessão existente (contas antigas) também ganha o cookie do jogo.
+      if (getToken()) setSessionCookie(getToken());
+
       renderAuthState();
       loadHealth();
       loadLeaderboard();
       setInterval(loadHealth, 30000);
+
+      // Veio do jogo sem sessão (?entrar=1): valida a conta antes de mandar de
+      // volta, senão um token velho viraria laço de redirecionamento.
+      const forcedAuthMode = authQueryMode();
+      if (forcedAuthMode) {
+        (async () => {
+          if (!getToken()) {
+            openAuthModal(forcedAuthMode);
+            return;
+          }
+          try {
+            const res = await fetch(API_BASE + "/save", { headers: { Authorization: "Bearer " + getToken() } });
+            if (!res.ok) throw new Error("sessão inválida");
+            setSessionCookie(getToken());
+            window.location.replace("/play");
+          } catch (_) {
+            localStorage.removeItem(TOKEN_KEY);
+            localStorage.removeItem(USER_KEY);
+            clearSessionCookie();
+            renderAuthState();
+            openAuthModal(forcedAuthMode);
+          }
+        })();
+      }
     })();
   </script>
 </body>

@@ -1188,7 +1188,9 @@
     };
   }
 
-  function rollCraftMaterialDrops(monster, dCfg = dropsCfg, rng = Math.random) {
+  function rollCraftMaterialDrops(monster, dCfg = dropsCfg, rng = Math.random, opts = null) {
+    // opts.chanceMult: bônus de chance de drop (ex.: 1.5 nas instâncias PvP).
+    const chanceMult = Math.max(1, Number(opts && opts.chanceMult) || 1);
     const cfg = (dCfg && dCfg.craftMaterialDrops) || (dropsCfg && dropsCfg.craftMaterialDrops);
     if (!cfg || cfg.enabled === false || !monster) return [];
 
@@ -1212,7 +1214,7 @@
     const drops = [];
     for (const mat of setMats) {
       const baseChance = Number(chances[String(mat.tierIndex)] || 0);
-      const chance = Math.min(1.0, baseChance * mult);
+      const chance = Math.min(1.0, baseChance * mult * chanceMult);
       if (rng() <= chance) {
         drops.push({
           kind: "material",

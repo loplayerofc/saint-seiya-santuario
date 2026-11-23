@@ -172,14 +172,26 @@ window.NetworkSync = (function () {
     return null;
   }
 
+  // Nível efetivo: a progressão compartilhada vive em state.level, mas saves
+  // antigos podem ter só characters[saintId].level atualizado. Usa o maior.
+  function resolveLevel(state) {
+    if (!state) return 1;
+    const sid = state.saintId || "pegasus";
+    const entry = state.characters && state.characters[sid] ? state.characters[sid] : null;
+    const a = Math.floor(Number(state.level) || 0);
+    const b = Math.floor(Number(entry && entry.level) || 0);
+    return Math.max(1, a, b);
+  }
+
   function buildLocalLeaderboard(category, state) {
     const tr = (state && state.trainingByChar && state.trainingByChar[state.saintId]) || (state && state.trainingShared) || {};
     const getSk = (k) => Math.max(1, Number((tr[k] && tr[k].level) || 1));
     const selfRow = {
       rank: 1,
       name: (state?.playerName || "Cavaleiro") + " (Você)",
+      account: username || "Convidado",
       saintId: state?.saintId || "pegasus",
-      level: state?.level || 1,
+      level: resolveLevel(state),
       cosmoLevel: getSk("cosmo"),
       attackSpeedLevel: getSk("attackSpeed"),
       meleeLevel: getSk("melee"),
@@ -197,9 +209,9 @@ window.NetworkSync = (function () {
     const field = fieldMap[category] || "level";
     const rows = [
       selfRow,
-      { name: "Shiryu_Rozan", saintId: "dragon", level: Math.max(4, (state?.level || 1) + 2), cosmoLevel: 18, attackSpeedLevel: 16, meleeLevel: 24, shieldingLevel: 26, dodgeLevel: 14 },
-      { name: "Hyoga_Siberia", saintId: "cygnus", level: Math.max(3, (state?.level || 1) + 1), cosmoLevel: 24, attackSpeedLevel: 19, meleeLevel: 18, shieldingLevel: 15, dodgeLevel: 22 },
-      { name: "Ikki_Fenix", saintId: "phoenix", level: (state?.level || 1) + 5, cosmoLevel: 27, attackSpeedLevel: 23, meleeLevel: 25, shieldingLevel: 19, dodgeLevel: 20 }
+      { name: "Shiryu_Rozan", saintId: "dragon", level: Math.max(4, resolveLevel(state) + 2), cosmoLevel: 18, attackSpeedLevel: 16, meleeLevel: 24, shieldingLevel: 26, dodgeLevel: 14 },
+      { name: "Hyoga_Siberia", saintId: "cygnus", level: Math.max(3, resolveLevel(state) + 1), cosmoLevel: 24, attackSpeedLevel: 19, meleeLevel: 18, shieldingLevel: 15, dodgeLevel: 22 },
+      { name: "Ikki_Fenix", saintId: "phoenix", level: resolveLevel(state) + 5, cosmoLevel: 27, attackSpeedLevel: 23, meleeLevel: 25, shieldingLevel: 19, dodgeLevel: 20 }
     ].map((r) => ({ ...r, value: r[field] || 1 }));
     rows.sort((a, b) => b.value - a.value || b.level - a.level);
     return rows.map((r, i) => ({ ...r, rank: i + 1 }));
@@ -231,14 +243,25 @@ window.NetworkSync = (function () {
   async function fetchMmoChannel(state, category = "level") {
     if (onlineMode) {
       try {
+        const ws = window.WorldSync && window.WorldSync.getStatus ? window.WorldSync.getStatus() : null;
+        const rt = window.GameEngine && window.GameEngine.getPlayerRuntime ? window.GameEngine.getPlayerRuntime() : null;
+        const map = window.GameEngine && window.GameEngine.getCurrentMap ? window.GameEngine.getCurrentMap() : null;
         const [pres, lb] = await Promise.all([
           apiFetch("/presence", {
             method: "POST",
             body: JSON.stringify({
               name: state.playerName,
+              account: username || (window.WorldSync && window.WorldSync.getStatus ? window.WorldSync.getStatus().account : "") || state.accountName || "Convidado",
               saintId: state.saintId,
-              level: state.level,
-              regionId: state.regionId || "sanctuary_athena"
+              level: resolveLevel(state),
+              stars: state.stars || 1,
+              regionId: (map && map.id) || state.regionId || "sanctuary_athena",
+              channel: ws ? ws.channel : 1,
+              x: rt ? Math.round(rt.x) : 0,
+              y: rt ? Math.round(rt.y) : 0,
+              dir: rt ? rt.facing || 0 : 0,
+              hp: rt ? Math.round(rt.hp) : 0,
+              maxHp: rt ? Math.round(rt.maxHp) : 1
             })
           }),
           fetchLeaderboard(category, 50, state)
@@ -254,8 +277,41 @@ window.NetworkSync = (function () {
       }
     }
 
-    const selfRow = { name: state.playerName + " (Você)", saintId: state.saintId, level: state.level, regionId: state.regionId };
+    const selfRow = { name: state.playerName + " (Você)", account: username || "Convidado", saintId: state.saintId, level: resolveLevel(state), regionId: state.regionId };
     return { players: [selfRow], leaderboard: buildLocalLeaderboard(category, state), myRank: null, category };
+  }
+
+  // ===== Mundo compartilhado (instâncias/canais) =====
+  async function syncWorld(payload = {}) {
+    if (!onlineMode) {
+      // Tenta reconectar silenciosamente; sem backend o jogo continua local.
+      throw new Error("Servidor indisponível");
+    }
+    return apiFetch("/world/sync", {
+      method: "POST",
+      body: JSON.stringify(payload || {})
+    });
+  }
+
+  async function leaveWorld(payload = {}) {
+    if (!onlineMode) return null;
+    try {
+      return await apiFetch("/world/leave", {
+        method: "POST",
+        keepalive: true,
+        body: JSON.stringify(payload || {})
+      });
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function fetchWorldChannels(mapId) {
+    try {
+      return await apiFetch(`/world/channels?mapId=${encodeURIComponent(mapId || "sanctuary_athena")}`, { method: "GET" });
+    } catch (_) {
+      return null;
+    }
   }
 
   const localChatStore = {
@@ -404,6 +460,9 @@ window.NetworkSync = (function () {
     loadCloudSave,
     claimOfflineProgress,
     fetchMmoChannel,
+    syncWorld,
+    leaveWorld,
+    fetchWorldChannels,
     fetchLeaderboard,
     sendChat,
     fetchChat,

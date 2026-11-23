@@ -165,6 +165,12 @@
 
   async function bootstrap() {
     try {
+      // Portão de acesso: sem conta criada o jogo não inicia (nem como convidado).
+      if (window.SSAuthGate && !window.SSAuthGate.ensureSession()) {
+        window.__SS_AUTH_BLOCKED = true;
+        updateLoaderUI(100, "Acesso restrito: crie sua conta para jogar.");
+        return;
+      }
       updateLoaderUI(3, "Detectando tela e controles...");
       window.ResponsiveAdapter.init();
 
@@ -288,7 +294,17 @@
           onNpcInteract: (npc) => window.GameUI.openNpcDialog(npc)
         }
       );
+      if (!state.accountName) {
+        const auth = window.NetworkSync.getAuthState ? window.NetworkSync.getAuthState() : null;
+        if (auth && auth.username) state.accountName = auth.username;
+      }
       window.BotManager.init(state, window.GameEngine);
+      // Mundo compartilhado: entra na instância do mapa e sincroniza os jogadores.
+      if (window.WorldSync) window.WorldSync.init(state);
+      // Publicou no servidor? A página se atualiza e reconecta sozinha.
+      if (window.VersionSync) {
+        window.VersionSync.init(state).catch(() => {});
+      }
       window.GameUI.init(state);
       if (window.CraftUI) window.CraftUI.init(state);
       window.BotUI.init(state);

@@ -101,8 +101,10 @@
     return false;
   }
 
-  function rollFragmentDrops(monster, regionId, state, rng = Math.random, cfg = fragCfg) {
+  function rollFragmentDrops(monster, regionId, state, rng = Math.random, cfg = fragCfg, opts = null) {
     const c = cfg || fragCfg;
+    // opts.chanceMult: bônus de chance de drop (ex.: 1.5 nas instâncias PvP).
+    const chanceMult = Math.max(1, Number(opts && opts.chanceMult) || 1);
     if (!monster || !c || !Array.isArray(c.sources)) return [];
     ensureFragmentsState(state);
 
@@ -148,7 +150,7 @@
         if ((r.chance || 0) > (bestRule.chance || 0)) bestRule = r;
       }
 
-      const effChance = Math.min(0.98, Number(bestRule.chance || 0) + chanceBonus);
+      const effChance = Math.min(0.98, (Number(bestRule.chance || 0) + chanceBonus) * chanceMult);
       const minQ = Math.max(1, Number(bestRule.minQty || 1));
       const maxQ = Math.max(minQ, Number(bestRule.maxQty || minQ)) + qtyBonus;
 
