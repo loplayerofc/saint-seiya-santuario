@@ -69,11 +69,13 @@ window.WorldSync = (function () {
   }
 
   function getGuestTag() {
+    // Identidade de visitante por ABA (sessionStorage): permite abrir duas abas
+    // do mesmo navegador e ver os dois personagens, sem duplicar contas logadas.
     try {
-      let tag = localStorage.getItem("ss_guest_tag");
+      let tag = sessionStorage.getItem("ss_guest_tag");
       if (!tag) {
         tag = "Visitante-" + Math.random().toString(36).slice(2, 6).toUpperCase();
-        localStorage.setItem("ss_guest_tag", tag);
+        sessionStorage.setItem("ss_guest_tag", tag);
       }
       return tag;
     } catch (_) {
@@ -86,7 +88,7 @@ window.WorldSync = (function () {
       const auth = window.NetworkSync.getAuthState();
       if (auth && auth.username) return String(auth.username);
     }
-    if (state && state.accountName) return String(state.accountName);
+    // Sem conta: identidade de visitante exclusiva desta aba.
     return getGuestTag();
   }
 
@@ -332,8 +334,9 @@ window.WorldSync = (function () {
       const currentEntry = channels.find((c) => Number(c.id) === channel) || {};
       const pop = Math.max(0, Number(currentEntry.players || 0));
       if (cnt) cnt.textContent = isActive() ? `👥 ${pop}` : "offline";
+      const bonusTxt = def.pvp ? " • Bônus PvP: +50% XP e +50% chance de drop" : "";
       pill.title = isActive()
-        ? `${mapName(getMapId())} • Instância ${def.label} (${def.pvp ? "PvP" : "PvE"}) • ${pop} jogador(es) na instância`
+        ? `${mapName(getMapId())} • Instância ${def.label} (${def.pvp ? "PvP" : "PvE"}) • ${pop} jogador(es) na instância${bonusTxt}`
         : "Sem conexão com o servidor — jogando sozinho nesta sessão até reconectar.";
     }
 
@@ -348,6 +351,13 @@ window.WorldSync = (function () {
     if (titleEl) titleEl.textContent = mapName(getMapId());
     const wmMapEl = el("world-instances-map");
     if (wmMapEl) wmMapEl.textContent = mapName(getMapId());
+    const bonusEl = el("instance-modal-bonus");
+    if (bonusEl) {
+      bonusEl.innerHTML = def.pvp
+        ? '⚔️ Instância <b>PvP</b> ativa: <b>+50% XP</b> e <b>+50% chance de drop</b> por monstro.'
+        : '🌿 Instância <b>PvE</b> ativa: XP e drops padrão (o bônus de +50% fica nas instâncias PvP 1 e 2).';
+      bonusEl.classList.toggle("is-pvp", def.pvp);
+    }
     const statusEl = el("instance-modal-status");
     if (statusEl) {
       statusEl.textContent = isActive()
@@ -371,8 +381,8 @@ window.WorldSync = (function () {
     const pvpNote = el("setting-instance-note");
     if (pvpNote) {
       pvpNote.textContent = def.pvp
-        ? "Instância JxP: outros jogadores desta instância aparecem como alvos."
-        : "Instância PvE: outros jogadores aparecem no mapa, mas não podem ser atacados.";
+        ? "Instância PvP: jogadores aparecem como alvos e você recebe +50% de XP e +50% de chance de drop por monstro."
+        : "Instância PvE: outros jogadores aparecem no mapa, mas não podem ser atacados (sem bônus de XP/drop).";
     }
   }
 
@@ -432,8 +442,8 @@ window.WorldSync = (function () {
     if (initialized) return;
     initialized = true;
     state = gameState;
-    // Visitantes também recebem um identificador de invocador único por navegador.
-    if (!state.accountName) state.accountName = getAccountName();
+    // Visitantes recebem um identificador de invocador único por aba.
+    state.accountName = getAccountName();
     bindUi();
     renderInstanceUi();
     tick(true);

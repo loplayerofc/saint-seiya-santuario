@@ -36,6 +36,7 @@ MMORPG 2D de **mundo aberto top-down** exclusivo para navegadores web via HTTPS 
    - **5 canais fixos por mapa**: `PvE 1`, `PvE 2`, `PvE 3` (somente monstros) e `PvP 1`, `PvP 2` (jogadores sinalizados como alvos).
    - Seletor rápido no HUD (pílula ao lado do Minimapa), na aba **Mapa do Mundo** e nas **Configurações**; a escolha é salva por navegador.
    - Sincronização leve por HTTP a cada ~260 ms (com interpolação suave no cliente), presença expira automaticamente em 12 s e há reconexão automática quando o servidor volta.
+   - **Bônus das instâncias PvP (`PvP 1`/`PvP 2`)**: **+50% de XP sobre o XP padrão de cada monstro** e **+50% sobre a chance base de drop de cada item** (multiplicador `1.5` aplicado no sorteio, respeitando o teto de 100%). Vale para drops de monstros, fragmentos de personagem e materiais de craft; nas instâncias PvE o valor permanece o padrão. O bônus aparece na pílula de instância, no modal de instâncias e nos textos flutuantes/log durante a caça.
 
 7. **Nome do Invocador + Nome do Personagem**:
    - O mapa desenha **duas linhas** acima de cada Cavaleiro: `✦ @conta` (nome do invocador que criou a conta) em dourado e, abaixo, o nome do personagem com o nível.
@@ -45,6 +46,11 @@ MMORPG 2D de **mundo aberto top-down** exclusivo para navegadores web via HTTPS 
    - A numeração da barra inferior agora vem da **mesma fonte** usada pelo teclado: não há mais divergência entre o número exibido e a tecla que dispara a habilidade.
    - Padrão: `1–9`, `0`, `-`, `=` para os 12 slots. Em **Configurações → Atalhos das Habilidades** é possível clicar em um slot e pressionar qualquer tecla (Esc cancela), trocar teclas em conflito automaticamente e restaurar o padrão.
    - A numeração permanece visível mesmo com a habilidade em recarga ou bloqueada por nível.
+
+9. **Ranking Global (`backend/ranking.js`, `js/network.js`, `js/ui.js`, `portal.html`)**:
+   - Seis categorias: **Level**, **Magic Level**, **Vel. Ataque**, **Combate**, **Defesa (Shield)** e **Esquiva**.
+   - O **nível** é sempre exibido: a métrica usa o **maior valor válido** entre `level` do save e `characters[santoAtivo].level` (saves antigos com nível defasado não aparecem mais como nível 1), com piso 1 e teto 600.
+   - A coluna de nível aparece em **todas** as categorias, com o nome do invocador (`@conta`) ao lado do personagem e destaque para a sua própria linha.
 
 ---
 
@@ -64,4 +70,7 @@ Variáveis úteis: `PORT`, `HOST`, `SERVE_STATIC`, `TOKEN_SECRET`, `DATABASE_URL
 node tests/worldInstances.test.js   # instâncias: 3 PvE + 2 PvP, isolamento por mapa/canal, TTL
 node tests/keybinds.test.js         # numeração/atalhos editáveis e persistência
 node tests/combat.test.js           # combate, progressão e treino
+node tests/progression.test.js      # progressão 1-600, drops e balanceamento
+node tests/ranking.test.js          # ranking: nível nunca vazio/defasado, skills e limites
+node tests/pvpBonus.test.js         # bônus PvP: +50% XP e +50% chance de drop
 ```

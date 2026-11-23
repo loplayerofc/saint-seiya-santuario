@@ -100,6 +100,22 @@
       state.stars = Math.max(1, activeCharState.stars || 1);
     }
 
+    // Progressão compartilhada: state.level é a fonte da verdade. Espelhamos o nível
+    // em todos os Cavaleiros desbloqueados para que ranking, roster e saves antigos
+    // nunca fiquem presos em characters[id].level = 1.
+    if (getProgressionMode(cfg) !== "independent") {
+      const sharedLevel = Math.max(1, Math.floor(Number(state.level) || 1));
+      const sharedXp = Math.max(0, Number(state.xp) || 0);
+      const sharedXpNext = Math.max(0, Number(state.xpToNext) || 0);
+      for (const ch of list) {
+        const cs = state.characters[ch.id];
+        if (!cs || !cs.unlocked) continue;
+        cs.level = sharedLevel;
+        cs.xp = sharedXp;
+        if (sharedXpNext > 0) cs.xpToNext = sharedXpNext;
+      }
+    }
+
     if (typeof state.lastCharSwitchAt !== "number") state.lastCharSwitchAt = 0;
     return state;
   }

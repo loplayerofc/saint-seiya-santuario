@@ -2900,3 +2900,22 @@ body.layout-mobile .skills-list-window {
 .bl-row.is-pvp { border-color: rgba(239, 83, 80, 0.42); }
 .bl-account { font-size: 9.5px; font-weight: 700; color: #ffd54f; opacity: 0.92; }
 .bl-pvp-tag { font-size: 9px; font-weight: 900; color: #ff8a80; letter-spacing: 0.4px; }
+
+/* Aviso de bônus da instância (modal) */
+.instance-bonus {
+  margin: 10px 0 4px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #cfe6ff;
+  background: rgba(82, 196, 255, 0.1);
+  border: 1px solid rgba(82, 196, 255, 0.28);
+}
+.instance-bonus.is-pvp {
+  color: #ffd9d9;
+  background: rgba(255, 82, 82, 0.12);
+  border-color: rgba(255, 82, 82, 0.42);
+  box-shadow: 0 0 12px rgba(255, 82, 82, 0.15) inset;
+}
+.instance-bonus b { color: #ffe58f; }

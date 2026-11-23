@@ -1,5 +1,5 @@
 window.SSConfig = {
-  GAME_VERSION: "2.2.0-openworld",
+  GAME_VERSION: "2.3.0-pvp-bonus",
   TILE_SIZE: 64,
   XP_RATE_MULT: 8.0,
   POTION_COOLDOWN_SEC: 3.5,

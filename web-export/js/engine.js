@@ -1423,6 +1423,15 @@ window.GameEngine = (function () {
     }
   }
 
+  /**
+   * Bônus de instância: caçar nas instâncias PvP concede +50% de XP e
+   * +50% de chance de drop (aplicado sobre a XP/drop base de cada monstro).
+   */
+  function getInstanceBonuses() {
+    const pvp = Boolean(window.WorldSync && window.WorldSync.isPvp && window.WorldSync.isPvp());
+    return { pvp, xpMult: pvp ? 1.5 : 1, dropMult: pvp ? 1.5 : 1 };
+  }
+
   function maybeDropLoot(monster) {
     let anyCollected = false;
     const botOn = Boolean(window.BotManager && window.BotManager.getStatus && window.BotManager.getStatus().enabled);
@@ -1437,9 +1446,12 @@ window.GameEngine = (function () {
       return true;
     };
 
+    const instanceBonus = getInstanceBonuses();
+    const dropOpts = instanceBonus.dropMult > 1 ? { chanceMult: instanceBonus.dropMult } : null;
+
     if (window.ProgressionSystem) {
       const dropsCfg = window.ProgressionSystem.getConfig().dropsCfg;
-      const rolled = window.ProgressionSystem.rollMonsterDrops(monster, dropsCfg, Math.random, C.SLOTS, C.RARITIES);
+      const rolled = window.ProgressionSystem.rollMonsterDrops(monster, dropsCfg, Math.random, C.SLOTS, C.RARITIES, dropOpts);
       for (const r of rolled) {
         if (r.kind === "consumable") {
           if (!allowDrop({ kind: "consumable", consumableId: r.itemId, name: r.name, rarity: r.rarity || "uncommon" })) continue;
@@ -1454,7 +1466,7 @@ window.GameEngine = (function () {
     }
 
     if (window.FragmentSystem && currentMap) {
-      const fragDrops = window.FragmentSystem.rollFragmentDrops(monster, currentMap.id, state, Math.random);
+      const fragDrops = window.FragmentSystem.rollFragmentDrops(monster, currentMap.id, state, Math.random, null, dropOpts);
       for (const fd of fragDrops) {
         if (!fd.fromMap500Boss && !allowDrop({ kind: "fragment", fragmentId: fd.fragmentId, name: fd.name, rarity: "gold" })) continue;
         const addQty = Math.max(1, Number(fd.qty || 1));
@@ -1471,7 +1483,7 @@ window.GameEngine = (function () {
 
     if (window.CraftManager) {
       const dCfg = window.ProgressionSystem ? window.ProgressionSystem.getConfig().dropsCfg : null;
-      const matDrops = window.CraftManager.rollCraftMaterialDrops(monster, dCfg, Math.random);
+      const matDrops = window.CraftManager.rollCraftMaterialDrops(monster, dCfg, Math.random, dropOpts);
       for (const md of matDrops) {
         if (!allowDrop({ kind: "material", isCraftMaterial: true, materialId: md.materialId, name: md.name, rarity: md.rarity || "common" })) continue;
         const addQty = Math.max(1, Number(md.qty || 1));
@@ -1860,7 +1872,8 @@ window.GameEngine = (function () {
       const adjustedXp = Math.max(1, Math.round(baseXp * effMult));
       const xpRateMult = Number((window.SSConfig && window.SSConfig.XP_RATE_MULT) || 1.0);
       const challengeBonus = m.isBoss ? 1.50 : (m.isMiniBoss ? 1.15 : 1.0);
-      const xpEarned = Math.max(1, Math.round(adjustedXp * xpRateMult * challengeBonus));
+      const instanceBonus = getInstanceBonuses();
+      const xpEarned = Math.max(1, Math.round(adjustedXp * xpRateMult * challengeBonus * instanceBonus.xpMult));
 
       state.gold += m.gold;
       state.stats.monstersDefeated += 1;
@@ -1895,8 +1908,9 @@ window.GameEngine = (function () {
       }
 
       const modNote = effMult < 0.8 ? ` (${Math.round(effMult * 100)}%)` : (effMult > 1.05 ? ` (+${Math.round((effMult - 1) * 100)}%)` : "");
-      spawnFloatingText(m.x, m.y - 62, `+${m.gold} Ouro  +${xpEarned} XP${modNote}`, "#b9f6ca", 0.95);
-      if (window.GameLog) window.GameLog(`Derrotou ${m.name} (Nv.${m.level}) (+${m.gold} Ouro, +${xpEarned} XP${modNote})`, "kill");
+      const pvpNote = instanceBonus.pvp ? " ⚔️+50% PvP" : "";
+      spawnFloatingText(m.x, m.y - 62, `+${m.gold} Ouro  +${xpEarned} XP${modNote}${pvpNote}`, instanceBonus.pvp ? "#ffd54f" : "#b9f6ca", 0.95);
+      if (window.GameLog) window.GameLog(`Derrotou ${m.name} (Nv.${m.level}) (+${m.gold} Ouro, +${xpEarned} XP${modNote}${pvpNote})`, "kill");
       maybeDropLoot(m);
       updateQuestsOnKill(m);
       applyXpGain(xpEarned);
@@ -4771,6 +4785,7 @@ window.GameEngine = (function () {
     setAmbientAudioEnabled,
     getComputedStats,
     getActiveSkills,
+    getInstanceBonuses,
     switchActiveCharacter,
     isInCombat,
     getLastCombatAt: () => lastCombatAt,

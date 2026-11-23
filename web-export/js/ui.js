@@ -2132,6 +2132,15 @@ window.GameUI = (function () {
     dodge: "Esquiva"
   };
 
+  // Nível exibido: maior entre a progressão compartilhada (state.level) e o
+  // personagem ativo, para nunca mostrar nível velho no ranking/presença.
+  function displayLevel(src) {
+    if (!src) return 1;
+    const sid = src.saintId || (state && state.saintId) || "pegasus";
+    const entry = src.characters && src.characters[sid] ? src.characters[sid] : null;
+    return Math.max(1, Math.floor(Number(src.level) || 0), Math.floor(Number(entry && entry.level) || 0));
+  }
+
   async function refreshMmoPanel() {
     if (!state) return;
     const { players, leaderboard, myRank } = await window.NetworkSync.fetchMmoChannel(state, activeRankCategory);
@@ -2145,7 +2154,7 @@ window.GameUI = (function () {
     const plEl = el("mmo-players-list");
     if (plEl) {
       plEl.innerHTML = players
-        .map((p) => `<li>🛡️ <b>${escapeHtml(p.name)}</b>${p.account ? ` <span class="mmo-account">@${escapeHtml(p.account)}</span>` : ""} • Nv.${p.level}</li>`)
+        .map((p) => `<li>🛡️ <b>${escapeHtml(p.name)}</b>${p.account ? ` <span class="mmo-account">@${escapeHtml(p.account)}</span>` : ""} • Nv.${Math.max(1, Math.floor(Number(p.level) || 1))}</li>`)
         .join("");
     }
     const colLbl = el("mmo-rank-col-label");
@@ -2163,12 +2172,18 @@ window.GameUI = (function () {
     if (lbBody) {
       const list = leaderboard && leaderboard.length
         ? leaderboard.slice(0, 20)
-        : [{ name: state.playerName || "Seiya", level: state.level || 1, value: state.level || 1 }];
+        : [{ name: state.playerName || "Seiya", level: displayLevel(state), value: displayLevel(state) }];
       lbBody.innerHTML = list.map((p, idx) => {
         const cleanName = String(p.name || "");
-        const isMe = cleanName.toLowerCase() === (state.playerName || "").toLowerCase() || cleanName.includes("(Você)");
+        const myAccount = getAccountName();
+        const isMe = cleanName.toLowerCase() === (state.playerName || "").toLowerCase()
+          || cleanName.includes("(Você)")
+          || (Boolean(p.account) && Boolean(myAccount) && String(p.account).toLowerCase() === myAccount.toLowerCase());
         const val = p.value !== undefined ? p.value : (p.level || 1);
-        return `<tr class="${isMe ? "is-player" : ""}"><td>#${p.rank || (idx + 1)}</td><td>${escapeHtml(cleanName)}</td><td>Nv.${p.level || 1}</td><td><b>${formatNum(val)}</b></td></tr>`;
+        // Nunca exibe nível vazio: usa o nível da linha, o valor da categoria Level ou 1.
+        const lvl = Math.max(1, Math.floor(Number(p.level || (activeRankCategory === "level" ? val : 1)) || 1));
+        const accTag = p.account ? ` <span class="rank-account">@${escapeHtml(p.account)}</span>` : "";
+        return `<tr class="${isMe ? "is-player" : ""}"><td>#${p.rank || (idx + 1)}</td><td>${escapeHtml(cleanName)}${accTag}</td><td class="rank-level">Nv.${lvl}</td><td><b>${formatNum(val)}</b></td></tr>`;
       }).join("");
     }
   }

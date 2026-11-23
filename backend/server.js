@@ -82,6 +82,7 @@ const CRAFT_SETS_DATA = loadGameJson("craft_sets.json", { sets: [] });
 const CRAFT_RECIPES_DATA = loadGameJson("craft_recipes.json", { recipes: {} });
 const CRAFT_MATERIALS_DATA = loadGameJson("craft_materials.json", { materials: [] });
 const WorldInstancesModule = require(path.join(__dirname, "worldInstances.js"));
+const { extractRankingMetrics } = require(path.join(__dirname, "ranking.js"));
 const WorldInstances = WorldInstancesModule.WorldInstances;
 const WORLD = new WorldInstances({ ttlMs: WorldInstancesModule.DEFAULT_TTL_MS });
 const BalanceSystem = require(path.join(STATIC_ROOT, "js", "balanceSystem.js"));
@@ -191,27 +192,6 @@ function stripUnsafeKeys(obj, depth = 0) {
   return clean;
 }
 
-function extractRankingMetrics(saveData) {
-  const sd = saveData || {};
-  const saintId = String(sd.saintId || "pegasus").slice(0, 24);
-  const charEntry = sd.characters && typeof sd.characters === "object" ? sd.characters[saintId] : null;
-  const level = Math.max(1, Math.min(600, Math.floor(Number((charEntry && charEntry.level) || sd.level || 1))));
-  const stars = Math.max(1, Math.min(21, Math.floor(Number((charEntry && charEntry.stars) || sd.stars || 1))));
-  const tr = (sd.trainingByChar && sd.trainingByChar[saintId]) || sd.trainingShared || {};
-  const maxSkill = Number(TRAINING_DATA.maxSkillLevel || 150);
-  const getSk = (id) => Math.max(1, Math.min(maxSkill, Math.floor(Number((tr[id] && tr[id].level) || 1))));
-  return {
-    saintId,
-    level,
-    stars,
-    cosmoLevel: getSk("cosmo"),
-    attackSpeedLevel: getSk("attackSpeed"),
-    meleeLevel: getSk("melee"),
-    shieldingLevel: getSk("shielding"),
-    dodgeLevel: getSk("dodge")
-  };
-}
-
 function sanitizeIncomingSave(incomingRaw, prevSave) {
   const sd = stripUnsafeKeys(incomingRaw);
   const maxSkill = Number(TRAINING_DATA.maxSkillLevel || 150);
@@ -291,7 +271,7 @@ function pgPersistUser(username, userObj) {
 
 function pgPersistSave(username, entry) {
   if (!pgPool || !entry || !entry.saveData) return;
-  const m = extractRankingMetrics(entry.saveData);
+  const m = extractRankingMetrics(entry.saveData, { maxSkillLevel: TRAINING_DATA.maxSkillLevel });
   const gold = Math.max(0, Math.floor(Number(entry.saveData.gold || 0)));
   pgPool.query(
     `INSERT INTO player_saves (
@@ -1115,7 +1095,7 @@ const server = http.createServer(async (req, res) => {
       }
 
       const list = Object.entries(db.saves).map(([u, entry]) => {
-        const m = extractRankingMetrics(entry.saveData);
+        const m = extractRankingMetrics(entry.saveData, { maxSkillLevel: TRAINING_DATA.maxSkillLevel });
         const displayName = (entry.saveData && entry.saveData.playerName) ? String(entry.saveData.playerName).slice(0, 24) : u;
         return {
           account: u,
@@ -1150,8 +1130,8 @@ const server = http.createServer(async (req, res) => {
         category: catDef.key,
         categoryLabel: catDef.label,
         categories: Object.values(validCategories).map((c) => ({ key: c.key, label: c.label })),
-        leaderboard: ranked.slice(0, limit).map(({ account, ...pub }) => pub),
-        myRank: myRank ? (({ account, ...pub }) => pub)(myRank) : null,
+        leaderboard: ranked.slice(0, limit).map((row) => Object.assign({}, row)),
+        myRank: myRank ? Object.assign({}, myRank) : null,
         serverStats: {
           onlineCount: activePresence.size,
           totalAccounts: Object.keys(db.users).length,

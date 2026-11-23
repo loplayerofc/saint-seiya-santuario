@@ -369,7 +369,9 @@
     return Math.max(5, Math.round(base * scale));
   }
 
-  function rollMonsterDrops(monster, dCfg = dropsCfg, rng = Math.random, slots = null, rarities = null) {
+  function rollMonsterDrops(monster, dCfg = dropsCfg, rng = Math.random, slots = null, rarities = null, opts = null) {
+    // opts.chanceMult: bônus de chance de drop (ex.: 1.5 nas instâncias PvP).
+    const chanceMult = Math.max(1, Number(opts && opts.chanceMult) || 1);
     const tableId = (monster && monster.dropTableId) || (monster?.isBoss ? "boss_easy" : "mob_easy");
     const table = (dCfg && dCfg.tables && dCfg.tables[tableId]) || [];
     const lv = Math.max(1, Number((monster && monster.level) || 1));
@@ -390,7 +392,8 @@
 
     const drops = [];
     for (const entry of table) {
-      if (rng() > Number(entry.chance || 0)) continue;
+      const effChance = Math.min(1, Number(entry.chance || 0) * chanceMult);
+      if (rng() > effChance) continue;
       const minQ = Math.max(1, Number(entry.minQty || 1));
       const maxQ = Math.max(minQ, Number(entry.maxQty || minQ));
       const qty = minQ + Math.floor(rng() * (maxQ - minQ + 1));

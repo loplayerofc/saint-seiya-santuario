@@ -172,14 +172,26 @@ window.NetworkSync = (function () {
     return null;
   }
 
+  // Nível efetivo: a progressão compartilhada vive em state.level, mas saves
+  // antigos podem ter só characters[saintId].level atualizado. Usa o maior.
+  function resolveLevel(state) {
+    if (!state) return 1;
+    const sid = state.saintId || "pegasus";
+    const entry = state.characters && state.characters[sid] ? state.characters[sid] : null;
+    const a = Math.floor(Number(state.level) || 0);
+    const b = Math.floor(Number(entry && entry.level) || 0);
+    return Math.max(1, a, b);
+  }
+
   function buildLocalLeaderboard(category, state) {
     const tr = (state && state.trainingByChar && state.trainingByChar[state.saintId]) || (state && state.trainingShared) || {};
     const getSk = (k) => Math.max(1, Number((tr[k] && tr[k].level) || 1));
     const selfRow = {
       rank: 1,
       name: (state?.playerName || "Cavaleiro") + " (Você)",
+      account: username || "Convidado",
       saintId: state?.saintId || "pegasus",
-      level: state?.level || 1,
+      level: resolveLevel(state),
       cosmoLevel: getSk("cosmo"),
       attackSpeedLevel: getSk("attackSpeed"),
       meleeLevel: getSk("melee"),
@@ -197,9 +209,9 @@ window.NetworkSync = (function () {
     const field = fieldMap[category] || "level";
     const rows = [
       selfRow,
-      { name: "Shiryu_Rozan", saintId: "dragon", level: Math.max(4, (state?.level || 1) + 2), cosmoLevel: 18, attackSpeedLevel: 16, meleeLevel: 24, shieldingLevel: 26, dodgeLevel: 14 },
-      { name: "Hyoga_Siberia", saintId: "cygnus", level: Math.max(3, (state?.level || 1) + 1), cosmoLevel: 24, attackSpeedLevel: 19, meleeLevel: 18, shieldingLevel: 15, dodgeLevel: 22 },
-      { name: "Ikki_Fenix", saintId: "phoenix", level: (state?.level || 1) + 5, cosmoLevel: 27, attackSpeedLevel: 23, meleeLevel: 25, shieldingLevel: 19, dodgeLevel: 20 }
+      { name: "Shiryu_Rozan", saintId: "dragon", level: Math.max(4, resolveLevel(state) + 2), cosmoLevel: 18, attackSpeedLevel: 16, meleeLevel: 24, shieldingLevel: 26, dodgeLevel: 14 },
+      { name: "Hyoga_Siberia", saintId: "cygnus", level: Math.max(3, resolveLevel(state) + 1), cosmoLevel: 24, attackSpeedLevel: 19, meleeLevel: 18, shieldingLevel: 15, dodgeLevel: 22 },
+      { name: "Ikki_Fenix", saintId: "phoenix", level: resolveLevel(state) + 5, cosmoLevel: 27, attackSpeedLevel: 23, meleeLevel: 25, shieldingLevel: 19, dodgeLevel: 20 }
     ].map((r) => ({ ...r, value: r[field] || 1 }));
     rows.sort((a, b) => b.value - a.value || b.level - a.level);
     return rows.map((r, i) => ({ ...r, rank: i + 1 }));
@@ -241,7 +253,7 @@ window.NetworkSync = (function () {
               name: state.playerName,
               account: username || (window.WorldSync && window.WorldSync.getStatus ? window.WorldSync.getStatus().account : "") || state.accountName || "Convidado",
               saintId: state.saintId,
-              level: state.level,
+              level: resolveLevel(state),
               stars: state.stars || 1,
               regionId: (map && map.id) || state.regionId || "sanctuary_athena",
               channel: ws ? ws.channel : 1,
@@ -265,7 +277,7 @@ window.NetworkSync = (function () {
       }
     }
 
-    const selfRow = { name: state.playerName + " (Você)", account: username || "Convidado", saintId: state.saintId, level: state.level, regionId: state.regionId };
+    const selfRow = { name: state.playerName + " (Você)", account: username || "Convidado", saintId: state.saintId, level: resolveLevel(state), regionId: state.regionId };
     return { players: [selfRow], leaderboard: buildLocalLeaderboard(category, state), myRank: null, category };
   }
 

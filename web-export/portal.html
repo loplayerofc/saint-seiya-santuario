@@ -478,6 +478,8 @@
       border: 1px solid rgba(82, 196, 255, 0.25);
       color: #bceaff;
     }
+    .acc-tag { font-size: 11px; font-weight: 700; color: #ffd54f; opacity: 0.92; }
+    .lvl-cell { white-space: nowrap; font-weight: 800; color: #ffe58f; }
 
     /* DIÁRIO DO SANTUÁRIO (NOVIDADES) */
     .news-grid {
@@ -1148,14 +1150,17 @@
           }
 
           body.innerHTML = list.map((row) => {
-            const isMe = curUser && row.name.toLowerCase() === curUser;
+            const isMe = curUser && (row.name.toLowerCase() === curUser
+              || (row.account && String(row.account).toLowerCase() === curUser));
+            const lvl = Math.max(1, Math.floor(Number(row.level || (activeCategory === "level" ? row.value : 1)) || 1));
+            const accTag = row.account ? ` <span class="acc-tag">@${escapeHtml(row.account)}</span>` : "";
             const saintName = SAINT_LABELS[row.saintId] || row.saintId || "Pégaso";
             return `
               <tr class="${isMe ? "is-me" : ""}">
                 <td><b>#${row.rank}</b></td>
-                <td><span class="online-dot ${row.online ? "on" : ""}" title="${row.online ? "Online" : "Offline"}"></span>${escapeHtml(row.name)}${isMe ? " (Você)" : ""}</td>
+                <td><span class="online-dot ${row.online ? "on" : ""}" title="${row.online ? "Online" : "Offline"}"></span>${escapeHtml(row.name)}${isMe ? " (Você)" : ""}${accTag}</td>
                 <td><span class="saint-pill">${escapeHtml(saintName)} ★${row.stars || 1}</span></td>
-                <td>Nv.${row.level}</td>
+                <td class="lvl-cell">Nv.${lvl}</td>
                 <td><b>${row.value}</b></td>
               </tr>
             `;
