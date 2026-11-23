@@ -19,6 +19,55 @@ const DB_FILE = path.join(DATA_DIR, "db.json");
 const STATIC_ROOT = path.resolve(__dirname, "..", "web-export");
 const DATABASE_URL = String(process.env.DATABASE_URL || "").trim();
 
+// ===== Versão da build publicada =====
+// Muda automaticamente quando qualquer arquivo do cliente/servidor muda
+// (ou quando o deploy define BUILD_ID). O cliente usa isso para saber que
+// existe atualização no ar e recarregar sozinho — sem precisar dar F5.
+const SERVER_STARTED_AT = Date.now();
+const BUILD_FILES = [
+  "backend/server.js",
+  "backend/ranking.js",
+  "backend/worldInstances.js",
+  "web-export/index.html",
+  "web-export/portal.html"
+];
+
+function computeBuildId() {
+  const envBuild = String(process.env.BUILD_ID || process.env.GIT_COMMIT || "").trim();
+  if (envBuild) return envBuild.slice(0, 24);
+  const hash = crypto.createHash("sha1");
+  const files = BUILD_FILES.slice();
+  for (const sub of ["web-export/js", "web-export/css"]) {
+    try {
+      for (const entry of fs.readdirSync(path.join(__dirname, "..", sub)).sort()) {
+        files.push(`${sub}/${entry}`);
+      }
+    } catch (_) {}
+  }
+  for (const rel of files) {
+    try {
+      hash.update(`${rel}:`);
+      hash.update(fs.readFileSync(path.join(__dirname, "..", rel)));
+    } catch (_) {
+      hash.update(`${rel}:missing`);
+    }
+  }
+  return hash.digest("hex").slice(0, 12);
+}
+
+const BUILD_ID = computeBuildId();
+
+function getVersionPayload() {
+  return {
+    ok: true,
+    version: BUILD_ID,
+    buildId: BUILD_ID,
+    startedAt: SERVER_STARTED_AT,
+    serverTime: Date.now(),
+    uptimeMs: Date.now() - SERVER_STARTED_AT
+  };
+}
+
 let pgPool = null;
 if (DATABASE_URL) {
   try {
@@ -471,10 +520,17 @@ const server = http.createServer(async (req, res) => {
   const urlPath = reqUrl.pathname;
 
   try {
+    if (urlPath === "/api/version" && req.method === "GET") {
+      res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+      return sendJson(res, 200, getVersionPayload());
+    }
+
     if (urlPath === "/api/health" && req.method === "GET") {
       return sendJson(res, 200, {
         ok: true,
         serverTime: Date.now(),
+        version: BUILD_ID,
+        startedAt: SERVER_STARTED_AT,
         database: pgPool ? "postgresql" : "json",
         onlineCount: Math.max(activePresence.size, WORLD.players.size),
         totalAccounts: Object.keys(db.users).length,

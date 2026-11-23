@@ -57,3 +57,96 @@ O backend controla autenticação (`scrypt` + token assinado HMAC), persistênci
    ```
 4. Para banco de dados relacional em produção (PostgreSQL ou SQLite), aplique `backend/schema.sql`.
 5. No cliente web (botão **Conta** → *URL do Backend*), ou via proxy `/api/` no Nginx/Vercel/Netlify, aponte para o endpoint HTTPS do backend.
+
+---
+
+## Parte 4 — Atualizar o servidor online (deploy + reload automático dos jogadores)
+
+O jogo **não é publicado por FTP nem por cópia manual**: ele roda a partir do repositório git e serve os arquivos de `web-export/` com `no-store`. Publicar = **colocar os arquivos novos no servidor e reiniciar o processo**. Quem estiver jogando é reconectado sozinho na versão nova.
+
+### Como funciona o reload automático
+
+1. O backend calcula no boot um **`version`** (hash de `backend/*.js`, `web-export/index.html`, `web-export/portal.html`, `web-export/js/*.js`, `web-export/css/*.css`) e guarda o **`startedAt`** do processo.
+2. O cliente consulta `GET /api/version` a cada 15 s (`web-export/js/versionSync.js`).
+3. Ao reiniciar com arquivos novos (ou mesmo sem mudança de código), o cliente:
+   - **salva o progresso** na nuvem (flush do save);
+   - mostra o aviso **“Servidor atualizado — reconectando seu Cavaleiro…”**;
+   - **recarrega a página**, que vem com os arquivos novos;
+   - volta autenticado (token no `localStorage` + cookie `ss_session`) e o `WorldSync` reencontra a instância automaticamente.
+4. Se o servidor estiver caindo/reiniciando, o cliente **não recarrega no meio da queda**: ele espera o servidor voltar (2 falhas seguidas marcam “offline”) e reconecta.
+
+Conferir a versão publicada:
+
+```bash
+curl -s https://seudominio.com/api/version
+# {"ok":true,"version":"4f3c9a1b77de","buildId":"4f3c9a1b77de","startedAt":1795460000000,...}
+```
+
+### Opção A — Render (render.yaml, deploy automático)
+
+O repositório já tem `render.yaml`. Fluxo:
+
+1. **Merge do PR na branch configurada na Render** (normalmente `main`) → a Render **builda e publica sozinha** (`npm install` + `node backend/server.js`).
+2. Sem merge? Na dashboard: **Manual Deploy → Deploy latest commit** (ou **Restart service** para só reiniciar).
+3. O restart já aplica o reload nos jogadores conectados, sem precisar de nada no cliente.
+
+> Plano free hiberna por inatividade; o primeiro acesso depois disso demora alguns segundos e o próprio cliente reconecta.
+
+### Opção B — VPS próprio (git pull + restart) — recomendado
+
+Com o serviço systemd de `config/saint-seiya.service` instalado:
+
+```bash
+# no seu PC: manda as atualizações para o GitHub
+git push origin arena/1fedfe2d-saint-seiya-santuario   # (ou já mesclado em main)
+
+# no servidor: baixa e reinicia
+cd /var/www/saint-seiya
+bash scripts/deploy.sh
+```
+
+O script faz `git fetch` + `git pull --ff-only` (sem merge no servidor), instala dependências só quando necessário, reinicia via **systemd** (ou **pm2**, se for o caso) e confirma a nova versão em `/api/version`.
+
+Variações:
+
+```bash
+BRANCH=main SERVICE=saint-seiya bash scripts/deploy.sh   # branch/serviço diferentes
+SKIP_GIT=1 bash scripts/deploy.sh                        # só reiniciar (arquivos já copiados)
+SKIP_RESTART=1 bash scripts/deploy.sh                    # só atualizar arquivos
+APP_DIR=/var/www/saint-seiya bash scripts/deploy.sh      # pasta diferente
+```
+
+Instalação única do serviço (primeira vez):
+
+```bash
+sudo cp config/saint-seiya.service /etc/systemd/system/saint-seiya.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now saint-seiya
+journalctl -u saint-seiya -f     # logs
+```
+
+Reinício manual, sem script (equivale ao “reload do servidor”):
+
+```bash
+cd /var/www/saint-seiya && git pull --ff-only && sudo systemctl restart saint-seiya
+```
+
+### Opção C — Enviar arquivos sem git (rsync/scp)
+
+Se o servidor não tem o repositório:
+
+```bash
+rsync -avz --delete --exclude 'backend/data/db.json' web-export backend/ usuario@servidor:/var/www/saint-seiya/
+ssh usuario@servidor 'sudo systemctl restart saint-seiya'
+```
+
+### Depois do deploy — checklist rápido
+
+| Passo | Comando/checagem |
+| --- | --- |
+| Versão subiu | `curl -s https://seudominio.com/api/version` (o `version`/`startedAt` muda) |
+| Servidor no ar | `curl -s https://seudominio.com/api/health` |
+| Jogador conectado | passa pelo aviso “Servidor atualizado” e volta na instância anterior |
+| Sem cache velho | HTML/JS/CSS saem com `no-cache` (backend, `config/nginx.conf`, `_headers`, `config/vercel.json`) |
+
+> Importante: **nada de cache agressivo em `.js`/`.css`**. O backend já responde `no-store`; nas opções Nginx/Cloudflare/Vercel os arquivos de configuração do repositório já estão ajustados para `no-cache`.

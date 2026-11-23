@@ -301,6 +301,10 @@
       window.BotManager.init(state, window.GameEngine);
       // Mundo compartilhado: entra na instância do mapa e sincroniza os jogadores.
       if (window.WorldSync) window.WorldSync.init(state);
+      // Publicou no servidor? A página se atualiza e reconecta sozinha.
+      if (window.VersionSync) {
+        window.VersionSync.init(state).catch(() => {});
+      }
       window.GameUI.init(state);
       if (window.CraftUI) window.CraftUI.init(state);
       window.BotUI.init(state);

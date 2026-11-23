@@ -53,7 +53,13 @@ MMORPG 2D de **mundo aberto top-down** exclusivo para navegadores web via HTTPS 
    - Dentro do cliente existe uma segunda camada (`js/authGate.js`): sem token + usuário no `localStorage`, o jogo **não inicializa** e mostra a tela *Acesso restrito ao Santuário* com os botões de cadastro/login.
    - Consequência: não existe mais partida como "Visitante-XXXX"; nome do invocador, ranking e progresso na nuvem ficam sempre ligados a uma conta real.
 
-10. **Ranking Global (`backend/ranking.js`, `js/network.js`, `js/ui.js`, `portal.html`)**:
+10. **Atualização em produção sem F5 (`js/versionSync.js`, `GET /api/version`, `scripts/deploy.sh`)**:
+   - O backend calcula no boot um **`version`** (hash dos arquivos do cliente/servidor) e o **`startedAt`**; o cliente consulta `/api/version` a cada 15 s.
+   - Quando você publica e **reinicia o servidor**, quem está jogando: salva o progresso, vê o aviso **“Servidor atualizado — reconectando…”** e a página recarrega sozinha já na versão nova, voltando autenticado e na mesma instância.
+   - Queda temporária do servidor **não** dispara reload: o cliente espera voltar (o `WorldSync` já reconecta a instância).
+   - `bash scripts/deploy.sh` faz `git pull --ff-only` + restart (systemd/pm2) + conferência em `/api/version`. Guia completo em **PUBLICACAO.md → Parte 4**.
+
+11. **Ranking Global (`backend/ranking.js`, `js/network.js`, `js/ui.js`, `portal.html`)**:
    - Seis categorias: **Level**, **Magic Level**, **Vel. Ataque**, **Combate**, **Defesa (Shield)** e **Esquiva**.
    - O **nível** é sempre exibido: a métrica usa o **maior valor válido** entre `level` do save e `characters[santoAtivo].level` (saves antigos com nível defasado não aparecem mais como nível 1), com piso 1 e teto 600.
    - A coluna de nível aparece em **todas** as categorias, com o nome do invocador (`@conta`) ao lado do personagem e destaque para a sua própria linha.
@@ -68,7 +74,22 @@ node backend/server.js
 # Abra http://localhost:8080
 ```
 
-Variáveis úteis: `PORT`, `HOST`, `SERVE_STATIC`, `TOKEN_SECRET`, `DATABASE_URL` (PostgreSQL) — veja `backend/.env.example`.
+Variáveis úteis: `PORT`, `HOST`, `SERVE_STATIC`, `TOKEN_SECRET`, `DATABASE_URL` (PostgreSQL) — veja `backend/.env.example`. `BUILD_ID` (opcional) fixa a versão publicada em `/api/version`.
+
+### Publicar no servidor online
+
+```bash
+# 1) manda o código para o repositório (Render/Vercel publicam sozinhos no push)
+git push origin arena/1fedfe2d-saint-seiya-santuario   # ou faça o merge em main
+
+# 2) no VPS: baixa e reinicia — os jogadores conectados recebem o reload automático
+bash scripts/deploy.sh
+```
+
+- **Render** (`render.yaml`): novo deploy a cada push na branch configurada; *Manual Deploy → Restart service* só reinicia.
+- **VPS**: `scripts/deploy.sh` (`git pull --ff-only` + systemd/pm2) ou `git pull && sudo systemctl restart saint-seiya` (unit pronta em `config/saint-seiya.service`).
+- Conferir: `curl -s https://seudominio.com/api/version` — `version`/`startedAt` mudam depois do restart.
+- Detalhes, rsync e checklist: **PUBLICACAO.md → Parte 4**.
 
 ## Testes
 
@@ -80,4 +101,5 @@ node tests/progression.test.js      # progressão 1-600, drops e balanceamento
 node tests/ranking.test.js          # ranking: nível nunca vazio/defasado, skills e limites
 node tests/pvpBonus.test.js         # bônus PvP: +50% XP e +50% chance de drop
 node tests/authGate.test.js         # acesso ao jogo: só entra quem criou conta
+node tests/versionSync.test.js      # deploy/reload automático dos clientes conectados
 ```

@@ -1,5 +1,5 @@
 window.SSConfig = {
-  GAME_VERSION: "2.4.0-acesso-com-conta",
+  GAME_VERSION: "2.5.0-deploy-automatico",
   TILE_SIZE: 64,
   XP_RATE_MULT: 8.0,
   POTION_COOLDOWN_SEC: 3.5,

@@ -1,0 +1,35 @@
+# Serviço systemd do Saint Seiya Santuário (VPS com systemd).
+#
+# Instalação:
+#   sudo cp config/saint-seiya.service /etc/systemd/system/saint-seiya.service
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now saint-seiya
+#
+# Atualizar depois de cada deploy:
+#   bash scripts/deploy.sh
+#
+# Logs: journalctl -u saint-seiya -f
+[Unit]
+Description=Saint Seiya Santuario (backend + cliente web)
+After=network.target
+
+[Service]
+Type=simple
+# Troque pelo usuário/dono da pasta e pelo caminho real do projeto.
+User=www-data
+WorkingDirectory=/var/www/saint-seiya
+Environment=NODE_ENV=production
+Environment=PORT=8080
+Environment=HOST=0.0.0.0
+Environment=SERVE_STATIC=true
+# Defina o segredo e o Postgres em /var/www/saint-seiya/backend/.env
+EnvironmentFile=-/var/www/saint-seiya/backend/.env
+ExecStart=/usr/bin/node backend/server.js
+Restart=always
+RestartSec=3
+# Encerramento limpo: o servidor salva o db.json antes de sair.
+KillSignal=SIGTERM
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target
