@@ -322,5 +322,29 @@ function fetchOf(payloads) {
     assert.ok(/body\.is-updating/.test(css));
   });
 
+  test("servidor publica /status e injeta o BUILD_ID nos assets do jogo", () => {
+    assert.ok(/cleanPath === "\/status"/.test(serverJs), "rota /status");
+    assert.ok(/function withBuildCacheBusting/.test(serverJs), "cache-busting por build");
+    assert.ok(/rel === "\/index.html" \? withBuildCacheBusting/.test(serverJs), "aplicado no HTML do jogo");
+    assert.ok(/\?\.\(js\|css\)\\\?v=/.test(serverJs) || /js\|css/.test(serverJs), "reescreve ?v= de js/css");
+    const statusHtml = read("web-export/status.html");
+    ["st-build", "st-uptime", "st-db", "st-accounts", "st-online"].forEach((id) => {
+      assert.ok(statusHtml.includes(id), `status.html precisa de #${id}`);
+    });
+    assert.ok(/api\/version/.test(statusHtml), "página consulta /api/version");
+    // a página de status não pode cair no portão de acesso
+    const gateBlock = serverJs.slice(serverJs.indexOf("const isGamePage"), serverJs.indexOf("const fullPath"));
+    assert.ok(/isGamePage = normalizedRel === "\/index.html"/.test(gateBlock), "só index.html é barrado");
+  });
+
+  test("portal avisa e recarrega quando o servidor publica build nova", () => {
+    const portal = read("web-export/portal.html");
+    assert.ok(/watchBuild/.test(portal));
+    assert.ok(/id="portal-update-banner"/.test(portal));
+    assert.ok(/id="portal-update-reload"/.test(portal));
+    assert.ok(/Nova versão do Santuário publicada/.test(portal));
+    assert.ok(/href="\/status"/.test(portal), "link para /status no rodapé");
+  });
+
   console.log(`\n${passed} testes de atualização em produção aprovados.`);
 })();

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Status do Servidor — Saint Seiya Santuário</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 28px 18px 40px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: #f2e8d6;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 205, 96, 0.12), transparent 55%),
+        #0c0906;
+    }
+    .wrap { max-width: 760px; margin: 0 auto; }
+    h1 { font-size: 18px; margin: 0 0 4px; letter-spacing: 0.06em; text-transform: uppercase; color: #ffe58f; }
+    .sub { margin: 0 0 20px; font-size: 12.5px; color: #a89a83; }
+    .card {
+      padding: 18px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(31, 24, 15, 0.96), rgba(15, 12, 8, 0.96));
+      border: 1px solid rgba(255, 205, 96, 0.24);
+      margin-bottom: 14px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #d9c9ab; }
+    .row { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dashed rgba(255, 255, 255, 0.06); font-size: 13px; }
+    .row:last-child { border-bottom: 0; }
+    .row span:first-child { color: #a89a83; }
+    .row b { font-weight: 700; }
+    .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .ok { color: #b8f5c0; background: rgba(74, 222, 128, 0.14); border: 1px solid rgba(74, 222, 128, 0.35); }
+    .warn { color: #ffe0a3; background: rgba(255, 196, 0, 0.14); border: 1px solid rgba(255, 196, 0, 0.35); }
+    .bad { color: #ffc9c9; background: rgba(255, 82, 82, 0.14); border: 1px solid rgba(255, 82, 82, 0.4); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 6px; }
+    a.btn, button.btn {
+      appearance: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-decoration: none;
+      color: #1a1206;
+      background: linear-gradient(180deg, #ffe08a, #cfa03c);
+      border: 1px solid rgba(255, 232, 168, 0.7);
+      cursor: pointer;
+    }
+    a.btn.ghost, button.btn.ghost {
+      color: #f2e8d6;
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 205, 96, 0.3);
+    }
+    ol { margin: 8px 0 0 18px; padding: 0; font-size: 12.5px; line-height: 1.7; color: #cfc2ac; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: rgba(255,255,255,0.07); padding: 1px 5px; border-radius: 5px; font-size: 11.5px; }
+    .foot { margin-top: 18px; font-size: 11.5px; color: #8d8171; text-align: center; }
+    .foot a { color: #ffd766; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Status do Servidor</h1>
+    <p class="sub">Diagnóstico da build publicada e do reload automático dos jogadores. Atualiza sozinho a cada 5 s.</p>
+
+    <div class="card">
+      <h2>Servidor</h2>
+      <div class="row"><span>Estado</span><b id="st-state"><span class="pill warn">verificando…</span></b></div>
+      <div class="row"><span>Build publicada</span><b id="st-build" class="mono">-</b></div>
+      <div class="row"><span>No ar desde</span><b id="st-started">-</b></div>
+      <div class="row"><span>Tempo no ar</span><b id="st-uptime">-</b></div>
+      <div class="row"><span>Banco de dados</span><b id="st-db">-</b></div>
+      <div class="row"><span>Contas</span><b id="st-accounts">-</b></div>
+      <div class="row"><span>Jogadores online</span><b id="st-online">-</b></div>
+      <div class="row"><span>Instâncias</span><b id="st-channels">-</b></div>
+      <div class="actions">
+        <button type="button" class="btn" id="st-refresh">↻ Verificar agora</button>
+        <a class="btn ghost" href="/">Ir para o portal</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Reload automático (teste em 30 segundos)</h2>
+      <ol>
+        <li>Abra o jogo (<code>/play</code>) e entre com sua conta.</li>
+        <li>Confira <b>Configurações → Versão do Jogo</b>: deve mostrar <code>cliente … • servidor &lt;hash&gt; ✓</code>.</li>
+        <li>No painel do Render, faça <b>Restart service</b> (ou um novo deploy).</li>
+        <li>Sem tocar no navegador, em até ~15 s aparece o aviso <b>“Servidor atualizado”</b> e a página recarrega.</li>
+      </ol>
+      <p class="sub" style="margin:10px 0 0;">
+        Se a aba foi aberta <b>antes</b> desta build ser publicada, ela roda o JS antigo (sem detector):
+        nesse caso dê <b>um F5</b> — depois disso a atualização passa a ser automática.
+      </p>
+    </div>
+
+    <p class="foot">Saint Seiya Santuário • <a href="/">portal</a> • <a href="/play">jogo</a></p>
+  </div>
+
+  <script>
+    (function () {
+      const el = (id) => document.getElementById(id);
+      let lastBuild = null;
+
+      function fmtUptime(ms) {
+        const s = Math.max(0, Math.floor((Number(ms) || 0) / 1000));
+        const d = Math.floor(s / 86400);
+        const h = Math.floor((s % 86400) / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const sec = s % 60;
+        if (d > 0) return `${d}d ${h}h ${m}m`;
+        if (h > 0) return `${h}h ${m}m ${sec}s`;
+        if (m > 0) return `${m}m ${sec}s`;
+        return `${sec}s`;
+      }
+
+      function setPill(node, cls, text) {
+        node.innerHTML = `<span class="pill ${cls}">${text}</span>`;
+      }
+
+      async function load() {
+        const stateNode = el("st-state");
+        try {
+          const res = await fetch("/api/version", { cache: "no-store" });
+          if (!res.ok) throw Object.assign(new Error("HTTP " + res.status), { status: res.status });
+          const v = await res.json();
+          setPill(stateNode, "ok", "online");
+          el("st-build").textContent = (v.version || v.buildId || "?") + (v.buildId ? "" : " (sem version)");
+          el("st-started").textContent = v.startedAt ? new Date(v.startedAt).toLocaleString("pt-BR") : "-";
+          el("st-uptime").textContent = fmtUptime(v.uptimeMs || (Date.now() - (v.startedAt || Date.now())));
+          lastBuild = v.version || v.buildId || null;
+        } catch (err) {
+          if (err.status === 404) {
+            setPill(stateNode, "bad", "build antiga (sem /api/version)");
+          } else {
+            setPill(stateNode, "bad", "offline / reiniciando");
+          }
+        }
+
+        try {
+          const h = await fetch("/api/health", { cache: "no-store" }).then((r) => r.json());
+          const isPg = h.database === "postgresql";
+          el("st-db").innerHTML = isPg
+            ? `<span class="pill ok">postgresql</span>`
+            : `<span class="pill warn">json (temporário)</span>`;
+          el("st-accounts").textContent = String(h.totalAccounts ?? "-");
+          el("st-online").textContent = String(h.onlineCount ?? "-");
+          const ch = h.instances && h.instances.channels ? h.instances.channels.map((c) => c.label) : [];
+          el("st-channels").textContent = ch.length ? ch.join(" • ") : "-";
+        } catch (_) {
+          el("st-db").textContent = "indisponível";
+        }
+      }
+
+      el("st-refresh").addEventListener("click", load);
+      load();
+      setInterval(load, 5000);
+      void lastBuild;
+    })();
+  </script>
+</body>
+</html>

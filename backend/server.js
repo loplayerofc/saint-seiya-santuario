@@ -460,6 +460,23 @@ const MIME = {
   ".webmanifest": "application/manifest+json; charset=utf-8"
 };
 
+let cachedIndexBuildId = null;
+let cachedIndexHtml = null;
+
+// Reescreve "?v=..." de scripts/estilos do index.html com o BUILD_ID da build
+// em execução. Evita que uma aba/proxy com HTML velho continue pedindo JS velho.
+function withBuildCacheBusting(rawContent) {
+  if (!BUILD_ID) return rawContent;
+  if (cachedIndexBuildId === BUILD_ID && cachedIndexHtml) return cachedIndexHtml;
+  const html = rawContent.toString("utf8").replace(
+    /\.(js|css)\?v=[^"'\s>]*/g,
+    (match, ext) => `.${ext}?v=${BUILD_ID}`
+  );
+  cachedIndexBuildId = BUILD_ID;
+  cachedIndexHtml = Buffer.from(html, "utf8");
+  return cachedIndexHtml;
+}
+
 function serveStaticFile(reqPath, res, req, bypassGate = false) {
   const cleanPath = reqPath.split("?")[0];
   let rel = cleanPath;
@@ -467,6 +484,8 @@ function serveStaticFile(reqPath, res, req, bypassGate = false) {
     rel = fs.existsSync(path.join(STATIC_ROOT, "portal.html")) ? "/portal.html" : "/index.html";
   } else if (cleanPath === "/play" || cleanPath === "/play/" || cleanPath === "/game" || cleanPath === "/game/") {
     rel = "/index.html";
+  } else if (cleanPath === "/status" || cleanPath === "/status/") {
+    rel = "/status.html";
   }
 
   // Portão de acesso: o jogo só abre para quem tem conta (sessão válida).
@@ -490,11 +509,15 @@ function serveStaticFile(reqPath, res, req, bypassGate = false) {
     res.writeHead(403);
     return res.end("Forbidden");
   }
-  fs.readFile(fullPath, (err, content) => {
+  fs.readFile(fullPath, (err, rawContent) => {
     if (err) {
       res.writeHead(404);
       return res.end("Not found");
     }
+    // HTML do jogo: troca o "?v=..." de todo .js/.css pelo BUILD_ID atual.
+    // Assim, mesmo que algum proxy/CDN tenha guardado o HTML antigo, um
+    // simples reload (ou o reload automático) baixa os arquivos da build nova.
+    const content = rel === "/index.html" ? withBuildCacheBusting(rawContent) : rawContent;
     const ext = path.extname(fullPath).toLowerCase();
     res.writeHead(200, {
       "Content-Type": MIME[ext] || "application/octet-stream",

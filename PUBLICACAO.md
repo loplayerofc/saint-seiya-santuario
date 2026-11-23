@@ -92,10 +92,17 @@ Onde ver a versão jogando: **Configurações → Versão do Jogo** mostra `clie
 | --- | --- | --- | --- |
 | 1 | **A produção não tem este código** (Render publicando `main`, código só no PR/branch) | `curl https://SEU-APP.onrender.com/api/version` → **404** | Faça o **merge do PR** na `main` (o Render publica sozinho) ou mude a branch do serviço na Render para a do PR. Depois do deploy, `curl` deve devolver `{"ok":true,"version":...}` |
 | 2 | Restart sem rebuild | deploy antigo continua igual | Use **Manual Deploy → Deploy latest commit** (e não apenas *Restart service*), conferindo o commit mostrado na dashboard |
-| 3 | Cliente com a página aberta desde a build antiga | Console (F12) sem mensagens `[VersionSync]` | Um **F5** único nesse navegador; daí em diante o reload é automático |
+| 3 | Cliente com a página aberta desde a build antiga | Console (F12) sem mensagens `[VersionSync]` / Configurações sem “Versão do Jogo” | Um **F5** único nesse navegador; daí em diante o reload é automático |
+| 3b | Portal aberto durante o deploy | — | O próprio portal avisa “Nova versão do Santuário publicada” e recarrega sozinho em 15 s |
 | 4 | Cliente estático em outro domínio/CDN sem proxy de `/api` | Console: `[VersionSync] não foi possível ler a versão do servidor: HTTP 404 em https://site/api/version` | Configure o proxy `/api` no CDN **ou** preencha **Configurações → URL do Backend** (aceita `https://api.seudominio.com/api`) |
 | 5 | Proxy/CDN cacheando `/api/version` | `curl -I` mostra `Cache-Control` diferente de `no-store` | O backend já envia `no-store`; se houver CDN na frente, crie regra de *bypass* para `/api/*` |
 | 6 | Servidor hibernou (Render free) e voltou com processo novo | `/api/version` responde com `startedAt` novo | É o comportamento esperado: quem estava online volta e recebe o reload; nada a fazer |
+
+### Página de status (sem login): `/status`
+
+Abra `https://SEUDOMINIO/status` em qualquer navegador: mostra **build publicada**, **tempo no ar**, **banco** (postgresql/json), **contas**, **jogadores online** e as **instâncias**. Se aparecer “build antiga (sem /api/version)”, o deploy não subiu; se aparecer `online` com um hash, o servidor está na versão nova.
+
+> O HTML do jogo sai do servidor com o `?v=<BUILD_ID>` injetado em **todo** `.js`/`.css`. Assim, mesmo que algum proxy guarde o HTML, um reload baixa os arquivos da build atual (o cache-busting manual deixou de ser necessário).
 
 Diagnóstico pelo console do navegador (F12):
 
