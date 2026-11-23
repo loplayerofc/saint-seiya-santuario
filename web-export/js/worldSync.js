@@ -39,6 +39,9 @@ window.WorldSync = (function () {
   let timer = null;
   let lastReconnectAt = 0;
   let warnedOffline = false;
+  let lastChannelSwitchAt = 0;
+  let pvpCombatUntil = 0;
+  const CHANNEL_SWITCH_COOLDOWN_MS = 10000;
   const listeners = [];
   let initialized = false;
 
@@ -104,6 +107,19 @@ window.WorldSync = (function () {
 
   function isPvp() {
     return Boolean(channelInfo && channelInfo.pvp);
+  }
+
+  function getPvpLockRemainingSec() {
+    const rem = Math.ceil((pvpCombatUntil - Date.now()) / 1000);
+    return rem > 0 ? rem : 0;
+  }
+
+  function isPvpLocked() {
+    return getPvpLockRemainingSec() > 0;
+  }
+
+  function markPvpCombat(ms = 10000) {
+    pvpCombatUntil = Math.max(pvpCombatUntil, Date.now() + ms);
   }
 
   function isActive() {
@@ -211,6 +227,15 @@ window.WorldSync = (function () {
       moving: Boolean(p.moving)
     }));
     applyPeers(enriched);
+    if (res.inCombatUntil && res.inCombatUntil > Date.now()) {
+      pvpCombatUntil = Math.max(pvpCombatUntil, Number(res.inCombatUntil));
+    }
+    if (Array.isArray(res.fxEvents) && res.fxEvents.length && window.GameEngine && window.GameEngine.onPeerFxEvents) {
+      window.GameEngine.onPeerFxEvents(res.fxEvents);
+    }
+    if (Array.isArray(res.incomingHits) && res.incomingHits.length && window.GameEngine && window.GameEngine.onPeerIncomingHits) {
+      window.GameEngine.onPeerIncomingHits(res.incomingHits);
+    }
     if (warnedOffline) {
       warnedOffline = false;
       logWorld("🌐 Reconectado ao mundo compartilhado!", "info");
@@ -284,6 +309,19 @@ window.WorldSync = (function () {
       renderInstanceUi();
       return channel;
     }
+    if (!opts.force) {
+      const lockSec = getPvpLockRemainingSec();
+      if (lockSec > 0) {
+        logWorld(`⚔️ Em combate PvP! Aguarde ${lockSec}s para trocar de instância.`, "warn");
+        return channel;
+      }
+      const cdRem = Math.ceil((lastChannelSwitchAt + CHANNEL_SWITCH_COOLDOWN_MS - Date.now()) / 1000);
+      if (lastChannelSwitchAt > 0 && cdRem > 0) {
+        logWorld(`⏳ Aguarde ${cdRem}s para trocar de instância novamente.`, "warn");
+        return channel;
+      }
+      lastChannelSwitchAt = Date.now();
+    }
     channel = next;
     channelInfo = channelDef(next);
     saveChannel(next);
@@ -311,10 +349,11 @@ window.WorldSync = (function () {
       const def = channelDef(c.id);
       const isCurrent = Number(c.id) === channel;
       const pop = Number(c.players || 0);
-      return `<button type="button" class="instance-row ${isCurrent ? "is-current" : ""} ${def.pvp ? "is-pvp" : "is-pve"}" data-instance-id="${def.id}" title="${def.pvp ? "Instância JxP: jogadores podem se enfrentar" : "Instância PvE: apenas monstros"}">
+      const popLabel = c.maxPlayers ? `${pop}/${c.maxPlayers}` : `${pop}`;
+      return `<button type="button" class="instance-row ${isCurrent ? "is-current" : ""} ${def.pvp ? "is-pvp" : "is-pve"}" data-instance-id="${def.id}" title="${def.pvp ? "Instância JxP (máx. 20): +100% XP e Drop" : "Instância PvE: apenas monstros"}">
         <span class="inst-type ${def.pvp ? "pvp" : "pve"}">${def.pvp ? "PvP" : "PvE"}</span>
         <span class="inst-name">${escapeHtml(def.label)}</span>
-        <span class="inst-pop">👥 ${pop}</span>
+        <span class="inst-pop">👥 ${popLabel}</span>
         ${isCurrent ? '<span class="inst-now">Atual</span>' : ""}
       </button>`;
     });
@@ -466,6 +505,9 @@ window.WorldSync = (function () {
     refreshIdentity,
     isActive,
     isPvp,
+    isPvpLocked,
+    getPvpLockRemainingSec,
+    markPvpCombat,
     onChange,
     getChannel: () => channel,
     getChannels: () => channels.map((c) => Object.assign({}, c)),

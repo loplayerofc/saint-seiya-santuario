@@ -272,8 +272,9 @@
     const cosmoRegenPct = Number(g.cosmoRegenPct ?? 0.018);
     const cosmoRegenTotal = cosmoRegenFlat + maxCosmo * cosmoRegenPct;
     const speedTierCount = Math.floor(lv / 50);
-    const speedTierBonus = speedTierCount * 18;
-    const baseSpeedWithTier = (saint.baseSpeed || 215) + speedTierBonus;
+    const speedTierBonus = speedTierCount * 10;
+    const levelSpeedBonus = Math.min(140, Math.round(Math.max(0, lv - 1) * 1.4));
+    const baseSpeedWithTier = (saint.baseSpeed || 150) + levelSpeedBonus + speedTierBonus;
 
     return {
       atk: Math.round(rawAtk * totalAtkMult * seventhMult),
@@ -413,29 +414,59 @@
     return drops;
   }
 
-  function computeDeathPenalty(state, cfg = progCfg) {
+  function computeDeathPenalty(state, cfg = progCfg, opts = {}) {
     const lv = Math.max(1, Math.floor(Number((state && state.level) || 1)));
     const tier = getDifficultyTier(lv, cfg);
     const dp = tier.deathPenalty || {
-      xpLossPct: 0.01,
+      xpLossPct: 0.30,
       goldLossPct: 0,
       respawnRegion: "sanctuary_athena",
       respawnX: 19,
       respawnY: 20,
       disableBotOnDeath: true
     };
-    const req = Math.max(1, getXpRequired(lv, cfg) || Number(state?.xpToNext || 65));
     const curXp = Math.max(0, Number((state && state.xp) || 0));
-    // Perda proporcional à barra do nível atual (nunca reduz nível abaixo do atual; nunca negativa)
-    const rawXpLoss = Math.round(req * Number(dp.xpLossPct || 0));
-    const xpLost = Math.min(curXp, rawXpLoss);
     const curGold = Math.max(0, Number((state && state.gold) || 0));
+    const isPvp = Boolean(opts && opts.isPvpDeath);
+
+    if (isPvp) {
+      const levelLost = lv > 1 ? 1 : 0;
+      const newLevel = Math.max(1, lv - levelLost);
+      const goldLost = Math.min(curGold, Math.round(curGold * Number(dp.goldLossPct || 0.02)));
+      return {
+        tierId: "pvp",
+        tierName: "PvP",
+        isPvpDeath: true,
+        levelLost,
+        newLevel,
+        skillLevelLost: 1,
+        skillBarLossPct: 0,
+        xpLossPct: 1,
+        xpLost: curXp,
+        goldLost,
+        newXp: 0,
+        newGold: Math.max(0, curGold - goldLost),
+        respawnRegion: dp.respawnRegion || "sanctuary_athena",
+        respawnX: Number(dp.respawnX || 19),
+        respawnY: Number(dp.respawnY || 20),
+        disableBotOnDeath: dp.disableBotOnDeath !== false
+      };
+    }
+
+    // PvE: perde 30% da barra de XP atual e 20% da barra atual de skills
+    const pveXpLossPct = 0.30;
+    const xpLost = Math.min(curXp, Math.round(curXp * pveXpLossPct));
     const goldLost = Math.min(curGold, Math.round(curGold * Number(dp.goldLossPct || 0)));
 
     return {
       tierId: tier.id,
       tierName: tier.name,
-      xpLossPct: Number(dp.xpLossPct || 0),
+      isPvpDeath: false,
+      levelLost: 0,
+      newLevel: lv,
+      skillLevelLost: 0,
+      skillBarLossPct: 0.20,
+      xpLossPct: pveXpLossPct,
       xpLost,
       goldLost,
       newXp: Math.max(0, curXp - xpLost),

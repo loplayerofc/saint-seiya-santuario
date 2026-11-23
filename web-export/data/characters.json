@@ -27,7 +27,7 @@
         "cosmo": 100,
         "atk": 18,
         "def": 7,
-        "speed": 222,
+        "speed": 152,
         "hpRegenMult": 1,
         "cosmoRegenMult": 1
       },
@@ -315,7 +315,7 @@
         "cosmo": 95,
         "atk": 17,
         "def": 13,
-        "speed": 208,
+        "speed": 142,
         "hpRegenMult": 1.25,
         "cosmoRegenMult": 0.95
       },
@@ -604,7 +604,7 @@
         "cosmo": 125,
         "atk": 20,
         "def": 6,
-        "speed": 218,
+        "speed": 148,
         "hpRegenMult": 0.95,
         "cosmoRegenMult": 1.25
       },
@@ -917,7 +917,7 @@
         "cosmo": 118,
         "atk": 17,
         "def": 8,
-        "speed": 214,
+        "speed": 146,
         "hpRegenMult": 1.15,
         "cosmoRegenMult": 1.15
       },
@@ -1216,7 +1216,7 @@
         "cosmo": 110,
         "atk": 21,
         "def": 5,
-        "speed": 228,
+        "speed": 156,
         "hpRegenMult": 1,
         "cosmoRegenMult": 1.08
       },

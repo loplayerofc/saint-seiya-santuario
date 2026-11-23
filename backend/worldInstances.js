@@ -21,6 +21,8 @@ const MAX_CHANNELS = INSTANCE_DEFS.length;
 const PVE_CHANNELS = INSTANCE_DEFS.filter((c) => c.type === "pve").map((c) => c.id);
 const PVP_CHANNELS = INSTANCE_DEFS.filter((c) => c.type === "pvp").map((c) => c.id);
 const DEFAULT_TTL_MS = 12000;
+const PVP_MAX_PLAYERS = 20;
+const PVP_COMBAT_LOCK_MS = 10000;
 
 function toChannelId(value) {
   const n = Math.floor(Number(value));
@@ -76,6 +78,8 @@ class WorldInstances {
     this.now = typeof options.now === "function" ? options.now : () => Date.now();
     /** @type {Map<string, object>} */
     this.players = new Map();
+    this.castEvents = [];
+    this.pendingHits = new Map();
     this.lastPruneAt = 0;
   }
 
@@ -133,17 +137,142 @@ class WorldInstances {
     this.prune();
 
     const previous = this.players.get(normalized.key);
-    const entry = Object.assign({}, previous, normalized, { updatedAt: now });
+    const chDef = getChannelDef(normalized.channel);
+    const alreadyInTarget = previous && previous.mapId === normalized.mapId && previous.channel === normalized.channel;
+    if (chDef.pvp && !alreadyInTarget) {
+      const currentCount = this.countFor(normalized.mapId, normalized.channel);
+      if (currentCount >= PVP_MAX_PLAYERS) {
+        return {
+          ok: false,
+          full: true,
+          maxPlayers: PVP_MAX_PLAYERS,
+          error: `Instância ${chDef.label} lotada (${currentCount}/${PVP_MAX_PLAYERS} jogadores).`,
+          channels: this.summary(normalized.mapId)
+        };
+      }
+    }
+
+    const entry = Object.assign({}, previous, normalized, {
+      updatedAt: now,
+      inCombatUntil: previous && previous.inCombatUntil > now ? previous.inCombatUntil : 0,
+      pvpKills: (previous && previous.pvpKills) || 0,
+      pvpDeaths: (previous && previous.pvpDeaths) || 0
+    });
+    // Se acabou de levar dano no servidor, preserva o HP autoritativo enquanto não respawna
+    if (previous && previous.serverHpOverride != null && now - (previous.serverHpAt || 0) < 1200) {
+      entry.hp = previous.serverHpOverride;
+    } else {
+      entry.serverHpOverride = null;
+    }
     this.players.set(entry.key, entry);
+
+    const fxEvents = this.castEvents.filter(
+      (ev) => ev.mapId === entry.mapId && ev.channel === entry.channel && ev.fromKey !== entry.key && now - ev.at <= 2500
+    );
+    const incomingHits = this.pendingHits.get(entry.key) || [];
+    if (incomingHits.length) this.pendingHits.delete(entry.key);
 
     return {
       ok: true,
       serverTime: now,
       self: publicPlayer(entry),
-      channel: Object.assign({}, getChannelDef(entry.channel)),
+      channel: Object.assign({}, chDef),
       mapId: entry.mapId,
+      inCombatUntil: entry.inCombatUntil || 0,
       players: this.peersOf(entry),
-      channels: this.summary(entry.mapId)
+      channels: this.summary(entry.mapId),
+      fxEvents,
+      incomingHits
+    };
+  }
+
+  recordCast(raw = {}) {
+    const now = this.now();
+    this.prune();
+    const fromKey = WorldInstances.keyOf(raw.account);
+    const entry = this.players.get(fromKey);
+    if (!entry) return { ok: false, error: "Jogador fora da instância." };
+    if (entry.lastCastAt && now - entry.lastCastAt < 250) {
+      return { ok: true, throttled: true };
+    }
+    entry.lastCastAt = now;
+    this.castEvents.push({
+      id: `${fromKey}_${now}`,
+      fromKey,
+      mapId: entry.mapId,
+      channel: entry.channel,
+      fxSheet: clampText(raw.fxSheet || "fx", 32),
+      fxRow: Math.floor(clampNum(raw.fxRow, 0, 32, 0)),
+      color: clampText(raw.color || "#52c4ff", 24),
+      x: Math.round(clampNum(raw.x, 0, 200000, entry.x)),
+      y: Math.round(clampNum(raw.y, 0, 200000, entry.y)),
+      tx: Math.round(clampNum(raw.tx, 0, 200000, entry.x)),
+      ty: Math.round(clampNum(raw.ty, 0, 200000, entry.y)),
+      at: now
+    });
+    this.castEvents = this.castEvents.filter((ev) => now - ev.at <= 2500).slice(-24);
+    return { ok: true };
+  }
+
+  attackPeer({ attackerAccount, targetKey, rawDamage = 10, isSkill = false, skillName = "" }) {
+    const now = this.now();
+    this.prune();
+    const atkKey = WorldInstances.keyOf(attackerAccount);
+    const attacker = this.players.get(atkKey);
+    const target = this.players.get(String(targetKey || "").toLowerCase());
+    if (!attacker || !target) return { ok: false, error: "Alvo não encontrado na instância." };
+    if (attacker.key === target.key) return { ok: false, error: "Não pode atacar a si mesmo." };
+    if (attacker.mapId !== target.mapId || attacker.channel !== target.channel) {
+      return { ok: false, error: "Alvo em outra instância." };
+    }
+    if (!getChannelDef(attacker.channel).pvp) {
+      return { ok: false, error: "PvP desativado em instância PvE." };
+    }
+    if (attacker.lastAttackAt && now - attacker.lastAttackAt < 220) {
+      return { ok: false, throttled: true };
+    }
+    const dist = Math.hypot((attacker.x || 0) - (target.x || 0), (attacker.y || 0) - (target.y || 0));
+    if (dist > 340) return { ok: false, error: "Alvo muito distante." };
+
+    attacker.lastAttackAt = now;
+    const dmg = Math.max(1, Math.min(500000, Math.round(Number(rawDamage) || 1)));
+    const curHp = target.serverHpOverride != null ? target.serverHpOverride : (Number(target.hp) || 1);
+    const nextHp = Math.max(0, curHp - dmg);
+    target.hp = nextHp;
+    target.serverHpOverride = nextHp;
+    target.serverHpAt = now;
+
+    attacker.inCombatUntil = now + PVP_COMBAT_LOCK_MS;
+    target.inCombatUntil = now + PVP_COMBAT_LOCK_MS;
+
+    let killed = false;
+    if (nextHp <= 0) {
+      killed = true;
+      attacker.pvpKills = (attacker.pvpKills || 0) + 1;
+      target.pvpDeaths = (target.pvpDeaths || 0) + 1;
+    }
+
+    const q = this.pendingHits.get(target.key) || [];
+    q.push({
+      fromKey: attacker.key,
+      fromName: attacker.name,
+      fromAccount: attacker.account,
+      damage: dmg,
+      isSkill: Boolean(isSkill),
+      skillName: clampText(skillName, 40),
+      killed,
+      at: now
+    });
+    this.pendingHits.set(target.key, q.slice(-12));
+
+    return {
+      ok: true,
+      damage: dmg,
+      targetHp: nextHp,
+      targetMaxHp: target.maxHp,
+      killed,
+      inCombatUntil: attacker.inCombatUntil,
+      pvpKills: attacker.pvpKills
     };
   }
 
@@ -177,6 +306,7 @@ class WorldInstances {
       label: def.label,
       short: def.short,
       pvp: def.pvp,
+      maxPlayers: def.pvp ? PVP_MAX_PLAYERS : null,
       players: counts[def.id] || 0
     }));
   }
@@ -236,6 +366,8 @@ module.exports = {
   PVE_CHANNELS,
   PVP_CHANNELS,
   DEFAULT_TTL_MS,
+  PVP_MAX_PLAYERS,
+  PVP_COMBAT_LOCK_MS,
   listChannels,
   getChannelDef,
   toChannelId,

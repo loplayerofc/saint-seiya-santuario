@@ -167,11 +167,18 @@ test("8. Penalidade de morte proporcional à faixa + desligamento do Bot", () =>
   const penExt = PS.computeDeathPenalty({ level: 550, xp: reqExt, gold: 1000 });
 
   assert.strictEqual(penEasy.tierName, "Fácil");
-  assert.strictEqual(penEasy.xpLost, Math.round(reqEasy * 0.01));
+  assert.strictEqual(penEasy.xpLost, Math.round(reqEasy * 0.30));
+  assert.strictEqual(penEasy.skillBarLossPct, 0.20);
   assert.strictEqual(penEasy.disableBotOnDeath, true);
   assert.strictEqual(penExt.tierName, "Extrema");
-  assert.strictEqual(penExt.xpLost, Math.round(reqExt * 0.10));
+  assert.strictEqual(penExt.xpLost, Math.round(reqExt * 0.30));
   assert.ok(penExt.goldLost > 0);
+
+  const penPvp = PS.computeDeathPenalty({ level: 50, xp: reqEasy, gold: 1000 }, undefined, { isPvpDeath: true });
+  assert.strictEqual(penPvp.isPvpDeath, true);
+  assert.strictEqual(penPvp.levelLost, 1);
+  assert.strictEqual(penPvp.newLevel, 49);
+  assert.strictEqual(penPvp.skillLevelLost, 1);
 });
 
 test("9. Estimativa de kills para o próximo nível", () => {

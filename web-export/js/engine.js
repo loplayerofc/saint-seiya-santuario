@@ -638,6 +638,8 @@ window.GameEngine = (function () {
   let monsters = [];
   let groundDrops = [];
   let selectedMonsterId = null;
+  let selectedPeerKey = null;
+  const seenPeerFxIds = new Set();
   let peerPlayers = [];
   let nearbyNpc = null;
   let nearbyPortal = null;
@@ -1429,7 +1431,7 @@ window.GameEngine = (function () {
    */
   function getInstanceBonuses() {
     const pvp = Boolean(window.WorldSync && window.WorldSync.isPvp && window.WorldSync.isPvp());
-    return { pvp, xpMult: pvp ? 1.5 : 1, dropMult: pvp ? 1.5 : 1 };
+    return { pvp, xpMult: pvp ? 2.0 : 1, dropMult: pvp ? 2.0 : 1 };
   }
 
   function maybeDropLoot(monster) {
@@ -1908,7 +1910,7 @@ window.GameEngine = (function () {
       }
 
       const modNote = effMult < 0.8 ? ` (${Math.round(effMult * 100)}%)` : (effMult > 1.05 ? ` (+${Math.round((effMult - 1) * 100)}%)` : "");
-      const pvpNote = instanceBonus.pvp ? " ⚔️+50% PvP" : "";
+      const pvpNote = instanceBonus.pvp ? " ⚔️+100% PvP" : "";
       spawnFloatingText(m.x, m.y - 62, `+${m.gold} Ouro  +${xpEarned} XP${modNote}${pvpNote}`, instanceBonus.pvp ? "#ffd54f" : "#b9f6ca", 0.95);
       if (window.GameLog) window.GameLog(`Derrotou ${m.name} (Nv.${m.level}) (+${m.gold} Ouro, +${xpEarned} XP${modNote}${pvpNote})`, "kill");
       maybeDropLoot(m);
@@ -1950,6 +1952,33 @@ window.GameEngine = (function () {
   function performBasicAttack(explicitTarget = null) {
     if (player.attackTimer > 0) return false;
     const stats = getComputedStats();
+    const peerTarget = (!explicitTarget && selectedPeerKey && window.WorldSync && window.WorldSync.isPvp && window.WorldSync.isPvp())
+      ? peerPlayers.find((p) => p.key === selectedPeerKey && p.hp > 0)
+      : null;
+    if (peerTarget && !isInSafeZone(player.x, player.y) && !isInSafeZone(peerTarget.x, peerTarget.y)) {
+      const distPeer = Math.hypot(peerTarget.x - player.x, peerTarget.y - player.y);
+      if (distPeer <= 210) {
+        const CM = window.CombatManager;
+        const atkInterval = CM ? CM.getAttackIntervalSec(state.saintId) : 0.65;
+        const atkSpdMult = Math.max(0.8, Number(stats.attackSpeedMult || 1.0));
+        player.attackTimer = Math.min(0.90, Math.max(0.22, (atkInterval * 0.65) / atkSpdMult));
+        if (CM) CM.resetAttackTimer(state.saintId);
+        player.attackAnim = 0.28;
+        faceTarget(peerTarget.x, peerTarget.y);
+        if (window.WorldSync.markPvpCombat) window.WorldSync.markPvpCombat(10000);
+        if (window.NetworkSync && window.NetworkSync.attackPeer) {
+          window.NetworkSync.attackPeer({ targetKey: peerTarget.key, damage: Math.round(stats.atk), isSkill: false }).then((res) => {
+            if (res && res.ok) {
+              spawnFloatingText(peerTarget.x, peerTarget.y - 44, `-${res.damage}`, "#ff7043", 0.96);
+              if (res.killed && window.GameLog) {
+                window.GameLog(`⚔️ Você derrotou ${peerTarget.name} no PvP!`, "kill");
+              }
+            }
+          }).catch(() => {});
+        }
+        return true;
+      }
+    }
     const target = explicitTarget || findBestTarget(195);
     const playerInSafe = isInSafeZone(player.x, player.y);
     if (target && !target.isTrainer && (playerInSafe || isInSafeZone(target.x, target.y))) {
@@ -2116,6 +2145,37 @@ window.GameEngine = (function () {
       : null;
     const dType = skill.damageType || "cosmic";
     const fxCol = skill.fxColor || saint.color || "#52c4ff";
+    if (window.WorldSync && window.WorldSync.isPvp && window.WorldSync.isPvp() && window.NetworkSync) {
+      const peerTgt = selectedPeerKey ? peerPlayers.find((pp) => pp.key === selectedPeerKey && pp.hp > 0) : null;
+      const aimX = peerTgt ? peerTgt.x : (selTarget ? selTarget.x : player.x);
+      const aimY = peerTgt ? peerTgt.y : (selTarget ? selTarget.y : player.y);
+      if (window.NetworkSync.castPeerFx) {
+        window.NetworkSync.castPeerFx({
+          fxSheet, fxRow, color: fxCol,
+          x: Math.round(player.x), y: Math.round(player.y),
+          tx: Math.round(aimX), ty: Math.round(aimY)
+        }).catch(() => {});
+      }
+      if (peerTgt && !isInSafeZone(player.x, player.y) && !isInSafeZone(peerTgt.x, peerTgt.y)) {
+        const dPeer = Math.hypot(peerTgt.x - player.x, peerTgt.y - player.y);
+        if (dPeer <= (skill.range || 240) + 60) {
+          if (window.WorldSync.markPvpCombat) window.WorldSync.markPvpCombat(10000);
+          const skDmg = Math.round(stats.atk * effMult * chainMult * skillMapScale);
+          if (window.NetworkSync.attackPeer) {
+            window.NetworkSync.attackPeer({
+              targetKey: peerTgt.key, damage: skDmg, isSkill: true, skillName: skill.name
+            }).then((res) => {
+              if (res && res.ok) {
+                spawnFloatingText(peerTgt.x, peerTgt.y - 48, `-${res.damage}`, fxCol, 1.05);
+                if (res.killed && window.GameLog) {
+                  window.GameLog(`⚔️ Você derrotou ${peerTgt.name} com ${skill.name}!`, "kill");
+                }
+              }
+            }).catch(() => {});
+          }
+        }
+      }
+    }
 
     const guidedTarget = selTarget || findBestTarget(Math.max(270, (skill.range || 240) + 68));
     const fxMode = skill.fxMode || (effShape === "line" ? "beam" : "default");
@@ -2788,40 +2848,81 @@ window.GameEngine = (function () {
               if (uiSyncCb) uiSyncCb();
               continue;
             }
-            selectedMonsterId = null;
-            combatChaseTarget = null;
-            player.charBuffTimer = 0;
-            player.charBuffElapsed = 0;
-            player.charBuffFadeTimer = 0;
-            if (window.SkillSystem) window.SkillSystem.resetCooldowns();
-            const pen = window.ProgressionSystem
-              ? window.ProgressionSystem.computeDeathPenalty(state)
-              : { tierName: "Fácil", xpLost: 0, goldLost: 0, newXp: state.xp, newGold: state.gold, respawnRegion: "sanctuary_athena", respawnX: 19, respawnY: 20, disableBotOnDeath: true };
-            state.xp = pen.newXp;
-            state.gold = pen.newGold;
-
-            if (pen.disableBotOnDeath && window.BotManager && typeof window.BotManager.onPlayerDeath === "function") {
-              window.BotManager.onPlayerDeath(pen);
-            } else if (pen.disableBotOnDeath && window.BotManager) {
-              window.BotManager.setEnabled(false, `Morreu em combate (-${pen.xpLost} XP)`);
-            }
-
-            loadRegion(pen.respawnRegion, pen.respawnX, pen.respawnY);
-            const postStats = getComputedStats();
-            player.maxHp = postStats.maxHp;
-            player.hp = postStats.maxHp;
-            player.maxCosmo = postStats.maxCosmo;
-            player.cosmo = postStats.maxCosmo;
-            const lossText = pen.xpLost > 0 ? `-${pen.xpLost} XP` : "Sem perda de XP";
-            spawnFloatingText(player.x, player.y - 60, `Derrotado (${pen.tierName}: ${lossText})`, "#ff8a80", 1.15);
-            if (window.GameLog) {
-              window.GameLog(`Você foi derrotado! Penalidade (${pen.tierName}): ${lossText}${pen.goldLost > 0 ? `, -${pen.goldLost} Ouro` : ""}. Bot desligado por segurança.`, "kill");
-            }
-            if (uiSyncCb) uiSyncCb();
+            applyDeathPenalty(false);
           }
         }
       }
     }
+  }
+
+  function applyDeathPenalty(isPvpDeath = false, killerName = "") {
+    selectedMonsterId = null;
+    selectedPeerKey = null;
+    combatChaseTarget = null;
+    player.charBuffTimer = 0;
+    player.charBuffElapsed = 0;
+    player.charBuffFadeTimer = 0;
+    if (window.SkillSystem) window.SkillSystem.resetCooldowns();
+    const pen = window.ProgressionSystem
+      ? window.ProgressionSystem.computeDeathPenalty(state, undefined, { isPvpDeath })
+      : { tierName: isPvpDeath ? "PvP" : "Fácil", isPvpDeath, levelLost: isPvpDeath && state.level > 1 ? 1 : 0, newLevel: isPvpDeath ? Math.max(1, state.level - 1) : state.level, skillLevelLost: isPvpDeath ? 1 : 0, skillBarLossPct: isPvpDeath ? 0 : 0.20, xpLost: 0, goldLost: 0, newXp: state.xp, newGold: state.gold, respawnRegion: "sanctuary_athena", respawnX: 19, respawnY: 20, disableBotOnDeath: true };
+
+    state.level = pen.newLevel || state.level;
+    state.xp = pen.newXp;
+    state.gold = pen.newGold;
+
+    // Penalidade nas skills de treino (PvP: -1 nível na maior skill > 1; PvE: -20% da barra atual)
+    const saintId = state.saintId || "pegasus";
+    const trBlk = state.trainingByChar && state.trainingByChar[saintId];
+    let skillNote = "";
+    if (trBlk) {
+      if (isPvpDeath) {
+        let bestSk = null;
+        let bestLv = 1;
+        for (const k of Object.keys(trBlk)) {
+          const sk = trBlk[k];
+          if (sk && Number(sk.level || 1) > bestLv) {
+            bestLv = Number(sk.level || 1);
+            bestSk = k;
+          }
+        }
+        if (bestSk) {
+          trBlk[bestSk].level = Math.max(1, bestLv - 1);
+          trBlk[bestSk].xp = 0;
+          skillNote = ` e -1 nível em ${bestSk}`;
+        }
+      } else if (pen.skillBarLossPct > 0) {
+        for (const k of Object.keys(trBlk)) {
+          const sk = trBlk[k];
+          if (sk && Number(sk.xp || 0) > 0) {
+            sk.xp = Math.max(0, Math.round(sk.xp * (1 - pen.skillBarLossPct)));
+          }
+        }
+        skillNote = " e -20% da barra de skills";
+      }
+    }
+
+    if (pen.disableBotOnDeath && window.BotManager && typeof window.BotManager.onPlayerDeath === "function") {
+      window.BotManager.onPlayerDeath(pen);
+    } else if (pen.disableBotOnDeath && window.BotManager) {
+      window.BotManager.setEnabled(false, `Morreu em combate (-${pen.xpLost} XP)`);
+    }
+
+    loadRegion(pen.respawnRegion, pen.respawnX, pen.respawnY);
+    const postStats = getComputedStats();
+    player.maxHp = postStats.maxHp;
+    player.hp = postStats.maxHp;
+    player.maxCosmo = postStats.maxCosmo;
+    player.cosmo = postStats.maxCosmo;
+    const lossText = isPvpDeath
+      ? (pen.levelLost > 0 ? `-1 Nível${skillNote}` : `Derrotado no PvP${skillNote}`)
+      : (pen.xpLost > 0 ? `-${pen.xpLost} XP${skillNote}` : "Sem perda");
+    spawnFloatingText(player.x, player.y - 60, `Derrotado (${pen.tierName}: ${lossText})`, "#ff8a80", 1.15);
+    if (window.GameLog) {
+      const byWho = killerName ? ` por ${killerName}` : "";
+      window.GameLog(`Você foi derrotado${byWho}! Penalidade (${pen.tierName}): ${lossText}.`, "kill");
+    }
+    if (uiSyncCb) uiSyncCb();
   }
 
   function update(dt) {
@@ -3022,7 +3123,46 @@ window.GameEngine = (function () {
         monsters,
         map: currentMap,
         selectedMonsterId,
-        selectMonster: (id) => { selectedMonsterId = id; },
+        selectPeer: (key) => {
+      selectedPeerKey = selectedPeerKey === key ? null : key;
+      if (selectedPeerKey) selectedMonsterId = null;
+    },
+    onPeerFxEvents: (events) => {
+      if (!Array.isArray(events)) return;
+      for (const ev of events) {
+        if (!ev || !ev.id || seenPeerFxIds.has(ev.id)) continue;
+        seenPeerFxIds.add(ev.id);
+        if (seenPeerFxIds.size > 120) {
+          const first = seenPeerFxIds.values().next().value;
+          seenPeerFxIds.delete(first);
+        }
+        spawnBeamArc(ev.x, ev.y - 24, ev.tx, ev.ty - 24, ev.color || "#52c4ff", 4, 0.22);
+        if (assets.fxSheets && assets.fxSheets[ev.fxSheet || "fx"]) {
+          spawnFxBurst(ev.tx, ev.ty - 22, ev.fxRow || 0, ev.fxSheet || "fx", 124, {
+            startFrame: 0, maxFrames: 7, frameDuration: 0.06, shockwaveColor: ev.color || "#52c4ff", shockwaveRadius: 48
+          });
+        }
+      }
+    },
+    onPeerIncomingHits: (hits) => {
+      if (!Array.isArray(hits) || !state) return;
+      for (const h of hits) {
+        const dmg = Math.max(1, Math.round(Number(h.damage) || 1));
+        player.hp = Math.max(0, player.hp - dmg);
+        player.hitFlash = 0.18;
+        if (window.WorldSync && window.WorldSync.markPvpCombat) window.WorldSync.markPvpCombat(10000);
+        spawnFloatingText(player.x, player.y - 44, `⚔️ -${dmg}`, "#ff5252", 1.05);
+        if (window.GameLog) {
+          window.GameLog(`⚔️ ${h.fromName || "Jogador"} causou ${dmg} de dano PvP em você!`, "warn");
+        }
+        if (player.hp <= 0) {
+          applyDeathPenalty(true, h.fromName || "Jogador");
+          break;
+        }
+      }
+      if (uiSyncCb) uiSyncCb();
+    },
+    selectMonster: (id) => { selectedMonsterId = id; },
         performAutoAttackOn: (m) => performBasicAttack(m),
         setChaseMoveTarget: (x, y) => { if (!moveTarget && !botMoveTarget) combatChaseTarget = { x, y }; },
         clearChaseMoveTarget: () => { combatChaseTarget = null; },
