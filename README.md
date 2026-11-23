@@ -47,7 +47,13 @@ MMORPG 2D de **mundo aberto top-down** exclusivo para navegadores web via HTTPS 
    - Padrão: `1–9`, `0`, `-`, `=` para os 12 slots. Em **Configurações → Atalhos das Habilidades** é possível clicar em um slot e pressionar qualquer tecla (Esc cancela), trocar teclas em conflito automaticamente e restaurar o padrão.
    - A numeração permanece visível mesmo com a habilidade em recarga ou bloqueada por nível.
 
-9. **Ranking Global (`backend/ranking.js`, `js/network.js`, `js/ui.js`, `portal.html`)**:
+9. **Acesso só com conta criada (`js/authGate.js`, `portal.html`, `backend/server.js`)**:
+   - O portal **não tem mais entrada de convidado** ("Jogar no Navegador"): quem não tem conta vê apenas **Criar Conta** e **Já tenho conta — Entrar**.
+   - O backend valida a sessão do jogo (`/play`, `/game` e `/index.html`) pelo cookie `ss_session` e devolve o visitante ao portal com o modal de acesso (`/?entrar=1`); token inválido ou de conta removida também é barrado.
+   - Dentro do cliente existe uma segunda camada (`js/authGate.js`): sem token + usuário no `localStorage`, o jogo **não inicializa** e mostra a tela *Acesso restrito ao Santuário* com os botões de cadastro/login.
+   - Consequência: não existe mais partida como "Visitante-XXXX"; nome do invocador, ranking e progresso na nuvem ficam sempre ligados a uma conta real.
+
+10. **Ranking Global (`backend/ranking.js`, `js/network.js`, `js/ui.js`, `portal.html`)**:
    - Seis categorias: **Level**, **Magic Level**, **Vel. Ataque**, **Combate**, **Defesa (Shield)** e **Esquiva**.
    - O **nível** é sempre exibido: a métrica usa o **maior valor válido** entre `level` do save e `characters[santoAtivo].level` (saves antigos com nível defasado não aparecem mais como nível 1), com piso 1 e teto 600.
    - A coluna de nível aparece em **todas** as categorias, com o nome do invocador (`@conta`) ao lado do personagem e destaque para a sua própria linha.
@@ -73,4 +79,5 @@ node tests/combat.test.js           # combate, progressão e treino
 node tests/progression.test.js      # progressão 1-600, drops e balanceamento
 node tests/ranking.test.js          # ranking: nível nunca vazio/defasado, skills e limites
 node tests/pvpBonus.test.js         # bônus PvP: +50% XP e +50% chance de drop
+node tests/authGate.test.js         # acesso ao jogo: só entra quem criou conta
 ```

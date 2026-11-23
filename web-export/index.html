@@ -8,16 +8,34 @@
   <meta name="apple-mobile-web-app-capable" content="no" />
   <title>Saint Seiya Open World MMORPG 2D — Santuário</title>
   <link rel="manifest" href="manifest.webmanifest?v=20261120y" />
-  <link rel="stylesheet" href="css/tokens.css?v=20261123ab" />
-  <link rel="stylesheet" href="css/base.css?v=20261123ab" />
-  <link rel="stylesheet" href="css/desktop.css?v=20261123ab" />
-  <link rel="stylesheet" href="css/mobile.css?v=20261123ab" />
-  <link rel="stylesheet" href="css/drawer.css?v=20261123ab" />
-  <link rel="stylesheet" href="css/theme-ouro.css?v=20261123ab" />
-  <link rel="stylesheet" href="css/theme-tibia-rustic.css?v=20261123ab" />
-  <link rel="stylesheet" href="css/ui-animations.css?v=20261123ab" />
+  <link rel="stylesheet" href="css/tokens.css?v=20261123ac" />
+  <link rel="stylesheet" href="css/base.css?v=20261123ac" />
+  <link rel="stylesheet" href="css/desktop.css?v=20261123ac" />
+  <link rel="stylesheet" href="css/mobile.css?v=20261123ac" />
+  <link rel="stylesheet" href="css/drawer.css?v=20261123ac" />
+  <link rel="stylesheet" href="css/theme-ouro.css?v=20261123ac" />
+  <link rel="stylesheet" href="css/theme-tibia-rustic.css?v=20261123ac" />
+  <link rel="stylesheet" href="css/ui-animations.css?v=20261123ac" />
+  <!-- Portão de acesso: só entra quem criou conta (ver js/authGate.js) -->
+  <script src="js/authGate.js?v=20261123ac"></script>
 </head>
 <body class="layout-desktop input-mouse orientation-landscape">
+  <!-- TELA DE ACESSO RESTRITO (sem conta não entra no jogo) -->
+  <div id="auth-gate" class="auth-gate hidden" role="dialog" aria-modal="true" aria-labelledby="auth-gate-title" aria-hidden="true">
+    <div class="auth-gate-card">
+      <div class="auth-gate-emblem" aria-hidden="true">✦</div>
+      <h1 id="auth-gate-title">Acesso restrito ao Santuário</h1>
+      <p class="auth-gate-sub">
+        O jogo está liberado <b>apenas para contas cadastradas</b>. Crie a sua conta gratuita
+        para jogar, salvar o progresso na nuvem e aparecer no ranking.
+      </p>
+      <div class="auth-gate-actions">
+        <a id="auth-gate-register" class="auth-gate-btn is-primary" href="/?entrar=1&modo=cadastro">✦ Criar Conta Grátis</a>
+        <a id="auth-gate-login" class="auth-gate-btn" href="/?entrar=1">⚔️ Já tenho conta — Entrar</a>
+      </div>
+      <p id="auth-gate-note" class="auth-gate-note"></p>
+    </div>
+  </div>
   <!-- TELA DE CARREGAMENTO COM PROGRESSO REAL -->
   <div id="loading-screen" class="loading-screen" role="status" aria-live="polite">
     <div class="loading-card">
@@ -972,12 +990,12 @@
   <script src="js/characterManager.js?v=20261122ax"></script>
   <script src="js/craftManager.js?v=20261122ax"></script>
   <script src="js/skillSystem.js?v=20261122ax"></script>
-  <script src="js/combatManager.js?v=20261123ab"></script>
-  <script src="js/config.js?v=20261123ab"></script>
+  <script src="js/combatManager.js?v=20261123ac"></script>
+  <script src="js/config.js?v=20261123ac"></script>
   <script src="js/maps.js?v=20261122ax"></script>
   <script src="js/responsive.js?v=20261122ax"></script>
-  <script src="js/network.js?v=20261123ab"></script>
-  <script src="js/keybinds.js?v=20261123ab"></script>
+  <script src="js/network.js?v=20261123ac"></script>
+  <script src="js/keybinds.js?v=20261123ac"></script>
   <script src="js/bot/botConfig.js?v=20261122ax"></script>
   <script src="js/bot/pathfinder.js?v=20261122ax"></script>
   <script src="js/bot/skillRotation.js?v=20261122ax"></script>
@@ -986,16 +1004,16 @@
   <script src="js/bot/lootManager.js?v=20261122ax"></script>
   <script src="js/bot/botManager.js?v=20261122ax"></script>
   <script src="js/bot/botWindow.js?v=20261122ax"></script>
-  <script src="js/battleListUI.js?v=20261123ab"></script>
+  <script src="js/battleListUI.js?v=20261123ac"></script>
   <script src="js/skillsWindowUI.js?v=20261122ax"></script>
   <script src="js/autoLootUI.js?v=20261122ax"></script>
-  <script src="js/engine.js?v=20261123ab"></script>
-  <script src="js/worldSync.js?v=20261123ab"></script>
+  <script src="js/engine.js?v=20261123ac"></script>
+  <script src="js/worldSync.js?v=20261123ac"></script>
   <script src="js/ui/drawerComponents.js?v=20261122ax"></script>
   <script src="js/craftUI.js?v=20261122ax"></script>
   <script src="js/tutorialUI.js?v=20261122ax"></script>
-  <script src="js/ui.js?v=20261123ab"></script>
+  <script src="js/ui.js?v=20261123ac"></script>
   <script src="js/ui-animations.js?v=20261122ax"></script>
-  <script src="js/main.js?v=20261123ab"></script>
+  <script src="js/main.js?v=20261123ac"></script>
 </body>
 </html>

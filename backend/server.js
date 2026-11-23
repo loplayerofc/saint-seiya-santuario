@@ -374,6 +374,32 @@ function getAuthUser(req) {
   return decoded && decoded.u && db.users[decoded.u] ? decoded.u : null;
 }
 
+function parseCookies(req) {
+  const raw = String(req.headers.cookie || "");
+  const out = {};
+  for (const part of raw.split(";")) {
+    const idx = part.indexOf("=");
+    if (idx < 0) continue;
+    const key = part.slice(0, idx).trim();
+    if (!key) continue;
+    const value = part.slice(idx + 1).trim();
+    try {
+      out[key] = decodeURIComponent(value);
+    } catch (_) {
+      out[key] = value;
+    }
+  }
+  return out;
+}
+
+// Sessão de página: o token fica no localStorage do cliente e é espelhado no
+// cookie `ss_session` para o servidor liberar a página do jogo só para contas.
+function getSessionUser(req) {
+  const token = parseCookies(req).ss_session || "";
+  const decoded = verifyToken(token);
+  return decoded && decoded.u && db.users[decoded.u] ? decoded.u : null;
+}
+
 const MIME = {
   ".html": "text/html; charset=utf-8",
   ".js": "application/javascript; charset=utf-8",
@@ -385,13 +411,30 @@ const MIME = {
   ".webmanifest": "application/manifest+json; charset=utf-8"
 };
 
-function serveStaticFile(reqPath, res) {
+function serveStaticFile(reqPath, res, req, bypassGate = false) {
   const cleanPath = reqPath.split("?")[0];
   let rel = cleanPath;
   if (cleanPath === "/" || cleanPath === "/portal" || cleanPath === "/portal/") {
     rel = fs.existsSync(path.join(STATIC_ROOT, "portal.html")) ? "/portal.html" : "/index.html";
   } else if (cleanPath === "/play" || cleanPath === "/play/" || cleanPath === "/game" || cleanPath === "/game/") {
     rel = "/index.html";
+  }
+
+  // Portão de acesso: o jogo só abre para quem tem conta (sessão válida).
+  // Sem conta, o visitante volta para o portal com o modal de cadastro/login.
+  const normalizedRel = path.posix.normalize(rel.replace(/\\/g, "/"));
+  const isGamePage = normalizedRel === "/index.html";
+  if (isGamePage && !bypassGate && !getSessionUser(req)) {
+    const hasPortal = fs.existsSync(path.join(STATIC_ROOT, "portal.html"));
+    if (hasPortal) {
+      res.writeHead(302, {
+        Location: "/?entrar=1",
+        "Cache-Control": "no-store",
+        "Set-Cookie": "ss_session=; Path=/; Max-Age=0; SameSite=Lax"
+      });
+      return res.end();
+    }
+    return serveStaticFile(cleanPath, res, req, true);
   }
   const fullPath = path.normalize(path.join(STATIC_ROOT, rel));
   if (!fullPath.startsWith(STATIC_ROOT)) {
@@ -1171,7 +1214,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (SERVE_STATIC && !urlPath.startsWith("/api/")) {
-      return serveStaticFile(urlPath, res);
+      return serveStaticFile(urlPath, res, req);
     }
 
     return sendJson(res, 404, { error: "Rota não encontrada." });

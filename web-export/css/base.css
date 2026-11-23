@@ -2919,3 +2919,88 @@ body.layout-mobile .skills-list-window {
   box-shadow: 0 0 12px rgba(255, 82, 82, 0.15) inset;
 }
 .instance-bonus b { color: #ffe58f; }
+
+/* ===== TELA DE ACESSO RESTRITO (só entra quem tem conta) ===== */
+.auth-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 99990;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 50% 18%, rgba(255, 205, 96, 0.14), transparent 58%),
+    radial-gradient(circle at 50% 100%, rgba(120, 60, 200, 0.18), transparent 62%),
+    #0b0805;
+}
+.auth-gate.hidden { display: none !important; }
+.auth-gate-card {
+  width: min(460px, 100%);
+  text-align: center;
+  padding: 30px 26px 24px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(31, 24, 15, 0.98), rgba(14, 11, 8, 0.98));
+  border: 1px solid rgba(255, 205, 96, 0.35);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(0, 0, 0, 0.4) inset;
+}
+.auth-gate-emblem {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  color: #1a1206;
+  background: radial-gradient(circle at 35% 30%, #ffe9a8, #d1a13f 70%);
+  box-shadow: 0 0 22px rgba(255, 205, 96, 0.45);
+}
+.auth-gate-card h1 {
+  margin: 0 0 8px;
+  font-size: 19px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ffe58f;
+}
+.auth-gate-sub {
+  margin: 0 0 18px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #d9c9ab;
+}
+.auth-gate-sub b { color: #ffe58f; }
+.auth-gate-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.auth-gate-btn {
+  display: block;
+  padding: 12px 16px;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  color: #f4e7cf;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 205, 96, 0.28);
+  transition: transform 0.12s ease, filter 0.15s ease, background 0.15s ease;
+}
+.auth-gate-btn:hover { background: rgba(255, 205, 96, 0.12); transform: translateY(-1px); }
+.auth-gate-btn.is-primary {
+  color: #1a1206;
+  background: linear-gradient(180deg, #ffe08a, #cfa03c);
+  border-color: rgba(255, 232, 168, 0.7);
+  box-shadow: 0 6px 18px rgba(207, 160, 60, 0.28);
+}
+.auth-gate-btn.is-primary:hover { filter: brightness(1.06); }
+.auth-gate-note {
+  margin: 14px 0 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #a89a83;
+}
+body.auth-gated { overflow: hidden; }

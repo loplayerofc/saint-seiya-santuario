@@ -165,6 +165,12 @@
 
   async function bootstrap() {
     try {
+      // Portão de acesso: sem conta criada o jogo não inicia (nem como convidado).
+      if (window.SSAuthGate && !window.SSAuthGate.ensureSession()) {
+        window.__SS_AUTH_BLOCKED = true;
+        updateLoaderUI(100, "Acesso restrito: crie sua conta para jogar.");
+        return;
+      }
       updateLoaderUI(3, "Detectando tela e controles...");
       window.ResponsiveAdapter.init();
 
