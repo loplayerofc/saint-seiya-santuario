@@ -1,0 +1,27 @@
+{
+  "version": "1.0.0",
+  "pointsRule": {
+    "levelsPerPoint": 20,
+    "pointsPerStep": 1,
+    "milestoneBonusPoints": {}
+  },
+  "pathStructure": {
+    "pathsPerTree": 3,
+    "tiersPerPath": 5,
+    "capstoneTier": 5,
+    "requireFullPathForCapstone": true
+  },
+  "goldCostsByTier": {
+    "1": [250000, 500000, 1000000],
+    "2": [1500000, 2500000, 4000000],
+    "3": [6000000, 9000000, 13000000],
+    "4": [20000000, 30000000],
+    "5": [65000000]
+  },
+  "resetConfig": {
+    "baseGoldCost": 200000000,
+    "costMultiplierPerReset": 1.25,
+    "maxGoldCost": 1000000000,
+    "refundNodeGold": false
+  }
+}

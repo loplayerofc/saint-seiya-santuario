@@ -468,6 +468,7 @@ window.SSConfig = {
       fragments: {},
       fragmentPity: {},
       characters: {},
+      talentsByChar: {},
       trainingShared: {},
       trainingByChar: {},
       combatStance: "balanced",

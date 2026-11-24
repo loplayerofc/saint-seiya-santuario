@@ -212,7 +212,7 @@
       updateLoaderUI(3, "Detectando tela e controles...");
       window.ResponsiveAdapter.init();
 
-      const [loadedAssets, progRes, mobRes, dropRes, charRes, starRes, fragRes, combatRes, skillRes, trainRes, balanceRes, pacingRes, zonesRes, mapThemesRes, craftSetsRes, craftRecipesRes, craftMatsRes, areasIndexRes] = await Promise.all([
+      const [loadedAssets, progRes, mobRes, dropRes, charRes, starRes, fragRes, combatRes, skillRes, trainRes, balanceRes, pacingRes, zonesRes, mapThemesRes, craftSetsRes, craftRecipesRes, craftMatsRes, areasIndexRes, talentCfgRes] = await Promise.all([
         loadAllAssetsProgressively(),
         fetch("data/progression.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/monsters.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
@@ -230,8 +230,28 @@
         fetch("data/craft_sets.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/craft_recipes.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/craft_materials.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
-        fetch("data/areas/index.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null)
+        fetch("data/areas/index.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
+        fetch("data/talents/config.json?v=20261124-tal1").then((r) => r.ok ? r.json() : null).catch(() => null)
       ]);
+      // Descoberta 100% data-driven: carrega automaticamente data/talents/<charId>.json para cada personagem
+      if (window.TalentSystem) {
+        const charListForTalents = (charRes && Array.isArray(charRes.characters)) ? charRes.characters : [];
+        const talentTreeEntries = await Promise.all(
+          charListForTalents.map((ch) =>
+            fetch(`data/talents/${ch.id}.json?v=20261124-tal1`)
+              .then((r) => r.ok ? r.json() : null)
+              .catch(() => null)
+          )
+        );
+        const talentTreesMap = {};
+        charListForTalents.forEach((ch, idx) => {
+          const treeJson = talentTreeEntries[idx];
+          if (treeJson && Array.isArray(treeJson.paths)) {
+            talentTreesMap[treeJson.characterId || ch.id] = treeJson;
+          }
+        });
+        window.TalentSystem.init(talentCfgRes, talentTreesMap);
+      }
       if (areasIndexRes && Array.isArray(areasIndexRes.areas) && window.WorldMaps && window.WorldMaps.applyAreaConfigs) {
         const areaEntries = await Promise.all(
           areasIndexRes.areas.map((a) =>
@@ -303,6 +323,9 @@
       if (window.CraftManager) {
         window.CraftManager.ensureState(state);
       }
+      if (window.TalentSystem) {
+        window.TalentSystem.ensureState(state);
+      }
       if (window.ProgressionSystem) {
         const maxLv = window.ProgressionSystem.getMaxLevel();
         const prog = window.CharacterManager
@@ -339,6 +362,7 @@
       }
       window.GameUI.init(state);
       if (window.CraftUI) window.CraftUI.init(state);
+      if (window.TalentUI) window.TalentUI.init(state);
       window.BotUI.init(state);
       if (window.AutoLootUI) window.AutoLootUI.init(state);
       if (window.BattleListUI) window.BattleListUI.init(state);

@@ -78,8 +78,10 @@
       const reqStars = Number(cMeta.reqStars ?? defMeta.reqStars ?? 1);
       const group = cMeta.group || defMeta.group || "attack";
       const shape = cMeta.shape || defMeta.shape || (sk.type === "shield" ? "self" : "circle");
-      const rangeTiles = Number(cMeta.rangeTiles ?? defMeta.rangeTiles ?? ((sk.range || 192) / tileSize));
-      const radiusTiles = Number(cMeta.radiusTiles ?? defMeta.radiusTiles ?? rangeTiles);
+      const baseRangeTiles = Number(cMeta.rangeTiles ?? defMeta.rangeTiles ?? ((sk.range || 192) / tileSize));
+      const baseRadiusTiles = Number(cMeta.radiusTiles ?? defMeta.radiusTiles ?? baseRangeTiles);
+      const rangeTiles = Number((baseRangeTiles * Number(sk.talentRangeMult || 1)).toFixed(3));
+      const radiusTiles = Number((baseRadiusTiles * Number(sk.talentRadiusMult || 1)).toFixed(3));
       const lineWidthPx = Number(cMeta.lineWidthPx ?? defMeta.lineWidthPx ?? 56);
       const damageType = cMeta.damageType || defMeta.damageType || "cosmic";
       const requireLoS = typeof cMeta.requireLoS === "boolean" ? cMeta.requireLoS : Boolean(defMeta.requireLoS);

@@ -37,10 +37,11 @@ function computeBuildId() {
   if (envBuild) return envBuild.slice(0, 24);
   const hash = crypto.createHash("sha1");
   const files = BUILD_FILES.slice();
-  for (const sub of ["web-export/js", "web-export/css"]) {
+  for (const sub of ["web-export/js", "web-export/css", "web-export/data/talents"]) {
     try {
       for (const entry of fs.readdirSync(path.join(__dirname, "..", sub)).sort()) {
-        files.push(`${sub}/${entry}`);
+        const full = path.join(__dirname, "..", sub, entry);
+        if (fs.statSync(full).isFile()) files.push(`${sub}/${entry}`);
       }
     } catch (_) {}
   }
@@ -140,6 +141,34 @@ const BalanceSystem = require(path.join(STATIC_ROOT, "js", "balanceSystem.js"));
 BalanceSystem.init(BALANCE_DATA);
 const CraftManager = require(path.join(STATIC_ROOT, "js", "craftManager.js"));
 CraftManager.init(CRAFT_SETS_DATA, CRAFT_RECIPES_DATA, CRAFT_MATERIALS_DATA, DROPS_DATA);
+const CharacterManager = require(path.join(STATIC_ROOT, "js", "characterManager.js"));
+CharacterManager.init(CHARS_DATA);
+const TalentSystem = require(path.join(STATIC_ROOT, "js", "talentSystem.js"));
+
+function loadAllTalentsFromDisk() {
+  const talentsDir = path.join(STATIC_ROOT, "data", "talents");
+  let cfg = null;
+  const trees = {};
+  try {
+    if (fs.existsSync(talentsDir)) {
+      for (const entry of fs.readdirSync(talentsDir).sort()) {
+        if (!entry.endsWith(".json")) continue;
+        const raw = JSON.parse(fs.readFileSync(path.join(talentsDir, entry), "utf8"));
+        if (entry === "config.json") {
+          cfg = raw;
+        } else {
+          const cid = String((raw && raw.characterId) || entry.replace(/\.json$/i, ""));
+          trees[cid] = raw;
+        }
+      }
+    }
+  } catch (err) {
+    console.warn("Aviso ao carregar data/talents:", err.message);
+  }
+  TalentSystem.init(cfg, trees);
+  return { cfg, trees };
+}
+loadAllTalentsFromDisk();
 
 let persistTimer = null;
 let persistQueue = Promise.resolve();
@@ -255,6 +284,18 @@ function sanitizeIncomingSave(incomingRaw, prevSave) {
           if (curSkLv - prevSkLv > 20) curSkLv = prevSkLv + 20;
           blk[skId].level = curSkLv;
         }
+      }
+    }
+  }
+  if (sd.talentsByChar && typeof sd.talentsByChar === "object") {
+    TalentSystem.ensureState(sd, { CharacterManager });
+    // Impede que um save editado manualmente aloque mais pontos do que o nível permite
+    for (const [cid, entry] of Object.entries(sd.talentsByChar)) {
+      if (!entry || typeof entry !== "object") continue;
+      const summary = TalentSystem.getCharacterPointsSummary(sd, cid, undefined, { CharacterManager });
+      if (entry.spentPoints > summary.totalPoints) {
+        entry.ranks = {};
+        entry.spentPoints = 0;
       }
     }
   }
@@ -1116,6 +1157,65 @@ const server = http.createServer(async (req, res) => {
           goldRemaining: saveData.gold,
           materials: saveData.materials
         });
+      } finally {
+        activeCraftUsers.delete(username);
+      }
+    }
+
+    if (urlPath === "/api/talents/confirm" && req.method === "POST") {
+      const username = getAuthUser(req);
+      if (!username) return sendJson(res, 401, { error: "Autenticação necessária." });
+      if (activeCraftUsers.has(username)) return sendJson(res, 429, { error: "Operação em andamento." });
+      activeCraftUsers.add(username);
+      try {
+        const body = await readBody(req);
+        const entry = db.saves[username];
+        if (!entry || !entry.saveData) return sendJson(res, 404, { error: "Save não encontrado." });
+        const saveData = entry.saveData;
+        CharacterManager.ensureState(saveData);
+        TalentSystem.ensureState(saveData, { CharacterManager });
+        const charId = String(body.charId || saveData.saintId || "pegasus");
+        const result = TalentSystem.confirmAllocations(
+          saveData,
+          charId,
+          body.draftAdditions || {},
+          undefined,
+          { CharacterManager }
+        );
+        if (!result.ok) return sendJson(res, 400, { ok: false, error: result.error });
+        entry.serverTime = Date.now();
+        await pgPersistSave(username, entry);
+        persistDb();
+        return sendJson(res, 200, Object.assign({ serverTime: entry.serverTime }, result));
+      } finally {
+        activeCraftUsers.delete(username);
+      }
+    }
+
+    if (urlPath === "/api/talents/reset" && req.method === "POST") {
+      const username = getAuthUser(req);
+      if (!username) return sendJson(res, 401, { error: "Autenticação necessária." });
+      if (activeCraftUsers.has(username)) return sendJson(res, 429, { error: "Operação em andamento." });
+      activeCraftUsers.add(username);
+      try {
+        const body = await readBody(req);
+        const entry = db.saves[username];
+        if (!entry || !entry.saveData) return sendJson(res, 404, { error: "Save não encontrado." });
+        const saveData = entry.saveData;
+        CharacterManager.ensureState(saveData);
+        TalentSystem.ensureState(saveData, { CharacterManager });
+        const charId = String(body.charId || saveData.saintId || "pegasus");
+        const result = TalentSystem.resetCharacterTree(
+          saveData,
+          charId,
+          undefined,
+          { CharacterManager }
+        );
+        if (!result.ok) return sendJson(res, 400, { ok: false, error: result.error });
+        entry.serverTime = Date.now();
+        await pgPersistSave(username, entry);
+        persistDb();
+        return sendJson(res, 200, Object.assign({ serverTime: entry.serverTime }, result));
       } finally {
         activeCraftUsers.delete(username);
       }

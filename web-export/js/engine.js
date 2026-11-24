@@ -1019,7 +1019,10 @@ window.GameEngine = (function () {
     const trSig = trBlk
       ? `${trBlk.melee?.level || 1}:${trBlk.cosmo?.level || 1}:${trBlk.attackSpeed?.level || 1}:${trBlk.shielding?.level || 1}:${trBlk.dodge?.level || 1}`
       : "";
-    const sig = `${saintId}|${state.level || 1}|${state.tier || 0}|${state.stars || 1}|${upg.atkLevel || 0}:${upg.defLevel || 0}:${upg.hpLevel || 0}:${upg.cosmoLevel || 0}|${trSig}|${player.charBuffTimer > 0 ? 1 : 0}|${equipSig}`;
+    const talSig = (window.TalentSystem && typeof window.TalentSystem.getStateSignature === "function")
+      ? window.TalentSystem.getStateSignature(state, saintId)
+      : "";
+    const sig = `${saintId}|${state.level || 1}|${state.tier || 0}|${state.stars || 1}|${upg.atkLevel || 0}:${upg.defLevel || 0}:${upg.hpLevel || 0}:${upg.cosmoLevel || 0}|${trSig}|${talSig}|${player.charBuffTimer > 0 ? 1 : 0}|${equipSig}`;
     if (computedStatsCache.val && computedStatsCache.sig === sig && (nowMs - computedStatsCache.at) < 200) {
       return computedStatsCache.val;
     }
@@ -1750,6 +1753,7 @@ window.GameEngine = (function () {
     state.xpToNext = window.ProgressionSystem ? window.ProgressionSystem.getXpRequired(state.level) : state.xpToNext;
 
     while (state.level < maxLv && state.xp >= state.xpToNext && state.xpToNext > 0) {
+      const prevLvForTal = state.level;
       state.xp -= state.xpToNext;
       state.level += 1;
       state.xpToNext = window.ProgressionSystem
@@ -1770,6 +1774,19 @@ window.GameEngine = (function () {
       emitParticles(player.x, player.y - 16, "#f5c84c", 26);
       spawnFloatingText(player.x, player.y - 64, `NÍVEL ${state.level}!`, "#f5c84c", 1.25);
       if (window.GameLog) window.GameLog(`Subiu para o Nível ${state.level}!`, "loot");
+
+      if (window.TalentSystem && typeof window.TalentSystem.computeEarnedPointsForLevel === "function") {
+        const gainedPts = window.TalentSystem.computeEarnedPointsForLevel(state.level) - window.TalentSystem.computeEarnedPointsForLevel(prevLvForTal);
+        if (gainedPts > 0) {
+          spawnFloatingText(player.x, player.y - 90, `✦ +${gainedPts} PONTO DE TALENTO! [N]`, "#80e8ff", 1.18);
+          if (window.GameLog) {
+            window.GameLog(`✦ Marco Cósmico Nv.${state.level}! Você ganhou +${gainedPts} Ponto(s) de Talento (atalho [N]).`, "loot");
+          }
+          if (window.TalentUI && typeof window.TalentUI.refreshBadge === "function") {
+            window.TalentUI.refreshBadge();
+          }
+        }
+      }
     }
 
     if (state.level >= maxLv) {
@@ -1810,7 +1827,7 @@ window.GameEngine = (function () {
 
     const wasSlowed = m.slowTimer > 0;
     const shatterBonus = (isSkill && wasSlowed && damageType === "ice")
-      ? Math.max(extraOpts?.shatterBonus || 0, saint.passive?.shatterBonus || 0)
+      ? Math.max(extraOpts?.shatterBonus || 0, stats.shatterBonus || saint.passive?.shatterBonus || 0)
       : 0;
     const effectiveRawDmg = shatterBonus > 0 ? Math.round(rawDmg * (1 + shatterBonus)) : rawDmg;
 
@@ -2338,7 +2355,8 @@ window.GameEngine = (function () {
           emitParticles(guidedTarget.x, guidedTarget.y - 20, fxCol, isUltimate ? 22 : 10);
         }
       }
-      const drainPct = (saint.passive && saint.passive.lifestealOnSig && idx === 0) ? saint.passive.lifestealOnSig : (saint.id === "andromeda" && idx === 0 ? 0.12 : 0);
+      const baseSigDrain = (saint.passive && saint.passive.lifestealOnSig && idx === 0) ? saint.passive.lifestealOnSig : (saint.id === "andromeda" && idx === 0 ? 0.12 : 0);
+      const drainPct = baseSigDrain + (idx === 0 ? Number(stats.lifestealOnSigBonus || 0) : 0);
       if (drainPct > 0) {
         player.hp = Math.min(stats.maxHp, player.hp + Math.round(stats.maxHp * drainPct));
       }

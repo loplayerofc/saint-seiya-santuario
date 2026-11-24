@@ -428,7 +428,11 @@ window.GameUI = (function () {
         if (state.saintId !== selCh.id) {
           actionBtnsHtml += `<button id="btn-char-activate" class="ds-btn" ${!switchCheck.ok ? "disabled" : ""} title="${escapeHtml(switchCheck.reason || "Trocar personagem ativo")}">Trocar para ${selCh.name}</button>`;
         } else {
+          const talAvail = (window.TalentSystem && window.TalentSystem.getCharacterPointsSummary)
+            ? window.TalentSystem.getCharacterPointsSummary(state, selCh.id).availablePoints
+            : 0;
           actionBtnsHtml += `<span class="char-status-badge active" style="padding:6px 10px;font-size:11px;">✓ Em Combate / Ativo</span>`;
+          actionBtnsHtml += `<button id="btn-char-talents" class="ds-btn" title="Abrir Árvore de Talentos de ${escapeHtml(selCh.name)} [N]">✦ Talentos${talAvail > 0 ? ` (${talAvail})` : ""}</button>`;
         }
         if ((selCs.stars || 1) < SS.getMaxStars()) {
           const nextDisp = SS.getRankDisplay ? SS.getRankDisplay((selCs.stars || 1) + 1) : { label: `★${(selCs.stars || 1) + 1}` };
@@ -580,6 +584,10 @@ window.GameUI = (function () {
           closeEvolutionConfirm();
           renderAll();
         }
+      });
+      el("btn-char-talents")?.addEventListener("click", () => {
+        closeDrawer();
+        window.TalentUI?.open?.();
       });
       el("btn-char-unlock")?.addEventListener("click", () => openEvolutionConfirm("unlock", selCh));
       el("btn-char-evolve")?.addEventListener("click", () => openEvolutionConfirm("evolve", selCh));
@@ -1957,6 +1965,12 @@ window.GameUI = (function () {
     renderWorldRegions();
     renderDesktopSkills();
     updateHudRuntime();
+    if (window.TalentUI) {
+      window.TalentUI.refreshBadge();
+      if (window.TalentUI.isOpen && window.TalentUI.isOpen()) {
+        window.TalentUI.render();
+      }
+    }
 
     const assistBtn = el("btn-auto-assist");
     if (assistBtn) {

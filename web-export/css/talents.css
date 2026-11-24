@@ -1,0 +1,802 @@
+/* ==========================================================================
+   ÁRVORE DE TALENTOS PROGRESSIVA — Santuário de Atena
+   Segue o estilo visual do HUD atual + molduras e meandros gregos pixel-art.
+   ========================================================================== */
+
+.talents-icon-btn {
+  position: relative;
+}
+
+.talents-icon-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ffd54f, #f59e0b);
+  color: #1c1204;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 17px;
+  text-align: center;
+  border: 1px solid #fff3c4;
+  box-shadow: 0 0 8px rgba(245, 200, 76, 0.85);
+  pointer-events: none;
+}
+
+.talent-modal-card {
+  position: relative;
+  width: min(1040px, 96vw);
+  max-height: min(92dvh, 880px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: linear-gradient(180deg, #0b1534 0%, #070e24 100%);
+  border: 2px solid var(--ds-border-gold, #f5c84c);
+  border-radius: 14px;
+  box-shadow: var(--ds-shadow-window);
+}
+
+.talent-head-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.talent-head-stats {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.talent-head-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: rgba(8, 17, 44, 0.85);
+  border: 1px solid rgba(245, 200, 76, 0.45);
+  color: #f2f6ff;
+}
+
+.talent-head-pill b {
+  color: #ffd54f;
+  font-weight: 800;
+}
+
+.talent-head-pill.pts-pill b {
+  color: #72e6ff;
+}
+
+.talent-shortcut-hint {
+  font-size: 11px;
+  opacity: 0.78;
+  padding: 0 4px;
+}
+
+/* Barra de identidade do Cavaleiro Ativo */
+.talent-hero-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: linear-gradient(90deg, rgba(16, 33, 78, 0.92), rgba(10, 20, 50, 0.92));
+  border-bottom: 1px solid rgba(245, 200, 76, 0.35);
+  flex-wrap: wrap;
+}
+
+.talent-hero-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.talent-hero-portrait {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid #f5c84c;
+  background: radial-gradient(circle at 50% 40%, #1d356e, #081029);
+  object-fit: cover;
+  image-rendering: pixelated;
+  box-shadow: 0 0 12px rgba(245, 200, 76, 0.4);
+  flex-shrink: 0;
+}
+
+.talent-hero-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.talent-hero-name {
+  font-size: 15px;
+  font-weight: 800;
+  color: #ffd54f;
+  letter-spacing: 0.3px;
+}
+
+.talent-hero-sub {
+  font-size: 12px;
+  color: #c2d4f6;
+}
+
+.talent-hero-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.talent-rule-chip {
+  font-size: 11.5px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(10, 22, 56, 0.78);
+  border: 1px solid rgba(130, 195, 255, 0.32);
+  color: #dbeafe;
+}
+
+.talent-rule-chip b {
+  color: #ffd54f;
+}
+
+.talent-feedback-banner {
+  padding: 6px 16px;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  background: rgba(20, 42, 92, 0.9);
+  border-bottom: 1px solid rgba(245, 200, 76, 0.3);
+  color: #ffd54f;
+}
+
+.talent-feedback-banner.is-error {
+  background: rgba(127, 29, 29, 0.86);
+  color: #fecaca;
+}
+
+.talent-feedback-banner.is-success {
+  background: rgba(20, 83, 45, 0.88);
+  color: #bbf7d0;
+}
+
+/* Corpo principal: 3 caminhos lado a lado */
+.talent-paths-viewport {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: auto;
+  padding: 14px 16px;
+}
+
+.talent-paths-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(265px, 1fr));
+  gap: 14px;
+  min-width: 825px;
+}
+
+.talent-path-col {
+  --path-accent: #52c4ff;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  border: 2px solid rgba(212, 167, 62, 0.62);
+  background-color: #221e1b;
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(255, 215, 100, 0.12), rgba(10, 12, 18, 0.72) 72%),
+    url("../assets/ui/talents/sanctuary_stone_bg.png");
+  background-size: 100% 100%, 220px 220px;
+  box-shadow:
+    inset 0 0 0 2px rgba(24, 18, 10, 0.85),
+    inset 0 0 28px rgba(0, 0, 0, 0.72),
+    0 8px 20px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+
+.talent-path-head {
+  padding: 10px 12px 9px;
+  background: linear-gradient(180deg, rgba(16, 18, 28, 0.92), rgba(22, 20, 18, 0.86));
+  border-bottom: 2px solid rgba(212, 167, 62, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.talent-path-title-wrap {
+  min-width: 0;
+}
+
+.talent-path-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--path-accent, #ffd54f);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  letter-spacing: 0.4px;
+}
+
+.talent-path-sub {
+  display: block;
+  font-size: 11px;
+  color: #cbd5e1;
+  margin-top: 1px;
+}
+
+.talent-path-pts {
+  flex-shrink: 0;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #fef08a;
+  background: rgba(0, 0, 0, 0.62);
+  border: 1px solid rgba(245, 200, 76, 0.5);
+}
+
+.talent-nodes-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 12px 14px;
+}
+
+/* Linhas de conexão em Meandro Grego entre os níveis */
+.talent-connector {
+  width: 20px;
+  height: 28px;
+  background-image: url("../assets/ui/talents/conn_locked.png");
+  background-repeat: repeat-y;
+  background-position: center;
+  background-size: 18px auto;
+  image-rendering: pixelated;
+  opacity: 0.78;
+  transition: filter 0.18s ease, opacity 0.18s ease;
+}
+
+.talent-connector.state-available {
+  background-image: url("../assets/ui/talents/conn_glow.png");
+  opacity: 0.95;
+  filter: drop-shadow(0 0 5px rgba(245, 200, 76, 0.45));
+}
+
+.talent-connector.state-unlocked {
+  background-image: url("../assets/ui/talents/conn_unlocked.png");
+  opacity: 1;
+  filter: drop-shadow(0 0 7px rgba(255, 213, 79, 0.72));
+}
+
+/* Linha/Cartão de cada nó do caminho */
+.talent-node-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: rgba(11, 14, 24, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  cursor: pointer;
+  user-select: none;
+  text-align: left;
+  color: #f8fafc;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.talent-node-row:hover {
+  transform: translateY(-1px);
+  background: rgba(18, 25, 44, 0.88);
+  border-color: rgba(245, 200, 76, 0.55);
+}
+
+.talent-node-row.state-locked {
+  opacity: 0.68;
+  background: rgba(9, 11, 18, 0.68);
+  border-color: rgba(148, 163, 184, 0.16);
+}
+
+.talent-node-row.state-available {
+  border-color: rgba(130, 195, 255, 0.45);
+  background: rgba(13, 24, 48, 0.82);
+}
+
+.talent-node-row.state-available.can-add {
+  border-color: rgba(245, 200, 76, 0.75);
+  box-shadow: 0 0 12px rgba(245, 200, 76, 0.22);
+}
+
+.talent-node-row.state-unlocked {
+  border-color: rgba(245, 200, 76, 0.82);
+  background: linear-gradient(90deg, rgba(45, 34, 12, 0.82), rgba(18, 24, 42, 0.86));
+  box-shadow: 0 0 14px rgba(245, 200, 76, 0.24);
+}
+
+.talent-node-row.is-maxed {
+  border-color: #ffd54f;
+  box-shadow: 0 0 16px rgba(255, 213, 79, 0.36);
+}
+
+.talent-node-row.has-pending {
+  border-color: #72e6ff;
+  box-shadow: 0 0 0 1px rgba(114, 230, 255, 0.5), 0 0 16px rgba(82, 196, 255, 0.38);
+}
+
+.talent-node-row.is-capstone {
+  padding: 9px 10px;
+  background: linear-gradient(90deg, rgba(52, 36, 9, 0.88), rgba(22, 18, 34, 0.90));
+}
+
+.talent-node-row.is-capstone.state-locked {
+  background: rgba(12, 12, 18, 0.76);
+}
+
+/* Medalhão / Moldura Circular + Ícone Recortado */
+.talent-medallion {
+  position: relative;
+  width: 62px;
+  height: 62px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.talent-node-row.is-capstone .talent-medallion {
+  width: 70px;
+  height: 70px;
+}
+
+.talent-medallion-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  image-rendering: pixelated;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.talent-node-row.state-locked .talent-medallion-frame {
+  background-image: url("../assets/ui/talents/node_locked.png");
+}
+
+.talent-node-row.state-available .talent-medallion-frame {
+  background-image: url("../assets/ui/talents/node_available.png");
+}
+
+.talent-node-row.state-available.can-add .talent-medallion-frame,
+.talent-node-row.has-pending .talent-medallion-frame {
+  background-image: url("../assets/ui/talents/node_glow.png");
+}
+
+.talent-node-row.state-unlocked .talent-medallion-frame {
+  background-image: url("../assets/ui/talents/node_glow.png");
+}
+
+.talent-node-row.is-maxed .talent-medallion-frame {
+  background-image: url("../assets/ui/talents/node_unlocked.png");
+}
+
+.talent-node-row.is-capstone .talent-medallion-frame {
+  background-image: url("../assets/ui/talents/node_capstone.png");
+}
+
+.talent-node-row.is-capstone.state-locked .talent-medallion-frame {
+  filter: grayscale(0.85) brightness(0.62);
+}
+
+/* Ícone do Talento dentro da moldura */
+.talent-icon-sprite {
+  position: relative;
+  z-index: 3;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.85));
+}
+
+.talent-node-row.is-capstone .talent-icon-sprite {
+  width: 42px;
+  height: 42px;
+  margin-top: 4px;
+}
+
+.talent-node-row.state-locked .talent-icon-sprite {
+  filter: grayscale(0.92) brightness(0.55);
+}
+
+.talent-lock-tag {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  z-index: 4;
+  font-size: 11px;
+  background: rgba(9, 13, 26, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  border-radius: 999px;
+  width: 19px;
+  height: 19px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.talent-pending-pill {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  z-index: 5;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: #0ea5e9;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 900;
+  border: 1px solid #bae6fd;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.85);
+}
+
+/* Informações textuais ao lado do medalhão */
+.talent-node-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.talent-node-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.talent-tier-tag {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #94a3b8;
+}
+
+.talent-node-row.is-capstone .talent-tier-tag {
+  color: #ffd54f;
+}
+
+.talent-rank-pill {
+  font-size: 11px;
+  font-weight: 900;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(245, 200, 76, 0.45);
+  color: #e2e8f0;
+}
+
+.talent-node-row.state-unlocked .talent-rank-pill {
+  color: #ffd54f;
+  border-color: #f5c84c;
+}
+
+.talent-node-row.has-pending .talent-rank-pill {
+  color: #72e6ff;
+  border-color: #72e6ff;
+}
+
+.talent-node-name {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.talent-node-cost {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.talent-gold-tag {
+  color: #ffd54f;
+  font-weight: 700;
+}
+
+.talent-gold-tag.miss {
+  color: #fca5a5;
+}
+
+.talent-state-badge {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.talent-state-badge.st-locked {
+  color: #94a3b8;
+  background: rgba(51, 65, 85, 0.45);
+}
+
+.talent-state-badge.st-available {
+  color: #7dd3fc;
+  background: rgba(14, 116, 144, 0.38);
+}
+
+.talent-state-badge.st-unlocked {
+  color: #fde047;
+  background: rgba(161, 98, 7, 0.42);
+}
+
+.talent-minus-btn {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid rgba(114, 230, 255, 0.6);
+  background: rgba(12, 34, 66, 0.92);
+  color: #72e6ff;
+  font-weight: 900;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.talent-minus-btn:hover {
+  background: rgba(14, 116, 144, 0.85);
+  color: #ffffff;
+}
+
+/* Estado vazio data-driven quando um JSON de personagem ainda não foi criado */
+.talent-empty-tree {
+  padding: 44px 24px;
+  text-align: center;
+  border-radius: 12px;
+  background: rgba(10, 20, 48, 0.72);
+  border: 1px dashed rgba(245, 200, 76, 0.45);
+  color: #e2e8f0;
+}
+
+.talent-empty-tree h4 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  color: #ffd54f;
+}
+
+/* Rodapé: Resetar + Resumo Pendente + Confirmar */
+.talent-footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 16px;
+  background: linear-gradient(90deg, rgba(12, 24, 58, 0.96), rgba(9, 18, 44, 0.98));
+  border-top: 1px solid rgba(245, 200, 76, 0.42);
+  flex-wrap: wrap;
+}
+
+.talent-footer-left,
+.talent-footer-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.talent-footer-center {
+  flex: 1 1 220px;
+  text-align: center;
+  font-size: 12px;
+  color: #cbd5e1;
+}
+
+.talent-footer-center b {
+  color: #ffd54f;
+}
+
+.talent-reset-btn {
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(248, 113, 113, 0.55);
+  background: rgba(127, 29, 29, 0.42);
+  color: #fecaca;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.talent-reset-btn:hover:not(:disabled) {
+  background: rgba(153, 27, 27, 0.72);
+  border-color: #f87171;
+}
+
+.talent-reset-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.talent-clear-btn {
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  background: rgba(30, 41, 59, 0.75);
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.talent-clear-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.talent-confirm-btn {
+  padding: 8px 18px;
+  border-radius: 9px;
+  border: 1px solid #fde047;
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #1c1204;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  box-shadow: 0 0 16px rgba(245, 158, 11, 0.45);
+}
+
+.talent-confirm-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.talent-confirm-btn:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* Modal interno de confirmação de Reset (200M+ Ouro) */
+.talent-confirm-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: rgba(4, 8, 20, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.talent-confirm-box {
+  width: min(420px, 100%);
+  padding: 18px;
+  border-radius: 12px;
+  background: #0d1b3e;
+  border: 2px solid #f5c84c;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.85);
+  color: #f8fafc;
+}
+
+.talent-confirm-box h4 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  color: #ffd54f;
+}
+
+.talent-confirm-box p {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #dbeafe;
+}
+
+.talent-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+/* Compatibilidade com Tema Ouro (Branco & Dourado) */
+[data-theme="gold"] .talent-modal-card {
+  background: var(--ouro-grad-ivory, #fbf6ea);
+  border: 2px solid var(--ouro-mid, #c8962e);
+  color: var(--ouro-text-main, #2c2008);
+}
+
+[data-theme="gold"] .talent-hero-bar,
+[data-theme="gold"] .talent-footer-bar {
+  background: var(--ouro-grad-cream, linear-gradient(180deg, #f7eed7, #efe1bd));
+  border-color: rgba(168, 118, 26, 0.42);
+}
+
+[data-theme="gold"] .talent-hero-name {
+  color: #8c5a00;
+}
+
+[data-theme="gold"] .talent-hero-sub,
+[data-theme="gold"] .talent-footer-center {
+  color: #4b3915;
+}
+
+[data-theme="gold"] .talent-footer-center b {
+  color: #8c5a00;
+}
+
+[data-theme="gold"] .talent-head-pill,
+[data-theme="gold"] .talent-rule-chip {
+  background: #fffdf7;
+  border-color: rgba(168, 118, 26, 0.48);
+  color: #3a2a0d;
+}
+
+[data-theme="gold"] .talent-head-pill b,
+[data-theme="gold"] .talent-rule-chip b {
+  color: #8c5a00;
+}
+
+[data-theme="gold"] .talent-head-pill.pts-pill b {
+  color: #0e6ba8;
+}
+
+[data-theme="gold"] .talent-reset-btn {
+  background: #fee2e2;
+  border-color: #dc2626;
+  color: #991b1b;
+}
+
+[data-theme="gold"] .talent-clear-btn {
+  background: #f1ebd9;
+  border-color: rgba(168, 118, 26, 0.48);
+  color: #3a2a0d;
+}
+
+[data-theme="gold"] .talent-confirm-box {
+  background: #fbf6ea;
+  border-color: #c8962e;
+  color: #2c2008;
+}
+
+[data-theme="gold"] .talent-confirm-box h4 {
+  color: #8c5a00;
+}
+
+[data-theme="gold"] .talent-confirm-box p {
+  color: #4b3915;
+}
+
+@media (max-width: 720px) {
+  .talent-modal-card {
+    width: 99vw;
+    max-height: 95dvh;
+  }
+  .talent-paths-viewport {
+    padding: 10px;
+  }
+  .talent-hero-bar,
+  .talent-footer-bar {
+    padding: 8px 10px;
+  }
+}

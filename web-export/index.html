@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="css/drawer.css?v=20261123af" />
   <link rel="stylesheet" href="css/theme-ouro.css?v=20261123af" />
   <link rel="stylesheet" href="css/theme-tibia-rustic.css?v=20261123af" />
+  <link rel="stylesheet" href="css/talents.css?v=20261124-tal1" />
   <link rel="stylesheet" href="css/ui-animations.css?v=20261123af" />
   <!-- Portão de acesso: só entra quem criou conta (ver js/authGate.js) -->
   <script src="js/authGate.js?v=20261123ag"></script>
@@ -115,6 +116,10 @@
           <button type="button" class="ornate-icon-btn craft-icon-btn" id="btn-top-craft" title="Craft (K)">
             <img src="assets/ui/icon_craft.png?v=20261122ax" alt="Craft" />
             <span class="craft-icon-badge hidden" id="top-craft-badge">0</span>
+          </button>
+          <button type="button" class="ornate-icon-btn talents-icon-btn" id="btn-top-talents" title="Árvore de Talentos [N]">
+            <img src="assets/ui/talents/icon_talents_hud.png?v=20261124-tal1" alt="Talentos" />
+            <span class="talents-icon-badge hidden" id="top-talents-badge">0</span>
           </button>
           <button class="ornate-icon-btn" data-open-panel="quests" title="Missões &amp; Ranking [Q]">
             <img src="assets/ui/icon_quests.png?v=20261120w" alt="Missões" />
@@ -262,6 +267,7 @@
         <button class="m-pill" data-open-panel="worldmap" title="Mapa">🗺️</button>
         <button id="m-btn-battle" class="m-pill" title="Battle List">⚔️</button>
         <button id="m-btn-skills" class="m-pill" title="Skills">📊</button>
+        <button id="m-btn-talents" class="m-pill" title="Árvore de Talentos [N]">✦<span id="m-talents-badge" style="font-size:10px;font-weight:800;"></span></button>
         <button id="btn-mobile-bot-window" class="m-pill" title="Configurar Bot">⚙️</button>
         <button id="btn-mobile-bot-toggle" class="m-pill" title="Ligar/Desligar Bot">🤖</button>
       </nav>
@@ -853,7 +859,7 @@
           <div id="skill-hotkeys-editor" class="skill-hotkeys-editor"></div>
         </div>
         <p class="muted-note">
-          <b>Controles Desktop:</b> WASD/Setas (8 direções), Shift (Correr), Espaço (Atacar), <b>1–9, 0, - e =</b> (Habilidades — editáveis acima), Tab (Alvo), F (Interagir NPC/Portal), C/E/I/Q/M (Menus).
+          <b>Controles Desktop:</b> WASD/Setas (8 direções), Shift (Correr), Espaço (Atacar), <b>1–9, 0, - e =</b> (Habilidades — editáveis acima), Tab (Alvo), F (Interagir NPC/Portal), C/E/I/Q/M/K/N (Menus &amp; Talentos).
         </p>
       </div>
     </div>
@@ -1008,12 +1014,62 @@
 
   <div id="game-tooltip" class="game-tooltip hidden" role="tooltip"></div>
 
+  <!-- MODAL ÁRVORE DE TALENTOS PROGRESSIVA (3 CAMINHOS × 5 NÍVEIS) -->
+  <div id="modal-talents" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="talent-modal-title">
+    <div class="modal-card talent-modal-card">
+      <div class="modal-head">
+        <h3 id="talent-modal-title">✦ Árvore de Talentos</h3>
+        <div class="talent-head-right">
+          <div class="talent-head-stats">
+            <span class="talent-head-pill pts-pill" title="Pontos de Talento do Cavaleiro Ativo">✦ <b id="talent-head-pts">0 disp.</b></span>
+            <span class="talent-head-pill" title="Moedas de Ouro">🪙 <b id="talent-head-gold">0</b></span>
+          </div>
+          <span class="talent-shortcut-hint">Atalho: N • ESC</span>
+          <button type="button" class="close-modal-btn" id="btn-close-talents" title="Fechar (ESC)">✕</button>
+        </div>
+      </div>
+
+      <div class="talent-hero-bar">
+        <div class="talent-hero-left">
+          <img id="talent-hero-portrait" class="talent-hero-portrait" src="assets/portraits/pegasus_seiya.png" alt="Cavaleiro" />
+          <div class="talent-hero-meta">
+            <span id="talent-hero-name" class="talent-hero-name">Seiya de Pégaso • Nv. 1</span>
+            <span id="talent-hero-sub" class="talent-hero-sub">Próximo ponto no Nv. 20</span>
+          </div>
+        </div>
+        <div class="talent-hero-right">
+          <span id="talent-rule-chip" class="talent-rule-chip">Ganha <b>+1 Ponto</b> a cada <b>20 Níveis</b> • Nível 5 exige caminho completo</span>
+        </div>
+      </div>
+
+      <div id="talent-feedback-banner" class="talent-feedback-banner hidden" role="status" aria-live="polite"></div>
+
+      <div id="talent-paths-viewport" class="talent-paths-viewport"></div>
+
+      <footer class="talent-footer-bar">
+        <div class="talent-footer-left">
+          <button type="button" id="btn-talents-reset" class="talent-reset-btn" disabled>↺ Resetar (200M Ouro)</button>
+        </div>
+        <div id="talent-footer-summary" class="talent-footer-center">
+          Clique nos talentos disponíveis para planejar sua build e pressione <b>Confirmar</b>.
+        </div>
+        <div class="talent-footer-right">
+          <button type="button" id="btn-talents-clear" class="talent-clear-btn" disabled>Limpar</button>
+          <button type="button" id="btn-talents-confirm" class="talent-confirm-btn" disabled>✦ Confirmar Talentos</button>
+        </div>
+      </footer>
+
+      <div id="talent-confirm-overlay" class="talent-confirm-overlay hidden"></div>
+    </div>
+  </div>
+
   <script src="js/balanceSystem.js?v=20261122ax"></script>
   <script src="js/progression.js?v=20261122ax"></script>
   <script src="js/starSystem.js?v=20261122ax"></script>
   <script src="js/fragmentSystem.js?v=20261122ax"></script>
   <script src="js/trainingSystem.js?v=20261122ax"></script>
-  <script src="js/characterManager.js?v=20261122ax"></script>
+  <script src="js/talentSystem.js?v=20261124-tal1"></script>
+  <script src="js/characterManager.js?v=20261124-tal1"></script>
   <script src="js/craftManager.js?v=20261122ax"></script>
   <script src="js/skillSystem.js?v=20261122ax"></script>
   <script src="js/combatManager.js?v=20261123af"></script>
@@ -1038,6 +1094,7 @@
   <script src="js/worldSync.js?v=20261123af"></script>
   <script src="js/ui/drawerComponents.js?v=20261122ax"></script>
   <script src="js/craftUI.js?v=20261122ax"></script>
+  <script src="js/talentUI.js?v=20261124-tal1"></script>
   <script src="js/tutorialUI.js?v=20261122ax"></script>
   <script src="js/ui.js?v=20261124-save1"></script>
   <script src="js/ui-animations.js?v=20261122ax"></script>
