@@ -112,7 +112,13 @@ window.GameUI = (function () {
     } else {
       const img = new Image();
       img.onload = () => draw(img);
-      img.src = spriteUrl;
+      const match = spriteUrl.match(/^assets\/sprites\/saints\/(pegasus|dragon|cygnus|andromeda|phoenix)\.png(?:\?.*)?$/);
+      if (match) {
+        img.onerror = () => { img.onerror = null; img.src = spriteUrl; };
+        img.src = `assets/remake/personagens/${match[1]}.png?v=20261123-remake3`;
+      } else {
+        img.src = spriteUrl;
+      }
       saintSpriteCache[spriteUrl] = img;
     }
   }
@@ -2519,8 +2525,8 @@ window.GameUI = (function () {
     el("setting-quality").addEventListener("change", (e) => window.GameEngine.setQualityMode(e.target.value));
     const fpsModeSel = el("setting-fps-mode");
     if (fpsModeSel) {
-      let savedFpsMode = "uncapped";
-      try { savedFpsMode = localStorage.getItem("ss_fps_mode") || "uncapped"; } catch (_) {}
+      let savedFpsMode = "vsync";
+      try { savedFpsMode = localStorage.getItem("ss_fps_mode") || "vsync"; } catch (_) {}
       fpsModeSel.value = savedFpsMode;
       fpsModeSel.addEventListener("change", (e) => {
         const mode = e.target.value === "vsync" ? "vsync" : "uncapped";

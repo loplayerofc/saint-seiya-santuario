@@ -183,7 +183,7 @@ window.WorldSync = (function () {
       dir: Math.floor(p.facing || 0),
       hp: Math.round(p.hp || 0),
       maxHp: Math.round(p.maxHp || 1),
-      moving: Boolean(p.vx || p.vy)
+      moving: Boolean(p.moving)
     };
   }
 
@@ -373,7 +373,7 @@ window.WorldSync = (function () {
       const currentEntry = channels.find((c) => Number(c.id) === channel) || {};
       const pop = Math.max(0, Number(currentEntry.players || 0));
       if (cnt) cnt.textContent = isActive() ? `👥 ${pop}` : "offline";
-      const bonusTxt = def.pvp ? " • Bônus PvP: +50% XP e +50% chance de drop" : "";
+      const bonusTxt = def.pvp ? " • Bônus PvP: +100% XP e +100% chance de drop" : "";
       pill.title = isActive()
         ? `${mapName(getMapId())} • Instância ${def.label} (${def.pvp ? "PvP" : "PvE"}) • ${pop} jogador(es) na instância${bonusTxt}`
         : "Sem conexão com o servidor — jogando sozinho nesta sessão até reconectar.";
@@ -393,8 +393,8 @@ window.WorldSync = (function () {
     const bonusEl = el("instance-modal-bonus");
     if (bonusEl) {
       bonusEl.innerHTML = def.pvp
-        ? '⚔️ Instância <b>PvP</b> ativa: <b>+50% XP</b> e <b>+50% chance de drop</b> por monstro.'
-        : '🌿 Instância <b>PvE</b> ativa: XP e drops padrão (o bônus de +50% fica nas instâncias PvP 1 e 2).';
+        ? '⚔️ Instância <b>PvP</b> ativa: <b>+100% XP</b> e <b>+100% chance de drop</b> por monstro.'
+        : '🌿 Instância <b>PvE</b> ativa: XP e drops padrão (o bônus de +100% fica nas instâncias PvP 1 e 2).';
       bonusEl.classList.toggle("is-pvp", def.pvp);
     }
     const statusEl = el("instance-modal-status");
@@ -420,7 +420,7 @@ window.WorldSync = (function () {
     const pvpNote = el("setting-instance-note");
     if (pvpNote) {
       pvpNote.textContent = def.pvp
-        ? "Instância PvP: jogadores aparecem como alvos e você recebe +50% de XP e +50% de chance de drop por monstro."
+        ? "Instância PvP: jogadores aparecem como alvos e você recebe +100% de XP e +100% de chance de drop por monstro."
         : "Instância PvE: outros jogadores aparecem no mapa, mas não podem ser atacados (sem bônus de XP/drop).";
     }
   }

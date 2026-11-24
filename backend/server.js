@@ -1145,7 +1145,8 @@ const server = http.createServer(async (req, res) => {
       }
       const body = await readBody(req);
       const authUser = getAuthUser(req);
-      const account = authUser || String(body.account || body.username || "Convidado").slice(0, 24);
+      if (!authUser) return sendJson(res, 401, { error: "Autenticação necessária." });
+      const account = authUser;
       const result = WORLD.sync({
         account,
         name: body.name || body.characterName,
@@ -1173,8 +1174,8 @@ const server = http.createServer(async (req, res) => {
       }
       const body = await readBody(req);
       const authUser = getAuthUser(req);
-      const account = authUser || String(body.account || body.username || "").slice(0, 24);
-      if (!account) return sendJson(res, 401, { error: "Autenticação necessária." });
+      if (!authUser) return sendJson(res, 401, { error: "Autenticação necessária." });
+      const account = authUser;
       const result = WORLD.attackPeer({
         attackerAccount: account,
         targetKey: body.targetKey,
@@ -1194,8 +1195,8 @@ const server = http.createServer(async (req, res) => {
       }
       const body = await readBody(req);
       const authUser = getAuthUser(req);
-      const account = authUser || String(body.account || body.username || "").slice(0, 24);
-      if (!account) return sendJson(res, 401, { error: "Autenticação necessária." });
+      if (!authUser) return sendJson(res, 401, { error: "Autenticação necessária." });
+      const account = authUser;
       const result = WORLD.recordCast({
         account,
         fxSheet: body.fxSheet,
@@ -1236,9 +1237,8 @@ const server = http.createServer(async (req, res) => {
     if (urlPath === "/api/world/leave" && req.method === "POST") {
       const body = await readBody(req);
       const authUser = getAuthUser(req);
-      const account = authUser || String(body.account || "").slice(0, 24);
-      if (account && body.name) WORLD.remove(account, body.name);
-      if (body.key) WORLD.removeByKey(body.key);
+      if (!authUser) return sendJson(res, 401, { error: "Autenticação necessária." });
+      WORLD.remove(authUser);
       return sendJson(res, 200, { ok: true, online: WORLD.players.size });
     }
 

@@ -179,6 +179,7 @@ window.BattleListUI = (function () {
       },
       sortBy: prefs.sortBy,
       targetId: sel ? sel.id : null,
+      selectedPeerKey: window.GameEngine.getSelectedPeerKey?.() || null,
       maxRangePx: 768,
       tileSize: 64
     });
@@ -255,7 +256,7 @@ window.BattleListUI = (function () {
       const lvBadge = e.level > 0 ? `<span class="bl-lv ${lvCls}">Nv.${e.level}</span>` : `<span class="bl-lv">NPC</span>`;
       const hpTag = e.kind === "monster" ? `${Math.round(e.hpPct)}%` : "";
       return `
-        <button type="button" class="${cls}" data-bl-id="${e.id}" data-bl-kind="${e.kind}">
+        <button type="button" class="${cls}" data-bl-id="${escapeHtml(e.id)}" data-bl-kind="${escapeHtml(e.kind)}">
           <span class="bl-ico">${icon}</span>
           <span class="bl-main">
             <span class="bl-top">
@@ -294,7 +295,7 @@ window.BattleListUI = (function () {
     rootEl = el("battle-list-window");
     if (!rootEl) return;
 
-    const listEl = el("battle-list-items");
+    const listEl = el("battle-list-entries");
     if (listEl && !listEl.dataset.delegated) {
       listEl.dataset.delegated = "1";
       listEl.addEventListener("click", (ev) => {
@@ -307,6 +308,8 @@ window.BattleListUI = (function () {
           if (curSel && curSel.id === id) window.GameEngine.selectMonster(null);
           else window.GameEngine.selectMonster(id);
           renderList();
+        } else if (kind === "player") {
+          window.GameEngine.selectPeer?.(id);
         } else if (kind === "npc") {
           const map = window.GameEngine.getCurrentMap ? window.GameEngine.getCurrentMap() : null;
           const npc = (map?.npcs || []).find((n) => (n.id || ("npc_" + n.name)) === id);

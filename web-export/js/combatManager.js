@@ -279,6 +279,7 @@
     filters = { monsters: true, npcs: false, players: false },
     sortBy = "distance",
     targetId = null,
+    selectedPeerKey = null,
     maxRangePx = 768,
     tileSize = 64
   }) {
@@ -341,7 +342,7 @@
         const peerMaxHp = Math.max(1, Number(peer.maxHp) || 100);
         const peerHp = Math.max(0, Math.min(peerMaxHp, Number(peer.hp) || 0));
         entries.push({
-          id: "peer_" + peer.name,
+          id: peer.key,
           kind: "player",
           name: peer.name,
           account: peer.account || "",
@@ -353,7 +354,7 @@
           distPx,
           distTiles: Number((distPx / ts).toFixed(1)),
           isBoss: false,
-          isTarget: false,
+          isTarget: peer.key === selectedPeerKey,
           isAttackingPlayer: false,
           saintId: peer.saintId || "pegasus",
           entityRef: peer

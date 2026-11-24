@@ -47,6 +47,21 @@
     { key: "aura_phoenix", url: "assets/fx/aura-ikki-asas-da-fenix.png?v=20261122ax", label: "Aura do Cosmo: Ikki de Fênix" }
   ];
 
+  // As folhas de remake são opcionais: o jogo original continua sendo o fallback.
+  const REMAKE_ASSETS = {
+    terrainTiles: "mapa/terreno.png", propTiles: "mapa/objetos.png",
+    lm_fire_clock: "mapa/relogio.png", lm_zodiac_temple: "mapa/templos.png",
+    saint_pegasus: "personagens/pegasus.png", saint_dragon: "personagens/dragon.png",
+    saint_cygnus: "personagens/cygnus.png", saint_andromeda: "personagens/andromeda.png",
+    saint_phoenix: "personagens/phoenix.png",
+    seiyaFx: "habilidades/seiya.png", dragonFx: "habilidades/dragon.png",
+    cygnusFx: "habilidades/cygnus.png", andromedaFx: "habilidades/andromeda.png",
+    phoenixFx: "habilidades/phoenix.png",
+    aura_pegasus: "auras/pegasus.png", aura_dragon: "auras/dragon.png",
+    aura_cygnus: "auras/cygnus.png", aura_andromeda: "auras/andromeda.png",
+    aura_phoenix: "auras/phoenix.png"
+  };
+
   function updateLoaderUI(percent, text) {
     const bar = document.getElementById("loading-bar-fill");
     const pct = document.getElementById("loading-percent-text");
@@ -80,25 +95,47 @@
     }
 
     const objUrl = URL.createObjectURL(blob);
-    const img = new Image();
-    img.src = objUrl;
-    if (img.decode) await img.decode();
-    else await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = reject; });
-    URL.revokeObjectURL(objUrl);
-    return img;
+    try {
+      const img = new Image();
+      img.src = objUrl;
+      if (img.decode) await img.decode();
+      else await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = reject; });
+      return img;
+    } finally {
+      URL.revokeObjectURL(objUrl);
+    }
   }
 
   async function loadAllAssetsProgressively() {
     const raw = {};
-    const stepWeight = 84 / ASSET_MANIFEST.length;
-    for (let i = 0; i < ASSET_MANIFEST.length; i++) {
-      const item = ASSET_MANIFEST[i];
-      const basePct = 8 + i * stepWeight;
-      updateLoaderUI(basePct, `Carregando ${item.label}...`);
-      raw[item.key] = await fetchImageWithProgress(item.url, (frac) => {
-        updateLoaderUI(basePct + frac * stepWeight, `Carregando ${item.label}...`);
-      });
+    // Até quatro downloads/decodificações simultâneos, evitando serializar
+    // dezenas de arquivos sem sobrecarregar dispositivos de pouca memória.
+    const fractions = new Array(ASSET_MANIFEST.length).fill(0);
+    let next = 0;
+    async function worker() {
+      while (next < ASSET_MANIFEST.length) {
+        const i = next++;
+        const item = ASSET_MANIFEST[i];
+        const progress = (frac) => {
+          fractions[i] = Math.max(fractions[i], Math.min(1, frac));
+          const done = fractions.reduce((sum, n) => sum + n, 0);
+          updateLoaderUI(8 + 84 * done / ASSET_MANIFEST.length, `Carregando ${item.label}...`);
+        };
+        const remake = REMAKE_ASSETS[item.key];
+        if (remake) {
+          try {
+            raw[item.key] = await fetchImageWithProgress(`assets/remake/${remake}?v=20261123-remake3`, progress);
+          } catch (err) {
+            console.warn(`Remake indisponível para ${item.key}; usando o original.`, err);
+            raw[item.key] = await fetchImageWithProgress(item.url, progress);
+          }
+        } else {
+          raw[item.key] = await fetchImageWithProgress(item.url, progress);
+        }
+        progress(1);
+      }
     }
+    await Promise.all(Array.from({ length: Math.min(4, ASSET_MANIFEST.length) }, () => worker()));
     return {
       tiles: raw.tiles,
       biomeTiles: raw.biomeTiles,
@@ -323,8 +360,8 @@
 
       let lastTs = performance.now();
       let hudTick = 0;
-      let fpsMode = "uncapped";
-      try { fpsMode = localStorage.getItem("ss_fps_mode") || "uncapped"; } catch (_) {}
+      let fpsMode = "vsync";
+      try { fpsMode = localStorage.getItem("ss_fps_mode") || "vsync"; } catch (_) {}
       let loopGeneration = 0;
 
       function runFrame(now) {

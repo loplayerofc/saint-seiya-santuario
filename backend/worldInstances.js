@@ -100,6 +100,7 @@ class WorldInstances {
     for (const [key, entry] of this.players.entries()) {
       if (now - entry.updatedAt > this.ttlMs) {
         this.players.delete(key);
+        this.pendingHits.delete(key);
         removed += 1;
       }
     }
@@ -228,6 +229,9 @@ class WorldInstances {
     if (!getChannelDef(attacker.channel).pvp) {
       return { ok: false, error: "PvP desativado em instância PvE." };
     }
+    if (target.serverHpOverride === 0 || target.hp <= 0) {
+      return { ok: false, error: "Alvo já derrotado." };
+    }
     if (attacker.lastAttackAt && now - attacker.lastAttackAt < 220) {
       return { ok: false, throttled: true };
     }
@@ -339,11 +343,15 @@ class WorldInstances {
   }
 
   remove(account) {
-    return this.players.delete(WorldInstances.keyOf(account));
+    const key = WorldInstances.keyOf(account);
+    this.pendingHits.delete(key);
+    return this.players.delete(key);
   }
 
   removeByKey(key) {
-    return this.players.delete(String(key || ""));
+    const normalized = String(key || "");
+    this.pendingHits.delete(normalized);
+    return this.players.delete(normalized);
   }
 
   stats() {

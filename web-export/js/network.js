@@ -295,12 +295,12 @@ window.NetworkSync = (function () {
 
   async function attackPeer(payload = {}) {
     if (!onlineMode) return { ok: false, error: "Servidor indisponível" };
-    return apiRequest("/world/attack", "POST", payload);
+    return apiFetch("/world/attack", { method: "POST", body: JSON.stringify(payload) });
   }
 
   async function castPeerFx(payload = {}) {
     if (!onlineMode) return { ok: false };
-    return apiRequest("/world/cast", "POST", payload);
+    return apiFetch("/world/cast", { method: "POST", body: JSON.stringify(payload) });
   }
 
   async function leaveWorld(payload = {}) {
