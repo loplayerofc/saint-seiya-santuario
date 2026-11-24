@@ -2478,14 +2478,11 @@ window.GameUI = (function () {
       el("auth-feedback").textContent = "Conectando...";
       try {
         await window.NetworkSync.loginOrRegister(authMode, user, pass, url);
-        // O nome da conta (invocador) é exibido ACIMA do nome do personagem.
-        state.accountName = user;
-        if (!state.playerName || state.playerName === "Cavaleiro") state.playerName = user;
-        await window.NetworkSync.saveProgress(state, false);
-        updateAccountIdentityUi();
-        if (window.WorldSync) window.WorldSync.refreshIdentity();
-        el("auth-feedback").textContent = "Sincronizado!";
-        updateAccountModal(); renderAll(); refreshMmoPanel();
+        // Não enviar o estado da sessão anterior à conta recém-autenticada.
+        // Reabrir o jogo para carregar primeiro o salvamento dessa conta.
+        if (window.SSAuthGate) window.SSAuthGate.setSessionCookie();
+        el("auth-feedback").textContent = "Conta conectada. Carregando progresso...";
+        window.location.reload();
       } catch (err) {
         el("auth-feedback").textContent = "Erro: " + err.message;
       }
@@ -2493,12 +2490,23 @@ window.GameUI = (function () {
 
     el("btn-force-cloud-save").addEventListener("click", async () => { await window.NetworkSync.saveProgress(state, false); updateAccountModal(); });
     el("btn-force-cloud-load").addEventListener("click", async () => {
-      const res = await window.NetworkSync.loadCloudSave();
-      if (res && res.saveData) {
-        Object.assign(state, res.saveData);
-        window.GameEngine.loadRegion(state.regionId, undefined, undefined, { preservePos: true });
-        renderAll();
-        el("modal-account").classList.add("hidden");
+      try {
+        const res = await window.NetworkSync.loadCloudSave();
+        if (res && res.saveData) {
+          if (!window.NetworkSync.backupLocal(state)) {
+            el("auth-feedback").textContent = "Não foi possível preservar a cópia local. Exporte seu save antes de recuperar.";
+            return;
+          }
+          const cloudState = Object.assign(C.createInitialState(), res.saveData, { accountName: window.NetworkSync.getAuthState().username });
+          for (const key of Object.keys(state)) delete state[key];
+          Object.assign(state, cloudState);
+          window.NetworkSync.saveLocal(state);
+          window.GameEngine.loadRegion(state.regionId, undefined, undefined, { preservePos: true });
+          renderAll();
+          el("modal-account").classList.add("hidden");
+        } else el("auth-feedback").textContent = "Não há salvamento na nuvem para esta conta.";
+      } catch (err) {
+        el("auth-feedback").textContent = "Não foi possível carregar a nuvem: " + err.message;
       }
     });
     el("btn-logout").addEventListener("click", () => {
@@ -2508,6 +2516,11 @@ window.GameUI = (function () {
       updateAccountIdentityUi();
     });
     el("btn-export-json").addEventListener("click", () => window.NetworkSync.exportJson(state));
+    el("btn-export-backup")?.addEventListener("click", () => {
+      const backup = window.NetworkSync.loadBackup();
+      if (backup) window.NetworkSync.exportJson(backup);
+      else el("auth-feedback").textContent = "Nenhuma cópia local anterior encontrada neste navegador.";
+    });
     el("input-import-json").addEventListener("change", (e) => {
       const file = e.target.files[0]; if (!file) return;
       const r = new FileReader();

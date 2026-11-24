@@ -79,8 +79,7 @@ if (DATABASE_URL) {
       max: 10
     });
   } catch (err) {
-    console.warn("Aviso: DATABASE_URL configurada, mas pacote 'pg' não instalado; usando db.json.", err.message);
-    pgPool = null;
+    throw new Error("DATABASE_URL configurada, mas PostgreSQL indisponível: " + err.message);
   }
 }
 
@@ -91,7 +90,9 @@ function loadDb() {
     if (fs.existsSync(DB_FILE)) {
       return JSON.parse(fs.readFileSync(DB_FILE, "utf8"));
     }
-  } catch (_) {}
+  } catch (err) {
+    throw new Error("Não foi possível carregar o banco local existente; inicialização interrompida: " + err.message);
+  }
   return {
     users: {},
     saves: {},
@@ -108,6 +109,7 @@ const activePresence = new Map();
 const botActionRateLog = new Map(); // username -> { lastActionAt, cooldowns: { key: readyAt } }
 const fragDropRateLog = new Map(); // username -> { lastDropAt }
 const combatRateLog = new Map(); // username -> { lastAttackAt, skillReadyAt: {}, groupReadyAt: {} }
+const saveLocks = new Map(); // serializa gravações da mesma conta neste processo
 const activeCraftUsers = new Set(); // lock por usuário contra forja simultânea duplicada
 
 function loadGameJson(fileName, fallback) {
@@ -140,36 +142,25 @@ const CraftManager = require(path.join(STATIC_ROOT, "js", "craftManager.js"));
 CraftManager.init(CRAFT_SETS_DATA, CRAFT_RECIPES_DATA, CRAFT_MATERIALS_DATA, DROPS_DATA);
 
 let persistTimer = null;
-let persistInFlight = false;
-let persistPending = false;
+let persistQueue = Promise.resolve();
 const DB_TMP_FILE = `${DB_FILE}.tmp`;
 
-async function flushPersistDbAsync() {
-  if (persistInFlight) {
-    persistPending = true;
-    return;
-  }
-  persistInFlight = true;
-  try {
+// Serializa snapshots e só confirma uma gravação quando o rename termina.
+function flushPersistDbAsync() {
+  const write = persistQueue.catch(() => {}).then(async () => {
     const payload = JSON.stringify(db, null, 2);
     await fs.promises.writeFile(DB_TMP_FILE, payload, "utf8");
     await fs.promises.rename(DB_TMP_FILE, DB_FILE);
-  } catch (err) {
-    console.error("Erro ao gravar DB:", err.message);
-  } finally {
-    persistInFlight = false;
-    if (persistPending) {
-      persistPending = false;
-      flushPersistDbAsync();
-    }
-  }
+  });
+  persistQueue = write;
+  return write;
 }
 
 function persistDb() {
   if (persistTimer) return;
   persistTimer = setTimeout(() => {
     persistTimer = null;
-    flushPersistDbAsync();
+    flushPersistDbAsync().catch((err) => console.error("Erro ao gravar DB:", err.message));
   }, 300);
   if (persistTimer.unref) persistTimer.unref();
 }
@@ -305,24 +296,25 @@ async function initPostgresIfConfigured() {
     console.log(`PostgreSQL conectado (${uRes.rows.length} contas, ${sRes.rows.length} saves carregados).`);
   } catch (err) {
     console.error("Erro ao inicializar PostgreSQL:", err.message);
+    throw err;
   }
 }
 
 function pgPersistUser(username, userObj) {
-  if (!pgPool) return;
-  pgPool.query(
+  if (!pgPool) return Promise.resolve();
+  return pgPool.query(
     `INSERT INTO users (username, email, password_hash, created_at)
      VALUES ($1, $2, $3, $4)
      ON CONFLICT (username) DO UPDATE SET email = EXCLUDED.email, password_hash = EXCLUDED.password_hash`,
     [username, userObj.email || null, userObj.passwordHash, Number(userObj.createdAt || Date.now())]
-  ).catch((err) => console.error("PG user save err:", err.message));
+  );
 }
 
 function pgPersistSave(username, entry) {
-  if (!pgPool || !entry || !entry.saveData) return;
+  if (!pgPool || !entry || !entry.saveData) return Promise.resolve();
   const m = extractRankingMetrics(entry.saveData, { maxSkillLevel: TRAINING_DATA.maxSkillLevel });
   const gold = Math.max(0, Math.floor(Number(entry.saveData.gold || 0)));
-  pgPool.query(
+  return pgPool.query(
     `INSERT INTO player_saves (
        username, saint_id, level, stars,
        skill_cosmo, skill_attack_speed, skill_melee, skill_shielding, skill_dodge,
@@ -346,7 +338,7 @@ function pgPersistSave(username, entry) {
       m.cosmoLevel, m.attackSpeedLevel, m.meleeLevel, m.shieldingLevel, m.dodgeLevel,
       gold, JSON.stringify(entry.saveData), Number(entry.serverTime || Date.now())
     ]
-  ).catch((err) => console.error("PG player save err:", err.message));
+  );
 }
 
 function pgPersistChat(msg) {
@@ -588,9 +580,13 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 409, { error: "Usuário já existe." });
       }
       const userObj = { email, passwordHash: hashPassword(password), createdAt: Date.now() };
+      await pgPersistUser(username, userObj);
       db.users[username] = userObj;
-      persistDb();
-      pgPersistUser(username, userObj);
+      if (pgPool) persistDb();
+      else {
+        try { await flushPersistDbAsync(); }
+        catch (err) { delete db.users[username]; throw err; }
+      }
       return sendJson(res, 201, { token: signToken(username), username });
     }
 
@@ -635,14 +631,41 @@ const server = http.createServer(async (req, res) => {
       if (!body.saveData || typeof body.saveData !== "object" || Array.isArray(body.saveData)) {
         return sendJson(res, 400, { error: "saveData inválido." });
       }
-      const prev = db.saves[username] ? db.saves[username].saveData : null;
-      const sanitized = sanitizeIncomingSave(body.saveData, prev);
-      const now = Date.now();
-      const entry = { saveData: sanitized, serverTime: now };
-      db.saves[username] = entry;
-      persistDb();
-      pgPersistSave(username, entry);
-      return sendJson(res, 200, { ok: true, serverTime: now });
+      const previousTask = saveLocks.get(username) || Promise.resolve();
+      const task = previousTask.catch(() => {}).then(async () => {
+        const oldEntry = db.saves[username] || null;
+        const revision = oldEntry ? oldEntry.serverTime : null;
+        if (Object.prototype.hasOwnProperty.call(body, "expectedServerTime") && body.expectedServerTime !== revision) {
+          return { conflict: true };
+        }
+        const sanitized = sanitizeIncomingSave(body.saveData, oldEntry && oldEntry.saveData);
+        sanitized.accountName = username; // identidade sempre vem do token
+        const now = Math.max(Date.now(), (Number(revision) || 0) + 1);
+        const entry = { saveData: sanitized, serverTime: now };
+        // PostgreSQL deve confirmar a gravação antes de anunciar sucesso.
+        await pgPersistSave(username, entry);
+        db.saves[username] = entry;
+        if (pgPool) persistDb();
+        else {
+          try { await flushPersistDbAsync(); }
+          catch (err) {
+            if (db.saves[username] === entry) {
+              if (oldEntry) db.saves[username] = oldEntry;
+              else delete db.saves[username];
+            }
+            throw err;
+          }
+        }
+        return { serverTime: now };
+      });
+      saveLocks.set(username, task);
+      try {
+        const result = await task;
+        if (result.conflict) return sendJson(res, 409, { error: "O progresso da conta mudou em outra sessão. Exporte seu progresso local e recarregue." });
+        return sendJson(res, 200, { ok: true, serverTime: result.serverTime });
+      } finally {
+        if (saveLocks.get(username) === task) saveLocks.delete(username);
+      }
     }
 
     if (urlPath === "/api/offline-progress" && req.method === "POST") {
@@ -839,7 +862,9 @@ const server = http.createServer(async (req, res) => {
       if (!rec.byFrag) rec.byFrag = {};
       rec.byFrag[fragmentId] = now;
 
-      const entry = db.saves[username] || { saveData: {}, updatedAt: now };
+      const entry = db.saves[username];
+      // Não crie um save parcial antes da primeira sincronização do personagem.
+      if (!entry || !entry.saveData) return sendJson(res, 200, { ok: true, fragmentId, count: qty });
       if (!entry.saveData.fragments) entry.saveData.fragments = {};
       entry.saveData.fragments[fragmentId] = (Number(entry.saveData.fragments[fragmentId]) || 0) + qty;
       entry.updatedAt = now;
@@ -1371,8 +1396,12 @@ const server = http.createServer(async (req, res) => {
 process.on("SIGINT", () => { flushPersistDbSync(); if (pgPool) pgPool.end().catch(() => {}); process.exit(0); });
 process.on("SIGTERM", () => { flushPersistDbSync(); if (pgPool) pgPool.end().catch(() => {}); process.exit(0); });
 
-initPostgresIfConfigured().finally(() => {
+initPostgresIfConfigured().then(() => {
   server.listen(PORT, HOST, () => {
     console.log(`Saint Seiya Idle MMORPG Server rodando em http://${HOST}:${PORT} (${pgPool ? "PostgreSQL" : "JSON"})`);
   });
+}).catch(() => {
+  console.error("Inicialização interrompida para não usar banco temporário no lugar do PostgreSQL.");
+  process.exitCode = 1;
+  if (pgPool) pgPool.end().catch(() => {});
 });

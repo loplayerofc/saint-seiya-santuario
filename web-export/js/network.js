@@ -6,6 +6,47 @@ window.NetworkSync = (function () {
   let onlineMode = false;
   let lastCloudSync = null;
   let statusCb = null;
+  let cloudLoaded = false;
+  let cloudRevision = null;
+  let syncBlocked = false;
+  let saveQueue = Promise.resolve();
+  let boundSession = null; // identidade para a qual o estado em memória foi carregado
+
+  function backendScope() {
+    try {
+      const url = new URL(getApiBase(), window.location.href);
+      return url.origin + url.pathname.replace(/\/+$/, "");
+    } catch (_) { return getApiBase(); }
+  }
+  function sessionKey() { return backendScope() + "|" + username.toLowerCase() + "|" + token; }
+  function accountKey() {
+    return username ? C.SAVE_STORAGE_KEY + ":server:" + encodeURIComponent(backendScope()) + ":account:" + encodeURIComponent(username.toLowerCase()) : C.SAVE_STORAGE_KEY;
+  }
+  function baseKey() { return accountKey() + ":cloud-revision"; }
+  function rememberRevision(revision) {
+    try { localStorage.setItem(baseKey(), JSON.stringify(revision)); } catch (_) {}
+  }
+  function loadBackup() {
+    try {
+      const latest = localStorage.getItem(accountKey() + ":backup-latest");
+      const raw = localStorage.getItem(latest || accountKey() + ":backup");
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) { return null; }
+  }
+  function backupLocal(state) {
+    if (!state) return true;
+    try {
+      const data = JSON.stringify(state);
+      const base = accountKey() + ":backup";
+      const latest = localStorage.getItem(accountKey() + ":backup-latest") || base;
+      const previous = localStorage.getItem(latest);
+      if (previous === data) return true;
+      const key = previous === null ? base : base + ":" + Date.now() + ":" + Math.random().toString(36).slice(2);
+      localStorage.setItem(key, data);
+      localStorage.setItem(accountKey() + ":backup-latest", key);
+      return true;
+    } catch (_) { return false; }
+  }
 
   function setStatus(state, label) {
     const dot = document.getElementById("sync-dot");
@@ -25,8 +66,14 @@ window.NetworkSync = (function () {
   }
 
   function setBackendUrl(url) {
+    const oldScope = backendScope();
     backendUrl = (url || "/api").trim();
     localStorage.setItem(C.BACKEND_URL_KEY, backendUrl);
+    if (backendScope() !== oldScope) {
+      cloudLoaded = false;
+      cloudRevision = null;
+      syncBlocked = false;
+    }
   }
 
   async function apiFetch(path, options = {}) {
@@ -38,7 +85,11 @@ window.NetworkSync = (function () {
       const res = await fetch(getApiBase() + path, Object.assign({}, options, { headers, signal: ctrl.signal }));
       clearTimeout(timer);
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+      if (!res.ok) {
+        const error = new Error(data.error || ("HTTP " + res.status));
+        error.status = res.status;
+        throw error;
+      }
       return data;
     } catch (err) {
       clearTimeout(timer);
@@ -48,8 +99,10 @@ window.NetworkSync = (function () {
 
   function saveLocal(state) {
     try {
+      if ((boundSession !== null && boundSession !== sessionKey()) ||
+          (username && state.accountName && String(state.accountName).toLowerCase() !== username.toLowerCase())) return false;
       state.lastSavedAt = Date.now();
-      localStorage.setItem(C.SAVE_STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(accountKey(), JSON.stringify(state));
       return true;
     } catch (e) {
       return false;
@@ -58,12 +111,29 @@ window.NetworkSync = (function () {
 
   function loadLocal() {
     try {
-      const raw = localStorage.getItem(C.SAVE_STORAGE_KEY);
-      if (!raw) return null;
-      return JSON.parse(raw);
-    } catch (e) {
-      return null;
-    }
+      const raw = localStorage.getItem(accountKey());
+      const data = raw ? JSON.parse(raw) : null;
+      if (data && username && String(data.accountName || "").toLowerCase() !== username.toLowerCase()) return null;
+      return data;
+    } catch (_) { return null; }
+  }
+
+  // Saves anteriores não identificam o servidor. Nunca são enviados
+  // automaticamente, mas ficam disponíveis para exportação e recuperação.
+  function backupLegacy() {
+    if (!username) return;
+    try {
+      const keys = [C.SAVE_STORAGE_KEY + ":account:" + encodeURIComponent(username.toLowerCase()), C.SAVE_STORAGE_KEY];
+      for (const key of keys) {
+        const raw = localStorage.getItem(key);
+        if (!raw) continue;
+        const data = JSON.parse(raw);
+        if (String(data.accountName || "").toLowerCase() === username.toLowerCase()) {
+          backupLocal(data);
+          break;
+        }
+      }
+    } catch (_) {}
   }
 
   async function checkBackendHealth() {
@@ -71,7 +141,9 @@ window.NetworkSync = (function () {
       const res = await apiFetch("/health", { method: "GET" });
       onlineMode = Boolean(res && res.ok);
       if (onlineMode && token) {
-        setStatus("online", username || "Nuvem");
+        if (syncBlocked) setStatus("offline", "Conflito: salve uma cópia e recarregue");
+        else if (!cloudLoaded) setStatus("offline", "Nuvem não carregada — progresso só local");
+        else setStatus("online", username || "Nuvem");
       } else if (onlineMode) {
         setStatus("offline", "Visitante");
       } else {
@@ -93,6 +165,9 @@ window.NetworkSync = (function () {
     });
     token = data.token;
     username = data.username;
+    cloudLoaded = false;
+    cloudRevision = null;
+    syncBlocked = false;
     onlineMode = true;
     localStorage.setItem(C.TOKEN_STORAGE_KEY, token);
     localStorage.setItem("ss_idle_username", username);
@@ -103,45 +178,112 @@ window.NetworkSync = (function () {
   function logout() {
     token = "";
     username = "";
+    cloudLoaded = false;
+    cloudRevision = null;
+    syncBlocked = false;
     localStorage.removeItem(C.TOKEN_STORAGE_KEY);
     localStorage.removeItem("ss_idle_username");
     setStatus("offline", onlineMode ? "Visitante" : "Local");
   }
 
+  async function initializeProgress() {
+    boundSession = sessionKey();
+    const local = loadLocal();
+    if (!token) return local;
+    const currentSession = sessionKey();
+    backupLegacy();
+    try {
+      const cloud = await loadCloudSave();
+      if (!cloud.saveData) return local;
+      // A conta na nuvem é a fonte de verdade, não o relógio do navegador.
+      // Guarde um eventual progresso local divergente sem mesclá-lo.
+      if (local && JSON.stringify(local) !== JSON.stringify(cloud.saveData) && !backupLocal(local)) {
+        syncBlocked = true;
+        setStatus("offline", "Sem espaço para preservar cópia local — exporte seu progresso");
+        return local;
+      }
+      rememberRevision(cloudRevision);
+      return cloud.saveData;
+    } catch (err) {
+      if (currentSession !== sessionKey()) throw err;
+      cloudLoaded = false;
+      setStatus("offline", "Nuvem indisponível — progresso só local");
+      return local;
+    }
+  }
+
   async function saveProgress(state, silent = true) {
+    if ((boundSession !== null && boundSession !== sessionKey()) ||
+        (username && state.accountName && String(state.accountName).toLowerCase() !== username.toLowerCase())) {
+      setStatus("offline", "Conta ou servidor mudou — recarregue antes de salvar");
+      return { saved: "none", error: "Estado pertence a outra conta." };
+    }
     saveLocal(state);
     if (!token) {
       if (!silent) setStatus("offline", onlineMode ? "Visitante (Local)" : "Salvo Local");
       return { saved: "local" };
     }
-    try {
-      setStatus("syncing", "Salvando...");
-      const res = await apiFetch("/save", {
-        method: "POST",
-        body: JSON.stringify({ saveData: state })
-      });
-      lastCloudSync = new Date(res.serverTime || Date.now()).toLocaleTimeString();
-      onlineMode = true;
-      setStatus("online", username);
-      return { saved: "cloud", serverTime: res.serverTime };
-    } catch (err) {
-      setStatus("offline", "Cache Local");
-      return { saved: "local", error: err.message };
+    // Jamais envie estado inicial quando a leitura da nuvem falhou.
+    if (!cloudLoaded || syncBlocked) {
+      setStatus("offline", syncBlocked ? "Conflito: salve uma cópia e recarregue" : "Nuvem não carregada — progresso só local");
+      return { saved: "local", error: "Nuvem não sincronizada. Exporte o progresso local e recarregue." };
     }
+    const snapshot = JSON.parse(JSON.stringify(state));
+    const currentSession = sessionKey();
+    const run = async () => {
+      if (syncBlocked || currentSession !== sessionKey()) return { saved: "local", error: "Sincronização interrompida." };
+      try {
+        setStatus("syncing", "Salvando...");
+        const res = await apiFetch("/save", {
+          method: "POST",
+          body: JSON.stringify({ saveData: snapshot, expectedServerTime: cloudRevision })
+        });
+        if (currentSession !== sessionKey()) return { saved: "local", error: "Sessão alterada durante a sincronização." };
+        cloudRevision = res.serverTime;
+        rememberRevision(cloudRevision);
+        lastCloudSync = new Date(res.serverTime || Date.now()).toLocaleTimeString();
+        onlineMode = true;
+        setStatus("online", username);
+        return { saved: "cloud", serverTime: res.serverTime };
+      } catch (err) {
+        if (err.status === 409) syncBlocked = true;
+        setStatus("offline", syncBlocked ? "Conflito: salve uma cópia e recarregue" : "Cache Local");
+        return { saved: "local", error: err.message };
+      }
+    };
+    const result = saveQueue.then(run, run);
+    saveQueue = result.catch(() => {});
+    return result;
   }
 
   async function loadCloudSave() {
     if (!token) throw new Error("Faça login para carregar da nuvem.");
+    const currentSession = sessionKey();
+    cloudLoaded = false;
+    await saveQueue;
+    if (currentSession !== sessionKey()) throw new Error("A conta ou o servidor mudou.");
     const res = await apiFetch("/save", { method: "GET" });
+    if (currentSession !== sessionKey()) throw new Error("A conta ou o servidor mudou.");
+    if (!res || !Object.prototype.hasOwnProperty.call(res, "saveData") ||
+        (res.saveData !== null && (typeof res.saveData !== "object" || Array.isArray(res.saveData) ||
+          (!Number.isFinite(Number(res.saveData.level)) && typeof res.saveData.regionId !== "string") ||
+          !Number.isFinite(res.serverTime)))) {
+      throw new Error("Resposta de salvamento inválida; sincronização bloqueada.");
+    }
+    cloudRevision = res.saveData ? res.serverTime : null;
+    cloudLoaded = true;
+    syncBlocked = false;
     return res;
   }
 
   async function claimOfflineProgress(localState) {
     // Se autenticado no backend, o servidor calcula o progresso offline com relógio autoritativo
     if (token) {
+      if (!cloudLoaded || syncBlocked) return null;
       try {
         const res = await apiFetch("/offline-progress", { method: "POST" });
         if (res && res.elapsedSeconds >= 30) {
+          if (cloudLoaded && Number.isFinite(res.serverTime)) cloudRevision = res.serverTime;
           return { source: "server", ...res };
         }
         return null;
@@ -466,6 +608,9 @@ window.NetworkSync = (function () {
     logout,
     saveLocal,
     loadLocal,
+    initializeProgress,
+    loadBackup,
+    backupLocal,
     saveProgress,
     loadCloudSave,
     claimOfflineProgress,
