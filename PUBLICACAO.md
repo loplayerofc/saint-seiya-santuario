@@ -182,3 +182,11 @@ ssh usuario@servidor 'sudo systemctl restart saint-seiya'
 | Sem cache velho | HTML/JS/CSS saem com `no-cache` (backend, `config/nginx.conf`, `_headers`, `config/vercel.json`) |
 
 > Importante: **nada de cache agressivo em `.js`/`.css`**. O backend já responde `no-store`; nas opções Nginx/Cloudflare/Vercel os arquivos de configuração do repositório já estão ajustados para `no-cache`.
+
+### Persistência de progresso e recuperação
+
+O progresso da nuvem da conta é sempre carregado antes do primeiro salvamento automático, sem usar o relógio do navegador para substituí-lo. O cache local é separado por conta e por endereço do servidor; dados antigos sem identificação do servidor não são importados automaticamente. Uma cópia local anterior compatível com a conta é preservada para exportação em **Conta → Exportar cópia local anterior**. Se a leitura da nuvem falhar, o cliente não envia o estado inicial para o servidor; exporte o progresso local e recarregue quando a conexão voltar. Quando outra sessão alterar o save, o cliente atualizado bloqueia a sobrescrita e pede que o jogador exporte uma cópia antes de recarregar. Não existe mesclagem automática entre saves divergentes.
+
+Os novos clientes incluem a revisão recebida do servidor ao salvar. Clientes antigos não enviam revisão e não estão cobertos por essa proteção: atualize ou feche todas as abas antes de usar mais de um navegador. A comparação de revisão é feita na memória de um único processo; múltiplas réplicas de servidor exigem controle transacional no banco para proteção equivalente.
+
+Para produção, configure `DATABASE_URL` em um PostgreSQL persistente com backups independentes. Sem isso, o backend usa `backend/data/db.json` (ou `DATA_DIR`); em sistemas com disco efêmero, como uma implantação gratuita típica no Render, o arquivo pode desaparecer após reinício ou deploy. A resposta positiva para uma gravação JSON confirma o arquivo local, **não** sua durabilidade em disco efêmero. Se PostgreSQL for configurado e não inicializar, o servidor para em vez de usar silenciosamente um banco temporário. Um salvamento já sobrescrito antes desta correção não pode ser reconstruído automaticamente: verifique backup do banco ou exporte o save do navegador original sem limpar seus dados.

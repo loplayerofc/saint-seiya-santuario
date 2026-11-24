@@ -283,19 +283,13 @@
       updateLoaderUI(95, "Sincronizando Santuário...");
       await window.NetworkSync.checkBackendHealth();
 
-      let state = window.NetworkSync.loadLocal() || C.createInitialState();
+      // A data do estado inicial não deve competir com um save existente.
+      // A leitura da nuvem acontece antes de qualquer salvamento automático.
+      let state = await window.NetworkSync.initializeProgress() || C.createInitialState();
       if (!state.regionId) state = Object.assign(C.createInitialState(), state);
       if (!state.consumables) state.consumables = C.createInitialState().consumables;
-
-      if (window.NetworkSync.getAuthState().token) {
-        try {
-          const cloud = await window.NetworkSync.loadCloudSave();
-          if (cloud && cloud.saveData && (cloud.saveData.lastSavedAt || 0) >= (state.lastSavedAt || 0)) {
-            state = Object.assign(C.createInitialState(), cloud.saveData);
-            if (!state.consumables) state.consumables = C.createInitialState().consumables;
-          }
-        } catch (_) {}
-      }
+      const activeAccount = window.NetworkSync.getAuthState();
+      if (activeAccount.username) state.accountName = activeAccount.username;
 
       if (window.CharacterManager) {
         window.CharacterManager.ensureState(state);
