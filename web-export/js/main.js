@@ -378,25 +378,77 @@
       }, 150);
 
       let lastTs = performance.now();
+      let lastWallMs = Date.now();
       let hudTick = 0;
+      let resumePending = false;
       let fpsMode = "vsync";
       try { fpsMode = localStorage.getItem("ss_fps_mode") || "vsync"; } catch (_) {}
       let loopGeneration = 0;
 
+      function handleLongSuspension(suspendedSec) {
+        if (resumePending || suspendedSec < 30) return;
+        resumePending = true;
+        Promise.resolve().then(async () => {
+          try {
+            let report = null;
+            if (window.OfflineSystem && typeof window.OfflineSystem.simulateAndApply === "function") {
+              report = window.OfflineSystem.simulateAndApply(state, suspendedSec);
+              if (report) {
+                report.source = "local";
+                await window.NetworkSync.saveProgress(state, true);
+              }
+            }
+            if (report && window.GameUI && window.GameUI.showOfflineModal) {
+              window.GameUI.showOfflineModal(report);
+            }
+          } catch (e) {
+            console.warn("[OfflineResume] Aviso ao retomar suspensão:", e);
+          } finally {
+            resumePending = false;
+          }
+        });
+      }
+
       function runFrame(now) {
-        const dt = Math.min(0.1, Math.max(0.0001, (now - lastTs) / 1000));
+        const wallNow = Date.now();
+        const perfElapsed = Math.max(0.0001, (now - lastTs) / 1000);
+        const wallElapsed = Math.max(0.0001, (wallNow - lastWallMs) / 1000);
+        // Em celulares/notebooks suspensos, performance.now() pode pausar enquanto Date.now() avança
+        const rawElapsed = Math.max(perfElapsed, wallElapsed);
         lastTs = now;
+        lastWallMs = wallNow;
+
+        const isHidden = Boolean(document.hidden);
 
         try {
-          window.GameEngine.update(dt);
-          window.GameEngine.render();
-          if (window.BattleListUI) window.BattleListUI.update(dt);
-          if (window.SkillsWindowUI) window.SkillsWindowUI.update(dt);
+          if (rawElapsed > 30.0) {
+            // Aba/aparelho ficou suspenso pelo SO (>30s): simula caça offline completa sem travar a thread
+            window.GameEngine.update(0.1);
+            handleLongSuspension(rawElapsed);
+          } else if (rawElapsed > 0.12) {
+            // Timer em segundo plano com throttling (ex.: 0.25s a 30s): executa sub-passos reais de 0.1s sem perder farm/XP!
+            let rem = rawElapsed;
+            let guard = 0;
+            while (rem > 0.0005 && guard < 300) {
+              const step = Math.min(0.1, rem);
+              window.GameEngine.update(step);
+              rem -= step;
+              guard += 1;
+            }
+          } else {
+            window.GameEngine.update(rawElapsed);
+          }
 
-          hudTick += dt;
-          if (hudTick >= 0.20) {
-            hudTick = 0;
-            window.GameUI.updateHudRuntime();
+          if (!isHidden) {
+            window.GameEngine.render();
+            if (window.BattleListUI) window.BattleListUI.update( Math.min(0.1, rawElapsed) );
+            if (window.SkillsWindowUI) window.SkillsWindowUI.update( Math.min(0.1, rawElapsed) );
+
+            hudTick += Math.min(0.1, rawElapsed);
+            if (hudTick >= 0.20) {
+              hudTick = 0;
+              window.GameUI.updateHudRuntime();
+            }
           }
         } catch (loopErr) {
           console.error("[GameLoop] Erro recuperado no frame:", loopErr);
@@ -405,25 +457,55 @@
 
       function scheduleNext(gen) {
         if (gen !== loopGeneration) return;
-        if (document.hidden || fpsMode === "vsync") {
+        // Quando a aba está oculta, requestAnimationFrame congela em 0 FPS nos navegadores.
+        // O worker/intervalo de segundo plano assume o loop e aqui retomamos assim que ficar visível.
+        if (document.hidden) return;
+
+        if (fpsMode === "vsync") {
           requestAnimationFrame((ts) => {
-            if (gen !== loopGeneration) return;
+            if (gen !== loopGeneration || document.hidden) return;
             runFrame(ts);
             scheduleNext(gen);
           });
         } else {
           setTimeout(() => {
-            if (gen !== loopGeneration) return;
+            if (gen !== loopGeneration || document.hidden) return;
             runFrame(performance.now());
             scheduleNext(gen);
           }, 0);
         }
       }
 
+      // Heartbeat em Web Worker para manter o boneco caçando e upando em tempo real mesmo fora da aba!
+      let bgWorkerStarted = false;
+      try {
+        if (typeof Worker !== "undefined" && typeof Blob !== "undefined" && typeof URL !== "undefined") {
+          const blob = new Blob(
+            ["setInterval(function(){ postMessage(1); }, 100);"],
+            { type: "application/javascript" }
+          );
+          const bgWorker = new Worker(URL.createObjectURL(blob));
+          bgWorker.onmessage = () => {
+            if (document.hidden) {
+              runFrame(performance.now());
+            }
+          };
+          bgWorkerStarted = true;
+        }
+      } catch (_) {}
+
+      // Fallback caso algum navegador bloqueie Blob Worker: setInterval mantém sub-passos reais
+      setInterval(() => {
+        if (document.hidden && !bgWorkerStarted) {
+          runFrame(performance.now());
+        }
+      }, 250);
+
       window.setGameFpsMode = (mode) => {
         fpsMode = mode === "vsync" ? "vsync" : "uncapped";
         loopGeneration += 1;
         lastTs = performance.now();
+        lastWallMs = Date.now();
         scheduleNext(loopGeneration);
       };
 
@@ -431,9 +513,18 @@
 
       setInterval(() => window.NetworkSync.saveProgress(state, true), C.AUTO_SAVE_INTERVAL_MS);
       document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "hidden") window.NetworkSync.saveProgress(state, true);
+        if (document.visibilityState === "hidden") {
+          window.NetworkSync.saveProgress(state, true, { keepalive: true });
+        } else {
+          // Retomou a aba: processa imediatamente qualquer tempo decorrido e religa o loop visual
+          runFrame(performance.now());
+          loopGeneration += 1;
+          scheduleNext(loopGeneration);
+        }
       });
-      window.addEventListener("pagehide", () => window.NetworkSync.saveLocal(state));
+      window.addEventListener("pagehide", () => {
+        window.NetworkSync.saveProgress(state, true, { keepalive: true });
+      });
     } catch (err) {
       updateLoaderUI(100, "Erro ao inicializar mundo aberto: " + err.message);
       console.error(err);

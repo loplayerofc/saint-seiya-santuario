@@ -212,7 +212,7 @@ window.NetworkSync = (function () {
     }
   }
 
-  async function saveProgress(state, silent = true) {
+  async function saveProgress(state, silent = true, opts = null) {
     if ((boundSession !== null && boundSession !== sessionKey()) ||
         (username && state.accountName && String(state.accountName).toLowerCase() !== username.toLowerCase())) {
       setStatus("offline", "Conta ou servidor mudou — recarregue antes de salvar");
@@ -234,9 +234,12 @@ window.NetworkSync = (function () {
       if (syncBlocked || currentSession !== sessionKey()) return { saved: "local", error: "Sincronização interrompida." };
       try {
         setStatus("syncing", "Salvando...");
+        const bodyStr = JSON.stringify({ saveData: snapshot, expectedServerTime: cloudRevision });
+        const useKeepalive = Boolean(opts && opts.keepalive && bodyStr.length < 60000);
         const res = await apiFetch("/save", {
           method: "POST",
-          body: JSON.stringify({ saveData: snapshot, expectedServerTime: cloudRevision })
+          body: bodyStr,
+          keepalive: useKeepalive
         });
         if (currentSession !== sessionKey()) return { saved: "local", error: "Sessão alterada durante a sincronização." };
         cloudRevision = res.serverTime;
@@ -277,38 +280,40 @@ window.NetworkSync = (function () {
   }
 
   async function claimOfflineProgress(localState) {
-    // Se autenticado no backend, o servidor calcula o progresso offline com relógio autoritativo
+    const minSec = (window.OfflineSystem && window.OfflineSystem.MIN_OFFLINE_SEC) || 15;
+    // Se autenticado no backend, o servidor simula a caça real e persiste autoritativamente
     if (token) {
       if (!cloudLoaded || syncBlocked) return null;
       try {
         const res = await apiFetch("/offline-progress", { method: "POST" });
-        if (res && res.elapsedSeconds >= 30) {
-          if (cloudLoaded && Number.isFinite(res.serverTime)) cloudRevision = res.serverTime;
-          return { source: "server", ...res };
+        if (res && res.elapsedSeconds >= minSec) {
+          if (cloudLoaded && Number.isFinite(res.serverTime)) {
+            cloudRevision = res.serverTime;
+            rememberRevision(cloudRevision);
+          }
+          if (localState && res.saveData && typeof res.saveData === "object") {
+            Object.assign(localState, res.saveData);
+            saveLocal(localState);
+          }
+          return Object.assign({ source: "server" }, res, { alreadyApplied: Boolean(res.saveData) });
         }
         return null;
       } catch (_) {
-        // fallback local abaixo
+        // fallback local abaixo apenas se o servidor não respondeu
       }
     }
 
-    // Fallback local quando rodando estático sem backend
+    // Fallback local usando exatamente a mesma engine real de caça (OfflineSystem)
     if (localState && localState.lastSavedAt) {
       const elapsedSec = Math.floor((Date.now() - localState.lastSavedAt) / 1000);
-      if (elapsedSec >= 45) {
-        const capped = Math.min(elapsedSec, 12 * 3600);
-        const regionBonus = localState.regionId === "queen_island" ? 2.6 : (localState.regionId === "twelve_houses" ? 2.1 : (localState.regionId === "death_forest" ? 1.5 : 1.0));
-        const levelMult = 1 + (localState.level || 1) * 0.18;
-        const goldEarned = Math.max(10, Math.floor((capped / 12) * regionBonus * levelMult));
-        const xpEarned = Math.max(12, Math.floor((capped / 10) * regionBonus * levelMult));
-        const shardsEarned = Math.floor(capped / 600);
-        return {
-          source: "local",
-          elapsedSeconds: capped,
-          goldEarned,
-          xpEarned,
-          shardsEarned
-        };
+      if (elapsedSec >= minSec) {
+        if (window.OfflineSystem && typeof window.OfflineSystem.simulateAndApply === "function") {
+          const sim = window.OfflineSystem.simulateAndApply(localState, elapsedSec);
+          if (sim) {
+            saveLocal(localState);
+            return Object.assign({ source: "local" }, sim, { alreadyApplied: true });
+          }
+        }
       }
     }
     return null;
@@ -582,18 +587,28 @@ window.NetworkSync = (function () {
 
   async function confirmTalentsRemote(charId, draftAdditions) {
     if (!onlineMode || !token) return null;
-    return apiFetch("/talents/confirm", {
+    const res = await apiFetch("/talents/confirm", {
       method: "POST",
       body: JSON.stringify({ charId, draftAdditions })
     });
+    if (res && cloudLoaded && Number.isFinite(res.serverTime)) {
+      cloudRevision = res.serverTime;
+      rememberRevision(cloudRevision);
+    }
+    return res;
   }
 
   async function resetTalentsRemote(charId) {
     if (!onlineMode || !token) return null;
-    return apiFetch("/talents/reset", {
+    const res = await apiFetch("/talents/reset", {
       method: "POST",
       body: JSON.stringify({ charId })
     });
+    if (res && cloudLoaded && Number.isFinite(res.serverTime)) {
+      cloudRevision = res.serverTime;
+      rememberRevision(cloudRevision);
+    }
+    return res;
   }
 
   function reportCombatHit(charId, stance, damage) {
