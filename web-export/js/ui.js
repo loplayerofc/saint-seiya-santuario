@@ -2720,19 +2720,93 @@ window.GameUI = (function () {
     });
   }
 
+  function formatOfflineDuration(sec) {
+    const s = Math.max(0, Math.floor(Number(sec || 0)));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const remS = s % 60;
+    if (h > 0) return `${h}h ${m}min`;
+    if (m > 0) return `${m} min${remS > 0 ? ` ${remS}s` : ""}`;
+    return `${remS}s`;
+  }
+
   function showOfflineModal(report) {
     if (!report) return;
-    const mins = Math.floor(report.elapsedSeconds / 60);
-    el("offline-summary-text").textContent = `Tempo ausente: ${mins} min (${report.source === "server" ? "Servidor" : "Local"}).`;
-    el("offline-rewards-list").innerHTML = `
-      <li>🪙 Ouro: <b>+${report.goldEarned}</b></li>
-      <li>⭐ Experiência: <b>+${report.xpEarned}</b></li>
-      <li>💠 Fragmentos: <b>+${report.shardsEarned}</b></li>
-    `;
-    state.gold += report.goldEarned;
-    if (window.GameEngine.applyXpGain) window.GameEngine.applyXpGain(report.xpEarned);
-    else state.xp += report.xpEarned;
-    state.shards += report.shardsEarned;
+    const durTxt = formatOfflineDuration(report.elapsedSeconds);
+    const srcTxt = report.source === "server" ? "Servidor" : "Simulação Local";
+    const whereTxt = report.mapName ? ` em ${report.mapName}` : "";
+    el("offline-summary-text").textContent = report.mode === "trainer"
+      ? `Tempo ausente: ${durTxt} (${srcTxt}) — Treino contínuo nos Trainers${whereTxt}.`
+      : `Tempo ausente: ${durTxt} (${srcTxt}) — Caça contínua${whereTxt}${report.kills ? ` (${formatNum(report.kills)} monstros derrotados)` : ""}.`;
+
+    const itemsHtml = [];
+    if (report.xpEarned > 0) {
+      let lvTag = "";
+      if (report.levelsGained > 0) {
+        lvTag = ` <span style="color:#ffd54f;">(⬆️ Nv. ${report.startLevel} → Nv. ${report.endLevel})</span>`;
+      }
+      itemsHtml.push(`<li>⭐ Experiência: <b>+${formatNum(report.xpEarned)} XP</b>${lvTag}</li>`);
+    }
+    if (report.talentPointsGained > 0) {
+      itemsHtml.push(`<li>✦ Talentos: <b style="color:#72e6ff;">+${report.talentPointsGained} Ponto(s) de Talento [N]</b></li>`);
+    }
+    if (report.goldEarned > 0) {
+      itemsHtml.push(`<li>🪙 Ouro: <b>+${formatNum(report.goldEarned)}</b></li>`);
+    }
+    if (report.shardsEarned > 0) {
+      itemsHtml.push(`<li>💠 Fragmentos Cósmicos: <b>+${formatNum(report.shardsEarned)}</b></li>`);
+    }
+    if (report.fragmentsEarned && typeof report.fragmentsEarned === "object") {
+      const fragEntries = Object.values(report.fragmentsEarned);
+      if (fragEntries.length > 0) {
+        const fragTxt = fragEntries.map((f) => `+${f.qty}x ${escapeHtml(f.name)}`).join(", ");
+        itemsHtml.push(`<li>★ Fragmentos de Cavaleiro: <b style="color:#ffd54f;">${fragTxt}</b></li>`);
+      }
+    }
+    if (report.materialsEarned && typeof report.materialsEarned === "object") {
+      const matEntries = Object.values(report.materialsEarned);
+      if (matEntries.length > 0) {
+        const totalMats = matEntries.reduce((acc, m) => acc + Number(m.qty || 0), 0);
+        const topMats = matEntries.slice(0, 4).map((m) => `+${m.qty}x ${escapeHtml(m.name)}`).join(", ");
+        itemsHtml.push(`<li>⚒ Materiais de Forja (${formatNum(totalMats)}): <b>${topMats}${matEntries.length > 4 ? "..." : ""}</b></li>`);
+      }
+    }
+    if (report.consumablesEarned && typeof report.consumablesEarned === "object") {
+      const potEntries = Object.values(report.consumablesEarned);
+      if (potEntries.length > 0) {
+        const totalPots = potEntries.reduce((acc, p) => acc + Number(p.qty || 0), 0);
+        itemsHtml.push(`<li>🧪 Poções coletadas: <b>+${formatNum(totalPots)}</b></li>`);
+      }
+    }
+    if (Array.isArray(report.skillUps) && report.skillUps.length > 0) {
+      const skTxt = report.skillUps.map((s) => `${escapeHtml(s.skillName)} Nv.${s.oldLevel}→${s.newLevel}`).join(", ");
+      itemsHtml.push(`<li>📊 Skills Evoluídas: <b style="color:#81c784;">${skTxt}</b></li>`);
+    }
+    if (itemsHtml.length === 0) {
+      itemsHtml.push(`<li>✨ Progresso de habilidades avançado continuamente durante a ausência.</li>`);
+    }
+
+    el("offline-rewards-list").innerHTML = itemsHtml.join("");
+
+    // Se veio de código legado que ainda não aplicou no state, aplica aqui; se alreadyApplied=true, apenas sincroniza HP/Cosmo e HUD!
+    if (!report.alreadyApplied) {
+      state.gold += Number(report.goldEarned || 0);
+      if (window.GameEngine.applyXpGain) window.GameEngine.applyXpGain(Number(report.xpEarned || 0));
+      else state.xp += Number(report.xpEarned || 0);
+      state.shards += Number(report.shardsEarned || 0);
+    } else if (window.GameEngine && window.GameEngine.getComputedStats && window.GameEngine.getPlayerRuntime) {
+      const st = window.GameEngine.getComputedStats();
+      const rt = window.GameEngine.getPlayerRuntime();
+      if (st && rt) {
+        rt.maxHp = st.maxHp;
+        rt.maxCosmo = st.maxCosmo;
+        if (report.levelsGained > 0) {
+          rt.hp = st.maxHp;
+          rt.cosmo = st.maxCosmo;
+        }
+      }
+    }
+
     renderAll();
     el("modal-offline").classList.remove("hidden");
   }

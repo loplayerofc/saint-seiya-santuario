@@ -128,6 +128,10 @@ const COMBAT_DATA = loadGameJson("combat.json", { defaultAttackIntervalSec: 1.95
 const SKILLS_DATA = loadGameJson("skills.json", { groups: { attack: { cooldownSec: 2.0 }, heal_defense: { cooldownSec: 1.5 }, support: { cooldownSec: 1.5 } }, slotDefaults: [], characterSkillMeta: {} });
 const TRAINING_DATA = loadGameJson("training.json", { maxSkillLevel: 150 });
 const BALANCE_DATA = loadGameJson("balance.json", {});
+const PROGRESSION_DATA = loadGameJson("progression.json", null);
+const PACING_DATA = loadGameJson("pacing.json", null);
+const ZONES_DATA = loadGameJson("zones.json", null);
+const AREAS_INDEX_DATA = loadGameJson("areas/index.json", { areas: [] });
 const MONSTERS_DATA = loadGameJson("monsters.json", { monsters: [] });
 const DROPS_DATA = loadGameJson("drops.json", {});
 const CRAFT_SETS_DATA = loadGameJson("craft_sets.json", { sets: [] });
@@ -139,11 +143,40 @@ const WorldInstances = WorldInstancesModule.WorldInstances;
 const WORLD = new WorldInstances({ ttlMs: WorldInstancesModule.DEFAULT_TTL_MS });
 const BalanceSystem = require(path.join(STATIC_ROOT, "js", "balanceSystem.js"));
 BalanceSystem.init(BALANCE_DATA);
+const ProgressionSystem = require(path.join(STATIC_ROOT, "js", "progression.js"));
+ProgressionSystem.init(PROGRESSION_DATA, MONSTERS_DATA, DROPS_DATA, PACING_DATA);
+const StarSystem = require(path.join(STATIC_ROOT, "js", "starSystem.js"));
+StarSystem.init(STARS_DATA);
+const FragmentSystem = require(path.join(STATIC_ROOT, "js", "fragmentSystem.js"));
+FragmentSystem.init(FRAG_DATA, CHARS_DATA);
+const TrainingSystem = require(path.join(STATIC_ROOT, "js", "trainingSystem.js"));
+TrainingSystem.init(TRAINING_DATA);
 const CraftManager = require(path.join(STATIC_ROOT, "js", "craftManager.js"));
 CraftManager.init(CRAFT_SETS_DATA, CRAFT_RECIPES_DATA, CRAFT_MATERIALS_DATA, DROPS_DATA);
 const CharacterManager = require(path.join(STATIC_ROOT, "js", "characterManager.js"));
 CharacterManager.init(CHARS_DATA);
 const TalentSystem = require(path.join(STATIC_ROOT, "js", "talentSystem.js"));
+const WorldMaps = require(path.join(STATIC_ROOT, "js", "maps.js"));
+if (AREAS_INDEX_DATA && Array.isArray(AREAS_INDEX_DATA.areas)) {
+  const areaCfgMap = {};
+  for (const a of AREAS_INDEX_DATA.areas) {
+    const cfg = loadGameJson(`areas/${a.file}`, null);
+    if (cfg && cfg.id) areaCfgMap[cfg.id] = cfg;
+  }
+  WorldMaps.applyAreaConfigs(areaCfgMap);
+}
+WorldMaps.hydrateSpawnersFromData(MONSTERS_DATA, BALANCE_DATA, ZONES_DATA);
+const OfflineSystem = require(path.join(STATIC_ROOT, "js", "offlineSystem.js"));
+OfflineSystem.init({
+  ProgressionSystem,
+  CharacterManager,
+  WorldMaps,
+  CraftManager,
+  FragmentSystem,
+  TrainingSystem,
+  TalentSystem,
+  BalanceSystem
+});
 
 function loadAllTalentsFromDisk() {
   const talentsDir = path.join(STATIC_ROOT, "data", "talents");
@@ -712,32 +745,42 @@ const server = http.createServer(async (req, res) => {
     if (urlPath === "/api/offline-progress" && req.method === "POST") {
       const username = getAuthUser(req);
       if (!username) return sendJson(res, 401, { error: "Não autenticado." });
-      const entry = db.saves[username];
-      if (!entry || !entry.serverTime || !entry.saveData) {
-        return sendJson(res, 200, { elapsedSeconds: 0 });
-      }
-      const now = Date.now();
-      const elapsedSeconds = Math.floor((now - entry.serverTime) / 1000);
-      if (elapsedSeconds < 30) {
-        return sendJson(res, 200, { elapsedSeconds: 0 });
-      }
-      const capped = Math.min(elapsedSeconds, 12 * 3600);
-      const sd = entry.saveData;
-      const zoneMult = 1 + (sd.zoneId || 0) * 0.8;
-      const levelMult = 1 + (sd.level || 1) * 0.18;
-      const goldEarned = Math.max(10, Math.floor((capped / 12) * zoneMult * levelMult));
-      const xpEarned = Math.max(12, Math.floor((capped / 10) * zoneMult * levelMult));
-      const shardsEarned = Math.floor(capped / 600);
 
-      entry.serverTime = now;
-      persistDb();
-      return sendJson(res, 200, {
-        elapsedSeconds: capped,
-        goldEarned,
-        xpEarned,
-        shardsEarned,
-        serverTime: now
+      const previousTask = saveLocks.get(username) || Promise.resolve();
+      const task = previousTask.catch(() => {}).then(async () => {
+        const entry = db.saves[username];
+        if (!entry || !entry.serverTime || !entry.saveData) {
+          return { elapsedSeconds: 0 };
+        }
+        const now = Date.now();
+        const elapsedSeconds = Math.floor((now - entry.serverTime) / 1000);
+        if (elapsedSeconds < OfflineSystem.MIN_OFFLINE_SEC) {
+          return { elapsedSeconds: 0 };
+        }
+
+        const report = OfflineSystem.simulateAndApply(entry.saveData, elapsedSeconds, {
+          xpRateMult: 8.0
+        });
+        if (!report) {
+          return { elapsedSeconds: 0 };
+        }
+
+        const nextTime = Math.max(now, (Number(entry.serverTime) || 0) + 1);
+        entry.serverTime = nextTime;
+        await pgPersistSave(username, entry);
+        persistDb();
+        return Object.assign({}, report, {
+          serverTime: nextTime,
+          saveData: entry.saveData
+        });
       });
+      saveLocks.set(username, task);
+      try {
+        const payload = await task;
+        return sendJson(res, 200, payload);
+      } finally {
+        if (saveLocks.get(username) === task) saveLocks.delete(username);
+      }
     }
 
     if (urlPath === "/api/bot/action" && req.method === "POST") {
