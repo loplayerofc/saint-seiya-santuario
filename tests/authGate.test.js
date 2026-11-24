@@ -42,7 +42,7 @@ function makeEl(id) {
   };
 }
 
-function loadGate({ token, user, cookie = "" }) {
+function loadGate({ token, user, cookie = "", protocol = "http:", embedded = false }) {
   const store = new Map();
   if (token) store.set("ss_idle_mmorpg_token_v1", token);
   if (user) store.set("ss_idle_username", user);
@@ -70,11 +70,14 @@ function loadGate({ token, user, cookie = "" }) {
       removeItem: (k) => store.delete(k)
     },
     location: {
+      protocol,
       replaced: null,
       replace(url) { this.replaced = url; }
     }
   };
 
+  window.self = window;
+  window.top = embedded ? {} : window;
   const context = vm.createContext({ window, document: doc, console });
   vm.runInContext(read("web-export/js/authGate.js"), context, { filename: "authGate.js" });
 
@@ -107,6 +110,18 @@ test("com conta: sessão liberada e cookie espelhado para o backend", () => {
   assert.ok(ctx.doc.cookie.includes("ss_session=tok123.abc"), "cookie ss_session deve ser gravado");
   assert.ok(/max-age=\d+/.test(ctx.doc.cookie), "cookie deve ter validade");
   assert.strictEqual(ctx.els["auth-gate"].classList.contains("hidden"), true, "tela de acesso deve sumir");
+});
+
+test("prévia HTTPS incorporada usa cookie particionado; acesso direto mantém SameSite Lax", () => {
+  const embedded = loadGate({ token: "tok.abc", user: "seiya", protocol: "https:", embedded: true });
+  embedded.gate.setSessionCookie();
+  assert.match(embedded.doc.cookie, /samesite=none; secure; partitioned/i);
+  embedded.gate.logout();
+  assert.match(embedded.doc.cookie, /max-age=0; samesite=none; secure; partitioned/i);
+  const direct = loadGate({ token: "tok.abc", user: "seiya", protocol: "https:" });
+  direct.gate.setSessionCookie();
+  assert.match(direct.doc.cookie, /samesite=lax/i);
+  assert.doesNotMatch(direct.doc.cookie, /partitioned/i);
 });
 
 test("token sem usuário não vale como conta", () => {
@@ -153,6 +168,15 @@ test("portal grava e limpa o cookie de sessão com o token", () => {
   assert.ok(/clearSessionCookie\(\)/.test(portalHtml));
   assert.ok(/if \(getToken\(\)\) setSessionCookie\(getToken\(\)\)/.test(portalHtml), "sessões antigas ganham cookie");
   assert.ok(/authQueryMode\(\)/.test(portalHtml), "?entrar=1 abre o modal de acesso");
+});
+
+test("portal evita laço e envia sessão no POST se cookie for bloqueado", () => {
+  assert.match(portalHtml, /redirect: "manual"/);
+  assert.match(portalHtml, /form\.method = "post"/);
+  assert.match(portalHtml, /field\.name = "token"/);
+  assert.match(portalHtml, /id="p-session-note"/);
+  assert.match(portalHtml, /target="_blank" rel="noopener noreferrer"/);
+  assert.match(portalHtml, /samesite=none; secure; partitioned/i);
 });
 
 test("portal tem botões de entrar (hero e rodapé)", () => {

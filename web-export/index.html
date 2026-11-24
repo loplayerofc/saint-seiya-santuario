@@ -9,7 +9,7 @@
   <title>Saint Seiya Open World MMORPG 2D — Santuário</title>
   <link rel="manifest" href="manifest.webmanifest?v=20261120y" />
   <link rel="stylesheet" href="css/tokens.css?v=20261123af" />
-  <link rel="stylesheet" href="css/base.css?v=20261123af" />
+  <link rel="stylesheet" href="css/base.css?v=20261123aj" />
   <link rel="stylesheet" href="css/desktop.css?v=20261123af" />
   <link rel="stylesheet" href="css/mobile.css?v=20261123af" />
   <link rel="stylesheet" href="css/drawer.css?v=20261123af" />
@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="css/theme-tibia-rustic.css?v=20261123af" />
   <link rel="stylesheet" href="css/ui-animations.css?v=20261123af" />
   <!-- Portão de acesso: só entra quem criou conta (ver js/authGate.js) -->
-  <script src="js/authGate.js?v=20261123af"></script>
+  <script src="js/authGate.js?v=20261123ag"></script>
 </head>
 <body class="layout-desktop input-mouse orientation-landscape">
   <!-- TELA DE ACESSO RESTRITO (sem conta não entra no jogo) -->
@@ -781,9 +781,15 @@
           <span>Qualidade Gráfica</span>
           <select id="setting-quality">
             <option value="auto">Automática</option>
+            <option value="ultra">Ultra</option>
             <option value="high">Alta</option>
+            <option value="medium">Média (sem partículas extras)</option>
             <option value="eco">Econômica (Celulares)</option>
           </select>
+        </div>
+        <div class="setting-row">
+          <span>Iluminação e vinheta</span>
+          <label><input type="checkbox" id="setting-postprocess" checked /> Ativar pós-processamento</label>
         </div>
         <div class="setting-row">
           <span>Limite de FPS</span>
@@ -1026,14 +1032,15 @@
   <script src="js/battleListUI.js?v=20261123af"></script>
   <script src="js/skillsWindowUI.js?v=20261122ax"></script>
   <script src="js/autoLootUI.js?v=20261122ax"></script>
-  <script src="js/engine.js?v=20261123af"></script>
+  <script src="js/pixelScale.js?v=20261123ai"></script>
+  <script src="js/engine.js?v=20261123aj"></script>
   <script src="js/worldSync.js?v=20261123af"></script>
   <script src="js/ui/drawerComponents.js?v=20261122ax"></script>
   <script src="js/craftUI.js?v=20261122ax"></script>
   <script src="js/tutorialUI.js?v=20261122ax"></script>
-  <script src="js/ui.js?v=20261123af"></script>
+  <script src="js/ui.js?v=20261123aj"></script>
   <script src="js/ui-animations.js?v=20261122ax"></script>
   <script src="js/versionSync.js?v=20261123af"></script>
-  <script src="js/main.js?v=20261123af"></script>
+  <script src="js/main.js?v=20261123aj"></script>
 </body>
 </html>

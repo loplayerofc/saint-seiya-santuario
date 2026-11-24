@@ -49,8 +49,8 @@
 
   // As folhas de remake são opcionais: o jogo original continua sendo o fallback.
   const REMAKE_ASSETS = {
-    terrainTiles: "mapa/terreno.png", propTiles: "mapa/objetos.png",
-    lm_fire_clock: "mapa/relogio.png", lm_zodiac_temple: "mapa/templos.png",
+    biomeTiles: "mapa/biomas.png", terrainTiles: "mapa/terreno.png", propTiles: "mapa/objetos.png",
+    lm_fire_clock: "mapa/relogio.png", lm_zodiac_temple: "mapa/templos.png", lm_rodorio_market: "mapa/mercado.png",
     saint_pegasus: "personagens/pegasus.png", saint_dragon: "personagens/dragon.png",
     saint_cygnus: "personagens/cygnus.png", saint_andromeda: "personagens/andromeda.png",
     saint_phoenix: "personagens/phoenix.png",
@@ -124,7 +124,8 @@
         const remake = REMAKE_ASSETS[item.key];
         if (remake) {
           try {
-            raw[item.key] = await fetchImageWithProgress(`assets/remake/${remake}?v=20261123-remake3`, progress);
+            raw[item.key] = await fetchImageWithProgress(`assets/remake/${remake}?v=20261123-remake6`, progress);
+            if (item.key.startsWith("aura_")) raw[item.key].remakeAura = true;
           } catch (err) {
             console.warn(`Remake indisponível para ${item.key}; usando o original.`, err);
             raw[item.key] = await fetchImageWithProgress(item.url, progress);
@@ -225,7 +226,7 @@
         fetch("data/balance.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/pacing.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/zones.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
-        fetch("data/maps/theme.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
+        fetch("data/maps/theme.json?v=20261123aj").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/craft_sets.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/craft_recipes.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/craft_materials.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),

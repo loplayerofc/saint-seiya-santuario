@@ -980,6 +980,7 @@
           <div style="font-size:11.5px;color:var(--muted);">Cosmo sincronizado • Conta ativa</div>
           <div style="font-size:20px;font-weight:800;color:var(--gold-1);margin-top:3px;" id="p-active-user">-</div>
         </div>
+        <p id="p-session-note" class="form-hint hidden" role="status">Não foi possível abrir o jogo. <a href="/?entrar=1" target="_blank" rel="noopener noreferrer">Abra em uma nova aba</a> e entre novamente.</p>
         <a class="btn-gold" href="/play" style="width:100%;padding:12px;margin-bottom:10px;">▶ Entrar no Santuário Agora</a>
         <button type="button" id="p-logout-btn" class="btn-dark" style="width:100%;padding:11px;">Trocar de Conta / Sair</button>
       </div>
@@ -1024,13 +1025,43 @@
       // backend liberar /play (e apagar o cookie no logout).
       const SESSION_COOKIE = "ss_session";
       const SESSION_MAX_AGE = 60 * 60 * 24 * 30;
+      function cookieAttributes() {
+        // Cookies particionados permitem sessões reais na prévia HTTPS embutida,
+        // sem habilitar acesso de visitante ou compartilhar contas entre sites.
+        if (window.location.protocol === "https:" && window.top !== window.self) {
+          return "; samesite=none; secure; partitioned";
+        }
+        return "; samesite=lax";
+      }
       function setSessionCookie(token) {
         if (!token) return;
-        document.cookie = `${SESSION_COOKIE}=${encodeURIComponent(token)}; path=/; max-age=${SESSION_MAX_AGE}; samesite=lax`;
+        document.cookie = `${SESSION_COOKIE}=${encodeURIComponent(token)}; path=/; max-age=${SESSION_MAX_AGE}${cookieAttributes()}`;
       }
       function clearSessionCookie() {
         document.cookie = `${SESSION_COOKIE}=; path=/; max-age=0; samesite=lax`;
-        document.cookie = `${SESSION_COOKIE}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
+        if (window.location.protocol === "https:") {
+          document.cookie = `${SESSION_COOKIE}=; path=/; max-age=0; samesite=none; secure; partitioned`;
+        }
+      }
+      async function openAuthenticatedGame() {
+        // Detecta cookies bloqueados antes de navegar para evitar um laço 302.
+        const res = await fetch("/play", { redirect: "manual", cache: "no-store" });
+        if (res.ok) {
+          window.location.replace("/play");
+          return;
+        }
+        // Sem cookie, navega por POST autenticado em vez de colocar o token
+        // na URL. O servidor valida a conta antes de entregar a página.
+        const form = document.createElement("form");
+        form.method = "post";
+        form.action = "/play";
+        const field = document.createElement("input");
+        field.type = "hidden";
+        field.name = "token";
+        field.value = getToken();
+        form.appendChild(field);
+        document.body.appendChild(form);
+        form.submit();
       }
 
       function authQueryMode() {
@@ -1085,6 +1116,9 @@
           : "Entre com seu nome de Cavaleiro ou e-mail cadastrado.";
         el("p-submit-btn").textContent = isReg ? "✨ Despertar Conta e Jogar" : "⚔️ Entrar no Santuário";
         el("p-password").setAttribute("autocomplete", isReg ? "new-password" : "current-password");
+        el("p-username").maxLength = isReg ? 24 : 120;
+        if (isReg) el("p-username").setAttribute("pattern", "[a-zA-Z0-9_.\\-]+");
+        else el("p-username").removeAttribute("pattern");
         el("p-auth-feedback").textContent = "";
       }
 
@@ -1141,7 +1175,7 @@
           fb.className = "feedback ok";
           fb.textContent = "Cosmo confirmado! Abrindo o jogo...";
           renderAuthState();
-          setTimeout(() => { window.location.href = "/play"; }, 420);
+          setTimeout(() => { openAuthenticatedGame().catch(() => { el("p-session-note").classList.remove("hidden"); openAuthModal("login"); }); }, 420);
         } catch (err) {
           fb.className = "feedback err";
           fb.textContent = err.message || "Não foi possível conectar.";
@@ -1293,7 +1327,7 @@
             const res = await fetch(API_BASE + "/save", { headers: { Authorization: "Bearer " + getToken() } });
             if (!res.ok) throw new Error("sessão inválida");
             setSessionCookie(getToken());
-            window.location.replace("/play");
+            await openAuthenticatedGame();
           } catch (_) {
             localStorage.removeItem(TOKEN_KEY);
             localStorage.removeItem(USER_KEY);

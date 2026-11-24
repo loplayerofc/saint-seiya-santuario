@@ -1,3 +1,13 @@
+# Revisão visual incremental — 23/11/2026
+
+- Suite JavaScript completa, teste de imagens Python e `git diff --check` passaram. O teste de extrusão confere bordas e cantos com pixels sintéticos.
+- No navegador isolado: escalas físicas inteiras e zoom foram exercitados em 1440×900/DPR 1, 1000×700/DPR 1,25 e 390×844/DPR 3, sem erros de página; houve inspeção adicional do Santuário, mercado de Rodório e Peixes, sem o modal de recompensas. As 12 Casas foram carregadas em ordem com bypass de nível; isso não testa a travessia normal. A ordenação à frente e atrás de uma oliveira foi instrumentada e a copa duplicada estava ausente.
+- O buff de Pégaso foi acompanhado em 920 quadros, 316 em movimento, sem desalinhamentos na instrumentação; os outros quatro buffs não foram inspecionados novamente depois da mudança comum.
+- Em DPR 1,25, dois cliques instrumentados em níveis distintos de zoom chegaram às coordenadas previstas; os cinco modos de qualidade, o controle de pós-processamento e o decréscimo do fade foram acionados sem erros de página. A verificação usa eventos sintéticos e não substitui testes manuais.
+- Ainda faltam verificação abrangente de cliques, zoom e transições em dispositivos reais, inspeção visual de todas as áreas e combate em todas as qualidades. As novas texturas não foram auditadas sistematicamente quanto a emendas; as Casas continuam usando grande parte do cenário anterior. O teste de navegador usa SwiftShader e não comprova 60 FPS nem desempenho em 4K.
+
+---
+
 # Atualização — correções e otimização
 
 A seção abaixo registra a varredura original; os itens de Battle List, sincronização visual e integração PvP nela descritos foram corrigidos nesta atualização.

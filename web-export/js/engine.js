@@ -100,7 +100,8 @@ window.GameEngine = (function () {
   function getActiveEffectsTier() {
     if (reducedMotionMedia && reducedMotionMedia.matches) return "low";
     if (qualityMode === "eco") return "low";
-    if (qualityMode === "high") return "high";
+    if (qualityMode === "medium") return "medium";
+    if (qualityMode === "high" || qualityMode === "ultra") return "high";
     const domTier = typeof document !== "undefined"
       ? document.documentElement.getAttribute("data-effects")
       : null;
@@ -216,6 +217,42 @@ window.GameEngine = (function () {
     }
   }
 
+  // Espelha uma borda de 1 px ao redor de cada célula do atlas; nenhum ID de
+  // mapa muda e o mesmo caminho atende aos arquivos antigos de fallback.
+  const extrudedAtlases = new WeakMap();
+  function extrudedAtlas(img) {
+    if (extrudedAtlases.has(img)) return extrudedAtlases.get(img);
+    if (typeof document === "undefined" || !img.width || !img.height) return null;
+    const rows = Math.floor(img.height / TS);
+    const cols = Math.floor(img.width / TS);
+    if (!rows || cols !== 8) return null;
+    const canvas = document.createElement("canvas");
+    const stride = TS + 2;
+    canvas.width = cols * stride; canvas.height = rows * stride;
+    const c = canvas.getContext("2d");
+    c.imageSmoothingEnabled = false;
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const sx = x * TS, sy = y * TS, dx = x * stride + 1, dy = y * stride + 1;
+      c.drawImage(img, sx, sy, TS, TS, dx, dy, TS, TS);
+      c.drawImage(img, sx, sy, TS, 1, dx, dy - 1, TS, 1);
+      c.drawImage(img, sx, sy + TS - 1, TS, 1, dx, dy + TS, TS, 1);
+      c.drawImage(img, sx, sy, 1, TS, dx - 1, dy, 1, TS);
+      c.drawImage(img, sx + TS - 1, sy, 1, TS, dx + TS, dy, 1, TS);
+      for (const [ox, oy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+        c.drawImage(img, sx + ox * (TS - 1), sy + oy * (TS - 1), 1, 1,
+          dx + (ox ? TS : -1), dy + (oy ? TS : -1), 1, 1);
+      }
+    }
+    extrudedAtlases.set(img, canvas);
+    return canvas;
+  }
+  function atlasCell(img, idx) {
+    const expanded = extrudedAtlas(img);
+    const stride = expanded ? TS + 2 : TS;
+    const inset = expanded ? 1 : 0;
+    return { image: expanded || img, x: (idx % 8) * stride + inset, y: Math.floor(idx / 8) * stride + inset };
+  }
+
   function drawAtlasTile(targetCtx, tileId, dx, dy, dw, dh) {
     const ix = Math.round(dx);
     const iy = Math.round(dy);
@@ -224,48 +261,47 @@ window.GameEngine = (function () {
     if (tileId >= 1100 && tileId < 1200 && assets.biomeTiles) {
       const baseId = tileId - 1000;
       const idx = baseId - 100;
-      const sx = (idx % 8) * TS;
-      const sy = Math.floor(idx / 8) * TS;
+      const cell = atlasCell(assets.biomeTiles, idx);
+      const sx = cell.x, sy = cell.y;
       const imgH = assets.biomeTiles.height || 640;
-      if (idx < 0 || sy + TS > imgH) return false;
+      if (idx < 0 || (Math.floor(idx / 8) + 1) * TS > imgH) return false;
       const cropH = 36;
       const drawH = Math.round(dh * (cropH / TS));
-      targetCtx.drawImage(assets.biomeTiles, sx, sy, TS, cropH, ix, iy + ih - drawH, iw, drawH);
+      targetCtx.drawImage(cell.image, sx, sy, TS, cropH, ix, iy + ih - drawH, iw, drawH);
       return true;
     }
     if (tileId >= 300 && tileId < 1000 && assets.propTiles) {
       const idx = tileId - 300;
-      const sx = (idx % 8) * TS;
-      const sy = Math.floor(idx / 8) * TS;
+      const cell = atlasCell(assets.propTiles, idx);
+      const sx = cell.x, sy = cell.y;
       const imgH = assets.propTiles.height || 1088;
-      if (sy + TS > imgH) return false;
-      targetCtx.drawImage(assets.propTiles, sx, sy, TS, TS, ix, iy, iw, ih);
+      if ((Math.floor(idx / 8) + 1) * TS > imgH) return false;
+      targetCtx.drawImage(cell.image, sx, sy, TS, TS, ix, iy, iw, ih);
       return true;
     }
     if (tileId >= 200 && tileId < 300 && assets.terrainTiles) {
       const idx = tileId - 200;
-      const sx = (idx % 8) * TS;
-      const sy = Math.floor(idx / 8) * TS;
+      const cell = atlasCell(assets.terrainTiles, idx);
+      const sx = cell.x, sy = cell.y;
       const imgH = assets.terrainTiles.height || 832;
-      if (sy + TS > imgH) return false;
-      targetCtx.drawImage(assets.terrainTiles, sx, sy, TS, TS, ix, iy, iw, ih);
+      if ((Math.floor(idx / 8) + 1) * TS > imgH) return false;
+      targetCtx.drawImage(cell.image, sx, sy, TS, TS, ix, iy, iw, ih);
       return true;
     }
     if (tileId >= 100 && tileId < 200 && assets.biomeTiles) {
       const idx = tileId - 100;
-      const sx = (idx % 8) * TS;
-      const sy = Math.floor(idx / 8) * TS;
+      const cell = atlasCell(assets.biomeTiles, idx);
+      const sx = cell.x, sy = cell.y;
       const imgH = assets.biomeTiles.height || 640;
-      if (sy + TS > imgH) return false;
-      targetCtx.drawImage(assets.biomeTiles, sx, sy, TS, TS, ix, iy, iw, ih);
+      if ((Math.floor(idx / 8) + 1) * TS > imgH) return false;
+      targetCtx.drawImage(cell.image, sx, sy, TS, TS, ix, iy, iw, ih);
       return true;
     }
     if (assets.tiles && tileId >= 0 && tileId < 100) {
-      const sx = (tileId % 8) * TS;
-      const sy = Math.floor(tileId / 8) * TS;
+      const cell = atlasCell(assets.tiles, tileId);
       const imgH = assets.tiles.height || 512;
-      if (sy + TS > imgH) return false;
-      targetCtx.drawImage(assets.tiles, sx, sy, TS, TS, ix, iy, iw, ih);
+      if ((Math.floor(tileId / 8) + 1) * TS > imgH) return false;
+      targetCtx.drawImage(cell.image, cell.x, cell.y, TS, TS, ix, iy, iw, ih);
       return true;
     }
     return false;
@@ -346,10 +382,10 @@ window.GameEngine = (function () {
     if (alpha < 0.999) {
       targetCtx.save();
       targetCtx.globalAlpha = alpha;
-      targetCtx.drawImage(composed, dx - pxPad, dy - pyPad, dw + pxPad * 2, dh + pyPad * 2);
+      targetCtx.drawImage(composed, Math.round(dx - pxPad), Math.round(dy - pyPad), Math.round(dw + pxPad * 2), Math.round(dh + pyPad * 2));
       targetCtx.restore();
     } else {
-      targetCtx.drawImage(composed, dx - pxPad, dy - pyPad, dw + pxPad * 2, dh + pyPad * 2);
+      targetCtx.drawImage(composed, Math.round(dx - pxPad), Math.round(dy - pyPad), Math.round(dw + pxPad * 2), Math.round(dh + pyPad * 2));
     }
   }
 
@@ -530,7 +566,9 @@ window.GameEngine = (function () {
         const ovLayer = currentMap.overlay || currentMap.canopy;
         if (ovLayer && ovLayer[ty]) {
           const cid = ovLayer[ty][tx];
-          if (cid >= 0) {
+          // A oliveira já contém a copa completa no sprite ordenado por Y.
+          // Repeti-la sobre todos os personagens quebraria a passagem à frente.
+          if (cid >= 0 && !(cid === 330 && (sid === 329 || pid === 329))) {
             const isAlignedOv = GRID_ALIGNED_TILES.has(cid) || (cid >= 1100 && GRID_ALIGNED_TILES.has(cid - 1000));
             canopies.push({ tx, ty, cid, gridAligned: isAlignedOv });
           }
@@ -556,11 +594,12 @@ window.GameEngine = (function () {
   let minimapZoomLocal = true; // true = radar local detalhado ao redor do jogador; false = mapa inteiro
   let state = null;
   let currentMap = null;
+  let regionFade = 0;
   let uiSyncCb = null;
   let promptCb = null;
   let npcInteractCb = null;
 
-  const camera = { x: 0, y: 0, zoom: 1.0, minZoom: 0.7, maxZoom: 1.5, shakeTimer: 0, shakeAmp: 0 };
+  const camera = { x: 0, y: 0, zoom: 1.2, minZoom: 1.0, maxZoom: 1.8, shakeTimer: 0, shakeAmp: 0 };
 
   function triggerCameraShake(amp = 4, dur = 0.2) {
     camera.shakeAmp = Math.max(camera.shakeAmp, amp);
@@ -569,6 +608,8 @@ window.GameEngine = (function () {
 
   let qualityMode = "auto";
   let effectiveDpr = 1;
+  let pixelScale = 0; // 0 = escolha automática; sempre inteiro em pixels físicos
+  let postProcessing = true;
   let fpsCounter = 60;
   let fpsAccum = 0;
   let fpsFrames = 0;
@@ -787,8 +828,15 @@ window.GameEngine = (function () {
     pegasus: {
       assetKey: "pegasus",
       ax: 128,
-      ay: 128,
-      sizeMult: 1.98,
+      // A fonte tem uma silhueta vertical: sua base deve coincidir com os pés,
+      // não com o centro da célula. Menor e sempre atrás do cavaleiro.
+      ay: 165,
+      sizeMult: 1.22,
+      steadySize: true,
+      backOnly: true,
+      noDetachedParticles: true,
+      backAlpha: 0.76,
+      additiveAlpha: 0.08,
       rotateSec: 0,
       pulseMin: 0.99,
       pulseMax: 1.01,
@@ -940,8 +988,8 @@ window.GameEngine = (function () {
     player.charBuffParticleAcc = 0;
     player.charBuffId = def.id;
     const bodyCx = Math.round(player.x);
-    const bodyCy = Math.round(player.y - 28);
-    emitParticles(bodyCx, bodyCy, def.color, 20);
+    const bodyCy = Math.round(player.y - 37);
+    if (!COSMO_AURA_SPECS[def.id]?.noDetachedParticles) emitParticles(bodyCx, bodyCy, def.color, 20);
     if (!COSMO_AURA_SPECS[def.id]) {
       spawnFxBurst(player.x, player.y - 20, 1, "fx", 96, {
         followPlayer: true,
@@ -1215,7 +1263,9 @@ window.GameEngine = (function () {
       }
       return false;
     }
+    const previousRegionId = currentMap && currentMap.id;
     currentMap = window.WorldMaps.getMap(regionId);
+    if (previousRegionId && previousRegionId !== currentMap.id && !(reducedMotionMedia && reducedMotionMedia.matches)) regionFade = 0.35;
     clearMapChunks();
     state.regionId = currentMap.id;
     moveTarget = null;
@@ -2987,10 +3037,10 @@ window.GameEngine = (function () {
       player.charBuffElapsed += dt;
       player.charBuffTimer = Math.max(0, player.charBuffTimer - dt);
       const activeAuraSpec = COSMO_AURA_SPECS[player.charBuffId || (state && state.saintId)];
-      if (activeAuraSpec) {
+      if (activeAuraSpec && !activeAuraSpec.noDetachedParticles) {
         player.charBuffParticleAcc += dt;
         const bodyCx = Math.round(player.x);
-        const bodyCy = Math.round(player.y - 28);
+        const bodyCy = Math.round(player.y - 37);
         if (player.charBuffParticleAcc >= 0.11) {
           player.charBuffParticleAcc = 0;
           const cols = activeAuraSpec.particleColors;
@@ -3003,8 +3053,8 @@ window.GameEngine = (function () {
       if (player.charBuffTimer === 0) {
         player.charBuffFadeTimer = 0.5;
         player.charBuffCooldown = 60.0; // Recarga de 60s a partir do fim do buff
-        if (activeAuraSpec) {
-          emitParticles(Math.round(player.x), Math.round(player.y - 28), activeAuraSpec.particleColors[0], 22);
+        if (activeAuraSpec && !activeAuraSpec.noDetachedParticles) {
+          emitParticles(Math.round(player.x), Math.round(player.y - 37), activeAuraSpec.particleColors[0], 22);
         }
       }
     } else if (player.charBuffFadeTimer > 0) {
@@ -3109,7 +3159,10 @@ window.GameEngine = (function () {
       if (Math.abs(nx) > Math.abs(ny)) player.facing = nx >= 0 ? 3 : 2;
       else player.facing = ny >= 0 ? 0 : 1;
 
-      player.walkTime += dt * (sprint ? 11 : 7.5);
+      // Só anima passos quando o personagem realmente se desloca.
+      const distanceMoved = Math.hypot(player.x - prevX, player.y - prevY);
+      player.moving = distanceMoved > 0.01;
+      if (player.moving) player.walkTime += distanceMoved / 12;
     } else {
       player.moving = false;
       player.sprinting = false;
@@ -3354,10 +3407,12 @@ window.GameEngine = (function () {
       if (camera.shakeTimer === 0) camera.shakeAmp = 0;
     }
 
+    regionFade = Math.max(0, regionFade - dt);
+
     // Câmera suave seguindo o personagem + limites do mapa
     const info = window.ResponsiveAdapter.getInfo();
-    const halfViewW = (info.viewportWidth * 0.5) / camera.zoom;
-    const halfViewH = (info.viewportHeight * 0.5) / camera.zoom;
+    const halfViewW = ((canvas ? canvas.width / effectiveDpr : info.viewportWidth) * 0.5) / camera.zoom;
+    const halfViewH = ((canvas ? canvas.height / effectiveDpr : info.viewportHeight) * 0.5) / camera.zoom;
     const mapPxW = currentMap.width * TS;
     const mapPxH = currentMap.height * TS;
 
@@ -3423,8 +3478,8 @@ window.GameEngine = (function () {
   function render() {
     if (!ctx || !canvas || !currentMap) return;
     const info = window.ResponsiveAdapter.getInfo();
-    const vw = info.viewportWidth;
-    const vh = info.viewportHeight;
+    const vw = canvas.width / effectiveDpr;
+    const vh = canvas.height / effectiveDpr;
     const effTier = getActiveEffectsTier();
 
     ctx.save();
@@ -3433,7 +3488,8 @@ window.GameEngine = (function () {
     ctx.fillStyle = (activeTheme && activeTheme.palette && activeTheme.palette.baseBg) || "#080b18";
     ctx.fillRect(0, 0, vw, vh);
 
-    ctx.translate(vw * 0.5, vh * 0.5);
+    // A origem da câmera também precisa cair num pixel físico inteiro.
+    ctx.translate(Math.floor(canvas.width * 0.5) / effectiveDpr, Math.floor(canvas.height * 0.5) / effectiveDpr);
     ctx.scale(camera.zoom, camera.zoom);
     const shakeX = camera.shakeTimer > 0 ? (Math.random() - 0.5) * 2 * camera.shakeAmp : 0;
     const shakeY = camera.shakeTimer > 0 ? (Math.random() - 0.5) * 2 * camera.shakeAmp : 0;
@@ -3611,10 +3667,17 @@ window.GameEngine = (function () {
       ctx.drawImage(entry.canvas, Math.round(x - entry.halfW), Math.round(y - Math.round(size * 1.1)));
     }
 
+    // A aura e o sprite compartilham a mesma caixa arredondada, inclusive ao
+    // andar; não há posição independente que possa ficar para trás.
+    function spriteBodyAnchor(drawX, drawY, size) {
+      return { x: drawX + size / 2, y: drawY + size / 2 };
+    }
+
     function drawCosmoAuraPass(pass, charId, bodyCx, bodyCy, entDrawSize, elapsedSec, remainingSec, fadeSec) {
       const spec = COSMO_AURA_SPECS[charId];
       const rawSheet = spec && assets.auras ? assets.auras[spec.assetKey] : null;
       if (!spec || !rawSheet) return false;
+      if (pass === "front" && spec.backOnly) return true;
 
       const baked = getPrebakedAura(charId, rawSheet, spec);
       const cellSrc = baked ? AURA_CELL : 256;
@@ -3624,7 +3687,7 @@ window.GameEngine = (function () {
       const cx = Math.round(bodyCx);
       const cy = Math.round(bodyCy);
       const safeElapsed = Math.max(0, Number(elapsedSec) || 0);
-      const frameIdx = Math.floor(safeElapsed * 12) % 16;
+      const frameIdx = Math.floor(safeElapsed * (rawSheet.remakeAura ? 6 : 12)) % (rawSheet.remakeAura ? 4 : 16);
       const sx = (frameIdx % 4) * cellSrc;
       const sy = Math.floor(frameIdx / 4) * cellSrc;
 
@@ -3647,6 +3710,7 @@ window.GameEngine = (function () {
         alpha *= 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(safeElapsed * 4.5));
       }
 
+      if (spec.steadySize) scaleAnim = 1;
       const drawSize = entDrawSize * (spec.sizeMult || 2.0) * scaleAnim;
       const scale = drawSize / cellSrc;
       const anchorX = (spec.ax / 256) * cellSrc;
@@ -3667,12 +3731,12 @@ window.GameEngine = (function () {
         }
         // Camada rica/saturada + toque aditivo leve para destacar em qualquer piso sem lavar cores
         ctx.globalCompositeOperation = "source-over";
-        ctx.globalAlpha = 0.92 * alpha;
+        ctx.globalAlpha = (spec.backAlpha ?? 0.92) * alpha;
         ctx.drawImage(sheetBack, sx, sy, cellSrc, cellSrc, dx, dy, dw, dh);
         ctx.globalCompositeOperation = "lighter";
-        ctx.globalAlpha = 0.34 * alpha;
+        ctx.globalAlpha = (spec.additiveAlpha ?? 0.34) * alpha;
         ctx.drawImage(sheetBack, sx, sy, cellSrc, cellSrc, dx, dy, dw, dh);
-        if (safeElapsed < 0.3 && fadeSec <= 0) {
+        if (!spec.steadySize && safeElapsed < 0.3 && fadeSec <= 0) {
           const flashT = 1 - safeElapsed / 0.3;
           ctx.globalAlpha = flashT * 0.55;
           ctx.beginPath();
@@ -3886,8 +3950,8 @@ window.GameEngine = (function () {
           ctx.ellipse(n.x, n.y + 4, 16, 7, 0, 0, Math.PI * 2);
           ctx.fillStyle = "rgba(0,0,0,0.38)";
           ctx.fill();
-          drawSpriteWithOutline(ctx, customSheet, npcCol * 96, npcRow * 96, 96, 96, n.x - 34, n.y - 62, 68, 68, `npc_${n.sheetKey}`);
-          drawWorldLabel(n.name, n.x, n.y - 66, n.color);
+          drawSpriteWithOutline(ctx, customSheet, npcCol * 96, npcRow * 96, 96, 96, n.x - 44, n.y - 81, 88, 88, `npc_${n.sheetKey}`);
+          drawWorldLabel(n.name, n.x, n.y - 90, n.color);
         } else {
           ctx.beginPath();
           ctx.ellipse(n.x, n.y + 4, 16, 7, 0, 0, Math.PI * 2);
@@ -3895,22 +3959,25 @@ window.GameEngine = (function () {
           ctx.fill();
           if (assets.npcs) {
             const sx = (n.spriteIdx || 0) * 64;
-            drawSpriteWithOutline(ctx, assets.npcs, sx, 0, 64, 64, n.x - 28, n.y - 54, 56, 56, "npcs");
+            drawSpriteWithOutline(ctx, assets.npcs, sx, 0, 64, 64, n.x - 38, n.y - 72, 76, 76, "npcs");
           }
-          drawWorldLabel(n.name, n.x, n.y - 57, n.color);
+          drawWorldLabel(n.name, n.x, n.y - 81, n.color);
         }
       } else if (entry.kind === "peer") {
         const peer = entry.data;
         const sheet = assets.saints[peer.saintId] || assets.saints.pegasus;
         const peerCharId = peer.saintId || "pegasus";
-        const peerBodyCx = Math.round(peer.x);
-        const peerBodyCy = Math.round(peer.y - 28);
+        const peerDrawX = Math.round(peer.x - 44);
+        const peerDrawY = Math.round(peer.y - 81);
+        const peerBody = spriteBodyAnchor(peerDrawX, peerDrawY, 88);
+        const peerBodyCx = peerBody.x;
+        const peerBodyCy = peerBody.y;
         const peerAuraOn = Boolean(peer.charBuffActive && COSMO_AURA_SPECS[peerCharId]);
         if (selectedPeerKey === peer.key) {
           ctx.save();
           ctx.strokeStyle = "#ff3b3b";
           ctx.lineWidth = 3;
-          ctx.strokeRect(peer.x - 29, peer.y - 60, 58, 62);
+          ctx.strokeRect(peer.x - 40, peer.y - 84, 80, 88);
           ctx.restore();
         }
         ctx.beginPath();
@@ -3918,28 +3985,28 @@ window.GameEngine = (function () {
         ctx.fillStyle = "rgba(0,0,0,0.38)";
         ctx.fill();
         if (peerAuraOn) {
-          drawCosmoAuraPass("back", peerCharId, peerBodyCx, peerBodyCy, 64, envTime, peer.charBuffRemaining || 30, 0);
+          drawCosmoAuraPass("back", peerCharId, peerBodyCx, peerBodyCy, 88, envTime, peer.charBuffRemaining || 30, 0);
         }
         if (sheet) {
           const peerRow = Math.max(0, Math.min(3, Math.floor(peer.dir || 0)));
           const peerCol = peer.moving ? 1 + (Math.floor(envTime * 6) % 2) : 0;
-          drawSpriteWithOutline(ctx, sheet, peerCol * 96, peerRow * 96, 96, 96, Math.round(peer.x - 32), Math.round(peer.y - 60), 64, 64, `saint_${peerCharId}`);
+          drawSpriteWithOutline(ctx, sheet, peerCol * 96, peerRow * 96, 96, 96, peerDrawX, peerDrawY, 88, 88, `saint_${peerCharId}`);
         }
         if (peerAuraOn) {
-          drawCosmoAuraPass("front", peerCharId, peerBodyCx, peerBodyCy, 64, envTime, peer.charBuffRemaining || 30, 0);
+          drawCosmoAuraPass("front", peerCharId, peerBodyCx, peerBodyCy, 88, envTime, peer.charBuffRemaining || 30, 0);
         }
         if (peer.hp > 0 && peer.maxHp > 0) {
           const pBw = 46;
           const pPct = Math.max(0, Math.min(1, peer.hp / peer.maxHp));
           ctx.fillStyle = "rgba(0,0,0,0.8)";
-          ctx.fillRect(peer.x - pBw / 2, peer.y - 60, pBw, 4);
+          ctx.fillRect(peer.x - pBw / 2, peer.y - 88, pBw, 4);
           ctx.fillStyle = "#64b5f6";
-          ctx.fillRect(peer.x - pBw / 2 + 1, peer.y - 59, (pBw - 2) * pPct, 2);
+          ctx.fillRect(peer.x - pBw / 2 + 1, peer.y - 87, (pBw - 2) * pPct, 2);
         }
         if (peer.account) {
-          drawWorldLabel(`✦ @${peer.account}`, peer.x, peer.y - 80, "#ffd54f", { fontSize: 9, weight: 800 });
+          drawWorldLabel(`✦ @${peer.account}`, peer.x, peer.y - 108, "#ffd54f", { fontSize: 9, weight: 800 });
         }
-        drawWorldLabel(`${peer.name} Nv.${peer.level}`, peer.x, peer.y - 64, peer.channelType === "pvp" ? "#ff9a9a" : "#90caf9");
+        drawWorldLabel(`${peer.name} Nv.${peer.level}`, peer.x, peer.y - 92, peer.channelType === "pvp" ? "#ff9a9a" : "#90caf9");
       } else if (entry.kind === "monster") {
         const m = entry.data;
         const isSelected = selectedMonsterId === m.id;
@@ -3961,7 +4028,7 @@ window.GameEngine = (function () {
           ctx.restore();
         }
 
-        const boxSz = m.isBoss ? 68 : 54;
+        const boxSz = m.isBoss ? 104 : 86;
         if (isAttacking) {
           ctx.save();
           ctx.strokeStyle = "rgba(255, 171, 0, 0.78)";
@@ -4056,7 +4123,7 @@ window.GameEngine = (function () {
           drawWorldLabel(`🎯 ${m.name}`, m.x, m.y - 80, isCosmoDummy ? "#80e8ff" : "#a5f3b4");
         } else if (mSheet) {
           const col = m.attackAnim > 0 ? 3 : (m.moving ? 1 + (Math.floor(m.animTime) % 2) : 0);
-          const sz = m.isBoss ? 86 : 70;
+          const sz = m.isBoss ? 108 : 88;
           drawSpriteWithOutline(
             ctx,
             mSheet,
@@ -4081,7 +4148,7 @@ window.GameEngine = (function () {
           drawWorldLabel(`${m.name} (${m.level})`, m.x, m.y - sz - 2, m.isBoss ? "#ffd54f" : "#ffffff");
         } else if (assets.enemies) {
           const frame = m.attackAnim > 0 ? 4 + (Math.floor(m.animTime) % 4) : (Math.floor(m.animTime) % 4);
-          const sz = m.isBoss ? 84 : 66;
+          const sz = m.isBoss ? 106 : 86;
           ctx.save();
           ctx.translate(m.x, m.y - sz + 10);
           if (m.facingLeft) ctx.scale(-1, 1);
@@ -4122,13 +4189,14 @@ window.GameEngine = (function () {
         ctx.fillStyle = "rgba(0,0,0,0.38)";
         ctx.fill();
 
-        const playerDrawX = Math.round(player.x - 34);
-        const playerDrawY = Math.round(player.y - 62);
-        const playerBodyCx = Math.round(player.x);
-        const playerBodyCy = Math.round(player.y - 28);
+        const playerDrawX = Math.round(player.x - 44);
+        const playerDrawY = Math.round(player.y - 81);
+        const playerBody = spriteBodyAnchor(playerDrawX, playerDrawY, 88);
+        const playerBodyCx = playerBody.x;
+        const playerBodyCy = playerBody.y;
 
         if (spritesheetAuraVisible) {
-          drawCosmoAuraPass("back", saint.id, playerBodyCx, playerBodyCy, 68, player.charBuffElapsed, player.charBuffTimer, player.charBuffFadeTimer);
+          drawCosmoAuraPass("back", saint.id, playerBodyCx, playerBodyCy, 88, player.charBuffElapsed, player.charBuffTimer, player.charBuffFadeTimer);
         }
 
         if (sheet) {
@@ -4144,15 +4212,15 @@ window.GameEngine = (function () {
             96,
             playerDrawX,
             playerDrawY,
-            68,
-            68,
+            88,
+            88,
             `saint_${saint.id}`,
             player.hitFlash > 0 ? 0.7 : 1
           );
         }
 
         if (spritesheetAuraVisible) {
-          drawCosmoAuraPass("front", saint.id, playerBodyCx, playerBodyCy, 68, player.charBuffElapsed, player.charBuffTimer, player.charBuffFadeTimer);
+          drawCosmoAuraPass("front", saint.id, playerBodyCx, playerBodyCy, 88, player.charBuffElapsed, player.charBuffTimer, player.charBuffFadeTimer);
         } else if (auraDebugCrosshair && hasSpritesheetAura) {
           ctx.save();
           ctx.strokeStyle = "#ff2222";
@@ -4166,14 +4234,14 @@ window.GameEngine = (function () {
 
         const accountLabel = getInvokerLabel(state);
         if (accountLabel) {
-          drawWorldLabel(accountLabel, player.x, player.y - 82, "#ffd54f", { fontSize: 9, weight: 800 });
+          drawWorldLabel(accountLabel, player.x, player.y - 109, "#ffd54f", { fontSize: 9, weight: 800 });
         }
-        drawWorldLabel(`${state.playerName} [${state.level}]`, player.x, player.y - 66, "#b9f6ca");
+        drawWorldLabel(`${state.playerName} [${state.level}]`, player.x, player.y - 92, "#b9f6ca");
         const bw = 48;
         ctx.fillStyle = "rgba(0,0,0,0.85)";
-        ctx.fillRect(player.x - bw / 2, player.y - 64, bw, 4);
+        ctx.fillRect(player.x - bw / 2, player.y - 89, bw, 4);
         ctx.fillStyle = "#66bb6a";
-        ctx.fillRect(player.x - bw / 2 + 1, player.y - 63, (bw - 2) * (player.hp / Math.max(1, player.maxHp)), 2);
+        ctx.fillRect(player.x - bw / 2 + 1, player.y - 88, (bw - 2) * (player.hp / Math.max(1, player.maxHp)), 2);
       }
     }
 
@@ -4399,6 +4467,7 @@ window.GameEngine = (function () {
         ctx.globalAlpha = 1;
       }
 
+      if (postProcessing && qualityMode !== "medium") {
       const atmoKey = `${currentMap ? currentMap.id : ""}|${Math.round(vw)}x${Math.round(vh)}`;
       if (screenAtmoCache.key !== atmoKey && typeof document !== "undefined") {
         screenAtmoCache.key = atmoKey;
@@ -4441,8 +4510,31 @@ window.GameEngine = (function () {
       if (screenAtmoCache.overlayCanvas) {
         ctx.drawImage(screenAtmoCache.overlayCanvas, 0, 0, vw, vh);
       }
+      }
 
       ctx.restore();
+    }
+
+    // Ciclo visual discreto apenas nas áreas abertas; não afeta regras ou relógios.
+    const cycle = mapThemesConfig && mapThemesConfig.global && mapThemesConfig.global.dayNightCycle;
+    const outdoors = currentMap && ["sanctuary_athena", "death_forest", "twelve_houses"].includes(currentMap.id);
+    if (postProcessing && qualityMode !== "medium" && effTier !== "low" && cycle && cycle.enabled && outdoors) {
+      const phase = (envTime % Math.max(30, cycle.cycleSeconds || 240)) / Math.max(30, cycle.cycleSeconds || 240);
+      let color = null, strength = 0;
+      if (phase >= 0.45 && phase < 0.65) {
+        color = "#e56c44"; strength = Math.sin((phase - 0.45) / 0.20 * Math.PI) * 0.11;
+      } else if (phase >= 0.65) {
+        color = "#152c64"; strength = Math.sin((phase - 0.65) / 0.35 * Math.PI) * 0.20;
+      }
+      if (strength > 0) {
+        ctx.save(); ctx.scale(effectiveDpr, effectiveDpr);
+        ctx.globalAlpha = strength; ctx.fillStyle = color; ctx.fillRect(0, 0, vw, vh);
+        ctx.restore();
+      }
+    }
+    if (regionFade > 0) {
+      ctx.save(); ctx.globalAlpha = Math.min(1, regionFade / 0.35);
+      ctx.fillStyle = "#080b18"; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.restore();
     }
 
     if (minimapAccum >= 0.25) {
@@ -4522,19 +4614,32 @@ window.GameEngine = (function () {
     minimapCtx.beginPath();
     minimapCtx.arc(pmx, pmy, 3, 0, Math.PI * 2);
     minimapCtx.fill();
+
+    // Rota resumida das Casas: 12 marcos em ordem, o atual em dourado.
+    const houseRoute = ["twelve_houses", "house_taurus", "house_gemini", "house_cancer", "house_leo", "house_virgo", "house_libra", "house_scorpio", "house_sagittarius", "house_capricorn", "house_aquarius", "house_pisces"];
+    const houseIndex = houseRoute.indexOf(currentMap.id);
+    if (houseIndex >= 0) {
+      minimapCtx.fillStyle = "rgba(8, 13, 29, 0.85)";
+      minimapCtx.fillRect(0, mh - 11, mw, 11);
+      for (let i = 0; i < houseRoute.length; i++) {
+        const x = Math.round(6 + i * (mw - 12) / 11);
+        minimapCtx.fillStyle = i === houseIndex ? "#ffe082" : (i < houseIndex ? "#c99736" : "#657183");
+        minimapCtx.fillRect(x - 2, mh - 7, 5, 5);
+      }
+    }
   }
 
   function handleCanvasTap(clientX, clientY) {
     if (canvas && canvas.focus) canvas.focus();
     const rect = canvas.getBoundingClientRect();
     const info = window.ResponsiveAdapter.getInfo();
-    const worldX = (clientX - rect.left - info.viewportWidth * 0.5) / camera.zoom + camera.x;
-    const worldY = (clientY - rect.top - info.viewportHeight * 0.5) / camera.zoom + camera.y;
+    const worldX = (clientX - rect.left - Math.floor(canvas.width * 0.5) / effectiveDpr) / camera.zoom + Math.round(camera.x);
+    const worldY = (clientY - rect.top - Math.floor(canvas.height * 0.5) / effectiveDpr) / camera.zoom + Math.round(camera.y);
 
     // 1. Verifica clique em monstro para selecionar alvo (clicar de novo remove o alvo)
     for (const m of monsters) {
       if (m.state === "dead") continue;
-      if (Math.hypot(worldX - m.x, worldY - (m.y - 24)) <= 42) {
+      if (Math.hypot(worldX - m.x, worldY - (m.y - 38)) <= 52) {
         selectedMonsterId = selectedMonsterId === m.id ? null : m.id;
         if (selectedMonsterId) selectedPeerKey = null;
         if (!selectedMonsterId) combatChaseTarget = null;
@@ -4546,7 +4651,7 @@ window.GameEngine = (function () {
     // Em instâncias PvP, clicar no jogador também permite selecioná-lo.
     if (window.WorldSync && window.WorldSync.isPvp && window.WorldSync.isPvp()) {
       for (const peer of peerPlayers) {
-        if (Math.hypot(worldX - peer.x, worldY - (peer.y - 24)) <= 42) {
+        if (Math.hypot(worldX - peer.x, worldY - (peer.y - 38)) <= 52) {
           selectedPeerKey = selectedPeerKey === peer.key ? null : peer.key;
           if (selectedPeerKey) selectedMonsterId = null;
           moveTarget = null;
@@ -4662,9 +4767,12 @@ window.GameEngine = (function () {
         const pts = Array.from(activePointers.values());
         const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
         if (activePinchDist > 0) {
-          camera.zoom = Math.max(camera.minZoom, Math.min(camera.maxZoom, camera.zoom * (d / activePinchDist)));
+          const ratio = d / activePinchDist;
+          if (ratio > 1.2 || ratio < 0.8) {
+            stepPixelZoom(ratio > 1 ? 1 : -1);
+            activePinchDist = d;
+          }
         }
-        activePinchDist = d;
       }
     });
 
@@ -4677,22 +4785,30 @@ window.GameEngine = (function () {
 
     canvas.addEventListener("wheel", (e) => {
       e.preventDefault();
-      camera.zoom = Math.max(camera.minZoom, Math.min(camera.maxZoom, camera.zoom * (e.deltaY > 0 ? 0.92 : 1.08)));
+      stepPixelZoom(e.deltaY > 0 ? -1 : 1);
     }, { passive: false });
+  }
+
+  function stepPixelZoom(direction) {
+    const current = Math.round(camera.zoom * effectiveDpr);
+    pixelScale = Math.max(1, Math.min(8, current + direction));
+    resizeCanvas();
   }
 
   function resizeCanvas() {
     if (!canvas) return;
     const info = window.ResponsiveAdapter.getInfo();
     const rawDpr = window.devicePixelRatio || 1;
-    if (qualityMode === "eco") effectiveDpr = 1;
-    else if (qualityMode === "high") effectiveDpr = 1;
-    else effectiveDpr = 1;
-
-    canvas.width = Math.max(1, Math.floor(info.viewportWidth * effectiveDpr));
-    canvas.height = Math.max(1, Math.floor(info.viewportHeight * effectiveDpr));
-    canvas.style.width = info.viewportWidth + "px";
-    canvas.style.height = info.viewportHeight + "px";
+    const size = window.PixelScale.layout(info.viewportWidth, info.viewportHeight, rawDpr, pixelScale);
+    effectiveDpr = size.dpr;
+    camera.zoom = size.zoom;
+    canvas.width = size.canvasWidth;
+    canvas.height = size.canvasHeight;
+    canvas.style.width = size.cssWidth + "px";
+    canvas.style.height = size.cssHeight + "px";
+    canvas.style.marginLeft = (Math.floor((Math.floor(info.viewportWidth * effectiveDpr) - size.canvasWidth) / 2) / effectiveDpr) + "px";
+    canvas.style.marginTop = (Math.floor((Math.floor(info.viewportHeight * effectiveDpr) - size.canvasHeight) / 2) / effectiveDpr) + "px";
+    ctx.imageSmoothingEnabled = false;
   }
 
   function init(canvasEl, miniEl, initialState, loadedAssets, callbacks) {
@@ -4905,7 +5021,7 @@ window.GameEngine = (function () {
     getMonsters: () => monsters,
     getPeerPlayers: () => peerPlayers,
     getGroundDrops: () => groundDrops,
-    adjustZoom: (f) => { camera.zoom = Math.max(camera.minZoom, Math.min(camera.maxZoom, camera.zoom * f)); },
+    adjustZoom: (f) => { if (f !== 1) stepPixelZoom(f > 1 ? 1 : -1); },
     toggleMinimapZoom: () => { minimapZoomLocal = !minimapZoomLocal; },
     setJoystick: (active, dx, dy) => { joystick.active = active; joystick.dx = dx; joystick.dy = dy; },
     setPeerPlayers: (list) => {
@@ -4959,7 +5075,8 @@ window.GameEngine = (function () {
     },
     setAuraDebug: (flag) => { auraDebugCrosshair = Boolean(flag); },
     getAuraDebug: () => auraDebugCrosshair,
-    setQualityMode: (m) => { qualityMode = m; resizeCanvas(); },
+    setQualityMode: (m) => { qualityMode = m; },
+    setPostProcessing: (enabled) => { postProcessing = Boolean(enabled); },
     setZonesConfig,
     getZonesConfig: () => zonesConfig,
     setMapThemes,

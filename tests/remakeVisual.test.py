@@ -44,3 +44,39 @@ for index in (2, 13, 18, 89, 90, 116, 133):
     y,x=divmod(index,8)
     assert np.array_equal(props[y*64:(y+1)*64,x*64:(x+1)*64], original[y*64:(y+1)*64,x*64:(x+1)*64]), index
 print('PASS: 80 quadros de personagens, 60 linhas de skills, transparência e fallback dos objetos')
+
+# As auras geradas devem reproduzir somente os quatro quadros da primeira
+# linha da fonte, sem sobrepor uma segunda imagem de buff no personagem.
+aura_sources = {
+    'pegasus': '1795485640654', 'dragon': '1795486444189',
+    'cygnus': '1795487039322', 'andromeda': '1795487558734',
+    'phoenix': '1795485112721',
+}
+for name, prefix in aura_sources.items():
+    src = Image.open(next((ROOT / 'remake/fontes/auras_buffs').glob(prefix + '*'))).convert('RGB')
+    a = np.asarray(src).astype(np.float32)
+    alpha = np.clip((a.max(axis=2)-5)*1.35, 0, 255)
+    rgb = np.clip(a * (255 / np.maximum(alpha, 1))[:,:,None], 0, 255).astype('uint8')
+    rgba = Image.fromarray(np.dstack((rgb, alpha.astype('uint8'))), 'RGBA')
+    out = pixels(R / 'auras' / f'{name}.png')
+    for col in range(4):
+        expected = rgba.crop((round(col*src.width/4), 0, round((col+1)*src.width/4), src.height//2)).resize((256,256), Image.Resampling.NEAREST)
+        for row in range(4):
+            assert np.array_equal(out[row*256:(row+1)*256,col*256:(col+1)*256], np.asarray(expected)), (name, row, col)
+
+# Apenas a grama destinada ao Santuário muda no atlas de biomas.
+biome = pixels(R / 'mapa/biomas.png')
+old_biome = pixels(O / 'tiles/biome_tiles_64.png')
+for i in range(80):
+    y,x=divmod(i,8)
+    equal=np.array_equal(biome[y*64:(y+1)*64,x*64:(x+1)*64], old_biome[y*64:(y+1)*64,x*64:(x+1)*64])
+    assert equal == (i != 66), i
+print('PASS: auras fiéis às quatro poses originais e biomas inalterados fora da grama do Santuário')
+
+# Árvore e mercado novos não podem reintroduzir o fundo magenta.
+for name, frame in [('oliveira', props[3*64:4*64, 5*64:7*64]), ('mercado', pixels(R / 'mapa/mercado.png'))]:
+    r,g,b,a=[frame[:,:,i].astype(int) for i in range(4)]
+    pink=(r>110)&(b>110)&(g<80)&(r>1.5*g)&(b>1.5*g)&(a>32)
+    assert not np.any(pink), (name, 'halo magenta')
+    assert (a == 0).sum() > 100 and (a > 128).sum() > 100, name
+print('PASS: árvore e mercado sem fundo magenta')

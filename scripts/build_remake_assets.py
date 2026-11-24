@@ -89,15 +89,10 @@ for name,(files,mapping) in effects.items():
 
 for name,prefix in {'pegasus':'1795485640654','dragon':'1795486444189','cygnus':'1795487039322','andromeda':'1795487558734','phoenix':'1795485112721'}.items():
     img=glow(source(prefix)); output=Image.new('RGBA',(1024,1024))
-    # O conjunto de buffs contém quatro quadros para cada cavaleiro na primeira linha.
-    buff=glow(source('1795482921955'))
-    group={'phoenix':0,'pegasus':1,'dragon':2,'cygnus':3,'andromeda':4}[name]
+    # A primeira linha contém quatro poses; a segunda contém partículas, não
+    # quadros adicionais da aura. Não sobrepor outro buff sobre a arte original.
     for col in range(4):
         tile=img.crop((round(col*img.width/4),0,round((col+1)*img.width/4),img.height//2)).resize((256,256),NEAREST)
-        x0=round((group*4+col)*buff.width/20); x1=round((group*4+col+1)*buff.width/20)
-        ring=buff.crop((x0,0,x1,round(buff.height*.245))).resize((116,116),NEAREST)
-        ring.putalpha(ring.getchannel('A').point(lambda a: round(a*.32)))
-        tile.alpha_composite(ring,(70,85))
         for row in range(4): output.paste(tile,(col*256,row*256))
     output.save(OUT/'auras'/f'{name}.png',optimize=True)
 
@@ -114,7 +109,16 @@ ground('1795478143437',8,8,0,0,range(49,53),.06) # água
 ground('1795490511297',8,7,0,4,range(61,65),.30) # basalto
 ground('1795490511297',8,7,0,0,range(85,89),.30) # magma
 ground('1795478143437',8,8,0,2,range(89,93),.08) # piso submarino
+# Pavimento gerado para o santuário: uma placa completa com juntas nos limites.
+marble=Image.open(SRC/'gerados/marmore_santuario.png').convert('RGBA')
+marble=marble.crop((0,0,209,209)).resize((64,64),NEAREST)
+for idx in range(32,37): terrain.paste(marble,((idx%8)*64,(idx//8)*64))
 terrain.save(OUT/'mapa/terreno.png',optimize=True)
+# Grama do Santuário (tile 166); os restantes biomas preservam seus índices.
+biome=Image.open(OLD/'tiles/biome_tiles_64.png').convert('RGBA')
+grass=Image.open(SRC/'gerados/grama_santuario.png').convert('RGBA').resize((64,64),NEAREST)
+biome.paste(grass,((66%8)*64,(66//8)*64))
+biome.save(OUT/'mapa/biomas.png',optimize=True)
 
 # Remoção da malha quadriculada embutida: só região cinza conectada às bordas.
 def remove_checker(im):
@@ -139,6 +143,10 @@ def prop(prefix, cols, rows, x,y,index):
     im=source(prefix); cw=im.width/cols; ch=im.height/rows
     cell=im.crop((round(x*cw)+3,round(y*ch)+3,round((x+1)*cw)-3,round((y+1)*ch)-3))
     tile=remove_checker(cell).resize((64,64),NEAREST)
+    # Linhas de grade e fragmentos da célula anterior presentes na fonte.
+    if index in (24,25): tile.paste((0,0,0,0),(0,2,64,3))
+    if index == 27: tile.paste((0,0,0,0),(0,0,64,3))
+    if index == 49: tile.paste((0,0,0,0),(0,0,64,11))
     props.paste(tile,((index%8)*64,(index//8)*64))
 # Objetos independentes (sem alterar a malha, colisão ou estruturas compostas).
 for spec in [
@@ -198,6 +206,22 @@ while queue:
         if 0<=yy<h and 0<=xx<w and candidate[yy,xx] and not seen[yy,xx]: seen[yy,xx]=True; queue.append((yy,xx))
 tile=Image.fromarray(np.dstack((arr,np.where(seen,0,255).astype('uint8'))),'RGBA').resize((64,64),NEAREST)
 props.paste(tile,((113%8)*64,(113//8)*64))
+
+# As imagens geradas são objetos individuais; removemos inclusive o magenta
+# mais escuro do sombreamento no fundo. Não altera IDs nem colisões.
+def generated_cutout(name):
+    arr=np.asarray(Image.open(SRC/'gerados'/name).convert('RGB'))
+    rgb=arr.astype(int); r,g,b=rgb[:,:,0],rgb[:,:,1],rgb[:,:,2]
+    bg=(r>55)&(b>55)&(g<85)&(r>g*1.5)&(b>g*1.5)
+    return Image.fromarray(np.dstack((arr,np.where(bg,0,255).astype('uint8'))),'RGBA')
+
+tree=generated_cutout('arvore_oliveira.png')
+tree=tree.crop(tree.getchannel('A').getbbox()).resize((64,64),NEAREST)
+canopy=tree.copy(); canopy.paste((0,0,0,0),(0,38,64,64))
+for idx,tile in [(29,tree),(30,canopy)]: props.paste(tile,((idx%8)*64,(idx//8)*64))
+market=generated_cutout('mercado_rodorio.png')
+market=market.crop(market.getchannel('A').getbbox()).resize((256,256),NEAREST)
+market.save(OUT/'mapa/mercado.png',optimize=True)
 
 props.save(OUT/'mapa/objetos.png',optimize=True)
 print('Assets do remake preparados em',OUT)

@@ -43,14 +43,18 @@ window.SSAuthGate = (function () {
     const value = token || getToken();
     if (!value) return;
     try {
-      document.cookie = `${COOKIE_NAME}=${encodeURIComponent(value)}; path=/; max-age=${COOKIE_MAX_AGE}; samesite=lax`;
+      const embeddedHttps = window.location.protocol === "https:" && window.top !== window.self;
+      const attrs = embeddedHttps ? "; samesite=none; secure; partitioned" : "; samesite=lax";
+      document.cookie = `${COOKIE_NAME}=${encodeURIComponent(value)}; path=/; max-age=${COOKIE_MAX_AGE}${attrs}`;
     } catch (_) {}
   }
 
   function clearSessionCookie() {
     try {
       document.cookie = `${COOKIE_NAME}=; path=/; max-age=0; samesite=lax`;
-      document.cookie = `${COOKIE_NAME}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
+      if (window.location.protocol === "https:") {
+        document.cookie = `${COOKIE_NAME}=; path=/; max-age=0; samesite=none; secure; partitioned`;
+      }
     } catch (_) {}
   }
 

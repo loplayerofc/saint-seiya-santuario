@@ -1338,6 +1338,26 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { channel, messages: filtered.slice(-30) });
     }
 
+    // Navegação autenticada sem cookies: navegadores podem bloquear cookies em
+    // iframes. O token vai apenas no corpo POST (nunca na URL) e o mesmo
+    // portão de contas é aplicado antes de servir o HTML.
+    if (SERVE_STATIC && urlPath === "/play" && req.method === "POST") {
+      if (!/^application\/x-www-form-urlencoded(?:\s*;|$)/i.test(req.headers["content-type"] || "")) {
+        return sendJson(res, 415, { error: "Formato de sessão inválido." });
+      }
+      let raw = "";
+      for await (const chunk of req) {
+        raw += chunk;
+        if (raw.length > 4096) return sendJson(res, 413, { error: "Sessão inválida." });
+      }
+      const token = new URLSearchParams(raw).get("token") || "";
+      const decoded = verifyToken(token);
+      if (!decoded || !decoded.u || !db.users[decoded.u]) {
+        return sendJson(res, 401, { error: "Sessão inválida. Entre novamente." });
+      }
+      return serveStaticFile("/play", res, req, true);
+    }
+
     if (SERVE_STATIC && !urlPath.startsWith("/api/")) {
       return serveStaticFile(urlPath, res, req);
     }

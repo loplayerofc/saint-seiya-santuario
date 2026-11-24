@@ -19,9 +19,10 @@ function pngSize(p) {
   for (const n of ["seiya", "dragon", "cygnus", "andromeda", "phoenix"]) {
     assert.deepStrictEqual(pngSize(`web-export/assets/remake/habilidades/${n}.png`), pngSize(`web-export/assets/sprites/${n}_fx_sheet.png`));
   }
-  for (const [name, old] of [["terreno", "terrain_atlas_64"], ["objetos", "props_atlas_64"]]) {
+  for (const [name, old] of [["biomas", "biome_tiles_64"], ["terreno", "terrain_atlas_64"], ["objetos", "props_atlas_64"]]) {
     assert.deepStrictEqual(pngSize(`web-export/assets/remake/mapa/${name}.png`), pngSize(`web-export/assets/tiles/${old}.png`));
   }
+  assert.deepStrictEqual(pngSize("web-export/assets/remake/mapa/mercado.png"), [256, 256]);
   assert.deepStrictEqual(pngSize("web-export/assets/remake/mapa/relogio.png"), [256, 256]);
   assert.deepStrictEqual(pngSize("web-export/assets/remake/mapa/templos.png"), [1536, 768]);
   for (const n of ["pegasus", "dragon", "cygnus", "phoenix"]) {
@@ -57,7 +58,7 @@ function pngSize(p) {
   const modern = await run(false);
   assert.ok(modern.loaded.saints.pegasus);
   assert.ok(modern.loaded.fxSheets.dragon);
-  assert.ok(modern.urls.includes("assets/remake/personagens/pegasus.png?v=20261123-remake3"));
+  assert.ok(modern.urls.includes("assets/remake/personagens/pegasus.png?v=20261123-remake6"));
   assert.ok(!modern.urls.includes("assets/sprites/saints/pegasus.png"));
   const fallback = await run(true);
   assert.ok(fallback.loaded.saints.pegasus);

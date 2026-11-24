@@ -115,7 +115,7 @@ window.GameUI = (function () {
       const match = spriteUrl.match(/^assets\/sprites\/saints\/(pegasus|dragon|cygnus|andromeda|phoenix)\.png(?:\?.*)?$/);
       if (match) {
         img.onerror = () => { img.onerror = null; img.src = spriteUrl; };
-        img.src = `assets/remake/personagens/${match[1]}.png?v=20261123-remake3`;
+        img.src = `assets/remake/personagens/${match[1]}.png?v=20261123-remake5`;
       } else {
         img.src = spriteUrl;
       }
@@ -2523,6 +2523,7 @@ window.GameUI = (function () {
     });
 
     el("setting-quality").addEventListener("change", (e) => window.GameEngine.setQualityMode(e.target.value));
+    el("setting-postprocess").addEventListener("change", (e) => window.GameEngine.setPostProcessing(e.target.checked));
     const fpsModeSel = el("setting-fps-mode");
     if (fpsModeSel) {
       let savedFpsMode = "vsync";
