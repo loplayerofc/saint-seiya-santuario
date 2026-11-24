@@ -78,6 +78,7 @@ button:active { transform: scale(0.96); }
 
 /* FULL-SCREEN OPEN WORLD */
 .game-shell, .canvas-viewport {
+  background: #080b18;
   position: relative;
   width: 100%;
   height: var(--app-height);

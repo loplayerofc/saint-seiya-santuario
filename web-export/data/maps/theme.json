@@ -4,7 +4,7 @@
     "tileSize": 64,
     "chunkTiles": 8,
     "dayNightCycle": {
-      "enabled": false,
+      "enabled": true,
       "cycleSeconds": 240,
       "maxTintAlpha": 0.14
     },

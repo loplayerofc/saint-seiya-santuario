@@ -51,3 +51,10 @@ for (const monster of monsters.monsters) {
   assert.ok(monster.hp > 0 && monster.level > 0, `${monster.id}: HP ou nível inválido`);
 }
 console.log(`PASS: ${ids.length} mapas, ${portals} destinos de portais, ${spawners} spawners e ${monsters.monsters.length} templates de monstros verificados estruturalmente.`);
+// O caminho principal das Casas deve continuar na sequência clássica.
+const houses = ["twelve_houses", "house_taurus", "house_gemini", "house_cancer", "house_leo", "house_virgo", "house_libra", "house_scorpio", "house_sagittarius", "house_capricorn", "house_aquarius", "house_pisces"];
+for (let i = 0; i < houses.length - 1; i++) {
+  const from = maps.getMap(houses[i]);
+  assert.ok(from.portals.some(p => p.targetRegion === houses[i + 1]), `${houses[i]} não leva a ${houses[i + 1]}`);
+}
+console.log("PASS: a sequência de portais das 12 Casas está em ordem de Áries a Peixes.");

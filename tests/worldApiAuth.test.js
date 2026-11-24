@@ -41,6 +41,17 @@ async function freePort() {
     const a = await post("/api/auth/register", { username: "TesterA", password: "test-only" });
     const b = await post("/api/auth/register", { username: "TesterB", password: "test-only" });
     assert.strictEqual(a.status, 201); assert.strictEqual(b.status, 201);
+    // Mesmo sem cookies a página exige token válido no corpo, sem token na URL.
+    let page = await fetch(base + "/play", { redirect: "manual" });
+    assert.strictEqual(page.status, 302, "GET sem conta é bloqueado");
+    const formPage = (token) => fetch(base + "/play", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ token }), redirect: "manual" });
+    assert.strictEqual((await formPage("")).status, 401);
+    assert.strictEqual((await formPage("forjado.invalido")).status, 401);
+    assert.strictEqual((await fetch(base + "/play", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })).status, 415);
+    page = await formPage(a.body.token);
+    assert.strictEqual(page.status, 200, "POST válido acessa jogo sem cookies");
+    assert.match(await page.text(), /id="game-shell"/);
+    assert.strictEqual((await fetch(base + "/play", { redirect: "manual" })).status, 302, "acesso POST não libera visitantes futuros");
     const common = { name: "Teste", mapId: "sanctuary_athena", channel: 4, x: 200, y: 200, hp: 100, maxHp: 100 };
     const syncA = await post("/api/world/sync", { ...common, account: "TesterB" }, a.body.token);
     const syncB = await post("/api/world/sync", common, b.body.token);
