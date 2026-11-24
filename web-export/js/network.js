@@ -580,6 +580,22 @@ window.NetworkSync = (function () {
     });
   }
 
+  async function confirmTalentsRemote(charId, draftAdditions) {
+    if (!onlineMode || !token) return null;
+    return apiFetch("/talents/confirm", {
+      method: "POST",
+      body: JSON.stringify({ charId, draftAdditions })
+    });
+  }
+
+  async function resetTalentsRemote(charId) {
+    if (!onlineMode || !token) return null;
+    return apiFetch("/talents/reset", {
+      method: "POST",
+      body: JSON.stringify({ charId })
+    });
+  }
+
   function reportCombatHit(charId, stance, damage) {
     if (!onlineMode || !token) return;
     const now = Date.now();
@@ -633,6 +649,8 @@ window.NetworkSync = (function () {
     upgradeRarityRemote,
     enhanceItemRemote,
     transmuteMaterialRemote,
+    confirmTalentsRemote,
+    resetTalentsRemote,
     exportJson,
     setBackendUrl,
     getAuthState: () => ({ token, username, backendUrl, onlineMode, lastCloudSync }),

@@ -4,17 +4,19 @@
       require("./progression.js"),
       require("./starSystem.js"),
       require("./fragmentSystem.js"),
-      require("./trainingSystem.js")
+      require("./trainingSystem.js"),
+      require("./talentSystem.js")
     );
   } else {
     root.CharacterManager = factory(
       root.ProgressionSystem,
       root.StarSystem,
       root.FragmentSystem,
-      root.TrainingSystem
+      root.TrainingSystem,
+      root.TalentSystem
     );
   }
-}(typeof window !== "undefined" ? window : globalThis, function (ProgressionSystem, StarSystem, FragmentSystem, TrainingSystem) {
+}(typeof window !== "undefined" ? window : globalThis, function (ProgressionSystem, StarSystem, FragmentSystem, TrainingSystem, TalentSystem) {
   "use strict";
 
   let charsCfg = {
@@ -27,10 +29,12 @@
   };
 
   function getDeps(deps) {
+    const hasCustomTalSys = deps && Object.prototype.hasOwnProperty.call(deps, "TalentSystem");
     return {
       PS: (deps && deps.ProgressionSystem) || ProgressionSystem || (typeof window !== "undefined" ? window.ProgressionSystem : null),
       SS: (deps && deps.StarSystem) || StarSystem || (typeof window !== "undefined" ? window.StarSystem : null),
-      FS: (deps && deps.FragmentSystem) || FragmentSystem || (typeof window !== "undefined" ? window.FragmentSystem : null)
+      FS: (deps && deps.FragmentSystem) || FragmentSystem || (typeof window !== "undefined" ? window.FragmentSystem : null),
+      TalSys: hasCustomTalSys ? deps.TalentSystem : (TalentSystem || (typeof window !== "undefined" ? window.TalentSystem : null))
     };
   }
 
@@ -117,6 +121,10 @@
     }
 
     if (typeof state.lastCharSwitchAt !== "number") state.lastCharSwitchAt = 0;
+    const { TalSys } = getDeps(deps);
+    if (TalSys && typeof TalSys.ensureState === "function") {
+      TalSys.ensureState(state, { CharacterManager: { getAllCharacters: () => list } });
+    }
     return state;
   }
 
@@ -350,11 +358,16 @@
       ? TSys.getTrainingSkillBonuses(state, ch?.id)
       : { meleeDmgMult: 1, hitBonus: 0, attackSpeedMult: 1, skillDmgMult: 1, maxCosmoMult: 1, cosmoRegenBonus: 0, defMult: 1, blockMitigationBonus: 0, dodgeBonus: 0 };
 
-    // Bônus de estrelas, treino e conjunto de armadura aplicados de forma aditiva sobre a base
+    // Bônus de estrelas, treino, conjunto de armadura e talentos aplicados de forma aditiva sobre a base
     const CraftMgr = (deps && deps.CraftManager) || (typeof window !== "undefined" ? window.CraftManager : null);
     const setBon = CraftMgr && typeof CraftMgr.computeEquippedSetBonuses === "function"
       ? CraftMgr.computeEquippedSetBonuses(state)
       : { atkPct: 0, hpPct: 0, defPct: 0, cosmoPct: 0, speedPct: 0, critBonus: 0, critDmgBonus: 0, dmgReductionPct: 0, aoeDmgPct: 0, frostSlowPct: 0, hpRegenBonusPct: 0, cosmoRegenBonusPct: 0, pieceHpRegenPct: 0, pieceCosmoRegenPct: 0, pieceHpRegenPerSec: 0, pieceCosmoRegenPerSec: 0, lifeStealPct: 0, dodgeBonus: 0, skillDmgPct: 0, phoenixRevivePct: 0, activeSets: [], counts: {} };
+
+    const { TalSys } = getDeps(deps);
+    const talBon = (TalSys && typeof TalSys.computeTalentBonuses === "function")
+      ? TalSys.computeTalentBonuses(state, ch?.id)
+      : null;
 
     const trainAtkPct = (tBonus.meleeDmgMult || 1) - 1;
     const trainCosmoPct = (tBonus.maxCosmoMult || 1) - 1;
@@ -364,10 +377,15 @@
     const classHpPct = Number(passive.hpPct || 0);
     const classCosmoPct = Number(passive.cosmoPct || 0);
 
-    const finalAtk = Math.round(withoutStars.atk * (1 + (starBonus.dmgPct || 0) + trainAtkPct + (setBon.atkPct || 0) + classAtkPct));
-    const finalHp = Math.round(withoutStars.maxHp * (1 + (starBonus.hpPct || 0) + (setBon.hpPct || 0) + classHpPct));
-    const finalCosmo = Math.round(withoutStars.maxCosmo * (1 + (starBonus.cosmoPct || 0) + trainCosmoPct + (setBon.cosmoPct || 0) + classCosmoPct));
-    const finalDef = Math.round(withoutStars.def * (1 + (starBonus.hpPct || 0) * 0.5 + trainDefPct + (setBon.defPct || 0)));
+    const talAtkPct = Number(talBon?.atkPct || 0);
+    const talHpPct = Number(talBon?.hpPct || 0);
+    const talCosmoPct = Number(talBon?.cosmoPct || 0);
+    const talDefPct = Number(talBon?.defPct || 0);
+
+    const finalAtk = Math.round(withoutStars.atk * (1 + (starBonus.dmgPct || 0) + trainAtkPct + (setBon.atkPct || 0) + classAtkPct + talAtkPct));
+    const finalHp = Math.round(withoutStars.maxHp * (1 + (starBonus.hpPct || 0) + (setBon.hpPct || 0) + classHpPct + talHpPct));
+    const finalCosmo = Math.round(withoutStars.maxCosmo * (1 + (starBonus.cosmoPct || 0) + trainCosmoPct + (setBon.cosmoPct || 0) + classCosmoPct + talCosmoPct));
+    const finalDef = Math.round(withoutStars.def * (1 + (starBonus.hpPct || 0) * 0.5 + trainDefPct + (setBon.defPct || 0) + talDefPct));
 
     const pieceHpPct = Number(setBon.pieceHpRegenPct || 0);
     const pieceCosmoPct = Number(setBon.pieceCosmoRegenPct || 0);
@@ -376,31 +394,37 @@
     const baseCosmoFlat = Number(baseComputed.cosmoRegenFlat ?? 2.5) * Number(base.cosmoRegenMult || 1);
     const baseCosmoPct = Number(baseComputed.cosmoRegenPct ?? 0.018) * Number(base.cosmoRegenMult || 1);
     const trainCosmoRegenPct = Number(tBonus.cosmoRegenPctBonus || 0);
-    const totalCosmoRegenPct = Number((baseCosmoPct + pieceCosmoPct + setCosmoPct + trainCosmoRegenPct).toFixed(5));
-    const totalCosmoRegenPerSec = Number((baseCosmoFlat + (tBonus.cosmoRegenBonus || 0) + Number(setBon.pieceCosmoRegenPerSec || 0) + finalCosmo * totalCosmoRegenPct).toFixed(2));
+    const talCosmoRegenPct = Number(talBon?.cosmoRegenPct || 0);
+    const talCosmoRegenFlat = Number(talBon?.cosmoRegenFlat || 0);
+    const talCombatHpRegenPct = Number(talBon?.combatHpRegenPct || 0);
+    const talHpRegenWildPct = Number(talBon?.hpRegenWildPct || 0);
+    const totalCosmoRegenPct = Number((baseCosmoPct + pieceCosmoPct + setCosmoPct + trainCosmoRegenPct + talCosmoRegenPct).toFixed(5));
+    const totalCosmoRegenPerSec = Number((baseCosmoFlat + (tBonus.cosmoRegenBonus || 0) + Number(setBon.pieceCosmoRegenPerSec || 0) + talCosmoRegenFlat + finalCosmo * totalCosmoRegenPct).toFixed(2));
 
     return {
       atk: finalAtk,
       def: finalDef,
       maxHp: finalHp,
       maxCosmo: finalCosmo,
-      speed: Math.round(baseComputed.speed * (1 + (setBon.speedPct || 0))),
+      speed: Math.round(baseComputed.speed * (1 + (setBon.speedPct || 0) + Number(talBon?.speedPct || 0))),
       speedTierBonus: baseComputed.speedTierBonus || 0,
       speedTierCount: baseComputed.speedTierCount || 0,
-      critChance: Math.min(0.75, baseComputed.critChance + Number(passive.critBonus || 0) + (setBon.critBonus || 0)),
-      critDmgBonus: (setBon.critDmgBonus || 0) + Number(passive.critDmgBonus || 0),
-      dmgReductionPct: Math.min(0.45, (setBon.dmgReductionPct || 0) + Number(passive.dmgReductionPct || 0)),
-      aoeDmgPct: (setBon.aoeDmgPct || 0) + Number(passive.aoeDmgPct || 0),
-      frostSlowPct: Math.max(setBon.frostSlowPct || 0, Number(passive.slowPct || 0)),
-      lifeStealPct: (setBon.lifeStealPct || 0) + Number(passive.lifeStealPct || 0),
-      phoenixRevivePct: Math.max(setBon.phoenixRevivePct || 0, Number(passive.phoenixRevivePct || 0)),
-      attackSpeedMult: Number((Number(passive.attackSpeedMult || 1.0) * Number(tBonus.attackSpeedMult || 1.0)).toFixed(3)),
-      critCosmoBonus: Number(passive.critCosmoBonus || 0),
-      combatHpRegenPct: Number(passive.combatHpRegenPct || 0) + pieceHpPct + setHpPct,
-      hitBonus: tBonus.hitBonus || 0,
-      dodgeBonus: (tBonus.dodgeBonus || 0) + (setBon.dodgeBonus || 0),
-      skillDmgMult: (tBonus.skillDmgMult || 1) + (setBon.skillDmgPct || 0),
-      blockMitigationBonus: tBonus.blockMitigationBonus || 0,
+      critChance: Math.min(0.75, baseComputed.critChance + Number(passive.critBonus || 0) + (setBon.critBonus || 0) + Number(talBon?.critBonus || 0)),
+      critDmgBonus: (setBon.critDmgBonus || 0) + Number(passive.critDmgBonus || 0) + Number(talBon?.critDmgBonus || 0),
+      dmgReductionPct: Math.min(0.45, (setBon.dmgReductionPct || 0) + Number(passive.dmgReductionPct || 0) + Number(talBon?.dmgReductionPct || 0)),
+      aoeDmgPct: (setBon.aoeDmgPct || 0) + Number(passive.aoeDmgPct || 0) + Number(talBon?.aoeDmgPct || 0),
+      frostSlowPct: Math.max(setBon.frostSlowPct || 0, Number(passive.slowPct || 0), Number(talBon?.frostSlowPct || 0)),
+      lifeStealPct: (setBon.lifeStealPct || 0) + Number(passive.lifeStealPct || 0) + Number(talBon?.lifeStealPct || 0),
+      phoenixRevivePct: Math.max(setBon.phoenixRevivePct || 0, Number(passive.phoenixRevivePct || 0), Number(talBon?.phoenixRevivePct || 0)),
+      attackSpeedMult: Number((Number(passive.attackSpeedMult || 1.0) * Number(tBonus.attackSpeedMult || 1.0) * (1 + Number(talBon?.attackSpeedPct || 0))).toFixed(3)),
+      critCosmoBonus: Number(passive.critCosmoBonus || 0) + Number(talBon?.critCosmoBonus || 0),
+      combatHpRegenPct: Number(passive.combatHpRegenPct || 0) + pieceHpPct + setHpPct + talCombatHpRegenPct,
+      hitBonus: (tBonus.hitBonus || 0) + Number(talBon?.hitBonus || 0),
+      dodgeBonus: (tBonus.dodgeBonus || 0) + (setBon.dodgeBonus || 0) + Number(talBon?.dodgeBonus || 0),
+      skillDmgMult: (tBonus.skillDmgMult || 1) + (setBon.skillDmgPct || 0) + Number(talBon?.skillDmgPct || 0),
+      blockMitigationBonus: (tBonus.blockMitigationBonus || 0) + Number(talBon?.blockMitigationBonus || 0),
+      lifestealOnSigBonus: Number(talBon?.lifestealOnSig || 0),
+      shatterBonus: Number(passive.shatterBonus || 0) + Number(talBon?.shatterBonus || 0),
       hpRegenBonusPct: setHpPct,
       cosmoRegenBonusPct: setCosmoPct,
       pieceHpRegenPct: pieceHpPct,
@@ -408,12 +432,13 @@
       pieceHpRegenPerSec: Number(setBon.pieceHpRegenPerSec || 0),
       pieceCosmoRegenPerSec: Number(setBon.pieceCosmoRegenPerSec || 0),
       hpRegenFlatPerSec: Number(setBon.pieceHpRegenPerSec || 0),
-      hpRegenPctSafe: baseComputed.hpRegenPctSafe * Number(base.hpRegenMult || 1) + pieceHpPct + setHpPct,
-      hpRegenPctWild: baseComputed.hpRegenPctWild * Number(base.hpRegenMult || 1) + pieceHpPct + setHpPct,
+      hpRegenPctSafe: baseComputed.hpRegenPctSafe * Number(base.hpRegenMult || 1) + pieceHpPct + setHpPct + talHpRegenWildPct,
+      hpRegenPctWild: baseComputed.hpRegenPctWild * Number(base.hpRegenMult || 1) + pieceHpPct + setHpPct + talHpRegenWildPct,
       cosmoRegenPct: totalCosmoRegenPct,
       cosmoRegenPerSec: totalCosmoRegenPerSec,
       training: tBonus,
       setBonuses: setBon,
+      talents: talBon,
       tier: baseComputed.tier,
       level: prog.level,
       stars: starCount,
@@ -427,7 +452,7 @@
   }
 
   function getCharacterSkills(state, charId = null, maxCosmo = 100, cfg = charsCfg, deps = null) {
-    const { SS } = getDeps(deps);
+    const { SS, TalSys } = getDeps(deps);
     const ch = getCharacterDef(charId || state?.saintId, cfg);
     const cs = getCharacterState(state, ch?.id || "pegasus", cfg);
     const prog = getEffectiveProgress(state, ch?.id, cfg, deps);
@@ -435,6 +460,9 @@
     const poolCosmo = Math.max(100, Number(maxCosmo || 100));
     const starBonus = SS ? SS.getStarBonus(cs.unlocked ? (cs.stars || 1) : 1, ch?.id) : { cooldownReductionPct: 0, skillSlotBonuses: {}, allSkillDmgBonusPct: 0 };
     const passiveSkillBonus = Number((ch && ch.passive && ch.passive.skillDmgBonus) || 0);
+    const talBon = (TalSys && typeof TalSys.computeTalentBonuses === "function")
+      ? TalSys.computeTalentBonuses(state, ch?.id)
+      : null;
 
     const rawSkills = (ch && Array.isArray(ch.skills)) ? ch.skills : [];
     return rawSkills.map((sk, idx) => {
@@ -443,13 +471,23 @@
       const baseMult = Number(sk.baseMult || 2.0);
       const lvScale = 1 + (lv - 1) * Number(sk.scalePerLevel || 0);
       const starSlotBonus = Number((starBonus.skillSlotBonuses && starBonus.skillSlotBonuses[slot]) || 0);
-      const totalDmgMult = 1 + starSlotBonus + Number(starBonus.allSkillDmgBonusPct || 0) + passiveSkillBonus;
+      const skTal = (TalSys && typeof TalSys.getSkillTalentModifier === "function")
+        ? TalSys.getSkillTalentModifier(talBon, sk.id, slot)
+        : null;
+      const talSkillDmg = Number(skTal?.dmgPct || 0);
+      const totalDmgMult = 1 + starSlotBonus + Number(starBonus.allSkillDmgBonusPct || 0) + passiveSkillBonus + talSkillDmg;
       const mult = Number((baseMult * lvScale * totalDmgMult).toFixed(3));
 
       const baseCost = Number(sk.cost || 18);
       const cosmoPct = Number(sk.cosmoPct ?? (0.10 + idx * 0.04));
-      const cost = Math.max(baseCost, Math.round(baseCost * 0.4 + poolCosmo * cosmoPct));
-      const cooldown = Number((Number(sk.cooldown || 5) * (1 - Number(starBonus.cooldownReductionPct || 0))).toFixed(2));
+      const rawCost = Math.max(baseCost, Math.round(baseCost * 0.4 + poolCosmo * cosmoPct));
+      const costRed = Math.min(0.50, Math.max(0, Number(skTal?.costReductionPct || 0)));
+      const cost = costRed > 0 ? Math.max(1, Math.round(rawCost * (1 - costRed))) : rawCost;
+
+      const totalCdr = Math.min(0.60, Number(starBonus.cooldownReductionPct || 0) + Math.max(0, Number(skTal?.cooldownReductionPct || 0)));
+      const cooldown = Number((Number(sk.cooldown || 5) * (1 - totalCdr)).toFixed(2));
+      const rangeMult = 1 + Math.max(0, Number(skTal?.rangePct || 0));
+      const radiusMult = 1 + Math.max(0, Number(skTal?.radiusPct || 0));
 
       return {
         slot,
@@ -465,17 +503,19 @@
         cost,
         cooldown,
         mult,
-        range: Number(sk.range || 200),
+        range: Math.round(Number(sk.range || 200) * rangeMult),
+        talentRangeMult: rangeMult,
+        talentRadiusMult: radiusMult,
         type: sk.type || "aoe",
-        healPct: Number(sk.healPct || 0),
-        healOnHitPct: Number(sk.healOnHitPct || 0),
-        shatterBonus: Number(sk.shatterBonus || 0),
+        healPct: Number(sk.healPct || 0) + Number(skTal?.healPctBonus || 0),
+        healOnHitPct: Number(sk.healOnHitPct || 0) + Number(skTal?.healOnHitPctBonus || 0),
+        shatterBonus: Number(sk.shatterBonus || 0) + Number(skTal?.shatterBonus || 0),
         mitigation: Number(sk.mitigation || 0),
         atkMult: Number(sk.atkMult || 1.45),
         speedMult: Number(sk.speedMult || 1.25),
         duration: Number(sk.duration || 0),
-        slowPct: Number(sk.slowPct || (ch?.passive?.slowPct || 0)),
-        slowDuration: Number(sk.slowDuration || (ch?.passive?.slowDuration || 0)),
+        slowPct: Number(sk.slowPct || (ch?.passive?.slowPct || 0)) + Number(skTal?.slowPctBonus || 0),
+        slowDuration: Number(sk.slowDuration || (ch?.passive?.slowDuration || 0)) + Number(skTal?.slowDurationBonus || 0),
         desc: sk.desc || ""
       };
     });

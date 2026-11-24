@@ -1,0 +1,254 @@
+{
+  "version": "1.0.0",
+  "characterId": "pegasus",
+  "characterName": "Seiya de Pégaso",
+  "constellation": "Pégaso",
+  "themeColor": "#52c4ff",
+  "iconSheet": "assets/ui/talents/pegasus_icons.png",
+  "iconGrid": {
+    "cols": 5,
+    "rows": 3,
+    "cellSize": 128
+  },
+  "paths": [
+    {
+      "id": "pegasus_meteor_path",
+      "name": "Punho Estelar",
+      "subtitle": "Ofensiva Cósmica & Meteoros",
+      "color": "#52c4ff",
+      "nodes": [
+        {
+          "id": "peg_meteor_1",
+          "name": "Punho de Pégaso",
+          "desc": "Concentra o Cosmo nos punhos, aumentando o Ataque Total em +{atkPct}% e a Precisão (Hit) em +{hitBonus}% por rank.",
+          "icon": { "sheetRow": 0, "sheetCol": 0, "fallback": "☄️" },
+          "tier": 1,
+          "prereq": null,
+          "maxRanks": 3,
+          "goldCostByRank": [250000, 500000, 1000000],
+          "effects": [
+            { "type": "attribute", "stat": "atkPct", "perRank": 0.025 },
+            { "type": "attribute", "stat": "hitBonus", "perRank": 0.015 }
+          ]
+        },
+        {
+          "id": "peg_meteor_2",
+          "name": "Rajada Supersônica",
+          "desc": "Aprimora Meteoro de Pégaso: +{skillDmg}% de dano e -{skillCd}% de tempo de recarga por rank.",
+          "icon": { "sheetRow": 0, "sheetCol": 1, "fallback": "☄️" },
+          "tier": 2,
+          "prereq": { "nodeId": "peg_meteor_1", "minRank": 3 },
+          "maxRanks": 3,
+          "goldCostByRank": [1500000, 2500000, 4000000],
+          "effects": [
+            { "type": "skill_modifier", "skillId": "pegasus_meteor", "dmgPct": 0.07, "cooldownReductionPct": 0.05 }
+          ]
+        },
+        {
+          "id": "peg_meteor_3",
+          "name": "Chuva de Meteoros",
+          "desc": "Expande o impacto estelar de Seiya, concedendo +{skillDmgPct}% Dano Global de Skills e +{aoeDmgPct}% Dano em Área por rank.",
+          "icon": { "sheetRow": 0, "sheetCol": 2, "fallback": "🌠" },
+          "tier": 3,
+          "prereq": { "nodeId": "peg_meteor_2", "minRank": 3 },
+          "maxRanks": 3,
+          "goldCostByRank": [6000000, 9000000, 13000000],
+          "effects": [
+            { "type": "attribute", "stat": "skillDmgPct", "perRank": 0.04 },
+            { "type": "attribute", "stat": "aoeDmgPct", "perRank": 0.03 }
+          ]
+        },
+        {
+          "id": "peg_meteor_4",
+          "name": "Impacto do Cometa",
+          "desc": "Concentra os meteoros num único ponto: Cometa de Pégaso e Impacto Meteórico ganham +{skillDmg}% Dano e +{skillRange}% Alcance por rank.",
+          "icon": { "sheetRow": 0, "sheetCol": 3, "fallback": "💫" },
+          "tier": 4,
+          "prereq": { "nodeId": "peg_meteor_3", "minRank": 3 },
+          "maxRanks": 2,
+          "goldCostByRank": [20000000, 30000000],
+          "effects": [
+            { "type": "skill_modifier", "skillId": "pegasus_comet", "dmgPct": 0.14, "rangePct": 0.10 },
+            { "type": "skill_modifier", "skillId": "pegasus_flash_lance", "dmgPct": 0.14, "rangePct": 0.10 }
+          ]
+        },
+        {
+          "id": "peg_meteor_5",
+          "name": "Fúria da Constelação de Pégaso",
+          "desc": "Talento Final: Constelação Divina de Pégaso e Chama de Sagitário causam +25% Dano com -15% Recarga, além de conceder +8% Ataque Total permanente.",
+          "icon": { "sheetRow": 0, "sheetCol": 4, "fallback": "🐎" },
+          "tier": 5,
+          "prereq": { "nodeId": "peg_meteor_4", "minRank": 2, "minPathPoints": 11 },
+          "maxRanks": 1,
+          "goldCostByRank": [65000000],
+          "effects": [
+            { "type": "attribute", "stat": "atkPct", "perRank": 0.08 },
+            { "type": "skill_modifier", "skillId": "pegasus_divine_constellation", "dmgPct": 0.25, "cooldownReductionPct": 0.15 },
+            { "type": "skill_modifier", "skillId": "sagittarius_flame", "dmgPct": 0.25, "cooldownReductionPct": 0.15 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pegasus_lightspeed_path",
+      "name": "Velocidade da Luz",
+      "subtitle": "Combo Veloz, Crítico & Esquiva",
+      "color": "#80e8ff",
+      "nodes": [
+        {
+          "id": "peg_speed_1",
+          "name": "Passos Alados",
+          "desc": "Acelera o deslocamento e o ritmo de golpes: +{speedPct}% Velocidade de Movimento e +{attackSpeedPct}% Velocidade de Ataque por rank.",
+          "icon": { "sheetRow": 1, "sheetCol": 0, "fallback": "🪽" },
+          "tier": 1,
+          "prereq": null,
+          "maxRanks": 3,
+          "goldCostByRank": [250000, 500000, 1000000],
+          "effects": [
+            { "type": "attribute", "stat": "speedPct", "perRank": 0.03 },
+            { "type": "attribute", "stat": "attackSpeedPct", "perRank": 0.03 }
+          ]
+        },
+        {
+          "id": "peg_speed_2",
+          "name": "Impulso Relâmpago",
+          "desc": "Ataca nos pontos vitais antes da reação inimiga: +{critBonus}% Chance Crítica e +{dodgeBonus}% Esquiva por rank.",
+          "icon": { "sheetRow": 1, "sheetCol": 1, "fallback": "⚡" },
+          "tier": 2,
+          "prereq": { "nodeId": "peg_speed_1", "minRank": 3 },
+          "maxRanks": 3,
+          "goldCostByRank": [1500000, 2500000, 4000000],
+          "effects": [
+            { "type": "attribute", "stat": "critBonus", "perRank": 0.02 },
+            { "type": "attribute", "stat": "dodgeBonus", "perRank": 0.015 }
+          ]
+        },
+        {
+          "id": "peg_speed_3",
+          "name": "Miragem Supersônica",
+          "desc": "Passiva Determinação de Pégaso: cada Crítico restaura +{critCosmoBonus} Cosmo adicional e causa +{critDmgBonus}% Dano Crítico por rank.",
+          "icon": { "sheetRow": 1, "sheetCol": 2, "fallback": "💨" },
+          "tier": 3,
+          "prereq": { "nodeId": "peg_speed_2", "minRank": 3 },
+          "maxRanks": 3,
+          "goldCostByRank": [6000000, 9000000, 13000000],
+          "effects": [
+            { "type": "passive", "passiveKey": "critCosmoBonus", "perRank": 2 },
+            { "type": "attribute", "stat": "critDmgBonus", "perRank": 0.05 }
+          ]
+        },
+        {
+          "id": "peg_speed_4",
+          "name": "Punho na Velocidade da Luz",
+          "desc": "Rompe a barreira do som: reduz a Recarga de todas as skills em -{allCd}% e aumenta a Velocidade de Ataque em +{attackSpeedPct}% por rank.",
+          "icon": { "sheetRow": 1, "sheetCol": 3, "fallback": "👊" },
+          "tier": 4,
+          "prereq": { "nodeId": "peg_speed_3", "minRank": 3 },
+          "maxRanks": 2,
+          "goldCostByRank": [20000000, 30000000],
+          "effects": [
+            { "type": "skill_modifier", "skillId": "all", "cooldownReductionPct": 0.04 },
+            { "type": "attribute", "stat": "attackSpeedPct", "perRank": 0.05 }
+          ]
+        },
+        {
+          "id": "peg_speed_5",
+          "name": "Asas da Velocidade da Luz",
+          "desc": "Talento Final: +8% Chance Crítica, +22% Dano Crítico, +10% Vel. Ataque, e Asas de Pégaso + Chuva Estelar Dourada causam +24% de Dano.",
+          "icon": { "sheetRow": 1, "sheetCol": 4, "fallback": "🌟" },
+          "tier": 5,
+          "prereq": { "nodeId": "peg_speed_4", "minRank": 2, "minPathPoints": 11 },
+          "maxRanks": 1,
+          "goldCostByRank": [65000000],
+          "effects": [
+            { "type": "attribute", "stat": "critBonus", "perRank": 0.08 },
+            { "type": "attribute", "stat": "critDmgBonus", "perRank": 0.22 },
+            { "type": "attribute", "stat": "attackSpeedPct", "perRank": 0.10 },
+            { "type": "skill_modifier", "skillId": "pegasus_wings", "dmgPct": 0.24 },
+            { "type": "skill_modifier", "skillId": "pegasus_star_rain", "dmgPct": 0.24 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pegasus_resolve_path",
+      "name": "Determinação de Atena",
+      "subtitle": "Cosmo, Resiliência & Sétimo Sentido",
+      "color": "#ffd54f",
+      "nodes": [
+        {
+          "id": "peg_resolve_1",
+          "name": "Centelha do Cosmo",
+          "desc": "Expande a queima interior do Cosmo: +{cosmoPct}% Cosmo Máximo e +{cosmoRegenPct}% Regeneração de Cosmo/s por rank.",
+          "icon": { "sheetRow": 2, "sheetCol": 0, "fallback": "✨" },
+          "tier": 1,
+          "prereq": null,
+          "maxRanks": 3,
+          "goldCostByRank": [250000, 500000, 1000000],
+          "effects": [
+            { "type": "attribute", "stat": "cosmoPct", "perRank": 0.05 },
+            { "type": "attribute", "stat": "cosmoRegenPct", "perRank": 0.0025 }
+          ]
+        },
+        {
+          "id": "peg_resolve_2",
+          "name": "Espírito Inabalável",
+          "desc": "Mesmo com a armadura trincada, Seiya sempre se ergue: +{hpPct}% HP Máximo e +{defPct}% Defesa Total por rank.",
+          "icon": { "sheetRow": 2, "sheetCol": 1, "fallback": "🛡️" },
+          "tier": 2,
+          "prereq": { "nodeId": "peg_resolve_1", "minRank": 3 },
+          "maxRanks": 3,
+          "goldCostByRank": [1500000, 2500000, 4000000],
+          "effects": [
+            { "type": "attribute", "stat": "hpPct", "perRank": 0.05 },
+            { "type": "attribute", "stat": "defPct", "perRank": 0.05 }
+          ]
+        },
+        {
+          "id": "peg_resolve_3",
+          "name": "Chama da Determinação",
+          "desc": "Domínio do fluxo cósmico: reduz o custo de Cosmo de todas as skills em -{allCost}% e reduz o Dano Recebido em +{dmgReductionPct}% por rank.",
+          "icon": { "sheetRow": 2, "sheetCol": 2, "fallback": "🔥" },
+          "tier": 3,
+          "prereq": { "nodeId": "peg_resolve_2", "minRank": 3 },
+          "maxRanks": 3,
+          "goldCostByRank": [6000000, 9000000, 13000000],
+          "effects": [
+            { "type": "skill_modifier", "skillId": "all", "costReductionPct": 0.04 },
+            { "type": "attribute", "stat": "dmgReductionPct", "perRank": 0.02 }
+          ]
+        },
+        {
+          "id": "peg_resolve_4",
+          "name": "Luz do Sétimo Sentido",
+          "desc": "Bênção da Deusa: Escudo de Atena e Chama do Sétimo Sentido causam +{skillDmg}% Dano e restauram +{skillHeal}% HP por inimigo atingido por rank.",
+          "icon": { "sheetRow": 2, "sheetCol": 3, "fallback": "🌟" },
+          "tier": 4,
+          "prereq": { "nodeId": "peg_resolve_3", "minRank": 3 },
+          "maxRanks": 2,
+          "goldCostByRank": [20000000, 30000000],
+          "effects": [
+            { "type": "skill_modifier", "skillId": "athena_shield", "dmgPct": 0.15, "healOnHitPctBonus": 0.03 },
+            { "type": "skill_modifier", "skillId": "seventh_sense_pegasus", "dmgPct": 0.15, "healOnHitPctBonus": 0.03 }
+          ]
+        },
+        {
+          "id": "peg_resolve_5",
+          "name": "Milagre da Armadura Divina",
+          "desc": "Talento Final: +12% HP Máximo, +3% Roubo de Vida, +0.45% Regen HP/s em combate e Milagre de Atena (renasce com 25% HP/Cosmo ao sofrer golpe fatal).",
+          "icon": { "sheetRow": 2, "sheetCol": 4, "fallback": "👼" },
+          "tier": 5,
+          "prereq": { "nodeId": "peg_resolve_4", "minRank": 2, "minPathPoints": 11 },
+          "maxRanks": 1,
+          "goldCostByRank": [65000000],
+          "effects": [
+            { "type": "attribute", "stat": "hpPct", "perRank": 0.12 },
+            { "type": "attribute", "stat": "lifeStealPct", "perRank": 0.03 },
+            { "type": "attribute", "stat": "combatHpRegenPct", "perRank": 0.0045 },
+            { "type": "passive", "passiveKey": "phoenixRevivePct", "perRank": 0.25 }
+          ]
+        }
+      ]
+    }
+  ]
+}
