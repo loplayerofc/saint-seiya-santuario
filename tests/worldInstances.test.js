@@ -161,4 +161,36 @@ test("12. Trocar de personagem na mesma conta não cria fantasma na instância",
   assert.strictEqual(world.players.size, 0);
 });
 
+test("13. Derrota não é contada repetidamente; alvo pode voltar após respawn", () => {
+  let now = 1000;
+  const world = new WorldInstances({ now: () => now, ttlMs: 5000 });
+  const a = { account: "a", channel: 4, mapId: "sanctuary_athena", x: 100, y: 100, hp: 100, maxHp: 100 };
+  const b = { ...a, account: "b" };
+  world.sync(a); world.sync(b);
+  assert.strictEqual(world.attackPeer({ attackerAccount: "a", targetKey: "b", rawDamage: 100 }).pvpKills, 1);
+  now += 300;
+  assert.strictEqual(world.attackPeer({ attackerAccount: "a", targetKey: "b", rawDamage: 100 }).ok, false);
+  assert.strictEqual(world.players.get("a").pvpKills, 1);
+  now += 1200;
+  world.sync(b);
+  assert.strictEqual(world.attackPeer({ attackerAccount: "a", targetKey: "b", rawDamage: 10 }).ok, true);
+});
+
+test("14. Saída e expiração removem hits pendentes", () => {
+  let now = 1000;
+  const world = new WorldInstances({ now: () => now, ttlMs: 5000 });
+  const a = { account: "a", channel: 4, x: 100, y: 100, hp: 100 };
+  const b = { ...a, account: "b" };
+  world.sync(a); world.sync(b);
+  world.attackPeer({ attackerAccount: "a", targetKey: "b", rawDamage: 10 });
+  assert.ok(world.pendingHits.has("b"));
+  world.remove("b");
+  assert.ok(!world.pendingHits.has("b"));
+  world.sync(b); now += 300;
+  world.attackPeer({ attackerAccount: "a", targetKey: "b", rawDamage: 10 });
+  assert.ok(world.pendingHits.has("b"));
+  now += 6000; world.prune(true);
+  assert.ok(!world.pendingHits.has("b"));
+});
+
 console.log(`\n${passed} testes de instâncias aprovados.`);

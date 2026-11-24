@@ -1145,7 +1145,8 @@ const server = http.createServer(async (req, res) => {
       }
       const body = await readBody(req);
       const authUser = getAuthUser(req);
-      const account = authUser || String(body.account || body.username || "Convidado").slice(0, 24);
+      if (!authUser) return sendJson(res, 401, { error: "Autenticação necessária." });
+      const account = authUser;
       const result = WORLD.sync({
         account,
         name: body.name || body.characterName,
@@ -1160,6 +1161,51 @@ const server = http.createServer(async (req, res) => {
         hp: body.hp,
         maxHp: body.maxHp,
         moving: body.moving
+      });
+      if (result && result.full) {
+        return sendJson(res, 409, result);
+      }
+      return sendJson(res, 200, result);
+    }
+
+    if (urlPath === "/api/world/attack" && req.method === "POST") {
+      if (!checkIpRateLimit(req, "world-attack", 120, 10000)) {
+        return sendJson(res, 429, { error: "Ataques muito rápidos." });
+      }
+      const body = await readBody(req);
+      const authUser = getAuthUser(req);
+      if (!authUser) return sendJson(res, 401, { error: "Autenticação necessária." });
+      const account = authUser;
+      const result = WORLD.attackPeer({
+        attackerAccount: account,
+        targetKey: body.targetKey,
+        rawDamage: body.damage,
+        isSkill: Boolean(body.isSkill),
+        skillName: body.skillName || ""
+      });
+      if (!result.ok) {
+        return sendJson(res, result.throttled ? 429 : 400, result);
+      }
+      return sendJson(res, 200, result);
+    }
+
+    if (urlPath === "/api/world/cast" && req.method === "POST") {
+      if (!checkIpRateLimit(req, "world-cast", 120, 10000)) {
+        return sendJson(res, 200, { ok: true, throttled: true });
+      }
+      const body = await readBody(req);
+      const authUser = getAuthUser(req);
+      if (!authUser) return sendJson(res, 401, { error: "Autenticação necessária." });
+      const account = authUser;
+      const result = WORLD.recordCast({
+        account,
+        fxSheet: body.fxSheet,
+        fxRow: body.fxRow,
+        color: body.color,
+        x: body.x,
+        y: body.y,
+        tx: body.tx,
+        ty: body.ty
       });
       return sendJson(res, 200, result);
     }
@@ -1191,9 +1237,8 @@ const server = http.createServer(async (req, res) => {
     if (urlPath === "/api/world/leave" && req.method === "POST") {
       const body = await readBody(req);
       const authUser = getAuthUser(req);
-      const account = authUser || String(body.account || "").slice(0, 24);
-      if (account && body.name) WORLD.remove(account, body.name);
-      if (body.key) WORLD.removeByKey(body.key);
+      if (!authUser) return sendJson(res, 401, { error: "Autenticação necessária." });
+      WORLD.remove(authUser);
       return sendJson(res, 200, { ok: true, online: WORLD.players.size });
     }
 
@@ -1205,7 +1250,8 @@ const server = http.createServer(async (req, res) => {
         attackSpeed: { key: "attackSpeed", label: "Vel. de Ataque", field: "attackSpeedLevel" },
         melee: { key: "melee", label: "Combate", field: "meleeLevel" },
         shielding: { key: "shielding", label: "Defesa (Shield)", field: "shieldingLevel" },
-        dodge: { key: "dodge", label: "Esquiva", field: "dodgeLevel" }
+        dodge: { key: "dodge", label: "Esquiva", field: "dodgeLevel" },
+        pvp: { key: "pvp", label: "PvP (Abates)", field: "pvpKills" }
       };
       const catDef = validCategories[catParam] || validCategories.level;
       const limit = Math.max(5, Math.min(100, Number(reqUrl.searchParams.get("limit") || 50)));

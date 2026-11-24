@@ -25,7 +25,7 @@ window.SSConfig = {
       baseAtk: 18,
       baseDef: 7,
       baseHp: 205,
-      baseSpeed: 222,
+      baseSpeed: 152,
       signatureSkill: {
         name: "Meteoro de Pégaso",
         icon: "☄️",
@@ -45,7 +45,7 @@ window.SSConfig = {
       baseAtk: 15,
       baseDef: 13,
       baseHp: 250,
-      baseSpeed: 205,
+      baseSpeed: 142,
       signatureSkill: {
         name: "Cólera do Dragão",
         icon: "🐉",
@@ -65,7 +65,7 @@ window.SSConfig = {
       baseAtk: 21,
       baseDef: 5,
       baseHp: 185,
-      baseSpeed: 218,
+      baseSpeed: 148,
       signatureSkill: {
         name: "Pó de Diamante",
         icon: "❄️",
@@ -85,7 +85,7 @@ window.SSConfig = {
       baseAtk: 16,
       baseDef: 8,
       baseHp: 225,
-      baseSpeed: 214,
+      baseSpeed: 146,
       signatureSkill: {
         name: "Corrente Nebulosa",
         icon: "⛓️",
@@ -105,7 +105,7 @@ window.SSConfig = {
       baseAtk: 22,
       baseDef: 5,
       baseHp: 180,
-      baseSpeed: 228,
+      baseSpeed: 156,
       signatureSkill: {
         name: "Ave Fênix",
         icon: "🔥",

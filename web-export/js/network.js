@@ -293,6 +293,16 @@ window.NetworkSync = (function () {
     });
   }
 
+  async function attackPeer(payload = {}) {
+    if (!onlineMode) return { ok: false, error: "Servidor indisponível" };
+    return apiFetch("/world/attack", { method: "POST", body: JSON.stringify(payload) });
+  }
+
+  async function castPeerFx(payload = {}) {
+    if (!onlineMode) return { ok: false };
+    return apiFetch("/world/cast", { method: "POST", body: JSON.stringify(payload) });
+  }
+
   async function leaveWorld(payload = {}) {
     if (!onlineMode) return null;
     try {
@@ -461,6 +471,8 @@ window.NetworkSync = (function () {
     claimOfflineProgress,
     fetchMmoChannel,
     syncWorld,
+    attackPeer,
+    castPeerFx,
     leaveWorld,
     fetchWorldChannels,
     fetchLeaderboard,

@@ -85,7 +85,7 @@ button:active { transform: scale(0.96); }
   touch-action: none;
 }
 
-#game-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+#game-canvas { display: block; width: 100%; height: 100%; touch-action: none; image-rendering: pixelated; }
 
 /* TOP-BAR FLEXIBLE HUD (ORNATE GOLD-BEZEL MMORPG STYLE — ZERO OVERLAP) */
 .hud-top-bar {

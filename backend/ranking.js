@@ -44,7 +44,8 @@ function extractRankingMetrics(saveData, opts = {}) {
     attackSpeedLevel: getSk("attackSpeed"),
     meleeLevel: getSk("melee"),
     shieldingLevel: getSk("shielding"),
-    dodgeLevel: getSk("dodge")
+    dodgeLevel: getSk("dodge"),
+    pvpKills: Math.max(0, Math.floor(Number(sd.pvpKills) || 0))
   };
 }
 
