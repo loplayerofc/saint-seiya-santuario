@@ -464,7 +464,7 @@ def resize_and_standardize_palette(
     target_w: int,
     target_h: int,
     use_nearest: bool = False,
-    palette_colors: int = 56,
+    palette_colors: int = 256,
     preserve_soft_alpha: bool = False,
 ) -> Image.Image:
     """
@@ -1489,7 +1489,7 @@ def main() -> None:
                 tw,
                 th,
                 use_nearest=use_nearest,
-                palette_colors=64,
+                palette_colors=256,
                 preserve_soft_alpha=p["preserveSoftAlpha"],
             )
             raw_candidates.append({
@@ -1504,7 +1504,7 @@ def main() -> None:
                 "sourceBBox": p["sourceCellBox"],
                 "size": {"w": int(scaled_im.width), "h": int(scaled_im.height)},
                 "scaleFactor": scale_factor,
-                "resampleFilter": "nearest" if use_nearest else "lanczos_premult_palette64",
+                "resampleFilter": "nearest" if use_nearest else "lanczos_premult_palette256",
                 "isNativePixelArt": bool(px_stats["isNativePixelArt"]),
                 "fullTile": p["fullTile"],
                 "passableArch": p["passableArch"],
@@ -1732,7 +1732,7 @@ def write_asset_report(
 
     for sm in sheet_metrics:
         px_st = sm["pixelArtStats"]
-        filt = "Nearest Neighbor" if px_st["isNativePixelArt"] else "Lanczos Premult + Paleta 64c"
+        filt = "Nearest Neighbor" if px_st["isNativePixelArt"] else "Lanczos Premult + Paleta 256c"
         lines.append(
             f"| `{sm['file']}` | `{sm['sourceSize']['w']}×{sm['sourceSize']['h']}` | {bg_labels.get(sm['bgType'], sm['bgType'])} | **`{sm['mapSlug']}`** ({sm['mapTitle']}) | {sm['rawPieceCount']} | {sm['perspectiveLabel']} | {filt} | {status_badges.get(sm['styleStatus'], sm['styleStatus'])} |"
         )
