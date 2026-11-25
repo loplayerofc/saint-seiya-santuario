@@ -1,9 +1,8 @@
 "use strict";
 // Teste de integração: Casas 12/12 → spawn do GM → kill → bônus + defeated
 const path = require("path");
-const WEB = path.join(__dirname, "../../home/user/saint-seiya-santuario/web-export");
-const HousesSystem = require("/home/user/saint-seiya-santuario/web-export/js/housesSystem.js");
-const CFG = JSON.parse(require("fs").readFileSync("/home/user/saint-seiya-santuario/web-export/data/meta/houses.json", "utf8"));
+const HousesSystem = require(path.join(__dirname, "..", "web-export", "js", "housesSystem.js"));
+const CFG = JSON.parse(require("fs").readFileSync(path.join(__dirname, "..", "web-export", "data", "meta", "houses.json"), "utf8"));
 
 const state = { level: 600 };
 HousesSystem.ensureState(state, CFG);
