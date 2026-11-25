@@ -2054,7 +2054,11 @@ window.GameEngine = (function () {
 
   function applyXpGain(rawXp) {
     const maxLv = window.ProgressionSystem ? window.ProgressionSystem.getMaxLevel() : 600;
-    const gain = Math.max(0, Math.round(rawXp || 0));
+    // Renascimentos reduzem o ganho de XP (1/(1+0.15×N), piso 0.5) — o Despertar
+    // paga com progressão mais lenta em troca de poder permanente.
+    const awXpFactor = (window.AwakeningSystem && typeof window.AwakeningSystem.getXpRateFactor === "function")
+      ? window.AwakeningSystem.getXpRateFactor(state) : 1;
+    const gain = Math.max(0, Math.round((rawXp || 0) * awXpFactor));
     if (gain <= 0) return;
 
     const indMode = window.CharacterManager && window.CharacterManager.getProgressionMode() === "independent";

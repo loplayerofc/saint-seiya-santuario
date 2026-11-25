@@ -58,6 +58,56 @@ def bg_candidates(px, w, h):
     return cands
 
 
+def kill_enclosed_checker_pools(im: Image.Image, min_pool: int = 36) -> Image.Image:
+    """Mata pools ENCAPSULADOS de xadrez (dentro de medalhões/anéis) que o BFS
+    das bordas não alcança: componentes 8-conexas de pixels neutros (r≈g≈b,
+    v 0..140) onde os 2 tons dominantes cobrem >=75% do pool e o tamanho >= min_pool."""
+    im = im.convert("RGBA")
+    w, h = im.size
+    px = im.load()
+
+    def is_pool_pixel(c):
+        r, g, b, a = c
+        return a >= 250 and abs(r - g) <= 10 and abs(g - b) <= 10 and abs(r - b) <= 12 and max(r, g, b) <= 140
+
+    seen = [[False] * w for _ in range(h)]
+    kill = set()
+    for y0 in range(h):
+        for x0 in range(w):
+            if seen[y0][x0] or not is_pool_pixel(px[x0, y0]):
+                continue
+            comp = []
+            tones = Counter()
+            stack = [(x0, y0)]
+            seen[y0][x0] = True
+            while stack:
+                x, y = stack.pop()
+                comp.append((x, y))
+                tones[(px[x, y][0] // 24, px[x, y][1] // 24, px[x, y][2] // 24)] += 1
+                for nx, ny in ((x+1,y),(x-1,y),(x,y+1),(x,y-1),(x+1,y+1),(x-1,y-1),(x+1,y-1),(x-1,y+1)):
+                    if 0 <= nx < w and 0 <= ny < h and not seen[ny][nx] and is_pool_pixel(px[nx, ny]):
+                        seen[ny][nx] = True
+                        stack.append((nx, ny))
+            if len(comp) >= min_pool:
+                top2 = sum(v for _, v in tones.most_common(2)) / len(comp)
+                if top2 >= 0.75:
+                    kill.update(comp)
+    if not kill:
+        return im
+    out = Image.new("RGBA", (w, h))
+    opx = out.load()
+    for y in range(h):
+        for x in range(w):
+            if (x, y) in kill:
+                r, g, b, _ = px[x, y]
+                opx[x, y] = (r, g, b, 0)
+                continue
+            near = any((nx, ny) in kill for nx, ny in ((x+1,y),(x-1,y),(x,y+1),(x,y-1),(x+1,y+1),(x-1,y-1),(x+1,y-1),(x-1,y+1)))
+            r, g, b, a = px[x, y]
+            opx[x, y] = (r, g, b, 110) if near and a >= 250 else (r, g, b, a)
+    return out
+
+
 def dechecker(im: Image.Image) -> Image.Image:
     """Remove fundo conectado às bordas (xadrez/flat), com feather no glow."""
     im = im.convert("RGBA")
@@ -141,6 +191,11 @@ def process(rel, cols, rows, cell, source):
         raise ValueError(source)
 
     cells = slice_grid(src, cols, rows)
+    # Sheets de ícones UI têm xadrez ENCAPSULADO dentro de medalhões — mata pools.
+    POOL_SHEETS = {
+        "ui/awakening_icons.png", "ui/campaign_icons.png", "ui/houses_icons.png",
+        "ui/materials_icons.png", "ui/constellation_shards.png"
+    }
     target = Image.new("RGBA", (cols * cell, rows * cell), (0, 0, 0, 0))
     for i, c in enumerate(cells):
         cx = (i % cols) * cell
@@ -148,6 +203,8 @@ def process(rel, cols, rows, cell, source):
         c2 = c.resize((cell, cell), Image.LANCZOS)
         if source != "keep-opaque":
             c2 = dechecker(c2)
+            if rel in POOL_SHEETS:
+                c2 = kill_enclosed_checker_pools(c2)
         target.paste(c2, (cx, cy))
     target.save(dst, optimize=True)
     return ("grid", rel, target, dst, cols, rows, cell)

@@ -40,6 +40,7 @@ MMORPG 2D de **mundo aberto top-down** exclusivo para navegadores web via HTTPS 
    - **XP**: requerimento +33% (`baseXp` 30 → 40). 101→400 agora ~314h (era 235h); 501→600 ~521h (era 390h); início do jogo ainda suave (~16 min até Nv.10).
    - **Drops**: consumíveis ×0.75 (poção P ~2,7% em mob lv1), materiais de craft ×0.72 (T1 25,9% → T5 1,25%), fragmentos de personagem ×0.70 (região ~0,95%, boss ~9,6%). **Pity intacto** (65 kills mob / 12 kills boss) para nunca ficar impossível.
    - **Zona PvP mantém 2× XP/drop** — com a economia mais dura, segue como opção equilibrada de alto risco/alta recompensa.
+   - **Renascimento (Despertar)**: o 1º Despertar exige **derrotar o Grande Mestre** nos Elísios (vença as 12 Casas). A cada renascimento o **ganho de XP cai** (`1/(1+0,15×N)`, piso ×0,50 — configurável em `data/meta/awakening.json#progression`) e o Cavaleiro fica **permanentemente mais forte** (+8% ATK, +8% HP, +6% Cosmo por renascimento, somando com árvore/Casas/Atlas). Sem bônus de drop/ouro — não quebra a economia. Paridade online/offline (mesmo fator).
 
 8. **Mundo Compartilhado com 5 Instâncias por Mapa (`js/worldSync.js`, `backend/worldInstances.js`)**:
    - **Não é mais um jogo solo**: todos os jogadores do mesmo mapa entram na mesma instância e se vêem em tempo real (posição, direção, sprite do Cavaleiro, nível e barra de HP).

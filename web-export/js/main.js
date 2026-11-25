@@ -126,7 +126,7 @@
         const remake = REMAKE_ASSETS[item.key];
         if (remake) {
           try {
-            raw[item.key] = await fetchImageWithProgress(`assets/remake/${remake}?v=20261123-remake6`, progress);
+            raw[item.key] = await fetchImageWithProgress(`assets/remake/${remake}?v=20261125-meta3`, progress);
             if (item.key.startsWith("aura_")) raw[item.key].remakeAura = true;
           } catch (err) {
             console.warn(`Remake indisponível para ${item.key}; usando o original.`, err);

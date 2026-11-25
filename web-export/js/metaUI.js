@@ -24,14 +24,14 @@ window.MetaUI = (function () {
 
   /* Arte gerada (sheets) — células de ícones */
   const ART = {
-    awakeningIcons: "assets/remake/ui/awakening_icons.png?v=20261125-meta2",   // 64px, 6x2
-    constellationShards: "assets/remake/ui/constellation_shards.png?v=20261125-meta2", // 64px, 12x2
-    campaignIcons: "assets/remake/ui/campaign_icons.png?v=20261125-meta2",     // 96px, 6x3
-    housesIcons: "assets/remake/ui/houses_icons.png?v=20261125-meta2",         // 96px, 6x2
-    materialsIcons: "assets/remake/ui/materials_icons.png?v=20261125-meta2",   // 64px, 6x2
-    atlasNebula: "assets/remake/mapa/atlas_nebula.png?v=20261125-meta2",       // 256px, 3x1
-    ritualGold: "assets/remake/fx/awakening_ritual_gold.png?v=20261125-meta2",
-    ritualRebirth: "assets/remake/fx/awakening_ritual_rebirth.png?v=20261125-meta2"
+    awakeningIcons: "assets/remake/ui/awakening_icons.png?v=20261125-meta3",   // 64px, 6x2
+    constellationShards: "assets/remake/ui/constellation_shards.png?v=20261125-meta3", // 64px, 12x2
+    campaignIcons: "assets/remake/ui/campaign_icons.png?v=20261125-meta3",     // 96px, 6x3
+    housesIcons: "assets/remake/ui/houses_icons.png?v=20261125-meta3",         // 96px, 6x2
+    materialsIcons: "assets/remake/ui/materials_icons.png?v=20261125-meta3",   // 64px, 6x2
+    atlasNebula: "assets/remake/mapa/atlas_nebula.png?v=20261125-meta3",       // 256px, 3x1
+    ritualGold: "assets/remake/fx/awakening_ritual_gold.png?v=20261125-meta3",
+    ritualRebirth: "assets/remake/fx/awakening_ritual_rebirth.png?v=20261125-meta3"
   };
   const TREE_ICON_CELL = { xp: 0, drop: 1, offline: 2, cosmo: 3, talent: 4, aura: 5 };
   const SHARD_ICON_CELL = {
@@ -178,7 +178,15 @@ window.MetaUI = (function () {
       ? (gate.maxed
         ? `<span class="meta-pill gold">Nível máximo de Despertar (${awCfg.maxAwakeningLevel})</span>`
         : `<span class="meta-pill ok">Pronto para Despertar</span>`)
-      : `<span class="meta-pill warn">Requer nível ${awCfg.reqLevel} — você está no nível ${level}</span>`;
+      : `<span class="meta-pill warn">${esc(gate.reason || `Requer nível ${awCfg.reqLevel} — você está no nível ${level}`)}</span>`;
+
+    // Efeitos do renascimento: poder permanente sobe, ganho de XP cai
+    const prog = awCfg.progression || {};
+    const awLv = Math.max(0, Math.floor(Number((state.awakening && state.awakening.level) || 0)));
+    const xpFactor = aw.getXpRateFactor ? aw.getXpRateFactor(state, awCfg) : 1;
+    const rebirthHtml = awLv > 0
+      ? `<span class="meta-pill gold" title="Bônus permanente por renascimento vs. ganho de XP reduzido">✦ Renascido ${awLv}× · +${Math.round((prog.atkPctPerAwakening || 0) * awLv * 100)}% ATK · +${Math.round((prog.hpPctPerAwakening || 0) * awLv * 100)}% HP · +${Math.round((prog.cosmoPctPerAwakening || 0) * awLv * 100)}% Cosmo · XP ×${xpFactor.toFixed(2)}</span>`
+      : `<span class="meta-pill" title="Cada Despertar: +ATK/HP/Cosmo permanente, porém ganho de XP reduzido (1/(1+0,15×N), piso ×0,50)">1º Despertar exige o Grande Mestre · depois: poder ↑, XP ↓</span>`;
 
     const treeHtml = Object.entries(awCfg.tree).map(([nodeId, def]) => {
       const rank = aw.getNodeRank(state, nodeId);
@@ -229,6 +237,7 @@ window.MetaUI = (function () {
         </div>
         <div class="meta-marks-balance">${icoCell(ART.awakeningIcons, 6, 1, 64, 20)}<b>${fmt(marks)}</b><span>Marcas</span></div>
         ${gateHtml}
+        ${rebirthHtml}
       </div>
       <div class="meta-bonus-strip">${bonusSummary.length ? bonusSummary.join("") : "<div class='muted-note'>Nenhum bônus da árvore ainda — gaste Marcas abaixo.</div>"}</div>
       <h4 class="meta-section-title">Árvore do Oitavo Sentido</h4>

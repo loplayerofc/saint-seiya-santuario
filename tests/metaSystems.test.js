@@ -65,6 +65,10 @@ assert.strictEqual(typeof AwakeningSystem.canAwaken, "function", "AwakeningSyste
   AwakeningSystem.ensureState(s, CFG.awakening);
   assert.strictEqual(s.awakening.level, 0, "save antigo ganha awakening nível 0");
   assert.strictEqual(s.awakening.marks, 0, "save antigo começa com 0 marcas");
+  // Regra nova: o 1º Despertar exige o Grande Mestre derrotado
+  const gateSemGm = AwakeningSystem.canAwaken(s, CFG.awakening);
+  assert.strictEqual(gateSemGm.ok, false, "sem GM: 1º Despertar bloqueado");
+  s.houses = { cleared: {}, weekly: {}, grandMaster: { defeated: true, defeatedAt: 1 }, titlesEarned: [] };
   const gate = AwakeningSystem.canAwaken(s, CFG.awakening);
   assert.strictEqual(gate.ok, true, "nível 600 libera o Despertar");
   // Fórmula: floor(600/10) + 12*0 + 20*0 = 60 (min 10)
@@ -75,7 +79,7 @@ assert.strictEqual(typeof AwakeningSystem.canAwaken, "function", "AwakeningSyste
 {
   const s = oldSave();
   s.level = 590;
-  s.houses = { cleared: { aries: { count: 1 }, taurus: { count: 2 }, gemini: { count: 3 }, cancer: { count: 1 } } };
+  s.houses = { cleared: { aries: { count: 1 }, taurus: { count: 2 }, gemini: { count: 3 }, cancer: { count: 1 } }, weekly: {}, grandMaster: { defeated: true, defeatedAt: 1 }, titlesEarned: [] };
   s.sagas = { chapters: {}, sagaCompleted: ["galactic", "asgard"], progress: {} };
   const marks = AwakeningSystem.getMarksForProgress(s, CFG.awakening);
   assert.strictEqual(marks, 59 + 4 * 12 + 2 * 20, "marcas = nivel/10 + 12xCasas + 20xSagas");
