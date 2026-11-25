@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="css/tokens.css?v=20261123af" />
   <link rel="stylesheet" href="css/base.css?v=20261123aj" />
   <link rel="stylesheet" href="css/desktop.css?v=20261123af" />
-  <link rel="stylesheet" href="css/mobile.css?v=20261123af" />
+  <link rel="stylesheet" href="css/mobile.css?v=20261125-mob1" />
   <link rel="stylesheet" href="css/drawer.css?v=20261123af" />
   <link rel="stylesheet" href="css/theme-ouro.css?v=20261123af" />
   <link rel="stylesheet" href="css/theme-tibia-rustic.css?v=20261125-tal3" />
@@ -267,11 +267,19 @@
         <button class="m-pill" data-open-panel="quests" title="Missões">📜</button>
         <button class="m-pill" data-open-panel="worldmap" title="Mapa">🗺️</button>
         <button id="m-btn-battle" class="m-pill" title="Battle List">⚔️</button>
-        <button id="m-btn-skills" class="m-pill" title="Skills">📊</button>
-        <button id="m-btn-talents" class="m-pill" title="Árvore de Talentos [N]">✦<span id="m-talents-badge" style="font-size:10px;font-weight:800;"></span></button>
-        <button id="btn-mobile-bot-window" class="m-pill" title="Configurar Bot">⚙️</button>
-        <button id="btn-mobile-bot-toggle" class="m-pill" title="Ligar/Desligar Bot">🤖</button>
+        <button id="m-btn-more" class="m-pill m-more-toggle" title="Mais opções" aria-expanded="false">☰</button>
       </nav>
+
+      <div id="mobile-more-menu" class="mobile-more-menu hidden mobile-only" role="menu" aria-label="Mais opções">
+        <button id="m-btn-skills" class="m-pill" title="Skills &amp; Treino">📊</button>
+        <button id="m-btn-talents" class="m-pill" title="Árvore de Talentos [N]">✦<span id="m-talents-badge" class="m-pill-badge"></span></button>
+        <button id="m-btn-autoloot" class="m-pill" title="Auto-Loot &amp; Drops">🧲</button>
+        <button id="btn-mobile-bot-toggle" class="m-pill" title="Ligar/Desligar Bot">🤖</button>
+        <button id="btn-mobile-bot-window" class="m-pill" title="Configurar Bot">🎯</button>
+        <button id="m-btn-chat" class="m-pill" title="Chat">💬<span class="m-pill-badge hidden" id="m-chat-badge">!</span></button>
+        <button id="m-btn-settings" class="m-pill" title="Configurações">⚙️</button>
+        <button id="m-btn-account" class="m-pill" title="Conta &amp; Nuvem">👤</button>
+      </div>
     </div>
   </div>
 
@@ -1100,13 +1108,13 @@
   <script src="js/skillsWindowUI.js?v=20261122ax"></script>
   <script src="js/autoLootUI.js?v=20261122ax"></script>
   <script src="js/pixelScale.js?v=20261123ai"></script>
-  <script src="js/engine.js?v=20261125-off2"></script>
+  <script src="js/engine.js?v=20261125-mob1"></script>
   <script src="js/worldSync.js?v=20261123af"></script>
   <script src="js/ui/drawerComponents.js?v=20261122ax"></script>
   <script src="js/craftUI.js?v=20261125-tal3"></script>
   <script src="js/talentUI.js?v=20261125-tal3"></script>
   <script src="js/tutorialUI.js?v=20261122ax"></script>
-  <script src="js/ui.js?v=20261125-off2"></script>
+  <script src="js/ui.js?v=20261125-mob1"></script>
   <script src="js/ui-animations.js?v=20261122ax"></script>
   <script src="js/metaUI.js?v=20261125-meta1"></script>
   <script src="js/versionSync.js?v=20261123af"></script>

@@ -4336,6 +4336,12 @@ window.GameEngine = (function () {
         const m = entry.data;
         const isSelected = selectedMonsterId === m.id;
         const isAttacking = m.state === "attack" || m.state === "chase";
+        // Mobile: reduz a poluição visual — placa (barra) e nome só em alvos relevantes;
+        // no desktop mantém o comportamento original (sempre visível).
+        const mobileHud = info.mode === "mobile";
+        const plateOn = !mobileHud || isSelected || isAttacking || m.hitFlash > 0 || m.hp < m.maxHp || m.isBoss || m.isMiniBoss || m.isTrainer;
+        const plateName = !mobileHud || isSelected || isAttacking || m.isBoss || m.isMiniBoss || m.isTrainer;
+        const plateBw = mobileHud ? (m.isBoss ? 48 : 34) : (m.isBoss ? 70 : 52);
         ctx.beginPath();
         ctx.ellipse(m.x, m.y + 4, 16, 7, 0, 0, Math.PI * 2);
         ctx.fillStyle = "rgba(0,0,0,0.32)";
@@ -4439,13 +4445,13 @@ window.GameEngine = (function () {
           }
           ctx.restore();
 
-          const bw = 54;
+          const bw = mobileHud ? 40 : 54;
           const pct = Math.max(0, m.hp / m.maxHp);
           ctx.fillStyle = "rgba(0,0,0,0.82)";
           ctx.fillRect(m.x - bw / 2, m.y - 76, bw, 5);
           ctx.fillStyle = isCosmoDummy ? "#4fc3f7" : "#43a047";
           ctx.fillRect(m.x - bw / 2 + 1, m.y - 75, (bw - 2) * pct, 3);
-          drawWorldLabel(`🎯 ${m.name}`, m.x, m.y - 80, isCosmoDummy ? "#80e8ff" : "#a5f3b4");
+          if (plateName) drawWorldLabel(`🎯 ${m.name}`, m.x, m.y - 80, isCosmoDummy ? "#80e8ff" : "#a5f3b4");
         } else if (mSheet) {
           const col = m.attackAnim > 0 ? 3 : (m.moving ? 1 + (Math.floor(m.animTime) % 2) : 0);
           const sz = m.isBoss ? 108 : 88;
@@ -4464,13 +4470,15 @@ window.GameEngine = (function () {
             (m.hitFlash > 0 ? 0.65 : 1) * spawnAlpha
           );
 
-          const bw = m.isBoss ? 70 : 52;
-          const pct = Math.max(0, m.hp / m.maxHp);
-          ctx.fillStyle = "rgba(0,0,0,0.82)";
-          ctx.fillRect(m.x - bw / 2, m.y - sz + 2, bw, 5);
-          ctx.fillStyle = m.isBoss ? "#ff9800" : "#ef5350";
-          ctx.fillRect(m.x - bw / 2 + 1, m.y - sz + 3, (bw - 2) * pct, 3);
-          drawWorldLabel(`${m.name} (${m.level})`, m.x, m.y - sz - 2, m.isBoss ? "#ffd54f" : "#ffffff");
+          if (plateOn) {
+            const bw = plateBw;
+            const pct = Math.max(0, m.hp / m.maxHp);
+            ctx.fillStyle = "rgba(0,0,0,0.82)";
+            ctx.fillRect(m.x - bw / 2, m.y - sz + 2, bw, 5);
+            ctx.fillStyle = m.isBoss ? "#ff9800" : "#ef5350";
+            ctx.fillRect(m.x - bw / 2 + 1, m.y - sz + 3, (bw - 2) * pct, 3);
+            if (plateName) drawWorldLabel(`${m.name} (${m.level})`, m.x, m.y - sz - 2, m.isBoss ? "#ffd54f" : "#ffffff");
+          }
         } else if (assets.enemies) {
           const frame = m.attackAnim > 0 ? 4 + (Math.floor(m.animTime) % 4) : (Math.floor(m.animTime) % 4);
           const sz = m.isBoss ? 106 : 86;
@@ -4493,13 +4501,15 @@ window.GameEngine = (function () {
           );
           ctx.restore();
 
-          const bw = m.isBoss ? 70 : 50;
-          const pct = Math.max(0, m.hp / m.maxHp);
-          ctx.fillStyle = "rgba(0,0,0,0.8)";
-          ctx.fillRect(m.x - bw / 2, m.y - sz - 2, bw, 5);
-          ctx.fillStyle = m.isBoss ? "#ff9800" : "#ef5350";
-          ctx.fillRect(m.x - bw / 2 + 1, m.y - sz - 1, (bw - 2) * pct, 3);
-          drawWorldLabel(`${m.name} (${m.level})`, m.x, m.y - sz - 6, m.isBoss ? "#ffd54f" : "#ffffff");
+          if (plateOn) {
+            const bw = plateBw;
+            const pct = Math.max(0, m.hp / m.maxHp);
+            ctx.fillStyle = "rgba(0,0,0,0.8)";
+            ctx.fillRect(m.x - bw / 2, m.y - sz - 2, bw, 5);
+            ctx.fillStyle = m.isBoss ? "#ff9800" : "#ef5350";
+            ctx.fillRect(m.x - bw / 2 + 1, m.y - sz - 1, (bw - 2) * pct, 3);
+            if (plateName) drawWorldLabel(`${m.name} (${m.level})`, m.x, m.y - sz - 6, m.isBoss ? "#ffd54f" : "#ffffff");
+          }
         }
       } else if (entry.kind === "player") {
         const saint = getSaintDef();
