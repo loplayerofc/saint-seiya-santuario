@@ -44,7 +44,8 @@
     { key: "aura_dragon", url: "assets/fx/aura-shiryu-escudo-do-dragao.png?v=20261122ax", label: "Aura do Cosmo: Shiryu de Dragão" },
     { key: "aura_cygnus", url: "assets/fx/aura-hyoga-po-de-diamante.png?v=20261122ax", label: "Aura do Cosmo: Hyoga de Cisne" },
     { key: "aura_andromeda", url: "assets/fx/aura-shun-corrente-nebulosa.png?v=20261122ax", label: "Aura do Cosmo: Shun de Andrômeda" },
-    { key: "aura_phoenix", url: "assets/fx/aura-ikki-asas-da-fenix.png?v=20261122ax", label: "Aura do Cosmo: Ikki de Fênix" }
+    { key: "aura_phoenix", url: "assets/fx/aura-ikki-asas-da-fenix.png?v=20261122ax", label: "Aura do Cosmo: Ikki de Fênix" },
+    { key: "aura_awakening", url: "assets/fx/aura-ikki-asas-da-fenix.png?v=20261122ax", label: "Aura do Oitavo Sentido" }
   ];
 
   // As folhas de remake são opcionais: o jogo original continua sendo o fallback.
@@ -59,7 +60,8 @@
     phoenixFx: "habilidades/phoenix.png",
     aura_pegasus: "auras/pegasus.png", aura_dragon: "auras/dragon.png",
     aura_cygnus: "auras/cygnus.png", aura_andromeda: "auras/andromeda.png",
-    aura_phoenix: "auras/phoenix.png"
+    aura_phoenix: "auras/phoenix.png",
+    aura_awakening: "auras/awakening_auras.png"
   };
 
   function updateLoaderUI(percent, text) {
@@ -160,7 +162,8 @@
         dragon: raw.aura_dragon,
         cygnus: raw.aura_cygnus,
         andromeda: raw.aura_andromeda,
-        phoenix: raw.aura_phoenix
+        phoenix: raw.aura_phoenix,
+        awakening: raw.aura_awakening
       },
       seiyaFx: raw.seiyaFx,
       dragonFx: raw.dragonFx,
@@ -326,6 +329,24 @@
       if (window.TalentSystem) {
         window.TalentSystem.ensureState(state);
       }
+      // Sistemas meta (Despertar, Atlas Celeste, Casas, Sagas, Armadura):
+      // carrega os JSONs data-driven e migra o estado de saves antigos.
+      try {
+        const metaIds = ["awakening", "constellations", "armorRepair", "houses", "sagas"];
+        const metaCfgs = {};
+        for (const id of metaIds) {
+          try {
+            const res = await fetch(`data/meta/${id}.json?v=20261125-meta1`);
+            if (res.ok) metaCfgs[id] = await res.json();
+          } catch (_) {}
+        }
+        if (window.MetaBonus) {
+          window.MetaBonus.init(metaCfgs);
+          window.MetaBonus.ensureAll(state);
+        }
+      } catch (metaErr) {
+        console.warn("[Meta] configs indisponíveis:", metaErr);
+      }
       if (window.ProgressionSystem) {
         const maxLv = window.ProgressionSystem.getMaxLevel();
         const prog = window.CharacterManager
@@ -364,6 +385,7 @@
       if (window.CraftUI) window.CraftUI.init(state);
       if (window.TalentUI) window.TalentUI.init(state);
       window.BotUI.init(state);
+      if (window.MetaUI) window.MetaUI.init(state);
       if (window.AutoLootUI) window.AutoLootUI.init(state);
       if (window.BattleListUI) window.BattleListUI.init(state);
       if (window.SkillsWindowUI) window.SkillsWindowUI.init(state);

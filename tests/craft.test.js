@@ -38,7 +38,10 @@ test("Data integrity: 7 sets (1 starter + 6 craftable), 30 materials, 30 recipes
     assert.strictEqual(s.unlockLevel, lv);
   }
 
-  assert.strictEqual(CraftManager.getMaterials().length, 30);
+  // 30 materiais de craft + 1 "Sangue de Cavaleiro" (sistema de reparo de armaduras)
+  assert.strictEqual(CraftManager.getMaterials().length, 31);
+  const blood = CraftManager.getMaterials().find((m) => m.id === "mat_knights_blood");
+  assert.ok(blood && blood.autoSellProtected, "Sangue de Cavaleiro presente e protegido da auto-venda");
   const recTotal = Object.values(recipesJson.recipes).reduce((acc, bySlot) => acc + Object.keys(bySlot).length, 0);
   assert.strictEqual(recTotal, 30);
 });

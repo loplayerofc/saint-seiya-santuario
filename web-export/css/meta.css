@@ -1,0 +1,401 @@
+/* ==========================================================================
+   META SISTEMAS — Despertar, Atlas Celeste, Casas & Sagas, Armadura
+   Segue os tokens de tokens.css e o estilo das janelas ornamentadas.
+   ========================================================================== */
+
+.meta-window {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: calc(var(--ds-z-drawer) + 5);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 86% 8%, rgba(245, 200, 76, 0.10), transparent 42%),
+    radial-gradient(circle at 10% 88%, rgba(82, 196, 255, 0.14), transparent 40%),
+    linear-gradient(180deg, rgba(14, 34, 88, 0.985) 0%, rgba(8, 20, 58, 0.99) 60%, rgba(5, 12, 38, 0.995) 100%);
+  border: 2px solid var(--ds-border-gold);
+  border-radius: var(--ds-radius-xl);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.86), inset 0 1px 0 rgba(255, 232, 160, 0.26);
+  animation: dsDrawerIn 0.16s ease-out;
+}
+
+.meta-win-head {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  cursor: grab;
+  background: linear-gradient(180deg, rgba(20, 48, 120, 0.94), rgba(10, 26, 72, 0.96));
+  border-bottom: 1.5px solid rgba(245, 200, 76, 0.45);
+}
+.meta-win-head:active { cursor: grabbing; }
+
+.meta-win-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--ds-font-title);
+  font-weight: 800;
+  color: var(--ds-gold);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+.meta-crest { font-size: 16px; filter: drop-shadow(0 0 6px rgba(245, 200, 76, 0.6)); }
+
+.meta-win-controls { display: flex; align-items: center; gap: 8px; }
+
+.meta-win-body {
+  overflow-y: auto;
+  padding: 14px 16px;
+  font-size: var(--ds-font-body);
+  color: var(--ds-text-primary);
+}
+
+.meta-win-tabs { display: flex; gap: 6px; padding: 8px 14px 0; border-bottom: 1px solid rgba(130, 178, 255, 0.18); }
+
+/* ---------- Topo comum ---------- */
+.meta-awaken-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  background: linear-gradient(90deg, rgba(30, 44, 110, 0.55), rgba(12, 24, 66, 0.65));
+  border: 1px solid rgba(130, 178, 255, 0.25);
+  border-radius: var(--ds-radius-md);
+}
+.meta-awaken-level { display: flex; align-items: center; gap: 10px; font-size: var(--ds-font-value); }
+.meta-awaken-level .muted-note { display: block; }
+.meta-awaken-star {
+  width: 30px; height: 30px; flex-shrink: 0;
+  background: radial-gradient(circle, #fff7d6 0%, #f5c84c 38%, #b8860b 70%, transparent 71%);
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  filter: drop-shadow(0 0 8px rgba(245, 200, 76, 0.85));
+  animation: metaStarPulse 2.6s ease-in-out infinite;
+}
+@keyframes metaStarPulse {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px rgba(245, 200, 76, 0.7)); }
+  50% { transform: scale(1.08); filter: drop-shadow(0 0 14px rgba(245, 200, 76, 1)); }
+}
+
+.meta-marks-balance {
+  display: flex; align-items: center; gap: 7px;
+  padding: 6px 12px;
+  background: rgba(10, 20, 55, 0.8);
+  border: 1px solid var(--ds-border-gold-dim);
+  border-radius: var(--ds-radius-pill);
+}
+.meta-marks-balance b { color: var(--ds-gold); font-size: 15px; }
+.meta-marks-balance span { font-size: var(--ds-font-caption); color: var(--ds-text-muted); }
+.meta-marks-ico {
+  width: 18px; height: 18px;
+  background: radial-gradient(circle, #fff7d6 0%, #f5c84c 45%, #8a6a1c 72%, transparent 73%);
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  filter: drop-shadow(0 0 5px rgba(245, 200, 76, 0.8));
+}
+
+.meta-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: var(--ds-radius-pill);
+  font-size: var(--ds-font-caption);
+  font-weight: 700;
+  border: 1px solid;
+}
+.meta-pill.ok { color: #b9f6ca; border-color: rgba(102, 187, 106, 0.55); background: var(--ds-success-bg); }
+.meta-pill.warn { color: #ffd180; border-color: rgba(255, 183, 77, 0.55); background: var(--ds-warning-bg); }
+.meta-pill.gold { color: var(--ds-gold); border-color: var(--ds-border-gold-dim); background: rgba(245, 200, 76, 0.12); }
+.meta-pill.info { color: var(--ds-text-secondary); border-color: rgba(130, 178, 255, 0.4); background: rgba(130, 178, 255, 0.10); }
+.meta-pill.danger { color: #ff9e9e; border-color: rgba(255, 121, 121, 0.55); background: var(--ds-danger-bg); }
+
+.meta-bonus-strip { display: flex; gap: 8px; flex-wrap: wrap; font-size: var(--ds-font-caption); }
+.meta-bonus-strip div { padding: 3px 8px; border-radius: var(--ds-radius-pill); background: rgba(130, 178, 255, 0.12); border: 1px solid rgba(130, 178, 255, 0.3); }
+.meta-desc-num { color: var(--ds-gold); }
+
+.meta-section-title {
+  margin: 12px 0 8px;
+  font-size: var(--ds-font-subtitle);
+  color: var(--ds-text-secondary);
+  border-bottom: 1px solid rgba(130, 178, 255, 0.2);
+  padding-bottom: 4px;
+}
+
+/* ---------- Árvore do Despertar ---------- */
+.meta-tree-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; }
+
+.meta-node {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  background: rgba(11, 24, 61, 0.85);
+  border: 1px solid rgba(130, 178, 255, 0.25);
+  border-radius: var(--ds-radius-md);
+}
+.meta-node.available { border-color: var(--ds-border-gold-dim); box-shadow: 0 0 10px rgba(245, 200, 76, 0.14); }
+.meta-node.maxed { border-color: rgba(102, 187, 106, 0.5); background: rgba(30, 66, 40, 0.4); }
+.meta-node-icon {
+  width: 34px; height: 34px; flex-shrink: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #274a9e, #0a1638 70%);
+  border: 1px solid rgba(130, 178, 255, 0.4);
+  position: relative;
+}
+.meta-node-icon.icon-xp::after { content: "★"; position: absolute; inset: 0; display: grid; place-items: center; color: #ffd54f; font-size: 16px; text-shadow: 0 0 6px rgba(255, 213, 79, 0.9); }
+.meta-node-icon.icon-drop::after { content: "◆"; position: absolute; inset: 0; display: grid; place-items: center; color: #72e6ff; font-size: 14px; text-shadow: 0 0 6px rgba(114, 230, 255, 0.9); }
+.meta-node-icon.icon-offline::after { content: "🌙"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 15px; }
+.meta-node-icon.icon-cosmo::after { content: "🌀"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 15px; }
+.meta-node-icon.icon-talent::after { content: "✦"; position: absolute; inset: 0; display: grid; place-items: center; color: #ffd54f; font-size: 15px; text-shadow: 0 0 6px rgba(255, 213, 79, 0.9); }
+.meta-node-info { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.meta-node-info b { font-size: var(--ds-font-body); }
+.meta-node-rank { font-size: var(--ds-font-caption); color: var(--ds-text-muted); }
+
+.meta-aura-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.meta-aura-chip {
+  display: flex; align-items: center; gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--ds-radius-pill);
+  font-size: var(--ds-font-caption);
+  color: var(--ds-text-muted);
+  background: rgba(10, 20, 55, 0.7);
+  border: 1px solid rgba(130, 178, 255, 0.22);
+}
+.meta-aura-chip.unlocked { color: var(--ds-text-primary); border-color: var(--ds-border-gold-dim); }
+.meta-aura-glow { width: 14px; height: 14px; border-radius: 50%; background: rgba(130, 160, 220, 0.3); }
+.meta-aura-chip.unlocked .meta-aura-glow { background: radial-gradient(circle, #fff7d6, #f5c84c 60%, transparent 70%); box-shadow: 0 0 10px rgba(245, 200, 76, 0.8); }
+.meta-aura-glow.l2 { box-shadow: 0 0 6px rgba(245, 200, 76, 0.5); }
+.meta-aura-glow.l3 { background: radial-gradient(circle, #ffffff, #f5c84c 60%, transparent 70%); }
+.meta-aura-glow.l4 { width: 16px; height: 16px; background: radial-gradient(circle, #ffffff, #ffe082 55%, transparent 72%); }
+.meta-aura-glow.l5 { width: 18px; height: 18px; background: radial-gradient(circle, #ffffff, #ffd54f 45%, #72e6ff 68%, transparent 80%); }
+
+.meta-awaken-actions { margin-top: 14px; text-align: center; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.meta-btn {
+  padding: 7px 14px;
+  border-radius: var(--ds-radius-sm);
+  border: 1px solid rgba(130, 178, 255, 0.4);
+  background: linear-gradient(180deg, rgba(30, 60, 140, 0.9), rgba(15, 33, 82, 0.9));
+  color: var(--ds-text-primary);
+  font-size: var(--ds-font-body);
+  font-weight: 700;
+  cursor: pointer;
+}
+.meta-btn:hover:not(:disabled) { border-color: var(--ds-border-gold-dim); }
+.meta-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.meta-btn.primary {
+  border-color: var(--ds-border-gold);
+  background: linear-gradient(180deg, #f7d774, #d4a017);
+  color: #241a04;
+  box-shadow: 0 0 12px rgba(245, 200, 76, 0.35);
+}
+.meta-btn.danger { border-color: #b73c3c; background: linear-gradient(180deg, #8a2a2a, #5e1717); color: #ffd7d7; }
+.meta-btn.awaken-big { font-size: 16px; padding: 12px 34px; letter-spacing: 2px; border-radius: var(--ds-radius-md); }
+
+/* ---------- Modal de confirmação ---------- */
+.meta-confirm-backdrop {
+  position: fixed; inset: 0;
+  z-index: var(--ds-z-modal);
+  background: rgba(2, 5, 16, 0.78);
+  display: grid; place-items: center;
+  animation: metaFadeIn 0.14s ease-out;
+}
+@keyframes metaFadeIn { from { opacity: 0; } to { opacity: 1; } }
+.meta-confirm-panel {
+  width: min(560px, 94vw);
+  max-height: 86dvh;
+  overflow-y: auto;
+  padding: 16px 18px;
+  background: linear-gradient(180deg, rgba(16, 38, 96, 0.99), rgba(7, 15, 44, 0.99));
+  border: 2px solid var(--ds-border-gold);
+  border-radius: var(--ds-radius-lg);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.9);
+}
+.meta-confirm-panel.danger { border-color: #d4a017; box-shadow: 0 0 0 1.5px #7a2f2f, 0 18px 60px rgba(0, 0, 0, 0.92); }
+.meta-confirm-panel h3 { margin: 0 0 10px; color: var(--ds-gold); font-size: 16px; }
+.meta-confirm-body p { margin: 6px 0; font-size: var(--ds-font-body); }
+.meta-preview-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+.meta-preview-col {
+  padding: 9px 11px;
+  border-radius: var(--ds-radius-sm);
+  background: rgba(8, 18, 50, 0.8);
+  border: 1px solid rgba(130, 178, 255, 0.25);
+}
+.meta-preview-col h5 { margin: 0 0 6px; font-size: var(--ds-font-subtitle); }
+.meta-preview-col:first-child h5 { color: var(--ds-danger); }
+.meta-preview-col:last-child h5 { color: var(--ds-success); }
+.meta-preview-col ul { margin: 0; padding-left: 16px; font-size: var(--ds-font-caption); color: var(--ds-text-secondary); }
+.meta-preview-col li { margin: 3px 0; }
+.meta-confirm-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+
+/* ---------- Atlas Celeste ---------- */
+.meta-atlas-layout { display: grid; grid-template-columns: minmax(240px, 1fr) auto; gap: 12px; }
+.meta-atlas-list { display: flex; flex-direction: column; gap: 10px; max-height: 470px; overflow-y: auto; padding-right: 4px; }
+.meta-atlas-group h5 { margin: 0 0 5px; font-size: var(--ds-font-subtitle); color: var(--ds-text-secondary); }
+.meta-atlas-item {
+  display: flex; align-items: center; gap: 8px;
+  width: 100%;
+  padding: 6px 9px;
+  margin-bottom: 3px;
+  background: rgba(11, 24, 61, 0.8);
+  border: 1px solid rgba(130, 178, 255, 0.22);
+  border-radius: var(--ds-radius-sm);
+  color: var(--ds-text-primary);
+  cursor: pointer;
+  font-size: var(--ds-font-body);
+  text-align: left;
+}
+.meta-atlas-item:hover { border-color: var(--ds-border-gold-dim); }
+.meta-atlas-item.selected { border-color: var(--ds-border-gold); background: rgba(245, 200, 76, 0.10); }
+.meta-atlas-item.completed { border-color: rgba(102, 187, 106, 0.5); }
+.meta-atlas-name { flex: 1; }
+.meta-atlas-cnt { font-size: var(--ds-font-caption); color: var(--ds-text-muted); }
+.meta-shard-dot {
+  width: 12px; height: 12px; flex-shrink: 0;
+  border-radius: 2px;
+  background: linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 40%, #0a1030));
+  clip-path: polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%);
+}
+.meta-atlas-sky { position: relative; }
+#atlas-sky-canvas {
+  border: 1.5px solid var(--ds-border-gold-dim);
+  border-radius: var(--ds-radius-md);
+  background: #050a1e;
+  image-rendering: auto;
+}
+.meta-atlas-tooltip {
+  margin-top: 8px;
+  padding: 8px 10px;
+  font-size: var(--ds-font-caption);
+  background: rgba(8, 18, 50, 0.85);
+  border: 1px solid rgba(130, 178, 255, 0.3);
+  border-radius: var(--ds-radius-sm);
+  min-width: 420px;
+}
+
+/* ---------- Campanha (Casas & Sagas) ---------- */
+.meta-houses-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 8px; }
+.meta-house-card {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 11px;
+  background: rgba(11, 24, 61, 0.85);
+  border: 1px solid rgba(130, 178, 255, 0.25);
+  border-radius: var(--ds-radius-md);
+}
+.meta-house-card.cleared { border-color: rgba(245, 200, 76, 0.55); background: linear-gradient(180deg, rgba(90, 70, 18, 0.35), rgba(11, 24, 61, 0.85)); }
+.meta-house-card.available { border-color: var(--ds-border-gold-dim); box-shadow: 0 0 10px rgba(245, 200, 76, 0.14); animation: metaPulseAvail 2.2s ease-in-out infinite; }
+.meta-house-card.locked { opacity: 0.55; }
+@keyframes metaPulseAvail {
+  0%, 100% { box-shadow: 0 0 6px rgba(245, 200, 76, 0.12); }
+  50% { box-shadow: 0 0 16px rgba(245, 200, 76, 0.4); }
+}
+.meta-house-order {
+  width: 30px; height: 30px; flex-shrink: 0;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  font-weight: 800;
+  color: var(--ds-gold);
+  background: radial-gradient(circle at 35% 30%, #274a9e, #0a1638 75%);
+  border: 1px solid rgba(245, 200, 76, 0.4);
+}
+.meta-house-card.cleared .meta-house-order { background: radial-gradient(circle at 35% 30%, #f7d774, #8a6a1c 80%); color: #241a04; }
+.meta-house-info { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.meta-house-week { font-size: var(--ds-font-caption); }
+.meta-house-week.pending { color: var(--ds-gold); }
+.meta-house-week.claimed { color: var(--ds-text-muted); }
+
+.meta-gm-panel {
+  margin-top: 12px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--ds-radius-md);
+  border: 1.5px solid;
+}
+.meta-gm-panel.locked { border-color: rgba(130, 178, 255, 0.25); opacity: 0.7; }
+.meta-gm-panel.available { border-color: var(--ds-border-gold); box-shadow: 0 0 18px rgba(245, 200, 76, 0.28); }
+.meta-gm-panel.done { border-color: rgba(102, 187, 106, 0.55); }
+.meta-gm-panel > div:first-child { display: flex; flex-direction: column; gap: 2px; }
+
+.meta-saga { margin-bottom: 12px; border: 1px solid rgba(130, 178, 255, 0.25); border-radius: var(--ds-radius-md); overflow: hidden; }
+.meta-saga.completed { border-color: rgba(245, 200, 76, 0.5); }
+.meta-saga.locked { opacity: 0.6; }
+.meta-saga-head { display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: rgba(20, 44, 106, 0.55); }
+.meta-saga-head > div { display: flex; flex-direction: column; }
+.meta-saga-emblem { width: 28px; height: 28px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #274a9e, #0a1638 75%); border: 1px solid rgba(130, 178, 255, 0.4); font-size: 14px; }
+.meta-saga-emblem.e-arena::after { content: "⚔️"; }
+.meta-saga-emblem.e-temple::after { content: "🏛️"; }
+.meta-saga-emblem.e-rune::after { content: "❄️"; }
+.meta-saga-emblem.e-trident::after { content: "🔱"; }
+.meta-saga-emblem.e-crown::after { content: "👑"; }
+.meta-saga-emblem.e-gate::after { content: "✨"; }
+.meta-saga-emblem.e-star::after { content: "★"; color: #ffd54f; }
+.meta-chapters { padding: 4px 8px 8px; }
+.meta-chapter {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 9px;
+  margin: 4px 0;
+  border-radius: var(--ds-radius-sm);
+  background: rgba(11, 24, 61, 0.8);
+  border: 1px solid rgba(130, 178, 255, 0.18);
+}
+.meta-chapter.cleared { border-color: rgba(102, 187, 106, 0.4); }
+.meta-chapter.available { border-color: var(--ds-border-gold-dim); }
+.meta-chapter.level_locked, .meta-chapter.locked { opacity: 0.6; }
+.meta-chapter-ico { width: 22px; text-align: center; }
+.meta-chapter-info { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.meta-chapter-info b { font-size: var(--ds-font-body); }
+.meta-chapter-info .muted-note { font-size: var(--ds-font-caption); }
+
+/* ---------- Armadura ---------- */
+.meta-dur-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.meta-dur-row { display: flex; align-items: center; gap: 10px; padding: 6px 10px; background: rgba(11, 24, 61, 0.8); border: 1px solid rgba(130, 178, 255, 0.22); border-radius: var(--ds-radius-sm); }
+.meta-dur-row.broken { border-color: rgba(255, 121, 121, 0.55); background: rgba(90, 20, 20, 0.35); }
+.meta-dur-row.low { border-color: rgba(255, 183, 77, 0.5); }
+.meta-dur-name { width: 110px; font-size: var(--ds-font-body); }
+.meta-dur-track { flex: 1; height: 10px; border-radius: var(--ds-radius-pill); background: rgba(5, 12, 38, 0.9); border: 1px solid rgba(130, 178, 255, 0.25); overflow: hidden; }
+.meta-dur-fill { height: 100%; background: linear-gradient(90deg, #66bb6a, #b2ff59); transition: width 0.3s; }
+.meta-dur-row.low .meta-dur-fill { background: linear-gradient(90deg, #ff9800, #ffd180); }
+.meta-dur-row.broken .meta-dur-fill { background: linear-gradient(90deg, #b73c3c, #ff7979); }
+.meta-dur-val { width: 64px; text-align: right; font-size: var(--ds-font-caption); color: var(--ds-text-secondary); }
+.meta-dur-reborn { width: 74px; text-align: right; font-size: var(--ds-font-caption); color: var(--ds-gold); }
+.meta-repair-panel {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 11px 13px;
+  background: rgba(20, 44, 106, 0.5);
+  border: 1px solid rgba(245, 200, 76, 0.35);
+  border-radius: var(--ds-radius-md);
+}
+.meta-repair-costs { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: var(--ds-font-body); }
+
+/* ---------- Ícones de sheet (artes geradas) ---------- */
+.meta-ico-cell {
+  display: inline-block;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+.meta-gm-ico { filter: drop-shadow(0 0 10px rgba(245, 200, 76, 0.5)); }
+
+/* ---------- Overlay do ritual do Despertar ---------- */
+.meta-ritual-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ds-z-modal);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, rgba(245, 200, 76, 0.10), transparent 62%);
+  animation: metaFadeIn 0.2s ease-out;
+}
+.meta-ritual-overlay canvas {
+  width: min(46dvh, 46vw);
+  height: min(46dvh, 46vw);
+  image-rendering: pixelated;
+}
+
+/* ---------- Toolbar ---------- */
+.ornate-icon-btn.meta-icon-btn img { width: 60%; height: 60%; object-fit: contain; }

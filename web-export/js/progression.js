@@ -236,12 +236,20 @@
     let eqAtk = 0;
     let eqHp = 0;
     let eqDef = 0;
+    // Peças de armadura quebradas entregam só uma fração dos atributos (ArmorSystem)
+    let armorSys = null;
+    if (typeof window !== "undefined" && window.ArmorSystem && window.ArmorSystem.getPieceStatFactor) armorSys = window.ArmorSystem;
+    else if (typeof require === "function") { try { armorSys = require("./armorSystem.js"); } catch (_) {} }
     for (const s of slots || []) {
       const item = eq[s.key];
       if (item) {
-        eqAtk += Number(item.atk || 0);
-        eqHp += Number(item.hp || 0);
-        eqDef += Number(item.def || 0);
+        let factor = 1;
+        if (armorSys && typeof armorSys.getPieceStatFactor === "function") {
+          try { factor = Math.max(0, Math.min(1, Number(armorSys.getPieceStatFactor(state, s.key)) || 0)); } catch (_) { factor = 1; }
+        }
+        eqAtk += Number(item.atk || 0) * factor;
+        eqHp += Number(item.hp || 0) * factor;
+        eqDef += Number(item.def || 0) * factor;
       }
     }
 

@@ -1,0 +1,810 @@
+/**
+ * MetaUI — janelas dos sistemas meta:
+ *  ⭐ Despertar do Oitavo Sentido [P] | 🌌 Atlas Celeste [U]
+ *  🏛️ Casas & Sagas [O]              | 🛡️ Armadura (reparo/durabilidade)
+ * Segue o estilo do HUD/janelas existentes (ornate-panel, tokens.css).
+ */
+window.MetaUI = (function () {
+  "use strict";
+
+  let state = null;
+  let initialized = false;
+  const windows = {}; // key -> {root, body, head}
+  let atlasCanvas = null;
+  let atlasSelConstId = null;
+  let campaignTab = "houses";
+  let refreshTimer = null;
+
+  const MB = () => window.MetaBonus;
+  const AW = () => window.AwakeningSystem;
+  const CS = () => window.ConstellationSystem;
+  const AS = () => window.ArmorSystem;
+  const HS = () => window.HousesSystem;
+  const SG = () => window.SagasSystem;
+
+  /* Arte gerada (sheets) — células de ícones */
+  const ART = {
+    awakeningIcons: "assets/remake/ui/awakening_icons.png?v=20261125-meta1",   // 64px, 6x2
+    constellationShards: "assets/remake/ui/constellation_shards.png?v=20261125-meta1", // 64px, 12x2
+    campaignIcons: "assets/remake/ui/campaign_icons.png?v=20261125-meta1",     // 96px, 6x3
+    housesIcons: "assets/remake/ui/houses_icons.png?v=20261125-meta1",         // 96px, 6x2
+    materialsIcons: "assets/remake/ui/materials_icons.png?v=20261125-meta1",   // 64px, 6x2
+    atlasNebula: "assets/remake/mapa/atlas_nebula.png?v=20261125-meta1",       // 256px, 3x1
+    ritualGold: "assets/remake/fx/awakening_ritual_gold.png?v=20261125-meta1",
+    ritualRebirth: "assets/remake/fx/awakening_ritual_rebirth.png?v=20261125-meta1"
+  };
+  const TREE_ICON_CELL = { xp: 0, drop: 1, offline: 2, cosmo: 3, talent: 4, aura: 5 };
+  const SHARD_ICON_CELL = {
+    aries: 0, taurus: 1, gemini: 2, cancer: 3, leo: 4, virgo: 5, libra: 6, scorpio: 7,
+    sagittarius: 8, capricorn: 9, aquarius: 10, pisces: 11,
+    pegasus: 12, dragon: 13, cygnus: 14, andromeda: 15, phoenix: 16, lupus: 17,
+    monoceros: 18, ursa_major: 19, hydra: 20, leo_minor: 21
+  };
+  const SAGA_EMBLEM_CELL = { arena: 0, temple: 1, rune: 2, trident: 3, crown: 4, gate: 5 };
+  const NODE_STATE_CELL = { locked: 6, level_locked: 6, available: 7, in_progress: 8, cleared: 9 };
+
+  function icoCell(sheet, col, row, cellPx, sizePx, extra = "") {
+    const totalW = cellPx * 12; // 12 colunas nas sheets de ícones (seguras p/ 6 col também)
+    return `<span class="meta-ico-cell ${extra}" style="width:${sizePx}px;height:${sizePx}px;background-image:url('${sheet}');background-size:${totalW * sizePx / cellPx}px ${cellPx * 2 * sizePx / cellPx}px;background-position:-${col * sizePx}px -${row * sizePx}px" aria-hidden="true"></span>`;
+  }
+
+  function cfg(id) {
+    const c = MB() && MB().getConfig();
+    return c && c[id] ? c[id] : null;
+  }
+
+  function el(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
+  }
+  function fmt(n) { return Math.floor(Number(n) || 0).toLocaleString("pt-BR"); }
+  function pct(v, digits = 0) { return `+${(Number(v) || 0 * 1).toFixed(digits).replace(".", ",")}%`.replace("++", "+"); }
+  function pctOf(v, digits = 0) {
+    const val = (Number(v) || 0) * 100;
+    return `+${val.toFixed(digits).replace(".", ",")}%`;
+  }
+
+  /* ---------------- Janela genérica (estilo bot-window) ---------------- */
+
+  function makeDraggable(winEl, handleEl) {
+    if (!winEl || !handleEl || winEl.dataset.draggable) return;
+    winEl.dataset.draggable = "1";
+    let drag = null;
+    handleEl.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button, input, select")) return;
+      const rect = winEl.getBoundingClientRect();
+      winEl.style.transform = "none";
+      winEl.style.left = rect.left + "px";
+      winEl.style.top = rect.top + "px";
+      drag = { id: e.pointerId, dx: e.clientX - rect.left, dy: e.clientY - rect.top };
+      handleEl.setPointerCapture(e.pointerId);
+    });
+    handleEl.addEventListener("pointermove", (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      winEl.style.left = Math.max(0, Math.min(window.innerWidth - winEl.offsetWidth, e.clientX - drag.dx)) + "px";
+      winEl.style.top = Math.max(0, Math.min(window.innerHeight - winEl.offsetHeight, e.clientY - drag.dy)) + "px";
+    });
+    const stop = () => { drag = null; };
+    handleEl.addEventListener("pointerup", stop);
+    handleEl.addEventListener("pointercancel", stop);
+  }
+
+  function ensureWindow(key, { title, icon, width }) {
+    if (windows[key]) return windows[key];
+    const root = document.createElement("section");
+    root.id = `meta-window-${key}`;
+    root.className = "meta-window ornate-panel hidden";
+    root.style.width = `min(${width || 760}px, 96vw)`;
+    root.style.maxHeight = "86dvh";
+    root.setAttribute("role", "dialog");
+    root.setAttribute("aria-label", title);
+    root.innerHTML = `
+      <div class="meta-win-head">
+        <div class="meta-win-title"><span class="meta-crest">${icon}</span><span>${esc(title)}</span></div>
+        <div class="meta-win-controls">
+          <button class="close-drawer-btn" data-meta-close="${key}" title="Fechar">✕</button>
+        </div>
+      </div>
+      <div class="meta-win-body" data-meta-body="${key}"></div>`;
+    document.body.appendChild(root);
+    makeDraggable(root, root.querySelector(".meta-win-head"));
+    windows[key] = { root, body: root.querySelector("[data-meta-body]") };
+    return windows[key];
+  }
+
+  function toggleWindow(key, force) {
+    const w = WINDOWS_DEFS[key];
+    const win = ensureWindow(key, w);
+    const show = typeof force === "boolean" ? force : win.root.classList.contains("hidden");
+    win.root.classList.toggle("hidden", !show);
+    if (show) {
+      renderWindow(key);
+      if (key === "campaign") renderCampaign();
+    }
+  }
+
+  function isOpen(key) {
+    return windows[key] && !windows[key].root.classList.contains("hidden");
+  }
+
+  function closeAll() {
+    for (const key of Object.keys(WINDOWS_DEFS)) {
+      if (windows[key]) windows[key].root.classList.add("hidden");
+    }
+  }
+
+  /* ---------------- Modal de confirmação (aviso do ritual) ---------------- */
+
+  let confirmEl = null;
+  function openConfirm({ title, bodyHtml, confirmLabel, cancelLabel, danger, onConfirm }) {
+    if (confirmEl) confirmEl.remove();
+    confirmEl = document.createElement("div");
+    confirmEl.className = "meta-confirm-backdrop";
+    confirmEl.innerHTML = `
+      <div class="meta-confirm-panel ${danger ? "danger" : ""}">
+        <h3>${esc(title)}</h3>
+        <div class="meta-confirm-body">${bodyHtml}</div>
+        <div class="meta-confirm-actions">
+          <button class="meta-btn" data-confirm-cancel>${esc(cancelLabel || "Cancelar")}</button>
+          <button class="meta-btn primary ${danger ? "danger" : ""}" data-confirm-ok>${esc(confirmLabel || "Confirmar")}</button>
+        </div>
+      </div>`;
+    document.body.appendChild(confirmEl);
+    confirmEl.querySelector("[data-confirm-cancel]").onclick = () => { confirmEl.remove(); confirmEl = null; };
+    confirmEl.querySelector("[data-confirm-ok]").onclick = () => {
+      const elRef = confirmEl;
+      confirmEl = null;
+      elRef.remove();
+      if (onConfirm) onConfirm();
+    };
+  }
+
+  /* ---------------- Janela: DESPERTAR ---------------- */
+
+  function renderAwakening() {
+    const win = ensureWindow("awakening", WINDOWS_DEFS.awakening);
+    const awCfg = cfg("awakening");
+    const aw = AW();
+    if (!awCfg || !aw) { win.body.innerHTML = "<p class='muted-note'>Configuração do Despertar não carregada.</p>"; return; }
+
+    aw.ensureState(state, awCfg);
+    const level = Math.floor(Number(state.level) || 1);
+    const gate = aw.canAwaken(state, awCfg);
+    const awState = state.awakening;
+    const marks = awState.marks;
+    const treeBonus = aw.getTreeBonus(state, awCfg);
+
+    const gateHtml = gate.ok
+      ? (gate.maxed
+        ? `<span class="meta-pill gold">Nível máximo de Despertar (${awCfg.maxAwakeningLevel})</span>`
+        : `<span class="meta-pill ok">Pronto para Despertar</span>`)
+      : `<span class="meta-pill warn">Requer nível ${awCfg.reqLevel} — você está no nível ${level}</span>`;
+
+    const treeHtml = Object.entries(awCfg.tree).map(([nodeId, def]) => {
+      const rank = aw.getNodeRank(state, nodeId);
+      const maxR = Number(def.maxRanks || 0);
+      const cost = aw.nodeCost(def, rank);
+      const maxed = rank >= maxR;
+      const canBuy = !maxed && marks >= cost;
+      const val = def.format === "int" ? `+${def.valuePerRank}` : pctOf(def.valuePerRank);
+      const desc = (def.desc || "").replace("{v}", def.format === "int" ? def.valuePerRank : Math.round(def.valuePerRank * 100));
+      const valShown = def.format === "int"
+        ? `+${rank}`
+        : pctOf(def.valuePerRank * rank);
+      return `
+        <div class="meta-node ${maxed ? "maxed" : canBuy ? "available" : ""}" data-node="${nodeId}">
+          <div class="meta-node-icon">${icoCell(ART.awakeningIcons, TREE_ICON_CELL[def.icon] ?? 5, 0, 64, 30)}</div>
+          <div class="meta-node-info">
+            <b>${esc(def.name)}</b>
+            <span class="muted-note">${esc(desc)}</span>
+            <span class="meta-node-rank">Rank ${rank}/${maxR} <b class="meta-desc-num">${valShown}</b></span>
+          </div>
+          <button class="meta-btn ${canBuy ? "primary" : ""}" data-buy-node="${nodeId}" ${canBuy ? "" : "disabled"}>
+            ${maxed ? "MÁX" : `${cost} ✦`}
+          </button>
+        </div>`;
+    }).join("");
+
+    const aura = awCfg.aura && Array.isArray(awCfg.aura.levels) ? awCfg.aura.levels : [];
+    const auraLevel = aw.getAuraLevel(state, awCfg);
+    const auraHtml = aura.map((a) => `
+      <div class="meta-aura-chip ${auraLevel >= a.level ? "unlocked" : ""}" title="${esc(a.name)}">
+        <span class="meta-aura-glow l${a.level}"></span> Aura ${a.level}: ${esc(a.name)}${auraLevel >= a.level ? " ✓" : ""}
+      </div>`).join("");
+
+    const bonusSummary = [];
+    if (treeBonus.xpPct) bonusSummary.push(`<div>+${(treeBonus.xpPct * 100).toFixed(0)}% XP</div>`);
+    if (treeBonus.dropPct) bonusSummary.push(`<div>+${(treeBonus.dropPct * 100).toFixed(0)}% Drop</div>`);
+    if (treeBonus.offlinePct) bonusSummary.push(`<div>+${(treeBonus.offlinePct * 100).toFixed(0)}% Offline</div>`);
+    if (treeBonus.cosmoRegenPct) bonusSummary.push(`<div>+${(treeBonus.cosmoRegenPct * 100).toFixed(0)}% Regen. Cosmo</div>`);
+    if (treeBonus.talentPoints) bonusSummary.push(`<div>+${treeBonus.talentPoints} Ponto de Talento</div>`);
+
+    const badgeCell = awState.level >= 4 ? 11 : (awState.level >= 2 ? 10 : (awState.level >= 1 ? 9 : 8));
+    win.body.innerHTML = `
+      <div class="meta-awaken-top">
+        <div class="meta-awaken-level">
+          <span class="meta-awaken-star"></span>
+          <div><b>Despertar ${awState.level}</b><span class="muted-note">${esc(awCfg.name)}</span></div>
+          ${awState.level > 0 ? icoCell(ART.awakeningIcons, badgeCell, 1, 64, 40) : ""}
+        </div>
+        <div class="meta-marks-balance">${icoCell(ART.awakeningIcons, 6, 1, 64, 20)}<b>${fmt(marks)}</b><span>Marcas</span></div>
+        ${gateHtml}
+      </div>
+      <div class="meta-bonus-strip">${bonusSummary.length ? bonusSummary.join("") : "<div class='muted-note'>Nenhum bônus da árvore ainda — gaste Marcas abaixo.</div>"}</div>
+      <h4 class="meta-section-title">Árvore do Oitavo Sentido</h4>
+      <div class="meta-tree-grid">${treeHtml}</div>
+      <h4 class="meta-section-title">Auras do Despertar (${auraLevel}/${awCfg.auraMaxLevel})</h4>
+      <div class="meta-aura-list">${auraHtml}</div>
+      <div class="meta-awaken-actions">
+        <button class="meta-btn awaken-big ${gate.ok && !gate.maxed ? "primary" : ""}" id="btn-awaken-now" ${gate.ok && !gate.maxed ? "" : "disabled"}>
+          ✦ DESPERTAR ✦
+        </button>
+        <span class="muted-note">Disponível no nível ${awCfg.reqLevel}. Consome todo o progresso atual em troca de Marcas e poder permanente.</span>
+      </div>`;
+
+    win.body.querySelectorAll("[data-buy-node]").forEach((btn) => {
+      btn.onclick = () => {
+        const res = aw.buyNode(state, btn.dataset.buyNode, awCfg);
+        if (window.GameLog) window.GameLog(res.ok
+          ? `✦ Nó do Despertar melhorado! Marcas restantes: ${res.marksLeft}`
+          : `⚠️ ${res.error}`, res.ok ? "loot" : "warn");
+        renderAwakening();
+        if (window.GameUI && window.GameUI.renderAll) window.GameUI.renderAll();
+      };
+    });
+
+    const awakenBtn = win.body.querySelector("#btn-awaken-now");
+    if (awakenBtn) {
+      awakenBtn.onclick = () => {
+        const preview = aw.previewAwaken(state, awCfg);
+        if (!preview.allowed) return;
+        openConfirm({
+          title: "✦ Despertar do Oitavo Sentido",
+          danger: true,
+          confirmLabel: "Despertar agora",
+          bodyHtml: `
+            <p>Ganhará <b class="meta-desc-num">+1 Despertar (nível ${preview.nextAwakeningLevel})</b>, <b class="meta-desc-num">${preview.marksGain} Marcas</b>${preview.auraUnlocked ? ` e a <b>Aura ${preview.auraUnlocked}</b>` : ""}.</p>
+            <div class="meta-preview-cols">
+              <div class="meta-preview-col"><h5>⚠️ Será RESETADO</h5><ul>${Object.values(preview.resets).map((r) => `<li>${esc(r)}</li>`).join("")}</ul></div>
+              <div class="meta-preview-col"><h5>🔒 Será MANTIDO</h5><ul>${preview.keeps.map((k) => `<li>${esc(k)}</li>`).join("")}</ul></div>
+            </div>
+            <p class="muted-note">A ação é permanente e não pode ser desfeita.</p>`,
+          onConfirm: () => performAwakening()
+        });
+      };
+    }
+  }
+
+  /** Overlay de efeito do ritual: anima uma strip de 12 frames (128px) no centro da tela. */
+  function playRitualFx(stripUrl, msPerFrame = 130) {
+    const img = new Image();
+    img.src = stripUrl;
+    img.onload = () => {
+      const overlay = document.createElement("div");
+      overlay.className = "meta-ritual-overlay";
+      const canvas = document.createElement("canvas");
+      canvas.width = 192;
+      canvas.height = 192;
+      overlay.appendChild(canvas);
+      document.body.appendChild(overlay);
+      const ctx = canvas.getContext("2d");
+      const frames = Math.max(1, Math.floor(img.width / 128));
+      let f = 0;
+      const timer = setInterval(() => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.globalCompositeOperation = "lighter";
+        ctx.drawImage(img, f * 128, 0, 128, 128, 0, 0, canvas.width, canvas.height);
+        f += 1;
+        if (f >= frames) {
+          clearInterval(timer);
+          overlay.remove();
+        }
+      }, msPerFrame);
+    };
+  }
+
+  function performAwakening() {
+    const aw = AW();
+    playRitualFx(ART.ritualGold, 110);
+    setTimeout(() => playRitualFx(ART.ritualRebirth, 110), 700);
+    const res = aw.performAwaken(state, cfg("awakening"), { SSConfig: window.SSConfig });
+    if (!res.ok) {
+      if (window.GameLog) window.GameLog(`⚠️ ${res.error}`, "warn");
+      return;
+    }
+    // Substitui o estado vivo do jogo pelo estado pós-ritual
+    const keys = Object.keys(state);
+    for (const k of keys) delete state[k];
+    Object.assign(state, res.state);
+    if (window.MetaBonus) window.MetaBonus.ensureAll(state);
+    if (window.GameEngine && window.GameEngine.loadRegion) {
+      window.GameEngine.loadRegion("sanctuary_athena", 19, 20, { manualTeleport: true });
+    }
+    if (window.GameLog) window.GameLog(`✦ DESPERTAR ${res.awakeningLevel} CONCLUÍDO! +${res.marksGain} Marcas do Oitavo Sentido.`, "loot");
+    renderAwakening();
+    if (window.GameUI && window.GameUI.renderAll) window.GameUI.renderAll();
+  }
+
+  /* ---------------- Janela: ATLAS CELESTE ---------------- */
+
+  function renderAtlas() {
+    const win = ensureWindow("atlas", WINDOWS_DEFS.atlas);
+    const atlasCfg = cfg("constellations");
+    const cs = CS();
+    if (!atlasCfg || !cs) { win.body.innerHTML = "<p class='muted-note'>Atlas não carregado.</p>"; return; }
+    cs.ensureState(state, atlasCfg);
+    const done = cs.countCompleted(state);
+    const totalShards = (atlasCfg.constellations || []).reduce((s, k) => s + cs.getShards(state, k.id), 0);
+    const needed = (atlasCfg.constellations || []).reduce((s, k) => s + (Array.isArray(k.stars) ? k.stars.length : 0), 0);
+
+    if (!atlasSelConstId && atlasCfg.constellations.length) atlasSelConstId = atlasCfg.constellations[0].id;
+
+    const groups = {};
+    for (const k of atlasCfg.constellations || []) {
+      (groups[k.group] = groups[k.group] || []).push(k);
+    }
+
+    const listHtml = Object.entries(groups).map(([group, list]) => `
+      <div class="meta-atlas-group">
+        <h5>${esc((atlasCfg.groups && atlasCfg.groups[group]) || group)} <span class="muted-note">${list.filter((k) => cs.isCompleted(state, k.id)).length}/${list.length}</span></h5>
+        ${list.map((k) => {
+          const p = cs.getProgress(state, atlasCfg, k.id);
+          const sel = atlasSelConstId === k.id ? "selected" : "";
+          const shardCell = SHARD_ICON_CELL[k.id];
+          const dot = shardCell != null
+            ? icoCell(ART.constellationShards, shardCell % 12, Math.floor(shardCell / 12), 64, 18)
+            : `<span class="meta-shard-dot" style="--c:${esc(k.shardColor)}"></span>`;
+          return `<button class="meta-atlas-item ${sel} ${p.completed ? "completed" : ""}" data-atlas-pick="${k.id}">
+            ${dot}
+            <span class="meta-atlas-name">${esc(k.name)}</span>
+            <span class="meta-atlas-cnt">${p.have}/${p.need}${p.completed ? " ✓" : ""}</span>
+          </button>`;
+        }).join("")}
+      </div>`).join("");
+
+    const bonus = cs.getCompletedBonus(state, atlasCfg);
+    const bonusKeys = Object.entries(bonus).map(([k, v]) =>
+      `<span class="meta-pill ok">${esc(BONUS_LABELS[k] || k)} ${pctOf(v)}</span>`).join("");
+
+    win.body.innerHTML = `
+      <div class="meta-awaken-top">
+        <div><b>Atlas Celeste</b> <span class="muted-note">— ${done}/${(atlasCfg.constellations || []).length} constelações • ${fmt(totalShards)}/${fmt(needed)} estilhaços</span></div>
+        <div class="meta-bonus-strip atlas">${bonusKeys || "<span class='muted-note'>Complete constelações para bônus permanentes.</span>"}</div>
+      </div>
+      <div class="meta-atlas-layout">
+        <div class="meta-atlas-list">${listHtml}</div>
+        <div class="meta-atlas-sky">
+          <canvas id="atlas-sky-canvas" width="420" height="380"></canvas>
+          <div id="atlas-tooltip" class="meta-atlas-tooltip"></div>
+        </div>
+      </div>`;
+
+    win.body.querySelectorAll("[data-atlas-pick]").forEach((b) => {
+      b.onclick = () => { atlasSelConstId = b.dataset.atlasPick; renderAtlas(); };
+    });
+
+    atlasCanvas = win.body.querySelector("#atlas-sky-canvas");
+    drawAtlasSky(atlasCfg);
+  }
+
+  function drawAtlasSky(atlasCfg) {
+    const cs = CS();
+    const canvas = atlasCanvas;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    // Poeira estelar de fundo
+    let seed = 99;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    for (let i = 0; i < 90; i++) {
+      const x = rnd() * W, y = rnd() * H, r = rnd() * 1.3 + 0.4;
+      ctx.fillStyle = `rgba(200,220,255,${0.14 + rnd() * 0.3})`;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    }
+    const k = cs.findConstellation(atlasCfg, atlasSelConstId);
+    const tooltip = document.getElementById("atlas-tooltip");
+
+    function renderStars() {
+      ctx.fillStyle = "#04081a";
+      ctx.fillRect(0, 0, W, H);
+      if (nebulaImg.complete && nebulaImg.naturalWidth > 0) {
+        const tile = k && k.group === "zodiac" ? 2 : (k && k.group === "extra" ? 1 : 0);
+        ctx.globalAlpha = 0.9;
+        ctx.drawImage(nebulaImg, tile * 256, 0, 256, 256, 0, 0, W, H);
+        ctx.globalAlpha = 1;
+      }
+      // Poeira estelar de fundo
+      let seed = 99;
+      const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+      for (let i = 0; i < 90; i++) {
+        const x = rnd() * W, y = rnd() * H, r = rnd() * 1.3 + 0.4;
+        ctx.fillStyle = `rgba(200,220,255,${0.14 + rnd() * 0.3})`;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      }
+      if (!k) return;
+      const have = cs.getShards(state, k.id);
+      const need = k.stars.length;
+      const completed = cs.isCompleted(state, k.id);
+      const pad = 42;
+      const px = (p) => pad + (p[0] / 100) * (W - pad * 2);
+      const py = (p) => pad + (p[1] / 100) * (H - pad * 2);
+
+      // Linhas (acesas quando as duas estrelas estão acesas)
+      ctx.lineWidth = 1.5;
+      for (const [a, b] of k.lines || []) {
+        const lit = completed || (have >= a + 1 && have >= b + 1);
+        ctx.strokeStyle = lit ? "rgba(120,200,255,0.9)" : "rgba(120,150,220,0.22)";
+        ctx.shadowColor = lit ? "rgba(110,190,255,0.9)" : "transparent";
+        ctx.shadowBlur = lit ? 6 : 0;
+        ctx.beginPath();
+        ctx.moveTo(px(k.stars[a]), py(k.stars[a]));
+        ctx.lineTo(px(k.stars[b]), py(k.stars[b]));
+        ctx.stroke();
+      }
+      ctx.shadowBlur = 0;
+      // Estrelas
+      k.stars.forEach((p, i) => {
+        const lit = completed || have >= i + 1;
+        const x = px(p), y = py(p);
+        if (lit) {
+          ctx.fillStyle = k.shardColor;
+          ctx.shadowColor = k.shardColor;
+          ctx.shadowBlur = 10;
+          ctx.beginPath(); ctx.arc(x, y, 4.2, 0, Math.PI * 2); ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath(); ctx.arc(x, y, 1.7, 0, Math.PI * 2); ctx.fill();
+          // brilho de 4 pontas
+          ctx.strokeStyle = "rgba(255,255,255,0.75)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(x - 7, y); ctx.lineTo(x + 7, y);
+          ctx.moveTo(x, y - 7); ctx.lineTo(x, y + 7);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = "rgba(140,160,210,0.38)";
+          ctx.beginPath(); ctx.arc(x, y, 3.2, 0, Math.PI * 2); ctx.fill();
+        }
+      });
+    }
+
+    const nebulaImg = new Image();
+    nebulaImg.onload = () => renderStars();
+    nebulaImg.onerror = () => renderStars();
+    nebulaImg.src = ART.atlasNebula;
+    renderStars();
+
+    if (tooltip && k) {
+      const have = cs.getShards(state, k.id);
+      const need = k.stars.length;
+      const completed = cs.isCompleted(state, k.id);
+      tooltip.innerHTML = `<b>${esc(k.name)}</b> <span class="muted-note">(${esc((atlasCfg.groups || {})[k.group] || k.group)})</span><br>
+        Estrelas acesas: <b class="meta-desc-num">${Math.min(have, need)}/${need}</b> — Estilhaços: <b class="meta-desc-num">${have}/${need}</b><br>
+        Bônus ao completar: <b class="meta-desc-num">${esc(k.bonusLabel || "—")}</b>${completed ? " <span class='meta-pill ok'>COMPLETA ✓</span>" : ""}`;
+    }
+  }
+
+  /* ---------------- Janela: CAMPANHA (Casas + Sagas) ---------------- */
+
+  function renderCampaign() {
+    const win = ensureWindow("campaign", WINDOWS_DEFS.campaign);
+    const housesCfg = cfg("houses");
+    const sagasCfg = cfg("sagas");
+    if (!housesCfg && !sagasCfg) { win.body.innerHTML = "<p class='muted-note'>Campanha não carregada.</p>"; return; }
+
+    win.body.innerHTML = `
+      <div class="meta-win-tabs">
+        <button class="tab-btn ${campaignTab === "houses" ? "active" : ""}" data-camp-tab="houses">🏛️ As 12 Casas</button>
+        <button class="tab-btn ${campaignTab === "sagas" ? "active" : ""}" data-camp-tab="sagas">📜 Sagas</button>
+      </div>
+      <div class="meta-campaign-body"></div>`;
+
+    win.body.querySelectorAll("[data-camp-tab]").forEach((b) => {
+      b.onclick = () => { campaignTab = b.dataset.campTab; renderCampaign(); };
+    });
+
+    const body = win.body.querySelector(".meta-campaign-body");
+    if (campaignTab === "houses") renderHouses(body, housesCfg);
+    else renderSagas(body, sagasCfg);
+  }
+
+  function renderHouses(body, housesCfg) {
+    const hs = HS();
+    if (!housesCfg || !hs) { body.innerHTML = "<p class='muted-note'>Casas não carregadas.</p>"; return; }
+    hs.ensureState(state, housesCfg);
+    const cleared = hs.countCleared(state);
+    const gm = housesCfg.grandMaster || {};
+    const title = housesCfg.title || {};
+    const gmOk = hs.canChallengeGrandMaster(state, housesCfg);
+    const gmDone = Boolean(state.houses && state.houses.grandMaster && state.houses.grandMaster.defeated);
+    const hasTitle = hs.hasTitle(state, title.id);
+
+    const cards = housesCfg.houses.map((h, idx) => {
+      const done = hs.isCleared(state, h.id);
+      const prevDone = idx === 0 || hs.isCleared(state, housesCfg.houses[idx - 1].id);
+      const weekly = hs.hasWeeklyLoot(state, h.id);
+      const stateCls = done ? "cleared" : (prevDone ? "available" : "locked");
+      const level = Math.floor(Number(state.level) || 1);
+      const canGo = prevDone;
+      return `
+        <div class="meta-house-card ${stateCls}">
+          <div class="meta-house-order">${h.order}</div>
+          <div class="meta-house-info">
+            <b>${esc(h.name)}</b>
+            <span class="muted-note">${done ? "✅ Vencida — " : ""}${esc(h.bonusLabel || "")}</span>
+            <span class="meta-house-week ${weekly ? "claimed" : "pending"}">${done ? (weekly ? "🎁 Loot semanal coletado" : "🎁 Loot semanal disponível") : "Bônus da 1ª vitória"}</span>
+          </div>
+          <button class="meta-btn ${!done && canGo ? "primary" : ""}" data-house-go="${esc(h.regionId)}" ${canGo ? "" : "disabled"}>
+            ${done ? "Revisit" === "" ? "" : "🏛️ Ir" : (canGo ? "⚔️ Desafiar" : "🔒")}
+          </button>
+        </div>`;
+    }).join("");
+
+    body.innerHTML = `
+      <div class="meta-awaken-top">
+        <div><b>Doze Casas do Zodíaco</b> <span class="muted-note">— ${cleared}/12 vencidas • vitórias seguintes dão loot semanal</span></div>
+        <div>
+          ${hasTitle ? `<span class="meta-pill gold">🏅 ${esc(title.name)}</span>` : ""}
+          ${gmDone ? `<span class="meta-pill ok">👑 Grande Mestre derrotado</span>` : ""}
+        </div>
+      </div>
+      <div class="meta-houses-grid">${cards}</div>
+      <div class="meta-gm-panel ${gmDone ? "done" : gmOk ? "available" : "locked"}">
+        ${icoCell(ART.housesIcons, 2, 1, 96, 52, "meta-gm-ico")}
+        <div>
+          <b>👑 ${esc(gm.name || "Grande Mestre")}</b>
+          <span class="muted-note">${gmOk ? (gmDone ? "Bônus conquistado: " + esc(gm.bonusLabel || "") : "Boss final liberado — aguarda nos " + esc("Campos Elísios") + ". " + esc(gm.bonusLabel || "")) : `Derrote as 12 Casas para desafiá-lo (${cleared}/${gm.reqHousesCleared || 12}).`}</span>
+        </div>
+        <button class="meta-btn ${gmOk && !gmDone ? "primary" : ""}" id="btn-gm-go" ${gmOk ? "" : "disabled"}>⚔️ Desafiar</button>
+      </div>`;
+
+    body.querySelectorAll("[data-house-go]").forEach((b) => {
+      b.onclick = () => travelToRegion(b.dataset.houseGo);
+    });
+    const gmBtn = body.querySelector("#btn-gm-go");
+    if (gmBtn) gmBtn.onclick = () => travelToRegion(gm.regionId || "elysium");
+  }
+
+  function renderSagas(body, sagasCfg) {
+    const sg = SG();
+    if (!sagasCfg || !sg) { body.innerHTML = "<p class='muted-note'>Sagas não carregadas.</p>"; return; }
+    sg.ensureState(state, sagasCfg);
+    const level = Math.floor(Number(state.level) || 1);
+    const doneChapters = (sagasCfg.sagas || []).reduce((s, sgx) => s + (sgx.chapters || []).filter((c) => sg.isChapterDone(state, c.id)).length, 0);
+    const totalChapters = (sagasCfg.sagas || []).reduce((s, sgx) => s + (sgx.chapters || []).length, 0);
+
+    const sagasHtml = (sagasCfg.sagas || []).map((saga) => {
+      const status = sg.getSagaStatus(state, sagasCfg, saga);
+      const completed = status === "completed";
+      const chapters = (saga.chapters || []).map((ch) => {
+        let prevDone = true;
+        const idx = saga.chapters.indexOf(ch);
+        for (let i = 0; i < idx; i++) prevDone = prevDone && sg.isChapterDone(state, saga.chapters[i].id);
+        const st = sg.getChapterStatus(state, sagasCfg, ch, prevDone);
+        const prog = sg.getSagaProgress(state, sagasCfg, ch);
+        const progTxt = prog.target > 0 ? ` <b class="meta-desc-num">${fmt(prog.count)}/${fmt(prog.target)}</b>` : "";
+        const stIcon = st === "cleared" ? "✅" : st === "available" ? "⚔️" : st === "level_locked" ? "🔒" : "⛔";
+        const nodeCell = NODE_STATE_CELL[st];
+        const nodeIco = nodeCell != null
+          ? icoCell(ART.campaignIcons, nodeCell % 6, Math.floor(nodeCell / 6), 96, 26)
+          : `<span class="meta-chapter-ico">${stIcon}</span>`;
+        return `
+          <div class="meta-chapter ${st}" data-chapter="${esc(ch.id)}">
+            ${nodeIco}
+            <div class="meta-chapter-info">
+              <b>${esc(ch.name)}</b>
+              <span class="muted-note">${esc(typeLabel)} • Nv. ${ch.reqLevel} ${ch.regionId ? "• " + esc(regionName(ch.regionId)) : ""}${progTxt}</span>
+            </div>
+            <button class="meta-btn" data-saga-go="${esc(ch.regionId || saga.mapRegionId)}" ${st === "available" || st === "level_locked" ? "" : "disabled"}>
+              ${st === "cleared" ? "✓" : "Ir"}
+            </button>
+          </div>`;
+      }).join("");
+      return `
+        <div class="meta-saga ${completed ? "completed" : status === "locked" ? "locked" : ""}">
+          <div class="meta-saga-head">
+            ${SAGA_EMBLEM_CELL[saga.emblem] != null
+              ? icoCell(ART.campaignIcons, SAGA_EMBLEM_CELL[saga.emblem], 0, 96, 34)
+              : `<span class="meta-saga-emblem e-${esc(saga.emblem || "star")}"></span>`}
+            <div>
+              <b>${esc(saga.name)}</b>
+              <span class="muted-note">${completed ? "🏆 Saga completa — " : ""}${esc((saga.chapters || []).filter((c) => sg.isChapterDone(state, c.id)).length)}/${(saga.chapters || []).length} capítulos${completed ? " • " + esc(sagasCfg.sagaBonus.label || "") : ""}</span>
+            </div>
+          </div>
+          <div class="meta-chapters">${chapters}</div>
+        </div>`;
+    }).join("");
+
+    body.innerHTML = `
+      <div class="meta-awaken-top">
+        <div><b>Campanha das Sagas</b> <span class="muted-note">— ${doneChapters}/${totalChapters} capítulos • cada um dá ${esc(sagasCfg.chapterBonus.label || "")}</span></div>
+        <div><span class="meta-pill info">Progresso em ordem • reseta no Despertar</span></div>
+      </div>
+      ${sagasHtml}`;
+
+    body.querySelectorAll("[data-saga-go]").forEach((b) => {
+      b.onclick = () => travelToRegion(b.dataset.sagaGo);
+    });
+  }
+
+  function regionName(regionId) {
+    try {
+      const cfgs = window.SSConfig && window.SSConfig.WORLD_REGIONS;
+      const r = cfgs && cfgs.find((x) => x.id === regionId);
+      return r ? r.name.replace(/^\d+ª Casa: /, "") : regionId;
+    } catch (_) { return regionId; }
+  }
+
+  function travelToRegion(regionId) {
+    closeAll();
+    if (!window.GameEngine || !window.GameEngine.loadRegion) return;
+    try {
+      const req = window.GameEngine.getRegionReqLevel ? window.GameEngine.getRegionReqLevel(regionId) : 1;
+      const level = Math.floor(Number(state.level) || 1);
+      if (level < req) {
+        if (window.GameLog) window.GameLog(`⚠️ Nível insuficiente para ${regionName(regionId)} (Nv.${req}).`, "warn");
+        return;
+      }
+      window.GameEngine.loadRegion(regionId, undefined, undefined, { manualTeleport: true });
+    } catch (err) {
+      if (window.GameLog) window.GameLog("⚠️ Não foi possível viajar agora.", "warn");
+    }
+  }
+
+  /* ---------------- Janela: ARMADURA (durabilidade/reparo) ---------------- */
+
+  function renderArmor() {
+    const win = ensureWindow("armor", WINDOWS_DEFS.armor);
+    const armorCfg = cfg("armorRepair");
+    const as = AS();
+    if (!armorCfg || !as) { win.body.innerHTML = "<p class='muted-note'>Armadura não carregada.</p>"; return; }
+    as.ensureState(state, armorCfg);
+
+    const tierDef = (window.SSConfig && window.SSConfig.ARMOR_TIERS && window.SSConfig.ARMOR_TIERS[state.tier || 0]) || { name: "Bronze" };
+    const slotLabels = { helm: "Diadema", chest: "Peitoral", gauntlets: "Manoplas", greaves: "Grevas", relic: "Relíquia" };
+    const mapId = (window.GameEngine && window.GameEngine.getCurrentMap && window.GameEngine.getCurrentMap()) ?
+      window.GameEngine.getCurrentMap().id : state.regionId;
+    const npcRegions = (armorCfg.repair && armorCfg.repair.npcRegionIds) || [];
+    const nearMu = npcRegions.includes(mapId);
+    const cost = as.getRepairCost(state, armorCfg, { nearMu });
+    const blood = (state.materials && state.materials[armorCfg.material.id]) || 0;
+    const canPay = (state.gold || 0) >= cost.gold && blood >= cost.blood;
+    const anyMissing = cost.missingDur > 0;
+    const broken = as.countBroken(state);
+
+    const rows = as.SLOT_KEYS.map((k) => {
+      const dur = as.getDurability(state, k);
+      const reborn = as.getRebornBonusPct(state, armorCfg, k);
+      const brokenPiece = dur <= 0;
+      const p = Math.round((dur / armorCfg.maxDurability) * 100);
+      return `
+        <div class="meta-dur-row ${brokenPiece ? "broken" : dur < 30 ? "low" : ""}">
+          <span class="meta-dur-name">${esc(slotLabels[k])}${brokenPiece ? " ⚠️" : ""}</span>
+          <div class="meta-dur-track"><div class="meta-dur-fill" style="width:${p}%"></div></div>
+          <span class="meta-dur-val">${dur}/${armorCfg.maxDurability}</span>
+          <span class="meta-dur-reborn" title="Armadura Renascida">R${reborn > 0 ? pctOf(reborn, 1) : "—"}</span>
+        </div>`;
+    }).join("");
+    const bloodIco = icoCell(ART.materialsIcons, 0, 0, 64, 18);
+
+    win.body.innerHTML = `
+      <div class="meta-awaken-top">
+        <div><b>Armadura ${esc(tierDef.name)}</b> <span class="muted-note">— durabilidade por peça • morrer desgasta</span></div>
+        <div>${broken > 0 ? `<span class="meta-pill danger">${broken} peça(s) quebrada(s) — atributos reduzidos</span>` : `<span class="meta-pill ok">Armadura íntegra</span>`}</div>
+      </div>
+      <div class="meta-dur-list">${rows}</div>
+      <div class="meta-repair-panel">
+        <div class="meta-repair-costs">
+          <span>🔨 Custo do reparo${nearMu ? "" : " (longe do Mu: +25%)"}:</span>
+          <span><b class="meta-desc-num">${fmt(cost.gold)}</b> <img src="assets/ui/icon_gold.png" alt="" style="width:14px;height:14px;vertical-align:-2px;"> Ouro</span>
+          <span><b class="meta-desc-num">${cost.blood}</b> ${bloodIco} ${esc(armorCfg.material.name)} (você tem: ${blood})</span>
+          ${cost.discountPct ? `<span class="meta-pill ok">Bônus de Áries: -${Math.round(cost.discountPct * 100)}%</span>` : ""}
+        </div>
+        <button class="meta-btn primary" id="btn-armor-repair" ${anyMissing && canPay ? "" : "disabled"}>
+          ${anyMissing ? "🔨 Reparar" : "Sem reparos necessários"}
+        </button>
+      </div>
+      <p class="muted-note">"Armadura Renascida": cada reparo deixa a armadura mais forte (+${((armorCfg.reborn.bonusPerRepairPct || 0) * 100).toFixed(1)}% por reparo, até ${pctOf(armorCfg.reborn.maxBonusPctPerPiece, 0)} por peça). Repare com ${esc(armorCfg.repair.remoteNpcName || "Mu de Áries")} em Jamiel ou no Santuário.</p>`;
+
+    const btn = win.body.querySelector("#btn-armor-repair");
+    if (btn) {
+      btn.onclick = () => {
+        const cost2 = as.getRepairCost(state, armorCfg, { nearMu });
+        if ((state.gold || 0) < cost2.gold) { if (window.GameLog) window.GameLog("⚠️ Ouro insuficiente para reparar.", "warn"); return; }
+        if (((state.materials || {})[armorCfg.material.id] || 0) < cost2.blood) {
+          if (window.GameLog) window.GameLog(`⚠️ Precisa de ${cost2.blood}x ${armorCfg.material.name} (vença chefes ou loot semanal das Casas).`, "warn"); return;
+        }
+        state.gold -= cost2.gold;
+        if (window.CraftManager) window.CraftManager.addMaterial(state, armorCfg.material.id, -cost2.blood);
+        else if (state.materials) state.materials[armorCfg.material.id] = Math.max(0, (state.materials[armorCfg.material.id] || 0) - cost2.blood);
+        const res = as.applyRepair(state, armorCfg, {});
+        if (window.GameLog) window.GameLog(res.ok
+          ? `🔨 Armadura reparada por ${fmt(cost2.gold)} Ouro + ${cost2.blood}x ${armorCfg.material.name}. "Renascida" +${pctOf(as.getRebornBonusPct(state, armorCfg), 1)} acumulado.`
+          : "Nada a reparar.", "loot");
+        renderArmor();
+        if (window.GameUI && window.GameUI.renderAll) window.GameUI.renderAll();
+      };
+    }
+  }
+
+  /* ---------------- Toolbar / teclas / boot ---------------- */
+
+  const WINDOWS_DEFS = {
+    awakening: { title: "Despertar do Oitavo Sentido", icon: "✦", width: 720 },
+    atlas: { title: "Atlas Celeste — Constelações", icon: "🌌", width: 780 },
+    campaign: { title: "Campanha: Casas & Sagas", icon: "🏛️", width: 820 },
+    armor: { title: "Armadura — Durabilidade & Reparo", icon: "🛡️", width: 640 }
+  };
+
+  const BONUS_LABELS = {
+    xpPct: "XP", dropPct: "Drop", offlinePct: "Offline", cosmoRegenPct: "Regen. Cosmo",
+    talentPoints: "Talentos", atkPct: "Ataque", defPct: "Defesa", hpPct: "HP", cosmoPct: "Cosmo",
+    critChancePct: "Crítico", critDmgPct: "Dano crítico", dodgePct: "Esquiva",
+    attackSpeedPct: "Vel. ataque", lifeDrainPct: "Dreno de vida", freezeChancePct: "Congelar",
+    revivePerCombat: "Revives/combate", debuffResistPct: "Resist. debuff", repairDiscountPct: "Desconto reparo"
+  };
+
+  function injectToolbarButtons() {
+    const bar = document.querySelector(".hud-top-icons");
+    if (!bar || bar.querySelector("#btn-top-awakening")) return;
+    const anchor = bar.querySelector("#btn-top-settings");
+    const mk = (id, icon, title, fn) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "ornate-icon-btn meta-icon-btn";
+      b.id = id;
+      b.title = title;
+      b.innerHTML = `<span style="font-size:17px;line-height:1;">${icon}</span>`;
+      b.onclick = fn;
+      if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(b, anchor);
+      else bar.appendChild(b);
+      return b;
+    };
+    mk("btn-top-awakening", "✦", "Despertar do Oitavo Sentido [P]", () => toggleWindow("awakening"));
+    mk("btn-top-atlas", "🌌", "Atlas Celeste [U]", () => toggleWindow("atlas"));
+    mk("btn-top-campaign", "🏛️", "Casas & Sagas [O]", () => toggleWindow("campaign"));
+  }
+
+  function bindKeys() {
+    window.addEventListener("keydown", (e) => {
+      if (["INPUT", "TEXTAREA", "SELECT"].includes((document.activeElement || {}).tagName)) return;
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (window.TutorialUI && window.TutorialUI.isActive && window.TutorialUI.isActive()) return;
+      const k = (e.key || "").toLowerCase();
+      if (k === "p") { e.preventDefault(); toggleWindow("awakening"); }
+      else if (k === "u") { e.preventDefault(); toggleWindow("atlas"); }
+      else if (k === "o") { e.preventDefault(); toggleWindow("campaign"); }
+      else if (k === "escape") {
+        if (confirmEl) { confirmEl.remove(); confirmEl = null; return; }
+        for (const key of Object.keys(WINDOWS_DEFS)) if (isOpen(key)) { toggleWindow(key, false); return; }
+      }
+    }, true);
+  }
+
+  function init(s) {
+    state = s;
+    if (initialized) return;
+    initialized = true;
+    injectToolbarButtons();
+    bindKeys();
+    refreshTimer = setInterval(() => {
+      if (isOpen("awakening") && !confirmEl) renderAwakening();
+      if (isOpen("atlas")) renderAtlas();
+      if (isOpen("campaign")) renderCampaign();
+      if (isOpen("armor")) renderArmor();
+    }, 4000);
+  }
+
+  return {
+    init,
+    toggleWindow,
+    closeAll,
+    openConfirm,
+    isOpen,
+    renderArmor,
+    renderAwakening,
+    renderAtlas,
+    renderCampaign,
+    _internal: { WINDOWS_DEFS, BONUS_LABELS }
+  };
+})();
