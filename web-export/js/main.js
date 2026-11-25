@@ -61,7 +61,7 @@
     aura_pegasus: "auras/pegasus.png", aura_dragon: "auras/dragon.png",
     aura_cygnus: "auras/cygnus.png", aura_andromeda: "auras/andromeda.png",
     aura_phoenix: "auras/phoenix.png",
-    aura_awakening: "auras/awakening_auras.png"
+    aura_awakening: "auras/awakening_auras_v3.png"
   };
 
   function updateLoaderUI(percent, text) {
@@ -126,7 +126,7 @@
         const remake = REMAKE_ASSETS[item.key];
         if (remake) {
           try {
-            raw[item.key] = await fetchImageWithProgress(`assets/remake/${remake}?v=20261125-meta3`, progress);
+            raw[item.key] = await fetchImageWithProgress(`assets/remake/${remake}?v=20261125-v4`, progress);
             if (item.key.startsWith("aura_")) raw[item.key].remakeAura = true;
           } catch (err) {
             console.warn(`Remake indisponível para ${item.key}; usando o original.`, err);

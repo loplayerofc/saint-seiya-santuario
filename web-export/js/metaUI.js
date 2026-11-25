@@ -24,14 +24,14 @@ window.MetaUI = (function () {
 
   /* Arte gerada (sheets) — células de ícones */
   const ART = {
-    awakeningIcons: "assets/remake/ui/awakening_icons.png?v=20261125-meta3",   // 64px, 6x2
-    constellationShards: "assets/remake/ui/constellation_shards.png?v=20261125-meta3", // 64px, 12x2
-    campaignIcons: "assets/remake/ui/campaign_icons.png?v=20261125-meta3",     // 96px, 6x3
-    housesIcons: "assets/remake/ui/houses_icons.png?v=20261125-meta3",         // 96px, 6x2
-    materialsIcons: "assets/remake/ui/materials_icons.png?v=20261125-meta3",   // 64px, 6x2
-    atlasNebula: "assets/remake/mapa/atlas_nebula.png?v=20261125-meta3",       // 256px, 3x1
-    ritualGold: "assets/remake/fx/awakening_ritual_gold.png?v=20261125-meta3",
-    ritualRebirth: "assets/remake/fx/awakening_ritual_rebirth.png?v=20261125-meta3"
+    awakeningIcons: "assets/remake/ui/awakening_icons_v3.png?v=20261125-v4",   // 64px, 6x2
+    constellationShards: "assets/remake/ui/constellation_shards_v3.png?v=20261125-v4", // 64px, 12x2
+    campaignIcons: "assets/remake/ui/campaign_icons_v3.png?v=20261125-v4",     // 96px, 6x3
+    housesIcons: "assets/remake/ui/houses_icons_v3.png?v=20261125-v4",         // 96px, 6x2
+    materialsIcons: "assets/remake/ui/materials_icons_v3.png?v=20261125-v4",   // 64px, 6x2
+    atlasNebula: "assets/remake/mapa/atlas_nebula_v3.png?v=20261125-v4",       // 256px, 3x1
+    ritualGold: "assets/remake/fx/awakening_ritual_gold_v3.png?v=20261125-v4",
+    ritualRebirth: "assets/remake/fx/awakening_ritual_rebirth_v3.png?v=20261125-v4"
   };
   const TREE_ICON_CELL = { xp: 0, drop: 1, offline: 2, cosmo: 3, talent: 4, aura: 5 };
   const SHARD_ICON_CELL = {
@@ -518,8 +518,13 @@ window.MetaUI = (function () {
     });
 
     const body = win.body.querySelector(".meta-campaign-body");
-    if (campaignTab === "houses") renderHouses(body, housesCfg);
-    else renderSagas(body, sagasCfg);
+    try {
+      if (campaignTab === "houses") renderHouses(body, housesCfg);
+      else renderSagas(body, sagasCfg);
+    } catch (err) {
+      body.innerHTML = `<p class="muted-note">⚠️ Não foi possível renderizar a campanha: ${esc(String((err && err.message) || err))}</p>`;
+      if (window.GameLog) window.GameLog(`⚠️ Erro na Campanha: ${err && err.message}`, "warn");
+    }
   }
 
   function renderHouses(body, housesCfg) {
@@ -537,19 +542,24 @@ window.MetaUI = (function () {
       const done = hs.isCleared(state, h.id);
       const prevDone = idx === 0 || hs.isCleared(state, housesCfg.houses[idx - 1].id);
       const weekly = hs.hasWeeklyLoot(state, h.id);
-      const stateCls = done ? "cleared" : (prevDone ? "available" : "locked");
       const level = Math.floor(Number(state.level) || 1);
-      const canGo = prevDone;
+      // Bloqueio real por nível da região (igual ao loadRegion): o botão agora
+      // mostra o requisito em vez de deixar clicar e falhar em silêncio.
+      const regionReq = window.GameEngine && window.GameEngine.getRegionReqLevel
+        ? Math.floor(Number(window.GameEngine.getRegionReqLevel(h.regionId)) || 1) : 1;
+      const levelOk = level >= regionReq;
+      const stateCls = done ? "cleared" : (prevDone ? (levelOk ? "available" : "locked") : "locked");
+      const canGo = prevDone && levelOk;
       return `
         <div class="meta-house-card ${stateCls}">
           <div class="meta-house-order">${h.order}</div>
           <div class="meta-house-info">
             <b>${esc(h.name)}</b>
             <span class="muted-note">${done ? "✅ Vencida — " : ""}${esc(h.bonusLabel || "")}</span>
-            <span class="meta-house-week ${weekly ? "claimed" : "pending"}">${done ? (weekly ? "🎁 Loot semanal coletado" : "🎁 Loot semanal disponível") : "Bônus da 1ª vitória"}</span>
+            <span class="meta-house-week ${weekly ? "claimed" : "pending"}">${done ? (weekly ? "🎁 Loot semanal coletado" : "🎁 Loot semanal disponível") : (prevDone && !levelOk ? `Requer Nv.${regionReq}` : "Bônus da 1ª vitória")}</span>
           </div>
-          <button class="meta-btn ${!done && canGo ? "primary" : ""}" data-house-go="${esc(h.regionId)}" ${canGo ? "" : "disabled"}>
-            ${done ? "Revisit" === "" ? "" : "🏛️ Ir" : (canGo ? "⚔️ Desafiar" : "🔒")}
+          <button class="meta-btn ${!done && canGo ? "primary" : ""}" data-house-go="${esc(h.regionId)}" ${canGo ? "" : "disabled"} title="${prevDone && !levelOk ? `Requer nível ${regionReq}` : ""}">
+            ${done ? "🏛️ Ir" : (prevDone ? (levelOk ? "⚔️ Desafiar" : `🔒 Nv.${regionReq}`) : "🔒")}
           </button>
         </div>`;
     }).join("");
@@ -584,6 +594,14 @@ window.MetaUI = (function () {
     if (!sagasCfg || !sg) { body.innerHTML = "<p class='muted-note'>Sagas não carregadas.</p>"; return; }
     sg.ensureState(state, sagasCfg);
     const level = Math.floor(Number(state.level) || 1);
+    // Tipos de capítulo (renderSagas morria com ReferenceError: typeLabel is not defined
+    // e a aba Sagas ficava vazia)
+    const TYPE_LABELS = {
+      kills_region: "Derrotas na região",
+      miniboss_region: "Mini-boss da região",
+      boss_region: "Chefe da região",
+      map500: "Guardião das 500 derrotas"
+    };
     const doneChapters = (sagasCfg.sagas || []).reduce((s, sgx) => s + (sgx.chapters || []).filter((c) => sg.isChapterDone(state, c.id)).length, 0);
     const totalChapters = (sagasCfg.sagas || []).reduce((s, sgx) => s + (sgx.chapters || []).length, 0);
 
@@ -607,7 +625,7 @@ window.MetaUI = (function () {
             ${nodeIco}
             <div class="meta-chapter-info">
               <b>${esc(ch.name)}</b>
-              <span class="muted-note">${esc(typeLabel)} • Nv. ${ch.reqLevel} ${ch.regionId ? "• " + esc(regionName(ch.regionId)) : ""}${progTxt}</span>
+              <span class="muted-note">${esc(TYPE_LABELS[ch.type] || ch.type || "Missão")} • Nv. ${ch.reqLevel} ${ch.regionId ? "• " + esc(regionName(ch.regionId)) : ""}${progTxt}</span>
             </div>
             <button class="meta-btn" data-saga-go="${esc(ch.regionId || saga.mapRegionId)}" ${st === "available" || st === "level_locked" ? "" : "disabled"}>
               ${st === "cleared" ? "✓" : "Ir"}
@@ -823,10 +841,12 @@ window.MetaUI = (function () {
       }
     });
     refreshTimer = setInterval(() => {
-      if (isOpen("awakening") && !confirmEl) renderAwakening();
-      if (isOpen("atlas")) renderAtlas();
-      if (isOpen("campaign")) renderCampaign();
-      if (isOpen("armor")) renderArmor();
+      try {
+        if (isOpen("awakening") && !confirmEl) renderAwakening();
+        if (isOpen("atlas")) renderAtlas();
+        if (isOpen("campaign")) renderCampaign();
+        if (isOpen("armor")) renderArmor();
+      } catch (_) { /* render precisa do jogo pronto; a próxima passada tenta de novo */ }
     }, 4000);
   }
 

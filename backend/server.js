@@ -585,11 +585,13 @@ function serveStaticFile(reqPath, res, req, bypassGate = false) {
     // simples reload (ou o reload automático) baixa os arquivos da build nova.
     const content = rel === "/index.html" ? withBuildCacheBusting(rawContent) : rawContent;
     const ext = path.extname(fullPath).toLowerCase();
+    // Imagens: revalidação (no-cache + ETag/Last-Modified). Nunca "max-age longo":
+    // sheets corrigidas ficavam presas 24h no cache do navegador (xadrez no sprite).
     res.writeHead(200, {
       "Content-Type": MIME[ext] || "application/octet-stream",
       "X-Content-Type-Options": "nosniff",
       "Referrer-Policy": "strict-origin-when-cross-origin",
-      "Cache-Control": ext === ".png" ? "public, max-age=86400" : "no-store, no-cache, must-revalidate"
+      "Cache-Control": ext === ".png" ? "no-cache" : "no-store, no-cache, must-revalidate"
     });
     res.end(content);
   });
