@@ -934,7 +934,7 @@ window.GameUI = (function () {
           ${renderItemIcon(item.slot, item.rarity, false, item)}
           <div>
             <strong>${escapeHtml(item.name)}${isProtected ? " 🔒" : ""}</strong>
-            <small>${rDef.label} • ${slotLabel} • Nv.${item.level || 1}${item.levelReq ? ` (Req ${item.levelReq})` : ""} • Venda: ${sellPrice} 🪙</small>
+            <small>${rDef.label} • ${slotLabel} • Nv.${item.level || 1}${item.levelReq ? ` (Req ${item.levelReq})` : ""} • Venda: ${sellPrice} 💰</small>
           </div>
         </div>
       </div>
@@ -947,7 +947,7 @@ window.GameUI = (function () {
       <div class="inv-detail-actions">
         <button type="button" class="ds-btn primary" id="btn-det-equip">Equipar</button>
         <button type="button" class="ds-btn secondary" id="btn-det-lock">${isProtected ? "Desproteger" : "🔒 Proteger"}</button>
-        <button type="button" class="ds-btn secondary" id="btn-det-sell" ${isProtected ? "disabled title='Item protegido contra venda'" : ""}>Vender (${sellPrice}🪙)</button>
+        <button type="button" class="ds-btn secondary" id="btn-det-sell" ${isProtected ? "disabled title='Item protegido contra venda'" : ""}>Vender (${sellPrice}💰)</button>
         <button type="button" class="ds-btn danger" id="btn-det-discard" ${isProtected ? "disabled title='Desproteja antes de descartar'" : ""}>Descartar</button>
       </div>
     `;
@@ -965,7 +965,7 @@ window.GameUI = (function () {
       UI.openConfirmModal({
         title: "Confirmar Venda",
         bodyHtml: `<p style="font-size:12px;color:#d6e4ff;">Vender <b>${escapeHtml(item.name)}</b> por <b>${sellPrice}</b> moedas de ouro?</p>`,
-        confirmLabel: `Vender (+${sellPrice} 🪙)`,
+        confirmLabel: `Vender (+${sellPrice} 💰)`,
         onConfirm: () => {
           state.inventory.splice(idx, 1);
           state.gold += sellPrice;
@@ -1241,7 +1241,7 @@ window.GameUI = (function () {
               }
             },
             !isProtected ? {
-              label: `💰 Vender (+${sellPrice} 🪙)`,
+              label: `💰 Vender (+${sellPrice} 💰)`,
               onClick: () => {
                 state.inventory.splice(idx, 1);
                 state.gold += sellPrice;
@@ -1362,7 +1362,7 @@ window.GameUI = (function () {
           ${UI ? UI.renderProgressBarHtml(pct, done ? "done" : "") : ""}
           <div class="quest-rewards-row">
             <span>Progresso: <b>${formatNum(Math.min(state.quests.progress, activeQ.targetCount))}/${formatNum(activeQ.targetCount)}</b></span>
-            <span>Recompensas: <b>${formatNum(activeQ.rewardGold)} 🪙</b> • ${levelGrantTxt} • <b>${activeQ.rewardShards} 💠</b>${fragRewardTxt}${bonusLootTxt}</span>
+            <span>Recompensas: <b>${formatNum(activeQ.rewardGold)} 💰</b> • ${levelGrantTxt} • <b>${activeQ.rewardShards} 💠</b>${fragRewardTxt}${bonusLootTxt}</span>
           </div>
         </div>
       `;
@@ -1429,7 +1429,7 @@ window.GameUI = (function () {
             <span class="ds-badge ${badgeCls}">${badgeTxt}</span>
           </div>
           <small class="muted-note">${q.desc}</small>
-          <div class="quest-road-rew">Meta: ${formatNum(q.targetCount)} • ${formatNum(q.rewardGold)}🪙 • ${q.rewardShards}💠${fragStr}</div>
+          <div class="quest-road-rew">Meta: ${formatNum(q.targetCount)} • ${formatNum(q.rewardGold)}💰 • ${q.rewardShards}💠${fragStr}</div>
         `;
         grid.appendChild(row);
       });
@@ -1439,11 +1439,11 @@ window.GameUI = (function () {
       const mKill = window.GameEngine.getMapKillProgress ? window.GameEngine.getMapKillProgress() : { count: 0, goal: 500 };
       const list = questSubtab === "daily"
           ? [
-            { title: "Treino Diário do Santuário", desc: "Avance abates ou objetivos na missão ativa de hoje.", cur: Math.min(state.quests.progress, activeQ.targetCount), max: activeQ.targetCount, rew: `${formatNum(activeQ.rewardGold)} 🪙 • ${activeQ.rewardShards} 💠` },
+            { title: "Treino Diário do Santuário", desc: "Avance abates ou objetivos na missão ativa de hoje.", cur: Math.min(state.quests.progress, activeQ.targetCount), max: activeQ.targetCount, rew: `${formatNum(activeQ.rewardGold)} 💰 • ${activeQ.rewardShards} 💠` },
             { title: "Caçada ao Guardião Supremo", desc: "Acumule abates no mapa atual para invocar o Chefe de 500 Abates.", cur: Math.min(500, mKill.count || 0), max: 500, rew: "1–5 Fragmentos Estelares ★ (100%)" }
           ]
         : [
-            { title: "Maratona dos Cavaleiros", desc: "Complete missões do roteiro de história.", cur: Math.min(C.QUESTS.length, (state.quests.completed || []).length), max: C.QUESTS.length, rew: "75.000 🪙 • 120 💠" },
+            { title: "Maratona dos Cavaleiros", desc: "Complete missões do roteiro de história.", cur: Math.min(C.QUESTS.length, (state.quests.completed || []).length), max: C.QUESTS.length, rew: "75.000 💰 • 120 💠" },
             { title: "Despertar das Estrelas", desc: "Acumule fragmentos de cavaleiros de Bronze, Prata e Ouro.", cur: Math.min(100, getTotalFragmentsCount()), max: 100, rew: "Evolução Estelar" }
           ];
       list.forEach((item) => {
@@ -1722,7 +1722,7 @@ window.GameUI = (function () {
       });
       addAct("✨ Evolução & Ascensão de Cavaleiros", () => switchPanelTab("character"));
     } else if (npc.action === "shop") {
-      addAct("🧪 Cura Completa na Fonte (35 🪙)", () => {
+      addAct("🧪 Cura Completa na Fonte (35 💰)", () => {
         if (state.gold < 35) return;
         state.gold -= 35;
         const p = window.GameEngine.getPlayerRuntime();
@@ -1733,7 +1733,7 @@ window.GameUI = (function () {
       for (const pot of C.CONSUMABLES || []) {
         const pctLbl = Math.round((pot.pct || 0) * 100);
         const resLbl = pot.type === "hp" ? "HP" : "Cosmo";
-        addAct(`${pot.icon} ${pot.name} (+${pctLbl}% ${resLbl}) • ${pot.price} 🪙`, () => {
+        addAct(`${pot.icon} ${pot.name} (+${pctLbl}% ${resLbl}) • ${pot.price} 💰`, () => {
           if (state.gold < pot.price) return;
           state.gold -= pot.price;
           if (!state.consumables) state.consumables = {};
@@ -1741,7 +1741,7 @@ window.GameUI = (function () {
           renderAll();
           if (window.BotUI) window.BotUI.renderTabs();
         });
-        addAct(`${pot.icon} Comprar 10x ${pot.name} (${pot.price * 10} 🪙)`, () => {
+        addAct(`${pot.icon} Comprar 10x ${pot.name} (${pot.price * 10} 💰)`, () => {
           const total = pot.price * 10;
           if (state.gold < total) return;
           state.gold -= total;
@@ -2426,7 +2426,7 @@ window.GameUI = (function () {
         counts[it.name].gold += p;
       }
       const rowsHtml = Object.entries(counts)
-        .map(([name, info]) => `<div class="ds-confirm-list-row"><span>${escapeHtml(name)} x${info.qty}</span><b style="color:#ffd54f">+${formatNum(info.gold)} 🪙</b></div>`)
+        .map(([name, info]) => `<div class="ds-confirm-list-row"><span>${escapeHtml(name)} x${info.qty}</span><b style="color:#ffd54f">+${formatNum(info.gold)} 💰</b></div>`)
         .join("");
 
       const runSell = () => {
@@ -2458,9 +2458,9 @@ window.GameUI = (function () {
           bodyHtml: `
             <p style="font-size:12px;color:#d6e4ff;margin:0 0 6px;">Itens protegidos (🔒) não serão vendidos.</p>
             <div class="ds-confirm-list">${rowsHtml}</div>
-            <div style="font-size:12.5px;text-align:right;color:#ffd54f;">Total estimado: <b>+${formatNum(totalGold)} 🪙</b></div>
+            <div style="font-size:12.5px;text-align:right;color:#ffd54f;">Total estimado: <b>+${formatNum(totalGold)} 💰</b></div>
           `,
-          confirmLabel: `Vender Tudo (+${formatNum(totalGold)} 🪙)`,
+          confirmLabel: `Vender Tudo (+${formatNum(totalGold)} 💰)`,
           danger: true,
           onConfirm: runSell
         });
@@ -2751,7 +2751,7 @@ window.GameUI = (function () {
       itemsHtml.push(`<li>✦ Talentos: <b style="color:#72e6ff;">+${report.talentPointsGained} Ponto(s) de Talento [N]</b></li>`);
     }
     if (report.goldEarned > 0) {
-      itemsHtml.push(`<li>🪙 Ouro: <b>+${formatNum(report.goldEarned)}</b></li>`);
+      itemsHtml.push(`<li><img src="assets/ui/icon_gold.png" alt="" style="width:15px;height:15px;vertical-align:-2px;"> Ouro: <b>+${formatNum(report.goldEarned)}</b></li>`);
     }
     if (report.shardsEarned > 0) {
       itemsHtml.push(`<li>💠 Fragmentos Cósmicos: <b>+${formatNum(report.shardsEarned)}</b></li>`);

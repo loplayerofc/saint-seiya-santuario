@@ -1407,7 +1407,42 @@ window.GameEngine = (function () {
     if (uiSyncCb) uiSyncCb();
   }
 
+  let fastForwardActive = false;
+  let liveFarmTrack = { regionId: "", windowStartMs: 0, lastKillMs: 0, kills: 0 };
+
+  function recordLiveKillTelemetry() {
+    if (!state || !currentMap) return;
+    const regId = currentMap.id || state.regionId || "";
+    state.inPvpChannel = Boolean(window.WorldSync && window.WorldSync.isPvp && window.WorldSync.isPvp());
+    if (fastForwardActive) return;
+    const nowMs = Date.now();
+    if (liveFarmTrack.regionId !== regId || (nowMs - liveFarmTrack.lastKillMs) > 18000) {
+      liveFarmTrack = { regionId: regId, windowStartMs: nowMs, lastKillMs: nowMs, kills: 1 };
+      return;
+    }
+    liveFarmTrack.kills += 1;
+    liveFarmTrack.lastKillMs = nowMs;
+    const spanSec = (nowMs - liveFarmTrack.windowStartMs) / 1000;
+    if (liveFarmTrack.kills >= 5 && spanSec >= 4) {
+      const measuredKps = Math.min(3.2, Math.max(0.15, (liveFarmTrack.kills - 1) / spanSec));
+      const prevKps = (state.liveFarmMetrics && state.liveFarmMetrics.regionId === regId && Number(state.liveFarmMetrics.killsPerSec) > 0)
+        ? Number(state.liveFarmMetrics.killsPerSec)
+        : measuredKps;
+      state.liveFarmMetrics = {
+        regionId: regId,
+        level: state.level,
+        killsPerSec: Number((prevKps * 0.45 + measuredKps * 0.55).toFixed(4)),
+        updatedAt: nowMs
+      };
+      if (spanSec > 45) {
+        liveFarmTrack.windowStartMs = nowMs - 10000;
+        liveFarmTrack.kills = Math.max(2, Math.round(state.liveFarmMetrics.killsPerSec * 10) + 1);
+      }
+    }
+  }
+
   function emitParticles(x, y, color, count) {
+    if (fastForwardActive) return;
     const cap = qualityMode === "eco" ? Math.ceil(count * 0.4) : count;
     let spawned = 0;
     for (let i = 0; i < MAX_PARTICLES && spawned < cap; i++) {
@@ -1430,6 +1465,7 @@ window.GameEngine = (function () {
   }
 
   function spawnFloatingText(x, y, text, color = "#ffffff", scale = 1) {
+    if (fastForwardActive) return;
     for (let i = 0; i < MAX_TEXTS; i++) {
       const ft = floatingTexts[i];
       if (!ft.active) {
@@ -1447,6 +1483,7 @@ window.GameEngine = (function () {
   }
 
   function spawnFxBurst(x, y, row = 0, sheet = "fx", size = 80, opts = {}) {
+    if (fastForwardActive) return;
     if (fxBursts.length > 24) fxBursts.shift();
     const sheetImg = (sheet && assets.fxSheets && assets.fxSheets[sheet]) || (sheet === "seiya" ? assets.seiyaFx : null);
     const maxFrames = opts.maxFrames || (sheetImg ? Math.max(1, Math.floor((sheetImg.width || 896) / 128)) : 4);
@@ -1916,12 +1953,12 @@ window.GameEngine = (function () {
       player.hp = Math.min(player.maxHp, player.hp + leech);
     }
     if (stats.frostSlowPct > 0) {
-      m.slowFactor = Math.max(m.slowFactor || 0, Math.min(0.6, stats.frostSlowPct));
+      m.slowFactor = Math.max(m.slowFactor || 0, Math.min(0.75, stats.frostSlowPct));
       m.slowTimer = Math.max(m.slowTimer || 0, 2.5);
       m.slowTint = "ice";
     }
     if (slowInfo && slowInfo.slowPct > 0 && slowInfo.slowDuration > 0) {
-      m.slowFactor = Math.max(m.slowFactor || 0, Math.min(0.7, slowInfo.slowPct));
+      m.slowFactor = Math.max(m.slowFactor || 0, Math.min(0.75, slowInfo.slowPct));
       m.slowTimer = Math.max(m.slowTimer || 0, slowInfo.slowDuration);
       m.slowTint = damageType === "ice" ? "ice" : "chain";
     }
@@ -1932,7 +1969,7 @@ window.GameEngine = (function () {
     spawnFloatingText(m.x, m.y - 44, prefix + dmg, shatterBonus > 0 ? "#84ffff" : (crit ? "#ffd54f" : outColor), (crit || shatterBonus > 0) ? 1.18 : 0.96);
     emitParticles(m.x, m.y - 16, isSkill ? (outColor || "#52c4ff") : "#ffd54f", isSkill ? 16 : 7);
     if (isSkill && !suppressGenericFx) spawnFxBurst(m.x, m.y - 16, 0);
-    if (window.GameLog && (crit || isSkill)) {
+    if (!fastForwardActive && window.GameLog && (crit || isSkill)) {
       window.GameLog(`${prefix}Causou ${dmg} (${damageType}) em ${m.name}.`, "info");
     }
 
@@ -1966,6 +2003,7 @@ window.GameEngine = (function () {
 
       state.gold += m.gold;
       state.stats.monstersDefeated += 1;
+      recordLiveKillTelemetry();
       if (window.BotManager) {
         window.BotManager.onMonsterKilled(m);
         window.BotManager.onXpGained(xpEarned);
@@ -2091,7 +2129,7 @@ window.GameEngine = (function () {
         if (target.isTrainer) {
           awardTrainingSkill("shielding", 1.8, trLv);
         }
-        if (window.NetworkSync && window.NetworkSync.reportCombatHit) {
+        if (!fastForwardActive && window.NetworkSync && window.NetworkSync.reportCombatHit) {
           window.NetworkSync.reportCombatHit(state.saintId, CM ? CM.getStance().id : "balanced", stats.atk);
         }
         return true;
@@ -2404,7 +2442,8 @@ window.GameEngine = (function () {
       hits++;
     }
     if (hits > 0 && saint.passive && saint.passive.lifestealOnSig && idx === 0) {
-      player.hp = Math.min(stats.maxHp, player.hp + Math.round(stats.maxHp * saint.passive.lifestealOnSig));
+      const sigPct = Number(saint.passive.lifestealOnSig || 0) + Number(stats.lifestealOnSigBonus || 0);
+      player.hp = Math.min(stats.maxHp, player.hp + Math.round(stats.maxHp * sigPct));
     }
     if (hits > 0 && skill.healOnHitPct > 0) {
       const healCount = Math.min(3, hits);
@@ -5090,6 +5129,28 @@ window.GameEngine = (function () {
         });
       }
       peerPlayers = next;
+    },
+    fastForward: (totalSeconds) => {
+      if (!currentMap || !state) return null;
+      const clampSec = Math.max(0, Math.min(1800, Number(totalSeconds || 0)));
+      if (clampSec <= 0.05) return null;
+      const step = 0.1;
+      let rem = clampSec;
+      let guard = 0;
+      fastForwardActive = true;
+      try {
+        while (rem > 0.001 && guard < 20000) {
+          const dt = Math.min(step, rem);
+          update(dt);
+          rem -= dt;
+          guard += 1;
+        }
+      } finally {
+        fastForwardActive = false;
+      }
+      state.posX = Math.round(player.x);
+      state.posY = Math.round(player.y);
+      return { elapsedSeconds: clampSec, steps: guard };
     },
     setAuraDebug: (flag) => { auraDebugCrosshair = Boolean(flag); },
     getAuraDebug: () => auraDebugCrosshair,

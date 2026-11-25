@@ -1,0 +1,5597 @@
+{
+  "mapSlug": "poseidon",
+  "tileSizePx": 64,
+  "atlasImage": "assets/remake/atlases/poseidon_atlas.png",
+  "atlasSize": {
+    "w": 1024,
+    "h": 702
+  },
+  "pieceCount": 100,
+  "pieces": [
+    {
+      "id": "poseidon_piso_001",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 83,
+        "y": 347,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_piso_001.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        3,
+        3,
+        151,
+        151
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_piso_002",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 151,
+        "y": 347,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_piso_002.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        160,
+        3,
+        151,
+        151
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_piso_003",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 219,
+        "y": 347,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_piso_003.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        317,
+        3,
+        150,
+        151
+      ],
+      "sourceSize": {
+        "w": 150,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_piso_004",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 287,
+        "y": 347,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_piso_004.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        473,
+        3,
+        151,
+        151
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_piso_005",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 355,
+        "y": 347,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_piso_005.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        630,
+        3,
+        151,
+        151
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_piso_006",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 423,
+        "y": 347,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_piso_006.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        787,
+        3,
+        150,
+        151
+      ],
+      "sourceSize": {
+        "w": 150,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_piso_007",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 491,
+        "y": 347,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_piso_007.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        943,
+        3,
+        151,
+        151
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_piso_008",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 559,
+        "y": 347,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_piso_008.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        1100,
+        3,
+        151,
+        151
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_piso_009",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 627,
+        "y": 347,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_piso_009.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        3,
+        160,
+        151,
+        151
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_piso_010",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 695,
+        "y": 347,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_piso_010.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        160,
+        160,
+        151,
+        151
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_piso_011",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 763,
+        "y": 347,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_piso_011.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        317,
+        160,
+        150,
+        151
+      ],
+      "sourceSize": {
+        "w": 150,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_piso_012",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 831,
+        "y": 347,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_piso_012.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        473,
+        160,
+        151,
+        151
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_piso_013",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 899,
+        "y": 347,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_piso_013.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        630,
+        160,
+        151,
+        151
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_piso_014",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 2,
+        "y": 432,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_piso_014.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        787,
+        160,
+        150,
+        151
+      ],
+      "sourceSize": {
+        "w": 150,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_piso_015",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 70,
+        "y": 432,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_piso_015.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        943,
+        160,
+        151,
+        151
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_piso_016",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 138,
+        "y": 432,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_piso_016.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        1100,
+        160,
+        151,
+        151
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_piso_017",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 206,
+        "y": 432,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_piso_017.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        3,
+        317,
+        151,
+        150
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 150
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_piso_018",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 274,
+        "y": 432,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_piso_018.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        160,
+        317,
+        151,
+        150
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 150
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_piso_019",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 342,
+        "y": 432,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_piso_019.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        317,
+        317,
+        150,
+        150
+      ],
+      "sourceSize": {
+        "w": 150,
+        "h": 150
+      },
+      "scaleFactor": 0.4267,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_piso_020",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 410,
+        "y": 432,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_piso_020.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        473,
+        317,
+        151,
+        150
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 150
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_piso_021",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 478,
+        "y": 432,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_piso_021.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        630,
+        317,
+        151,
+        150
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 150
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_piso_022",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 546,
+        "y": 432,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_piso_022.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        787,
+        317,
+        150,
+        150
+      ],
+      "sourceSize": {
+        "w": 150,
+        "h": 150
+      },
+      "scaleFactor": 0.4267,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_piso_023",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 614,
+        "y": 432,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_piso_023.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        943,
+        317,
+        151,
+        150
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 150
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_piso_024",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 682,
+        "y": 432,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_piso_024.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        1100,
+        317,
+        151,
+        150
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 150
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_piso_025",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 750,
+        "y": 432,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_piso_025.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        3,
+        473,
+        151,
+        151
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_piso_026",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 818,
+        "y": 432,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_piso_026.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        160,
+        473,
+        151,
+        151
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_piso_027",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 886,
+        "y": 432,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_piso_027.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        317,
+        473,
+        150,
+        151
+      ],
+      "sourceSize": {
+        "w": 150,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_piso_028",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 954,
+        "y": 432,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_piso_028.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        473,
+        473,
+        151,
+        151
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_piso_029",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 2,
+        "y": 500,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_piso_029.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        630,
+        473,
+        151,
+        151
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_piso_030",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 70,
+        "y": 500,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_piso_030.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        787,
+        473,
+        150,
+        151
+      ],
+      "sourceSize": {
+        "w": 150,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_piso_031",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 138,
+        "y": 500,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_piso_031.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        943,
+        473,
+        151,
+        151
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_piso_032",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 206,
+        "y": 500,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_piso_032.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        1100,
+        473,
+        151,
+        151
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_borda_001",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "borda",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 274,
+        "y": 500,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_borda_001.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "walkableIfStairs": true,
+        "footprintPx": {
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        3,
+        630,
+        151,
+        151
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_borda_002",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "borda",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 342,
+        "y": 500,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_borda_002.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "walkableIfStairs": true,
+        "footprintPx": {
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        160,
+        630,
+        151,
+        151
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_borda_003",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "borda",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 410,
+        "y": 500,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_borda_003.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "walkableIfStairs": true,
+        "footprintPx": {
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        473,
+        630,
+        151,
+        151
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_borda_004",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "borda",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 478,
+        "y": 500,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_borda_004.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "walkableIfStairs": true,
+        "footprintPx": {
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        630,
+        630,
+        151,
+        151
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_borda_005",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "borda",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 546,
+        "y": 500,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_borda_005.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "walkableIfStairs": true,
+        "footprintPx": {
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        787,
+        630,
+        150,
+        151
+      ],
+      "sourceSize": {
+        "w": 150,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_borda_006",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "borda",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 614,
+        "y": 500,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_borda_006.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "walkableIfStairs": true,
+        "footprintPx": {
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        943,
+        630,
+        151,
+        151
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_borda_007",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "borda",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 682,
+        "y": 500,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_borda_007.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "walkableIfStairs": true,
+        "footprintPx": {
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        1100,
+        630,
+        151,
+        151
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_borda_008",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "borda",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 750,
+        "y": 500,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_borda_008.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "walkableIfStairs": true,
+        "footprintPx": {
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        3,
+        787,
+        151,
+        150
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 150
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_borda_009",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "borda",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 818,
+        "y": 500,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_borda_009.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "walkableIfStairs": true,
+        "footprintPx": {
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        160,
+        787,
+        151,
+        150
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 150
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_borda_010",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "borda",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 886,
+        "y": 500,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_borda_010.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "walkableIfStairs": true,
+        "footprintPx": {
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        317,
+        787,
+        150,
+        150
+      ],
+      "sourceSize": {
+        "w": 150,
+        "h": 150
+      },
+      "scaleFactor": 0.4267,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_borda_011",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "borda",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 954,
+        "y": 500,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_borda_011.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "walkableIfStairs": true,
+        "footprintPx": {
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        473,
+        787,
+        151,
+        150
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 150
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_borda_012",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "borda",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 2,
+        "y": 568,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_borda_012.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "walkableIfStairs": true,
+        "footprintPx": {
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        630,
+        787,
+        151,
+        150
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 150
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_borda_013",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "borda",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 70,
+        "y": 568,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_borda_013.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "walkableIfStairs": true,
+        "footprintPx": {
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        787,
+        787,
+        150,
+        150
+      ],
+      "sourceSize": {
+        "w": 150,
+        "h": 150
+      },
+      "scaleFactor": 0.4267,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_borda_014",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "borda",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 138,
+        "y": 568,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_borda_014.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "walkableIfStairs": true,
+        "footprintPx": {
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        943,
+        787,
+        151,
+        150
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 150
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_borda_015",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "borda",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 206,
+        "y": 568,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_borda_015.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "walkableIfStairs": true,
+        "footprintPx": {
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        1100,
+        787,
+        151,
+        150
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 150
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_borda_016",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "borda",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 274,
+        "y": 568,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_borda_016.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "walkableIfStairs": true,
+        "footprintPx": {
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        3,
+        943,
+        151,
+        151
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_borda_017",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "borda",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 342,
+        "y": 568,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_borda_017.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "walkableIfStairs": true,
+        "footprintPx": {
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        160,
+        943,
+        151,
+        151
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_borda_018",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "borda",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 410,
+        "y": 568,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_borda_018.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "walkableIfStairs": true,
+        "footprintPx": {
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        473,
+        943,
+        151,
+        151
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_estrutura_001",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 478,
+        "y": 568,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_estrutura_001.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 6,
+          "y": 37,
+          "w": 53,
+          "h": 27
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        630,
+        943,
+        151,
+        151
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_estrutura_002",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 546,
+        "y": 568,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_estrutura_002.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 6,
+          "y": 37,
+          "w": 53,
+          "h": 27
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        943,
+        943,
+        151,
+        151
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_estrutura_003",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 614,
+        "y": 568,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_estrutura_003.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 6,
+          "y": 37,
+          "w": 53,
+          "h": 27
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        1100,
+        943,
+        151,
+        151
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_piso_033",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 682,
+        "y": 568,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_piso_033.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        3,
+        1100,
+        151,
+        151
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_piso_034",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 750,
+        "y": 568,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_piso_034.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        160,
+        1100,
+        151,
+        151
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_piso_035",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 818,
+        "y": 568,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_piso_035.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        317,
+        1100,
+        150,
+        151
+      ],
+      "sourceSize": {
+        "w": 150,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_piso_036",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 886,
+        "y": 568,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_piso_036.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        473,
+        1100,
+        151,
+        151
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_piso_037",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 954,
+        "y": 568,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_piso_037.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        630,
+        1100,
+        151,
+        151
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_piso_038",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 2,
+        "y": 636,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_piso_038.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        787,
+        1100,
+        150,
+        151
+      ],
+      "sourceSize": {
+        "w": 150,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_piso_039",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 70,
+        "y": 636,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_piso_039.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        943,
+        1100,
+        151,
+        151
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_piso_040",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 138,
+        "y": 636,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_piso_040.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795478143437-poseidon_terreno.webp",
+      "sourceBBox": [
+        1100,
+        1100,
+        151,
+        151
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 151
+      },
+      "scaleFactor": 0.4238,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "poseidon_coluna_001",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "coluna",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 648,
+        "y": 2,
+        "w": 63,
+        "h": 128
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_coluna_001.png",
+      "size": {
+        "w": 63,
+        "h": 128
+      },
+      "tileSpan": {
+        "cols": 0.98,
+        "rows": 2.0
+      },
+      "anchor": {
+        "x": 31,
+        "y": 128,
+        "normX": 0.4921,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 8,
+          "y": 92,
+          "w": 46,
+          "h": 36
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795479514405-objetos_mistos.webp",
+      "sourceBBox": [
+        34,
+        8,
+        78,
+        158
+      ],
+      "sourceSize": {
+        "w": 78,
+        "h": 158
+      },
+      "scaleFactor": 0.8077,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "base_isometrica"
+      ]
+    },
+    {
+      "id": "poseidon_coluna_002",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "coluna",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 429,
+        "y": 2,
+        "w": 74,
+        "h": 128
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_coluna_002.png",
+      "size": {
+        "w": 74,
+        "h": 128
+      },
+      "tileSpan": {
+        "cols": 1.16,
+        "rows": 2.0
+      },
+      "anchor": {
+        "x": 36,
+        "y": 128,
+        "normX": 0.4865,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 9,
+          "y": 92,
+          "w": 55,
+          "h": 36
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795479514405-objetos_mistos.webp",
+      "sourceBBox": [
+        187,
+        32,
+        69,
+        119
+      ],
+      "sourceSize": {
+        "w": 69,
+        "h": 119
+      },
+      "scaleFactor": 1.0725,
+      "resampleFilter": "nearest",
+      "flags": [
+        "base_isometrica"
+      ]
+    },
+    {
+      "id": "poseidon_coluna_003",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "coluna",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 715,
+        "y": 2,
+        "w": 62,
+        "h": 128
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_coluna_003.png",
+      "size": {
+        "w": 62,
+        "h": 128
+      },
+      "tileSpan": {
+        "cols": 0.97,
+        "rows": 2.0
+      },
+      "anchor": {
+        "x": 30,
+        "y": 128,
+        "normX": 0.4839,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 7,
+          "y": 92,
+          "w": 46,
+          "h": 36
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795479514405-objetos_mistos.webp",
+      "sourceBBox": [
+        331,
+        9,
+        77,
+        158
+      ],
+      "sourceSize": {
+        "w": 77,
+        "h": 158
+      },
+      "scaleFactor": 0.8052,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "base_isometrica"
+      ]
+    },
+    {
+      "id": "poseidon_objeto_001",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 781,
+        "y": 2,
+        "w": 60,
+        "h": 128
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_objeto_001.png",
+      "size": {
+        "w": 60,
+        "h": 128
+      },
+      "tileSpan": {
+        "cols": 0.94,
+        "rows": 2.0
+      },
+      "anchor": {
+        "x": 30,
+        "y": 128,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 8,
+          "y": 67,
+          "w": 45,
+          "h": 61
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795479514405-objetos_mistos.webp",
+      "sourceBBox": [
+        480,
+        3,
+        76,
+        163
+      ],
+      "sourceSize": {
+        "w": 76,
+        "h": 163
+      },
+      "scaleFactor": 0.7853,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "base_isometrica"
+      ]
+    },
+    {
+      "id": "poseidon_coluna_004",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "coluna",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 845,
+        "y": 2,
+        "w": 77,
+        "h": 125
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_coluna_004.png",
+      "size": {
+        "w": 77,
+        "h": 125
+      },
+      "tileSpan": {
+        "cols": 1.2,
+        "rows": 1.95
+      },
+      "anchor": {
+        "x": 38,
+        "y": 125,
+        "normX": 0.4935,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 11,
+          "y": 90,
+          "w": 54,
+          "h": 35
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795479514405-objetos_mistos.webp",
+      "sourceBBox": [
+        630,
+        41,
+        68,
+        110
+      ],
+      "sourceSize": {
+        "w": 68,
+        "h": 110
+      },
+      "scaleFactor": 1.1324,
+      "resampleFilter": "nearest",
+      "flags": [
+        "base_isometrica"
+      ]
+    },
+    {
+      "id": "poseidon_coluna_005",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "coluna",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 507,
+        "y": 2,
+        "w": 68,
+        "h": 128
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_coluna_005.png",
+      "size": {
+        "w": 68,
+        "h": 128
+      },
+      "tileSpan": {
+        "cols": 1.06,
+        "rows": 2.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 128,
+        "normX": 0.4706,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 7,
+          "y": 92,
+          "w": 50,
+          "h": 36
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795479514405-objetos_mistos.webp",
+      "sourceBBox": [
+        773,
+        8,
+        83,
+        157
+      ],
+      "sourceSize": {
+        "w": 83,
+        "h": 157
+      },
+      "scaleFactor": 0.8153,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "base_isometrica"
+      ]
+    },
+    {
+      "id": "poseidon_coluna_006",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "coluna",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 350,
+        "y": 2,
+        "w": 75,
+        "h": 128
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_coluna_006.png",
+      "size": {
+        "w": 75,
+        "h": 128
+      },
+      "tileSpan": {
+        "cols": 1.17,
+        "rows": 2.0
+      },
+      "anchor": {
+        "x": 35,
+        "y": 128,
+        "normX": 0.4667,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 9,
+          "y": 92,
+          "w": 53,
+          "h": 36
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795479514405-objetos_mistos.webp",
+      "sourceBBox": [
+        922,
+        24,
+        76,
+        130
+      ],
+      "sourceSize": {
+        "w": 76,
+        "h": 130
+      },
+      "scaleFactor": 0.9846,
+      "resampleFilter": "nearest",
+      "flags": [
+        "base_isometrica"
+      ]
+    },
+    {
+      "id": "poseidon_objeto_002",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 579,
+        "y": 2,
+        "w": 65,
+        "h": 128
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_objeto_002.png",
+      "size": {
+        "w": 65,
+        "h": 128
+      },
+      "tileSpan": {
+        "cols": 1.02,
+        "rows": 2.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 128,
+        "normX": 0.4923,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 9,
+          "y": 67,
+          "w": 47,
+          "h": 61
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795479514405-objetos_mistos.webp",
+      "sourceBBox": [
+        1071,
+        6,
+        81,
+        160
+      ],
+      "sourceSize": {
+        "w": 81,
+        "h": 160
+      },
+      "scaleFactor": 0.8,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "base_isometrica"
+      ]
+    },
+    {
+      "id": "poseidon_objeto_003",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 462,
+        "y": 241,
+        "w": 48,
+        "h": 90
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_objeto_003.png",
+      "size": {
+        "w": 48,
+        "h": 90
+      },
+      "tileSpan": {
+        "cols": 0.75,
+        "rows": 1.41
+      },
+      "anchor": {
+        "x": 24,
+        "y": 90,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 7,
+          "y": 47,
+          "w": 35,
+          "h": 43
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795479514405-objetos_mistos.webp",
+      "sourceBBox": [
+        45,
+        212,
+        55,
+        104
+      ],
+      "sourceSize": {
+        "w": 55,
+        "h": 104
+      },
+      "scaleFactor": 0.8654,
+      "resampleFilter": "nearest",
+      "flags": [
+        "base_isometrica"
+      ]
+    },
+    {
+      "id": "poseidon_objeto_004",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 514,
+        "y": 241,
+        "w": 46,
+        "h": 90
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_objeto_004.png",
+      "size": {
+        "w": 46,
+        "h": 90
+      },
+      "tileSpan": {
+        "cols": 0.72,
+        "rows": 1.41
+      },
+      "anchor": {
+        "x": 22,
+        "y": 90,
+        "normX": 0.4783,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 6,
+          "y": 47,
+          "w": 32,
+          "h": 43
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795479514405-objetos_mistos.webp",
+      "sourceBBox": [
+        196,
+        208,
+        55,
+        108
+      ],
+      "sourceSize": {
+        "w": 55,
+        "h": 108
+      },
+      "scaleFactor": 0.8333,
+      "resampleFilter": "nearest",
+      "flags": [
+        "base_isometrica"
+      ]
+    },
+    {
+      "id": "poseidon_objeto_005",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 2,
+        "y": 347,
+        "w": 77,
+        "h": 81
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_objeto_005.png",
+      "size": {
+        "w": 77,
+        "h": 81
+      },
+      "tileSpan": {
+        "cols": 1.2,
+        "rows": 1.27
+      },
+      "anchor": {
+        "x": 39,
+        "y": 81,
+        "normX": 0.5065,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 13,
+          "y": 42,
+          "w": 53,
+          "h": 39
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795479514405-objetos_mistos.webp",
+      "sourceBBox": [
+        316,
+        211,
+        101,
+        106
+      ],
+      "sourceSize": {
+        "w": 101,
+        "h": 106
+      },
+      "scaleFactor": 0.7624,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "base_isometrica"
+      ]
+    },
+    {
+      "id": "poseidon_objeto_006",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 695,
+        "y": 241,
+        "w": 77,
+        "h": 84
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_objeto_006.png",
+      "size": {
+        "w": 77,
+        "h": 84
+      },
+      "tileSpan": {
+        "cols": 1.2,
+        "rows": 1.31
+      },
+      "anchor": {
+        "x": 39,
+        "y": 84,
+        "normX": 0.5065,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 12,
+          "y": 44,
+          "w": 55,
+          "h": 40
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795479514405-objetos_mistos.webp",
+      "sourceBBox": [
+        468,
+        208,
+        97,
+        106
+      ],
+      "sourceSize": {
+        "w": 97,
+        "h": 106
+      },
+      "scaleFactor": 0.7925,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "base_isometrica"
+      ]
+    },
+    {
+      "id": "poseidon_objeto_007",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 564,
+        "y": 241,
+        "w": 46,
+        "h": 90
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_objeto_007.png",
+      "size": {
+        "w": 46,
+        "h": 90
+      },
+      "tileSpan": {
+        "cols": 0.72,
+        "rows": 1.41
+      },
+      "anchor": {
+        "x": 22,
+        "y": 90,
+        "normX": 0.4783,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 5,
+          "y": 47,
+          "w": 34,
+          "h": 43
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795479514405-objetos_mistos.webp",
+      "sourceBBox": [
+        637,
+        209,
+        55,
+        107
+      ],
+      "sourceSize": {
+        "w": 55,
+        "h": 107
+      },
+      "scaleFactor": 0.8364,
+      "resampleFilter": "nearest",
+      "flags": [
+        "base_isometrica"
+      ]
+    },
+    {
+      "id": "poseidon_objeto_008",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 776,
+        "y": 241,
+        "w": 77,
+        "h": 83
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_objeto_008.png",
+      "size": {
+        "w": 77,
+        "h": 83
+      },
+      "tileSpan": {
+        "cols": 1.2,
+        "rows": 1.3
+      },
+      "anchor": {
+        "x": 38,
+        "y": 83,
+        "normX": 0.4935,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 10,
+          "y": 43,
+          "w": 56,
+          "h": 40
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795479514405-objetos_mistos.webp",
+      "sourceBBox": [
+        760,
+        209,
+        99,
+        107
+      ],
+      "sourceSize": {
+        "w": 99,
+        "h": 107
+      },
+      "scaleFactor": 0.7757,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "base_isometrica"
+      ]
+    },
+    {
+      "id": "poseidon_objeto_009",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 614,
+        "y": 241,
+        "w": 77,
+        "h": 89
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_objeto_009.png",
+      "size": {
+        "w": 77,
+        "h": 89
+      },
+      "tileSpan": {
+        "cols": 1.2,
+        "rows": 1.39
+      },
+      "anchor": {
+        "x": 36,
+        "y": 89,
+        "normX": 0.4675,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 9,
+          "y": 46,
+          "w": 54,
+          "h": 43
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795479514405-objetos_mistos.webp",
+      "sourceBBox": [
+        914,
+        206,
+        93,
+        107
+      ],
+      "sourceSize": {
+        "w": 93,
+        "h": 107
+      },
+      "scaleFactor": 0.828,
+      "resampleFilter": "nearest",
+      "flags": [
+        "base_isometrica"
+      ]
+    },
+    {
+      "id": "poseidon_objeto_010",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 857,
+        "y": 241,
+        "w": 77,
+        "h": 83
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_objeto_010.png",
+      "size": {
+        "w": 77,
+        "h": 83
+      },
+      "tileSpan": {
+        "cols": 1.2,
+        "rows": 1.3
+      },
+      "anchor": {
+        "x": 39,
+        "y": 83,
+        "normX": 0.5065,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 11,
+          "y": 43,
+          "w": 57,
+          "h": 40
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795479514405-objetos_mistos.webp",
+      "sourceBBox": [
+        1062,
+        210,
+        96,
+        103
+      ],
+      "sourceSize": {
+        "w": 96,
+        "h": 103
+      },
+      "scaleFactor": 0.8021,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "base_isometrica"
+      ]
+    },
+    {
+      "id": "poseidon_objeto_011",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 207,
+        "y": 241,
+        "w": 83,
+        "h": 94
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_objeto_011.png",
+      "size": {
+        "w": 83,
+        "h": 94
+      },
+      "tileSpan": {
+        "cols": 1.3,
+        "rows": 1.47
+      },
+      "anchor": {
+        "x": 42,
+        "y": 94,
+        "normX": 0.506,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 22,
+          "y": 49,
+          "w": 40,
+          "h": 45
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795479514405-objetos_mistos.webp",
+      "sourceBBox": [
+        16,
+        375,
+        110,
+        125
+      ],
+      "sourceSize": {
+        "w": 110,
+        "h": 125
+      },
+      "scaleFactor": 0.752,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "base_isometrica"
+      ]
+    },
+    {
+      "id": "poseidon_objeto_012",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 206,
+        "y": 636,
+        "w": 83,
+        "h": 55
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_objeto_012.png",
+      "size": {
+        "w": 83,
+        "h": 55
+      },
+      "tileSpan": {
+        "cols": 1.3,
+        "rows": 0.86
+      },
+      "anchor": {
+        "x": 46,
+        "y": 55,
+        "normX": 0.5542,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 21,
+          "y": 29,
+          "w": 50,
+          "h": 26
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795479514405-objetos_mistos.webp",
+      "sourceBBox": [
+        153,
+        400,
+        141,
+        94
+      ],
+      "sourceSize": {
+        "w": 141,
+        "h": 94
+      },
+      "scaleFactor": 0.5851,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "base_isometrica"
+      ]
+    },
+    {
+      "id": "poseidon_objeto_013",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 375,
+        "y": 241,
+        "w": 83,
+        "h": 90
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_objeto_013.png",
+      "size": {
+        "w": 83,
+        "h": 90
+      },
+      "tileSpan": {
+        "cols": 1.3,
+        "rows": 1.41
+      },
+      "anchor": {
+        "x": 40,
+        "y": 90,
+        "normX": 0.4819,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 13,
+          "y": 47,
+          "w": 54,
+          "h": 43
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795479514405-objetos_mistos.webp",
+      "sourceBBox": [
+        317,
+        384,
+        100,
+        108
+      ],
+      "sourceSize": {
+        "w": 100,
+        "h": 108
+      },
+      "scaleFactor": 0.83,
+      "resampleFilter": "nearest",
+      "flags": [
+        "base_isometrica"
+      ]
+    },
+    {
+      "id": "poseidon_objeto_014",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 830,
+        "y": 134,
+        "w": 72,
+        "h": 102
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_objeto_014.png",
+      "size": {
+        "w": 72,
+        "h": 102
+      },
+      "tileSpan": {
+        "cols": 1.12,
+        "rows": 1.59
+      },
+      "anchor": {
+        "x": 38,
+        "y": 102,
+        "normX": 0.5278,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 18,
+          "y": 53,
+          "w": 41,
+          "h": 49
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795479514405-objetos_mistos.webp",
+      "sourceBBox": [
+        466,
+        366,
+        98,
+        138
+      ],
+      "sourceSize": {
+        "w": 98,
+        "h": 138
+      },
+      "scaleFactor": 0.7347,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "base_isometrica"
+      ]
+    },
+    {
+      "id": "poseidon_objeto_015",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 2,
+        "y": 241,
+        "w": 49,
+        "h": 102
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_objeto_015.png",
+      "size": {
+        "w": 49,
+        "h": 102
+      },
+      "tileSpan": {
+        "cols": 0.77,
+        "rows": 1.59
+      },
+      "anchor": {
+        "x": 24,
+        "y": 102,
+        "normX": 0.4898,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 7,
+          "y": 53,
+          "w": 35,
+          "h": 49
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795479514405-objetos_mistos.webp",
+      "sourceBBox": [
+        628,
+        359,
+        72,
+        150
+      ],
+      "sourceSize": {
+        "w": 72,
+        "h": 150
+      },
+      "scaleFactor": 0.68,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "base_isometrica"
+      ]
+    },
+    {
+      "id": "poseidon_objeto_016",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 906,
+        "y": 134,
+        "w": 58,
+        "h": 102
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_objeto_016.png",
+      "size": {
+        "w": 58,
+        "h": 102
+      },
+      "tileSpan": {
+        "cols": 0.91,
+        "rows": 1.59
+      },
+      "anchor": {
+        "x": 30,
+        "y": 102,
+        "normX": 0.5172,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 10,
+          "y": 53,
+          "w": 41,
+          "h": 49
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795479514405-objetos_mistos.webp",
+      "sourceBBox": [
+        775,
+        378,
+        67,
+        118
+      ],
+      "sourceSize": {
+        "w": 67,
+        "h": 118
+      },
+      "scaleFactor": 0.8644,
+      "resampleFilter": "nearest",
+      "flags": [
+        "base_isometrica"
+      ]
+    },
+    {
+      "id": "poseidon_estatua_001",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "estatua",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 968,
+        "y": 134,
+        "w": 52,
+        "h": 102
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_estatua_001.png",
+      "size": {
+        "w": 52,
+        "h": 102
+      },
+      "tileSpan": {
+        "cols": 0.81,
+        "rows": 1.59
+      },
+      "anchor": {
+        "x": 26,
+        "y": 102,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 8,
+          "y": 69,
+          "w": 37,
+          "h": 33
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795479514405-objetos_mistos.webp",
+      "sourceBBox": [
+        923,
+        361,
+        76,
+        149
+      ],
+      "sourceSize": {
+        "w": 76,
+        "h": 149
+      },
+      "scaleFactor": 0.6842,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "base_isometrica"
+      ]
+    },
+    {
+      "id": "poseidon_estrutura_004",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 496,
+        "y": 134,
+        "w": 80,
+        "h": 102
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_estrutura_004.png",
+      "size": {
+        "w": 80,
+        "h": 102
+      },
+      "tileSpan": {
+        "cols": 1.25,
+        "rows": 1.59
+      },
+      "anchor": {
+        "x": 40,
+        "y": 102,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 17,
+          "y": 59,
+          "w": 46,
+          "h": 43
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795479514405-objetos_mistos.webp",
+      "sourceBBox": [
+        1053,
+        375,
+        106,
+        135
+      ],
+      "sourceSize": {
+        "w": 106,
+        "h": 135
+      },
+      "scaleFactor": 0.7547,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "base_isometrica"
+      ]
+    },
+    {
+      "id": "poseidon_estrutura_005",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 322,
+        "y": 134,
+        "w": 84,
+        "h": 102
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_estrutura_005.png",
+      "size": {
+        "w": 84,
+        "h": 102
+      },
+      "tileSpan": {
+        "cols": 1.31,
+        "rows": 1.59
+      },
+      "anchor": {
+        "x": 42,
+        "y": 102,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 21,
+          "y": 59,
+          "w": 42,
+          "h": 43
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795479514405-objetos_mistos.webp",
+      "sourceBBox": [
+        11,
+        538,
+        129,
+        157
+      ],
+      "sourceSize": {
+        "w": 129,
+        "h": 157
+      },
+      "scaleFactor": 0.6497,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "base_isometrica"
+      ]
+    },
+    {
+      "id": "poseidon_estrutura_006",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 230,
+        "y": 134,
+        "w": 88,
+        "h": 102
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_estrutura_006.png",
+      "size": {
+        "w": 88,
+        "h": 102
+      },
+      "tileSpan": {
+        "cols": 1.38,
+        "rows": 1.59
+      },
+      "anchor": {
+        "x": 46,
+        "y": 102,
+        "normX": 0.5227,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 25,
+          "y": 59,
+          "w": 42,
+          "h": 43
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795479514405-objetos_mistos.webp",
+      "sourceBBox": [
+        157,
+        542,
+        131,
+        151
+      ],
+      "sourceSize": {
+        "w": 131,
+        "h": 151
+      },
+      "scaleFactor": 0.6718,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "base_isometrica",
+        "miniatura_mapa_mundi_escala_incompativel"
+      ]
+    },
+    {
+      "id": "poseidon_estrutura_007",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 134,
+        "y": 134,
+        "w": 92,
+        "h": 102
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_estrutura_007.png",
+      "size": {
+        "w": 92,
+        "h": 102
+      },
+      "tileSpan": {
+        "cols": 1.44,
+        "rows": 1.59
+      },
+      "anchor": {
+        "x": 46,
+        "y": 102,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 25,
+          "y": 59,
+          "w": 42,
+          "h": 43
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795479514405-objetos_mistos.webp",
+      "sourceBBox": [
+        302,
+        547,
+        132,
+        147
+      ],
+      "sourceSize": {
+        "w": 132,
+        "h": 147
+      },
+      "scaleFactor": 0.6939,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "base_isometrica",
+        "miniatura_mapa_mundi_escala_incompativel"
+      ]
+    },
+    {
+      "id": "poseidon_vegetacao_001",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "vegetacao",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 580,
+        "y": 134,
+        "w": 80,
+        "h": 102
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_vegetacao_001.png",
+      "size": {
+        "w": 80,
+        "h": 102
+      },
+      "tileSpan": {
+        "cols": 1.25,
+        "rows": 1.59
+      },
+      "anchor": {
+        "x": 40,
+        "y": 102,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 21,
+          "y": 75,
+          "w": 39,
+          "h": 27
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795479514405-objetos_mistos.webp",
+      "sourceBBox": [
+        454,
+        535,
+        125,
+        159
+      ],
+      "sourceSize": {
+        "w": 125,
+        "h": 159
+      },
+      "scaleFactor": 0.64,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "base_isometrica",
+        "miniatura_mapa_mundi_escala_incompativel"
+      ]
+    },
+    {
+      "id": "poseidon_vegetacao_002",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "vegetacao",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 107,
+        "y": 241,
+        "w": 96,
+        "h": 101
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_vegetacao_002.png",
+      "size": {
+        "w": 96,
+        "h": 101
+      },
+      "tileSpan": {
+        "cols": 1.5,
+        "rows": 1.58
+      },
+      "anchor": {
+        "x": 49,
+        "y": 101,
+        "normX": 0.5104,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 29,
+          "y": 75,
+          "w": 40,
+          "h": 26
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795479514405-objetos_mistos.webp",
+      "sourceBBox": [
+        597,
+        555,
+        131,
+        138
+      ],
+      "sourceSize": {
+        "w": 131,
+        "h": 138
+      },
+      "scaleFactor": 0.7319,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "base_isometrica",
+        "miniatura_mapa_mundi_escala_incompativel"
+      ]
+    },
+    {
+      "id": "poseidon_estrutura_008",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 664,
+        "y": 134,
+        "w": 79,
+        "h": 102
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_estrutura_008.png",
+      "size": {
+        "w": 79,
+        "h": 102
+      },
+      "tileSpan": {
+        "cols": 1.23,
+        "rows": 1.59
+      },
+      "anchor": {
+        "x": 38,
+        "y": 102,
+        "normX": 0.481,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 17,
+          "y": 59,
+          "w": 42,
+          "h": 43
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795479514405-objetos_mistos.webp",
+      "sourceBBox": [
+        750,
+        535,
+        124,
+        160
+      ],
+      "sourceSize": {
+        "w": 124,
+        "h": 160
+      },
+      "scaleFactor": 0.6371,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "base_isometrica",
+        "miniatura_mapa_mundi_escala_incompativel"
+      ]
+    },
+    {
+      "id": "poseidon_estrutura_009",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 747,
+        "y": 134,
+        "w": 79,
+        "h": 102
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_estrutura_009.png",
+      "size": {
+        "w": 79,
+        "h": 102
+      },
+      "tileSpan": {
+        "cols": 1.23,
+        "rows": 1.59
+      },
+      "anchor": {
+        "x": 42,
+        "y": 102,
+        "normX": 0.5316,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 22,
+          "y": 59,
+          "w": 40,
+          "h": 43
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795479514405-objetos_mistos.webp",
+      "sourceBBox": [
+        895,
+        532,
+        127,
+        164
+      ],
+      "sourceSize": {
+        "w": 127,
+        "h": 164
+      },
+      "scaleFactor": 0.622,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "base_isometrica",
+        "miniatura_mapa_mundi_escala_incompativel"
+      ]
+    },
+    {
+      "id": "poseidon_estrutura_010",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 410,
+        "y": 134,
+        "w": 82,
+        "h": 102
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_estrutura_010.png",
+      "size": {
+        "w": 82,
+        "h": 102
+      },
+      "tileSpan": {
+        "cols": 1.28,
+        "rows": 1.59
+      },
+      "anchor": {
+        "x": 40,
+        "y": 102,
+        "normX": 0.4878,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 16,
+          "y": 59,
+          "w": 48,
+          "h": 43
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795479514405-objetos_mistos.webp",
+      "sourceBBox": [
+        1043,
+        536,
+        126,
+        157
+      ],
+      "sourceSize": {
+        "w": 126,
+        "h": 157
+      },
+      "scaleFactor": 0.6497,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "base_isometrica",
+        "miniatura_mapa_mundi_escala_incompativel"
+      ]
+    },
+    {
+      "id": "poseidon_objeto_017",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 55,
+        "y": 241,
+        "w": 48,
+        "h": 102
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_objeto_017.png",
+      "size": {
+        "w": 48,
+        "h": 102
+      },
+      "tileSpan": {
+        "cols": 0.75,
+        "rows": 1.59
+      },
+      "anchor": {
+        "x": 24,
+        "y": 102,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 6,
+          "y": 53,
+          "w": 36,
+          "h": 49
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795479514405-objetos_mistos.webp",
+      "sourceBBox": [
+        51,
+        722,
+        63,
+        133
+      ],
+      "sourceSize": {
+        "w": 63,
+        "h": 133
+      },
+      "scaleFactor": 0.7619,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "base_isometrica"
+      ]
+    },
+    {
+      "id": "poseidon_objeto_018",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 294,
+        "y": 241,
+        "w": 77,
+        "h": 91
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_objeto_018.png",
+      "size": {
+        "w": 77,
+        "h": 91
+      },
+      "tileSpan": {
+        "cols": 1.2,
+        "rows": 1.42
+      },
+      "anchor": {
+        "x": 38,
+        "y": 91,
+        "normX": 0.4935,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 16,
+          "y": 47,
+          "w": 45,
+          "h": 44
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795479514405-objetos_mistos.webp",
+      "sourceBBox": [
+        178,
+        747,
+        91,
+        107
+      ],
+      "sourceSize": {
+        "w": 91,
+        "h": 107
+      },
+      "scaleFactor": 0.8462,
+      "resampleFilter": "nearest",
+      "flags": [
+        "base_isometrica"
+      ]
+    },
+    {
+      "id": "poseidon_objeto_019",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 938,
+        "y": 241,
+        "w": 77,
+        "h": 83
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_objeto_019.png",
+      "size": {
+        "w": 77,
+        "h": 83
+      },
+      "tileSpan": {
+        "cols": 1.2,
+        "rows": 1.3
+      },
+      "anchor": {
+        "x": 34,
+        "y": 83,
+        "normX": 0.4416,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 7,
+          "y": 43,
+          "w": 54,
+          "h": 40
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795479514405-objetos_mistos.webp",
+      "sourceBBox": [
+        316,
+        737,
+        108,
+        116
+      ],
+      "sourceSize": {
+        "w": 108,
+        "h": 116
+      },
+      "scaleFactor": 0.713,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "base_isometrica"
+      ]
+    },
+    {
+      "id": "poseidon_estrutura_011",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 239,
+        "y": 2,
+        "w": 107,
+        "h": 128
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_estrutura_011.png",
+      "size": {
+        "w": 107,
+        "h": 128
+      },
+      "tileSpan": {
+        "cols": 1.67,
+        "rows": 2.0
+      },
+      "anchor": {
+        "x": 58,
+        "y": 128,
+        "normX": 0.5421,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 30,
+          "y": 74,
+          "w": 57,
+          "h": 54
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795479514405-objetos_mistos.webp",
+      "sourceBBox": [
+        452,
+        725,
+        119,
+        142
+      ],
+      "sourceSize": {
+        "w": 119,
+        "h": 142
+      },
+      "scaleFactor": 0.8992,
+      "resampleFilter": "nearest",
+      "flags": [
+        "base_isometrica"
+      ]
+    },
+    {
+      "id": "poseidon_estrutura_012",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 2,
+        "y": 2,
+        "w": 117,
+        "h": 128
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_estrutura_012.png",
+      "size": {
+        "w": 117,
+        "h": 128
+      },
+      "tileSpan": {
+        "cols": 1.83,
+        "rows": 2.0
+      },
+      "anchor": {
+        "x": 54,
+        "y": 128,
+        "normX": 0.4615,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 27,
+          "y": 74,
+          "w": 55,
+          "h": 54
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795479514405-objetos_mistos.webp",
+      "sourceBBox": [
+        602,
+        726,
+        126,
+        138
+      ],
+      "sourceSize": {
+        "w": 126,
+        "h": 138
+      },
+      "scaleFactor": 0.9275,
+      "resampleFilter": "nearest",
+      "flags": [
+        "base_isometrica"
+      ]
+    },
+    {
+      "id": "poseidon_estrutura_013",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 123,
+        "y": 2,
+        "w": 112,
+        "h": 128
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_estrutura_013.png",
+      "size": {
+        "w": 112,
+        "h": 128
+      },
+      "tileSpan": {
+        "cols": 1.75,
+        "rows": 2.0
+      },
+      "anchor": {
+        "x": 56,
+        "y": 128,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 27,
+          "y": 74,
+          "w": 58,
+          "h": 54
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795479514405-objetos_mistos.webp",
+      "sourceBBox": [
+        745,
+        723,
+        126,
+        144
+      ],
+      "sourceSize": {
+        "w": 126,
+        "h": 144
+      },
+      "scaleFactor": 0.8889,
+      "resampleFilter": "nearest",
+      "flags": [
+        "base_isometrica"
+      ]
+    },
+    {
+      "id": "poseidon_estrutura_014",
+      "mapSlug": "poseidon",
+      "mapId": "poseidon",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/poseidon_atlas.png",
+      "atlasRect": {
+        "x": 2,
+        "y": 134,
+        "w": 128,
+        "h": 103
+      },
+      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_estrutura_014.png",
+      "size": {
+        "w": 128,
+        "h": 103
+      },
+      "tileSpan": {
+        "cols": 2.0,
+        "rows": 1.61
+      },
+      "anchor": {
+        "x": 62,
+        "y": 103,
+        "normX": 0.4844,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 38,
+          "y": 60,
+          "w": 48,
+          "h": 43
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795479514405-objetos_mistos.webp",
+      "sourceBBox": [
+        1045,
+        763,
+        130,
+        105
+      ],
+      "sourceSize": {
+        "w": 130,
+        "h": 105
+      },
+      "scaleFactor": 0.981,
+      "resampleFilter": "nearest",
+      "flags": [
+        "base_isometrica"
+      ]
+    }
+  ]
+}

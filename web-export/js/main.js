@@ -231,14 +231,14 @@
         fetch("data/craft_recipes.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/craft_materials.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/areas/index.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
-        fetch("data/talents/config.json?v=20261124-tal1").then((r) => r.ok ? r.json() : null).catch(() => null)
+        fetch("data/talents/config.json?v=20261125-tal3").then((r) => r.ok ? r.json() : null).catch(() => null)
       ]);
       // Descoberta 100% data-driven: carrega automaticamente data/talents/<charId>.json para cada personagem
       if (window.TalentSystem) {
         const charListForTalents = (charRes && Array.isArray(charRes.characters)) ? charRes.characters : [];
         const talentTreeEntries = await Promise.all(
           charListForTalents.map((ch) =>
-            fetch(`data/talents/${ch.id}.json?v=20261124-tal1`)
+            fetch(`data/talents/${ch.id}.json?v=20261125-tal3`)
               .then((r) => r.ok ? r.json() : null)
               .catch(() => null)
           )
@@ -421,10 +421,15 @@
         const isHidden = Boolean(document.hidden);
 
         try {
-          if (rawElapsed > 30.0) {
-            // Aba/aparelho ficou suspenso pelo SO (>30s): simula caça offline completa sem travar a thread
+          if (rawElapsed > 1800.0) {
+            // Suspensão profunda do SO (>30 min): aplica simulação 1:1 de paridade online sem travar a thread
             window.GameEngine.update(0.1);
             handleLongSuspension(rawElapsed);
+          } else if (rawElapsed > 30.0 && window.GameEngine.fastForward) {
+            // Aba oculta / tela bloqueada (30s a 30 min): avança o próprio GameEngine + BotManager em tempo real!
+            window.GameEngine.fastForward(rawElapsed);
+            window.NetworkSync.saveProgress(state, true);
+            if (window.GameUI && window.GameUI.refreshAll) window.GameUI.refreshAll();
           } else if (rawElapsed > 0.12) {
             // Timer em segundo plano com throttling (ex.: 0.25s a 30s): executa sub-passos reais de 0.1s sem perder farm/XP!
             let rem = rawElapsed;
@@ -476,6 +481,13 @@
         }
       }
 
+      // Web Lock keepalive: reduz o congelamento agressivo de abas em 2º plano em navegadores Chromium
+      try {
+        if (navigator && navigator.locks && typeof navigator.locks.request === "function") {
+          navigator.locks.request("ss_santuario_realtime_active", { mode: "shared" }, () => new Promise(() => {})).catch(() => {});
+        }
+      } catch (_) {}
+
       // Heartbeat em Web Worker para manter o boneco caçando e upando em tempo real mesmo fora da aba!
       let bgWorkerStarted = false;
       try {
@@ -494,9 +506,9 @@
         }
       } catch (_) {}
 
-      // Fallback caso algum navegador bloqueie Blob Worker: setInterval mantém sub-passos reais
+      // Watchdog + fallback em segundo plano: se o navegador reduzir o Worker, continua rodando sub-passos reais!
       setInterval(() => {
-        if (document.hidden && !bgWorkerStarted) {
+        if (document.hidden && (!bgWorkerStarted || (Date.now() - lastWallMs) > 900)) {
           runFrame(performance.now());
         }
       }, 250);

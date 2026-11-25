@@ -36,7 +36,13 @@ SS.init(starsData);
 FS.init(fragData, charsData);
 Train.init(trainData);
 Craft.init(craftSets, craftRecipes, craftMats, dropData);
-Tal.init(require("../web-export/data/talents/config.json"), { pegasus: require("../web-export/data/talents/pegasus.json") });
+Tal.init(require("../web-export/data/talents/config.json"), {
+  pegasus: require("../web-export/data/talents/pegasus.json"),
+  dragon: require("../web-export/data/talents/dragon.json"),
+  cygnus: require("../web-export/data/talents/cygnus.json"),
+  andromeda: require("../web-export/data/talents/andromeda.json"),
+  phoenix: require("../web-export/data/talents/phoenix.json")
+});
 CM.init(charsData);
 
 const areaCfgs = Object.fromEntries(areasIdx.areas.map((a) => [a.id, require(path.join("../web-export/data/areas", a.file))]));
@@ -97,11 +103,28 @@ async function test(name, fn) {
 
       const rep = OfflineSystem.simulateAndApply(st, 3600, { xpRateMult: 8.0, seed: 42 });
       assert.ok(rep, `Relatório deve existir para ${sc.regionId}`);
-      assert.ok(rep.kills >= 350 && rep.kills <= 1600, `Kills/h (${rep.kills}) em ${sc.regionId} deve refletir caça online real`);
-      assert.ok(rep.xpEarned >= expectedOnlineHourMin * 0.75, `XP/h offline (${rep.xpEarned}) deve acompanhar o ritmo online em ${sc.regionId}`);
+      assert.ok(rep.kills >= 400 && rep.kills <= 7500, `Kills/h (${rep.kills}) em ${sc.regionId} deve refletir caça AoE online em tempo real`);
+      assert.ok(rep.xpEarned >= expectedOnlineHourMin, `XP/h offline (${rep.xpEarned}) deve igualar o ritmo online em ${sc.regionId}`);
       assert.ok(rep.goldEarned > 0 && st.gold === rep.goldEarned, "Ouro offline deve ser creditado no save");
       assert.ok(Object.keys(rep.materialsEarned).length > 0, `Deve farmar materiais de craft offline em ${sc.regionId}`);
     }
+
+    // Paridade roamFullMap: deslogar na entrada (12,12) de death_forest no Nv.35 caça a faixa de Jamiel (Nv.28-34), não os batedores Nv.16
+    const entrance35 = {
+      saintId: "phoenix", regionId: "death_forest", posX: 12 * 64, posY: 12 * 64,
+      level: 35, xp: 0, gold: 0, stars: 3,
+      characters: { phoenix: { unlocked: true, stars: 3, level: 35, xp: 0 } }
+    };
+    const pool35 = OfflineSystem.selectZoneMonsterPool(entrance35, { ProgressionSystem: PS, WorldMaps: Maps });
+    const avgPoolLv = pool35.pool.reduce((s, m) => s + (m.level || 1), 0) / pool35.pool.length;
+    assert.ok(avgPoolLv >= 28, `Pool em death_forest no Nv.35 deve focar Jamiel (média Nv.${avgPoolLv.toFixed(1)} >= 28)`);
+
+    // Bônus de Canal PvP 2x XP/Drop também funciona offline em paridade com engine.js
+    const pve35 = JSON.parse(JSON.stringify(entrance35));
+    const pvp35 = Object.assign(JSON.parse(JSON.stringify(entrance35)), { inPvpChannel: true });
+    const repPve = OfflineSystem.simulateAndApply(pve35, 300, { xpRateMult: 8.0, seed: 55 });
+    const repPvp = OfflineSystem.simulateAndApply(pvp35, 300, { xpRateMult: 8.0, seed: 55 });
+    assert.ok(repPvp.xpEarned > repPve.xpEarned * 1.4, `Canal PvP (${repPvp.xpEarned} XP) deve render significativamente mais XP que PvE (${repPve.xpEarned} XP)`);
 
     // Equipamentos e armadura aumentam o KPH offline igual ao modo online
     const naked265 = {

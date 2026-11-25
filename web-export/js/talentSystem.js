@@ -709,7 +709,7 @@
         if (eff.type === "attribute" && eff.stat && Object.prototype.hasOwnProperty.call(out, eff.stat)) {
           out[eff.stat] = Number((out[eff.stat] + Number(eff.perRank || 0) * effRank).toFixed(6));
         } else if (eff.type === "passive" && eff.passiveKey && Object.prototype.hasOwnProperty.call(out, eff.passiveKey)) {
-          if (eff.passiveKey === "phoenixRevivePct" || eff.passiveKey === "frostSlowPct") {
+          if (eff.passiveKey === "phoenixRevivePct") {
             out[eff.passiveKey] = Math.max(out[eff.passiveKey], Number((Number(eff.perRank || 0) * effRank).toFixed(6)));
           } else {
             out[eff.passiveKey] = Number((out[eff.passiveKey] + Number(eff.perRank || 0) * effRank).toFixed(6));
@@ -753,6 +753,35 @@
     return out;
   }
 
+  const STAT_LABELS_PT = {
+    atkPct: "ATQ Total",
+    hpPct: "HP Máx.",
+    defPct: "DEF Total",
+    cosmoPct: "Cosmo Máx.",
+    speedPct: "Vel. Movimento",
+    critBonus: "Chance Crítica",
+    critDmgBonus: "Dano Crítico",
+    attackSpeedPct: "Vel. Ataque",
+    dmgReductionPct: "Redução de Dano",
+    dodgeBonus: "Esquiva",
+    hitBonus: "Precisão",
+    lifeStealPct: "Roubo de Vida",
+    aoeDmgPct: "Dano em Área",
+    skillDmgPct: "Dano de Skills",
+    cosmoRegenPct: "Regen Cosmo/s",
+    combatHpRegenPct: "Regen HP/s",
+    hpRegenWildPct: "Regen HP fora de combate"
+  };
+
+  const PASSIVE_LABELS_PT = {
+    critCosmoBonus: (v) => `+${Math.round(v)} Cosmo por Crítico`,
+    phoenixRevivePct: (v) => `Milagre (${formatPctVal(v)}% Revive)`,
+    lifestealOnSig: (v) => `+${formatPctVal(v)}% Cura em Técnica`,
+    frostSlowPct: (v) => `+${formatPctVal(v)}% Lentidão Glacial`,
+    shatterBonus: (v) => `+${formatPctVal(v)}% Dano em Alvo Lento`,
+    blockMitigationBonus: (v) => `+${formatPctVal(v)}% Mitigação de Escudo`
+  };
+
   function formatPctVal(v) {
     const pct = Number((Number(v || 0) * 100).toFixed(2));
     return Number.isInteger(pct) ? String(pct) : pct.toFixed(pct * 10 % 1 === 0 ? 1 : 2);
@@ -763,6 +792,13 @@
     const rk = Math.max(1, Math.floor(Number(rankMultiplier || 1)));
     let txt = String(nodeDef.desc || "");
     const tokens = {};
+
+    if (Array.isArray(nodeDef.descValuesPerRank)) {
+      nodeDef.descValuesPerRank.forEach((baseVal, i) => {
+        const scaled = Number((Number(baseVal || 0) * rk).toFixed(2));
+        tokens[`val${i + 1}`] = Number.isInteger(scaled) ? String(scaled) : String(scaled);
+      });
+    }
 
     for (const eff of nodeDef.effects || []) {
       if (eff.type === "attribute" && eff.stat) {
@@ -781,12 +817,105 @@
           tokens.allCost = formatPctVal(Number(eff.costReductionPct) * rk);
         }
         if (eff.rangePct) tokens.skillRange = formatPctVal(Number(eff.rangePct) * rk);
+        if (eff.radiusPct) tokens.skillRadius = formatPctVal(Number(eff.radiusPct) * rk);
+        if (eff.slowPctBonus) tokens.skillSlow = formatPctVal(Number(eff.slowPctBonus) * rk);
+        if (eff.shatterBonus) tokens.skillShatter = formatPctVal(Number(eff.shatterBonus) * rk);
         if (eff.healOnHitPctBonus) tokens.skillHeal = formatPctVal(Number(eff.healOnHitPctBonus) * rk);
+        if (eff.healPctBonus) tokens.skillHeal = formatPctVal(Number(eff.healPctBonus) * rk);
       }
     }
 
     txt = txt.replace(/\{([a-zA-Z0-9_]+)\}/g, (_, key) => (tokens[key] !== undefined ? tokens[key] : _));
     return txt;
+  }
+
+  function describeNodeEffects(nodeDef, rankMultiplier = 1, skillNamesMap = null) {
+    if (!nodeDef || !Array.isArray(nodeDef.effects)) return [];
+    const rk = Math.max(1, Math.floor(Number(rankMultiplier || 1)));
+    const chips = [];
+    const skillBuckets = new Map();
+
+    for (const eff of nodeDef.effects) {
+      if (!eff || typeof eff !== "object") continue;
+      if (eff.type === "attribute" && eff.stat) {
+        const lbl = STAT_LABELS_PT[eff.stat] || eff.stat;
+        const val = formatPctVal(Number(eff.perRank || 0) * rk);
+        chips.push({ kind: "stat", text: `+${val}% ${lbl}` });
+      } else if (eff.type === "passive" && eff.passiveKey) {
+        const raw = Number(eff.perRank || 0) * rk;
+        const fn = PASSIVE_LABELS_PT[eff.passiveKey];
+        chips.push({ kind: "passive", text: fn ? fn(raw) : `${eff.passiveKey} +${formatPctVal(raw)}%` });
+      } else if (eff.type === "skill_modifier") {
+        const parts = [];
+        if (eff.dmgPct) parts.push(`+${formatPctVal(Number(eff.dmgPct) * rk)}% Dano`);
+        if (eff.cooldownReductionPct) parts.push(`-${formatPctVal(Number(eff.cooldownReductionPct) * rk)}% CD`);
+        if (eff.costReductionPct) parts.push(`-${formatPctVal(Number(eff.costReductionPct) * rk)}% Cosmo`);
+        if (eff.rangePct) parts.push(`+${formatPctVal(Number(eff.rangePct) * rk)}% Alcance`);
+        if (eff.radiusPct) parts.push(`+${formatPctVal(Number(eff.radiusPct) * rk)}% Raio`);
+        if (eff.slowPctBonus) parts.push(`+${formatPctVal(Number(eff.slowPctBonus) * rk)}% Lentidão`);
+        if (eff.shatterBonus) parts.push(`+${formatPctVal(Number(eff.shatterBonus) * rk)}% Estilhaçar`);
+        if (eff.healOnHitPctBonus) parts.push(`+${formatPctVal(Number(eff.healOnHitPctBonus) * rk)}% Cura`);
+        if (eff.healPctBonus) parts.push(`+${formatPctVal(Number(eff.healPctBonus) * rk)}% Cura`);
+        if (parts.length === 0) continue;
+
+        const sig = parts.join(", ");
+        const targetName = eff.skillId === "all"
+          ? "Todas as Skills"
+          : ((skillNamesMap && eff.skillId && skillNamesMap[eff.skillId]) || eff.skillId || "Skill");
+        if (!skillBuckets.has(sig)) skillBuckets.set(sig, []);
+        skillBuckets.get(sig).push(targetName);
+      }
+    }
+
+    for (const [sig, names] of skillBuckets.entries()) {
+      chips.push({ kind: "skill", text: `${names.join(" & ")}: ${sig}` });
+    }
+    return chips;
+  }
+
+  function summarizeActiveBonuses(talentBonuses, skillNamesMap = null) {
+    if (!talentBonuses || !talentBonuses.spentPoints) return [];
+    const items = [];
+    for (const [statKey, lbl] of Object.entries(STAT_LABELS_PT)) {
+      const val = Number(talentBonuses[statKey] || 0);
+      if (val > 0) {
+        items.push({ kind: "stat", text: `+${formatPctVal(val)}% ${lbl}` });
+      }
+    }
+    for (const [pKey, fn] of Object.entries(PASSIVE_LABELS_PT)) {
+      const val = Number(talentBonuses[pKey] || 0);
+      if (val > 0) {
+        items.push({ kind: "passive", text: fn(val) });
+      }
+    }
+    const allM = talentBonuses.allSkillModifiers || {};
+    const allParts = [];
+    if (allM.dmgPct > 0) allParts.push(`+${formatPctVal(allM.dmgPct)}% Dano`);
+    if (allM.cooldownReductionPct > 0) allParts.push(`-${formatPctVal(allM.cooldownReductionPct)}% CD`);
+    if (allM.costReductionPct > 0) allParts.push(`-${formatPctVal(allM.costReductionPct)}% Cosmo`);
+    if (allM.rangePct > 0) allParts.push(`+${formatPctVal(allM.rangePct)}% Alcance`);
+    if (allM.radiusPct > 0) allParts.push(`+${formatPctVal(allM.radiusPct)}% Raio`);
+    if (allParts.length > 0) {
+      items.push({ kind: "skill", text: `Todas as Skills (${allParts.join(", ")})` });
+    }
+    const byId = talentBonuses.skillModifiersById || {};
+    for (const [skId, m] of Object.entries(byId)) {
+      const parts = [];
+      if (m.dmgPct > 0) parts.push(`+${formatPctVal(m.dmgPct)}% Dano`);
+      if (m.cooldownReductionPct > 0) parts.push(`-${formatPctVal(m.cooldownReductionPct)}% CD`);
+      if (m.costReductionPct > 0) parts.push(`-${formatPctVal(m.costReductionPct)}% Cosmo`);
+      if (m.rangePct > 0) parts.push(`+${formatPctVal(m.rangePct)}% Alcance`);
+      if (m.radiusPct > 0) parts.push(`+${formatPctVal(m.radiusPct)}% Raio`);
+      if (m.slowPctBonus > 0) parts.push(`+${formatPctVal(m.slowPctBonus)}% Lentidão`);
+      if (m.shatterBonus > 0) parts.push(`+${formatPctVal(m.shatterBonus)}% Estilhaçar`);
+      if (m.healOnHitPctBonus > 0) parts.push(`+${formatPctVal(m.healOnHitPctBonus)}% Cura`);
+      if (m.healPctBonus > 0) parts.push(`+${formatPctVal(m.healPctBonus)}% Cura`);
+      if (parts.length > 0) {
+        const sName = (skillNamesMap && skillNamesMap[skId]) || skId;
+        items.push({ kind: "skill", text: `${sName} (${parts.join(", ")})` });
+      }
+    }
+    return items;
   }
 
   function getStateSignature(state, charId = null) {
@@ -821,6 +950,8 @@
     computeTalentBonuses,
     getSkillTalentModifier,
     formatNodeDescription,
+    describeNodeEffects,
+    summarizeActiveBonuses,
     getStateSignature
   };
 }));

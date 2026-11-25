@@ -1,0 +1,3817 @@
+{
+  "mapSlug": "santuario",
+  "tileSizePx": 64,
+  "atlasImage": "assets/remake/atlases/santuario_atlas.png",
+  "atlasSize": {
+    "w": 1024,
+    "h": 857
+  },
+  "pieceCount": 67,
+  "pieces": [
+    {
+      "id": "santuario_estatua_001",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "estatua",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 2,
+        "y": 2,
+        "w": 152,
+        "h": 320
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_estatua_001.png",
+      "size": {
+        "w": 152,
+        "h": 320
+      },
+      "tileSpan": {
+        "cols": 2.38,
+        "rows": 5.0
+      },
+      "anchor": {
+        "x": 70,
+        "y": 320,
+        "normX": 0.4605,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 24,
+          "y": 218,
+          "w": 92,
+          "h": 102
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 2
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        41,
+        43,
+        399,
+        839
+      ],
+      "sourceSize": {
+        "w": 399,
+        "h": 839
+      },
+      "scaleFactor": 0.381,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_estrutura_001",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 211,
+        "y": 326,
+        "w": 192,
+        "h": 171
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_estrutura_001.png",
+      "size": {
+        "w": 192,
+        "h": 171
+      },
+      "tileSpan": {
+        "cols": 3.0,
+        "rows": 2.67
+      },
+      "anchor": {
+        "x": 96,
+        "y": 171,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 24,
+          "y": 99,
+          "w": 144,
+          "h": 72
+        },
+        "footprintTiles": {
+          "cols": 2,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        457,
+        38,
+        448,
+        400
+      ],
+      "sourceSize": {
+        "w": 448,
+        "h": 400
+      },
+      "scaleFactor": 0.4275,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_coluna_001",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "coluna",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 949,
+        "y": 2,
+        "w": 44,
+        "h": 205
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_coluna_001.png",
+      "size": {
+        "w": 44,
+        "h": 205
+      },
+      "tileSpan": {
+        "cols": 0.69,
+        "rows": 3.2
+      },
+      "anchor": {
+        "x": 22,
+        "y": 205,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 5,
+          "y": 148,
+          "w": 35,
+          "h": 57
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        977,
+        19,
+        89,
+        419
+      ],
+      "sourceSize": {
+        "w": 89,
+        "h": 419
+      },
+      "scaleFactor": 0.4893,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_estrutura_002",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 2,
+        "y": 326,
+        "w": 205,
+        "h": 200
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_estrutura_002.png",
+      "size": {
+        "w": 205,
+        "h": 200
+      },
+      "tileSpan": {
+        "cols": 3.2,
+        "rows": 3.12
+      },
+      "anchor": {
+        "x": 105,
+        "y": 200,
+        "normX": 0.5122,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": true,
+        "footprintPx": {
+          "x": 19,
+          "y": 116,
+          "w": 172,
+          "h": 84
+        },
+        "footprintTiles": {
+          "cols": 3,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        1370,
+        19,
+        429,
+        419
+      ],
+      "sourceSize": {
+        "w": 429,
+        "h": 419
+      },
+      "scaleFactor": 0.4773,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_estrutura_003",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 523,
+        "y": 530,
+        "w": 192,
+        "h": 95
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_estrutura_003.png",
+      "size": {
+        "w": 192,
+        "h": 95
+      },
+      "tileSpan": {
+        "cols": 3.0,
+        "rows": 1.48
+      },
+      "anchor": {
+        "x": 96,
+        "y": 95,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 17,
+          "y": 55,
+          "w": 159,
+          "h": 40
+        },
+        "footprintTiles": {
+          "cols": 2,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        467,
+        692,
+        429,
+        213
+      ],
+      "sourceSize": {
+        "w": 429,
+        "h": 213
+      },
+      "scaleFactor": 0.446,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_estrutura_004",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 601,
+        "y": 630,
+        "w": 160,
+        "h": 89
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_estrutura_004.png",
+      "size": {
+        "w": 160,
+        "h": 89
+      },
+      "tileSpan": {
+        "cols": 2.5,
+        "rows": 1.39
+      },
+      "anchor": {
+        "x": 79,
+        "y": 89,
+        "normX": 0.4938,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 13,
+          "y": 52,
+          "w": 133,
+          "h": 37
+        },
+        "footprintTiles": {
+          "cols": 2,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        965,
+        927,
+        342,
+        191
+      ],
+      "sourceSize": {
+        "w": 342,
+        "h": 191
+      },
+      "scaleFactor": 0.466,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_piso_001",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 76,
+        "y": 804,
+        "w": 128,
+        "h": 49
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_piso_001.png",
+      "size": {
+        "w": 128,
+        "h": 49
+      },
+      "tileSpan": {
+        "cols": 2.0,
+        "rows": 0.77
+      },
+      "anchor": {
+        "x": 57,
+        "y": 49,
+        "normX": 0.4453,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        1138,
+        2073,
+        448,
+        171
+      ],
+      "sourceSize": {
+        "w": 448,
+        "h": 171
+      },
+      "scaleFactor": 0.2857,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_estrutura_005",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 776,
+        "y": 326,
+        "w": 90,
+        "h": 96
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_estrutura_005.png",
+      "size": {
+        "w": 90,
+        "h": 96
+      },
+      "tileSpan": {
+        "cols": 1.41,
+        "rows": 1.5
+      },
+      "anchor": {
+        "x": 44,
+        "y": 96,
+        "normX": 0.4889,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 7,
+          "y": 56,
+          "w": 75,
+          "h": 40
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        457,
+        469,
+        197,
+        209
+      ],
+      "sourceSize": {
+        "w": 197,
+        "h": 209
+      },
+      "scaleFactor": 0.4569,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_estrutura_006",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 870,
+        "y": 326,
+        "w": 90,
+        "h": 96
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_estrutura_006.png",
+      "size": {
+        "w": 90,
+        "h": 96
+      },
+      "tileSpan": {
+        "cols": 1.41,
+        "rows": 1.5
+      },
+      "anchor": {
+        "x": 45,
+        "y": 96,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 8,
+          "y": 56,
+          "w": 75,
+          "h": 40
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        709,
+        469,
+        196,
+        209
+      ],
+      "sourceSize": {
+        "w": 196,
+        "h": 209
+      },
+      "scaleFactor": 0.4592,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_coluna_002",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "coluna",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 528,
+        "y": 326,
+        "w": 48,
+        "h": 102
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_coluna_002.png",
+      "size": {
+        "w": 48,
+        "h": 102
+      },
+      "tileSpan": {
+        "cols": 0.75,
+        "rows": 1.59
+      },
+      "anchor": {
+        "x": 24,
+        "y": 102,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 4,
+          "y": 73,
+          "w": 40,
+          "h": 29
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        978,
+        479,
+        88,
+        187
+      ],
+      "sourceSize": {
+        "w": 88,
+        "h": 187
+      },
+      "scaleFactor": 0.5455,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_coluna_003",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "coluna",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 463,
+        "y": 326,
+        "w": 61,
+        "h": 102
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_coluna_003.png",
+      "size": {
+        "w": 61,
+        "h": 102
+      },
+      "tileSpan": {
+        "cols": 0.95,
+        "rows": 1.59
+      },
+      "anchor": {
+        "x": 30,
+        "y": 102,
+        "normX": 0.4918,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 5,
+          "y": 73,
+          "w": 50,
+          "h": 29
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        1205,
+        520,
+        88,
+        146
+      ],
+      "sourceSize": {
+        "w": 88,
+        "h": 146
+      },
+      "scaleFactor": 0.6932,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_coluna_004",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "coluna",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 852,
+        "y": 630,
+        "w": 77,
+        "h": 86
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_coluna_004.png",
+      "size": {
+        "w": 77,
+        "h": 86
+      },
+      "tileSpan": {
+        "cols": 1.2,
+        "rows": 1.34
+      },
+      "anchor": {
+        "x": 38,
+        "y": 86,
+        "normX": 0.4935,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 6,
+          "y": 62,
+          "w": 64,
+          "h": 24
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        1391,
+        476,
+        171,
+        192
+      ],
+      "sourceSize": {
+        "w": 171,
+        "h": 192
+      },
+      "scaleFactor": 0.4479,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_coluna_005",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "coluna",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 2,
+        "y": 724,
+        "w": 77,
+        "h": 76
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_coluna_005.png",
+      "size": {
+        "w": 77,
+        "h": 76
+      },
+      "tileSpan": {
+        "cols": 1.2,
+        "rows": 1.19
+      },
+      "anchor": {
+        "x": 38,
+        "y": 76,
+        "normX": 0.4935,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 6,
+          "y": 55,
+          "w": 64,
+          "h": 21
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        1618,
+        500,
+        171,
+        168
+      ],
+      "sourceSize": {
+        "w": 171,
+        "h": 168
+      },
+      "scaleFactor": 0.4503,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_estrutura_007",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 355,
+        "y": 530,
+        "w": 80,
+        "h": 96
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_estrutura_007.png",
+      "size": {
+        "w": 80,
+        "h": 96
+      },
+      "tileSpan": {
+        "cols": 1.25,
+        "rows": 1.5
+      },
+      "anchor": {
+        "x": 24,
+        "y": 96,
+        "normX": 0.3,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 12,
+          "y": 56,
+          "w": 24,
+          "h": 40
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        945,
+        710,
+        163,
+        195
+      ],
+      "sourceSize": {
+        "w": 163,
+        "h": 195
+      },
+      "scaleFactor": 0.4908,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_estrutura_008",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 439,
+        "y": 530,
+        "w": 80,
+        "h": 96
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_estrutura_008.png",
+      "size": {
+        "w": 80,
+        "h": 96
+      },
+      "tileSpan": {
+        "cols": 1.25,
+        "rows": 1.5
+      },
+      "anchor": {
+        "x": 54,
+        "y": 96,
+        "normX": 0.675,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 43,
+          "y": 56,
+          "w": 23,
+          "h": 40
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        1164,
+        710,
+        163,
+        195
+      ],
+      "sourceSize": {
+        "w": 163,
+        "h": 195
+      },
+      "scaleFactor": 0.4908,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_estrutura_009",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 181,
+        "y": 530,
+        "w": 83,
+        "h": 96
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_estrutura_009.png",
+      "size": {
+        "w": 83,
+        "h": 96
+      },
+      "tileSpan": {
+        "cols": 1.3,
+        "rows": 1.5
+      },
+      "anchor": {
+        "x": 28,
+        "y": 96,
+        "normX": 0.3373,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 5,
+          "y": 56,
+          "w": 47,
+          "h": 40
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        1391,
+        700,
+        171,
+        198
+      ],
+      "sourceSize": {
+        "w": 171,
+        "h": 198
+      },
+      "scaleFactor": 0.4848,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_estrutura_010",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 268,
+        "y": 530,
+        "w": 83,
+        "h": 96
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_estrutura_010.png",
+      "size": {
+        "w": 83,
+        "h": 96
+      },
+      "tileSpan": {
+        "cols": 1.3,
+        "rows": 1.5
+      },
+      "anchor": {
+        "x": 54,
+        "y": 96,
+        "normX": 0.6506,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 31,
+          "y": 56,
+          "w": 47,
+          "h": 40
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        1618,
+        700,
+        171,
+        197
+      ],
+      "sourceSize": {
+        "w": 171,
+        "h": 197
+      },
+      "scaleFactor": 0.4854,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_estatua_002",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "estatua",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 765,
+        "y": 630,
+        "w": 83,
+        "h": 87
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_estatua_002.png",
+      "size": {
+        "w": 83,
+        "h": 87
+      },
+      "tileSpan": {
+        "cols": 1.3,
+        "rows": 1.36
+      },
+      "anchor": {
+        "x": 35,
+        "y": 87,
+        "normX": 0.4217,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 7,
+          "y": 59,
+          "w": 57,
+          "h": 28
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        15,
+        923,
+        201,
+        210
+      ],
+      "sourceSize": {
+        "w": 201,
+        "h": 210
+      },
+      "scaleFactor": 0.4129,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_estatua_003",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "estatua",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 407,
+        "y": 326,
+        "w": 52,
+        "h": 115
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_estatua_003.png",
+      "size": {
+        "w": 52,
+        "h": 115
+      },
+      "tileSpan": {
+        "cols": 0.81,
+        "rows": 1.8
+      },
+      "anchor": {
+        "x": 25,
+        "y": 115,
+        "normX": 0.4808,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 4,
+          "y": 78,
+          "w": 42,
+          "h": 37
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        298,
+        931,
+        86,
+        191
+      ],
+      "sourceSize": {
+        "w": 86,
+        "h": 191
+      },
+      "scaleFactor": 0.6021,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_estrutura_011",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 580,
+        "y": 326,
+        "w": 94,
+        "h": 96
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_estrutura_011.png",
+      "size": {
+        "w": 94,
+        "h": 96
+      },
+      "tileSpan": {
+        "cols": 1.47,
+        "rows": 1.5
+      },
+      "anchor": {
+        "x": 46,
+        "y": 96,
+        "normX": 0.4894,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 7,
+          "y": 56,
+          "w": 79,
+          "h": 40
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        478,
+        934,
+        176,
+        180
+      ],
+      "sourceSize": {
+        "w": 176,
+        "h": 180
+      },
+      "scaleFactor": 0.5333,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_estrutura_012",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 678,
+        "y": 326,
+        "w": 94,
+        "h": 96
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_estrutura_012.png",
+      "size": {
+        "w": 94,
+        "h": 96
+      },
+      "tileSpan": {
+        "cols": 1.47,
+        "rows": 1.5
+      },
+      "anchor": {
+        "x": 46,
+        "y": 96,
+        "normX": 0.4894,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 7,
+          "y": 56,
+          "w": 79,
+          "h": 40
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        709,
+        934,
+        176,
+        180
+      ],
+      "sourceSize": {
+        "w": 176,
+        "h": 180
+      },
+      "scaleFactor": 0.5333,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_estrutura_013",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 92,
+        "y": 530,
+        "w": 85,
+        "h": 96
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_estrutura_013.png",
+      "size": {
+        "w": 85,
+        "h": 96
+      },
+      "tileSpan": {
+        "cols": 1.33,
+        "rows": 1.5
+      },
+      "anchor": {
+        "x": 42,
+        "y": 96,
+        "normX": 0.4941,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 6,
+          "y": 56,
+          "w": 73,
+          "h": 40
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        1391,
+        927,
+        171,
+        194
+      ],
+      "sourceSize": {
+        "w": 171,
+        "h": 194
+      },
+      "scaleFactor": 0.4948,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_estrutura_014",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 2,
+        "y": 530,
+        "w": 86,
+        "h": 96
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_estrutura_014.png",
+      "size": {
+        "w": 86,
+        "h": 96
+      },
+      "tileSpan": {
+        "cols": 1.34,
+        "rows": 1.5
+      },
+      "anchor": {
+        "x": 42,
+        "y": 96,
+        "normX": 0.4884,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 5,
+          "y": 56,
+          "w": 75,
+          "h": 40
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        1618,
+        927,
+        171,
+        191
+      ],
+      "sourceSize": {
+        "w": 171,
+        "h": 191
+      },
+      "scaleFactor": 0.5026,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_objeto_001",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 933,
+        "y": 630,
+        "w": 64,
+        "h": 85
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_objeto_001.png",
+      "size": {
+        "w": 64,
+        "h": 85
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.33
+      },
+      "anchor": {
+        "x": 32,
+        "y": 85,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 17,
+          "y": 44,
+          "w": 31,
+          "h": 41
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        41,
+        1155,
+        145,
+        193
+      ],
+      "sourceSize": {
+        "w": 145,
+        "h": 193
+      },
+      "scaleFactor": 0.4404,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_objeto_002",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 957,
+        "y": 724,
+        "w": 64,
+        "h": 55
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_objeto_002.png",
+      "size": {
+        "w": 64,
+        "h": 55
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 0.86
+      },
+      "anchor": {
+        "x": 32,
+        "y": 55,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 6,
+          "y": 29,
+          "w": 52,
+          "h": 26
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        914,
+        1155,
+        216,
+        184
+      ],
+      "sourceSize": {
+        "w": 216,
+        "h": 184
+      },
+      "scaleFactor": 0.2963,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_objeto_003",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 889,
+        "y": 724,
+        "w": 64,
+        "h": 59
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_objeto_003.png",
+      "size": {
+        "w": 64,
+        "h": 59
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 0.92
+      },
+      "anchor": {
+        "x": 32,
+        "y": 59,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 19,
+          "y": 31,
+          "w": 27,
+          "h": 28
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        1148,
+        1155,
+        202,
+        186
+      ],
+      "sourceSize": {
+        "w": 202,
+        "h": 186
+      },
+      "scaleFactor": 0.3168,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_objeto_004",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 2,
+        "y": 630,
+        "w": 64,
+        "h": 90
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_objeto_004.png",
+      "size": {
+        "w": 64,
+        "h": 90
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.41
+      },
+      "anchor": {
+        "x": 4,
+        "y": 90,
+        "normX": 0.0625,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 0,
+          "y": 47,
+          "w": 14,
+          "h": 43
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        1414,
+        1154,
+        137,
+        194
+      ],
+      "sourceSize": {
+        "w": 137,
+        "h": 194
+      },
+      "scaleFactor": 0.4639,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_objeto_005",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 132,
+        "y": 630,
+        "w": 57,
+        "h": 90
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_objeto_005.png",
+      "size": {
+        "w": 57,
+        "h": 90
+      },
+      "tileSpan": {
+        "cols": 0.89,
+        "rows": 1.41
+      },
+      "anchor": {
+        "x": 28,
+        "y": 90,
+        "normX": 0.4912,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 6,
+          "y": 47,
+          "w": 44,
+          "h": 43
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        56,
+        1392,
+        116,
+        184
+      ],
+      "sourceSize": {
+        "w": 116,
+        "h": 184
+      },
+      "scaleFactor": 0.4891,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_objeto_006",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 792,
+        "y": 530,
+        "w": 68,
+        "h": 90
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_objeto_006.png",
+      "size": {
+        "w": 68,
+        "h": 90
+      },
+      "tileSpan": {
+        "cols": 1.06,
+        "rows": 1.41
+      },
+      "anchor": {
+        "x": 34,
+        "y": 90,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 10,
+          "y": 47,
+          "w": 49,
+          "h": 43
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        271,
+        1392,
+        139,
+        184
+      ],
+      "sourceSize": {
+        "w": 139,
+        "h": 184
+      },
+      "scaleFactor": 0.4891,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_objeto_007",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 864,
+        "y": 530,
+        "w": 68,
+        "h": 90
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_objeto_007.png",
+      "size": {
+        "w": 68,
+        "h": 90
+      },
+      "tileSpan": {
+        "cols": 1.06,
+        "rows": 1.41
+      },
+      "anchor": {
+        "x": 34,
+        "y": 90,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 16,
+          "y": 47,
+          "w": 37,
+          "h": 43
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        498,
+        1388,
+        139,
+        184
+      ],
+      "sourceSize": {
+        "w": 139,
+        "h": 184
+      },
+      "scaleFactor": 0.4891,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_objeto_008",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 936,
+        "y": 530,
+        "w": 65,
+        "h": 90
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_objeto_008.png",
+      "size": {
+        "w": 65,
+        "h": 90
+      },
+      "tileSpan": {
+        "cols": 1.02,
+        "rows": 1.41
+      },
+      "anchor": {
+        "x": 32,
+        "y": 90,
+        "normX": 0.4923,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 12,
+          "y": 47,
+          "w": 40,
+          "h": 43
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        724,
+        1379,
+        142,
+        197
+      ],
+      "sourceSize": {
+        "w": 142,
+        "h": 197
+      },
+      "scaleFactor": 0.4569,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_objeto_009",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 254,
+        "y": 630,
+        "w": 51,
+        "h": 90
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_objeto_009.png",
+      "size": {
+        "w": 51,
+        "h": 90
+      },
+      "tileSpan": {
+        "cols": 0.8,
+        "rows": 1.41
+      },
+      "anchor": {
+        "x": 25,
+        "y": 90,
+        "normX": 0.4902,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 11,
+          "y": 47,
+          "w": 28,
+          "h": 43
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        967,
+        1383,
+        109,
+        193
+      ],
+      "sourceSize": {
+        "w": 109,
+        "h": 193
+      },
+      "scaleFactor": 0.4663,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_objeto_010",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 309,
+        "y": 630,
+        "w": 51,
+        "h": 90
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_objeto_010.png",
+      "size": {
+        "w": 51,
+        "h": 90
+      },
+      "tileSpan": {
+        "cols": 0.8,
+        "rows": 1.41
+      },
+      "anchor": {
+        "x": 25,
+        "y": 90,
+        "normX": 0.4902,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 11,
+          "y": 47,
+          "w": 28,
+          "h": 43
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        1194,
+        1382,
+        110,
+        194
+      ],
+      "sourceSize": {
+        "w": 110,
+        "h": 194
+      },
+      "scaleFactor": 0.4636,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_objeto_011",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 559,
+        "y": 630,
+        "w": 38,
+        "h": 90
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_objeto_011.png",
+      "size": {
+        "w": 38,
+        "h": 90
+      },
+      "tileSpan": {
+        "cols": 0.59,
+        "rows": 1.41
+      },
+      "anchor": {
+        "x": 18,
+        "y": 90,
+        "normX": 0.4737,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 5,
+          "y": 47,
+          "w": 27,
+          "h": 43
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        1436,
+        1386,
+        81,
+        190
+      ],
+      "sourceSize": {
+        "w": 81,
+        "h": 190
+      },
+      "scaleFactor": 0.4691,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_objeto_012",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 473,
+        "y": 630,
+        "w": 39,
+        "h": 90
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_objeto_012.png",
+      "size": {
+        "w": 39,
+        "h": 90
+      },
+      "tileSpan": {
+        "cols": 0.61,
+        "rows": 1.41
+      },
+      "anchor": {
+        "x": 19,
+        "y": 90,
+        "normX": 0.4872,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 6,
+          "y": 47,
+          "w": 26,
+          "h": 43
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        1663,
+        1380,
+        84,
+        196
+      ],
+      "sourceSize": {
+        "w": 84,
+        "h": 196
+      },
+      "scaleFactor": 0.4592,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_objeto_013",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 70,
+        "y": 630,
+        "w": 58,
+        "h": 90
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_objeto_013.png",
+      "size": {
+        "w": 58,
+        "h": 90
+      },
+      "tileSpan": {
+        "cols": 0.91,
+        "rows": 1.41
+      },
+      "anchor": {
+        "x": 28,
+        "y": 90,
+        "normX": 0.4828,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 6,
+          "y": 47,
+          "w": 45,
+          "h": 43
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        50,
+        1605,
+        127,
+        198
+      ],
+      "sourceSize": {
+        "w": 127,
+        "h": 198
+      },
+      "scaleFactor": 0.4545,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_objeto_014",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 83,
+        "y": 724,
+        "w": 70,
+        "h": 65
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_objeto_014.png",
+      "size": {
+        "w": 70,
+        "h": 65
+      },
+      "tileSpan": {
+        "cols": 1.09,
+        "rows": 1.02
+      },
+      "anchor": {
+        "x": 34,
+        "y": 65,
+        "normX": 0.4857,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 6,
+          "y": 34,
+          "w": 56,
+          "h": 31
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        248,
+        1627,
+        185,
+        172
+      ],
+      "sourceSize": {
+        "w": 185,
+        "h": 172
+      },
+      "scaleFactor": 0.3779,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_objeto_015",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 2,
+        "y": 804,
+        "w": 70,
+        "h": 51
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_objeto_015.png",
+      "size": {
+        "w": 70,
+        "h": 51
+      },
+      "tileSpan": {
+        "cols": 1.09,
+        "rows": 0.8
+      },
+      "anchor": {
+        "x": 34,
+        "y": 51,
+        "normX": 0.4857,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 6,
+          "y": 27,
+          "w": 56,
+          "h": 24
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        479,
+        1663,
+        177,
+        129
+      ],
+      "sourceSize": {
+        "w": 177,
+        "h": 129
+      },
+      "scaleFactor": 0.3953,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_objeto_016",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 719,
+        "y": 530,
+        "w": 69,
+        "h": 90
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_objeto_016.png",
+      "size": {
+        "w": 69,
+        "h": 90
+      },
+      "tileSpan": {
+        "cols": 1.08,
+        "rows": 1.41
+      },
+      "anchor": {
+        "x": 34,
+        "y": 90,
+        "normX": 0.4928,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 23,
+          "y": 47,
+          "w": 23,
+          "h": 43
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        736,
+        1634,
+        117,
+        152
+      ],
+      "sourceSize": {
+        "w": 117,
+        "h": 152
+      },
+      "scaleFactor": 0.5897,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_objeto_017",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 193,
+        "y": 630,
+        "w": 57,
+        "h": 90
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_objeto_017.png",
+      "size": {
+        "w": 57,
+        "h": 90
+      },
+      "tileSpan": {
+        "cols": 0.89,
+        "rows": 1.41
+      },
+      "anchor": {
+        "x": 28,
+        "y": 90,
+        "normX": 0.4912,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 8,
+          "y": 47,
+          "w": 40,
+          "h": 43
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        970,
+        1639,
+        105,
+        165
+      ],
+      "sourceSize": {
+        "w": 105,
+        "h": 165
+      },
+      "scaleFactor": 0.5429,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_objeto_018",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 364,
+        "y": 630,
+        "w": 51,
+        "h": 90
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_objeto_018.png",
+      "size": {
+        "w": 51,
+        "h": 90
+      },
+      "tileSpan": {
+        "cols": 0.8,
+        "rows": 1.41
+      },
+      "anchor": {
+        "x": 24,
+        "y": 90,
+        "normX": 0.4706,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 4,
+          "y": 47,
+          "w": 41,
+          "h": 43
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        1207,
+        1654,
+        85,
+        151
+      ],
+      "sourceSize": {
+        "w": 85,
+        "h": 151
+      },
+      "scaleFactor": 0.596,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_estatua_004",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "estatua",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 516,
+        "y": 630,
+        "w": 39,
+        "h": 90
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_estatua_004.png",
+      "size": {
+        "w": 39,
+        "h": 90
+      },
+      "tileSpan": {
+        "cols": 0.61,
+        "rows": 1.41
+      },
+      "anchor": {
+        "x": 20,
+        "y": 90,
+        "normX": 0.5128,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 4,
+          "y": 61,
+          "w": 32,
+          "h": 29
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        1434,
+        1613,
+        84,
+        192
+      ],
+      "sourceSize": {
+        "w": 84,
+        "h": 192
+      },
+      "scaleFactor": 0.4643,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_estatua_005",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "estatua",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 419,
+        "y": 630,
+        "w": 50,
+        "h": 90
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_estatua_005.png",
+      "size": {
+        "w": 50,
+        "h": 90
+      },
+      "tileSpan": {
+        "cols": 0.78,
+        "rows": 1.41
+      },
+      "anchor": {
+        "x": 24,
+        "y": 90,
+        "normX": 0.48,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 8,
+          "y": 61,
+          "w": 33,
+          "h": 29
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        1652,
+        1618,
+        104,
+        187
+      ],
+      "sourceSize": {
+        "w": 104,
+        "h": 187
+      },
+      "scaleFactor": 0.4808,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_piso_002",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 157,
+        "y": 724,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_piso_002.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        3,
+        1820,
+        221,
+        222
+      ],
+      "sourceSize": {
+        "w": 221,
+        "h": 222
+      },
+      "scaleFactor": 0.2883,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_piso_003",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 225,
+        "y": 724,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_piso_003.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        457,
+        1820,
+        221,
+        222
+      ],
+      "sourceSize": {
+        "w": 221,
+        "h": 222
+      },
+      "scaleFactor": 0.2883,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_piso_004",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 293,
+        "y": 724,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_piso_004.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        684,
+        1820,
+        221,
+        222
+      ],
+      "sourceSize": {
+        "w": 221,
+        "h": 222
+      },
+      "scaleFactor": 0.2883,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_piso_005",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 701,
+        "y": 724,
+        "w": 63,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_piso_005.png",
+      "size": {
+        "w": 63,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 0.98,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 30,
+        "y": 64,
+        "normX": 0.4762,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        936,
+        1846,
+        172,
+        174
+      ],
+      "sourceSize": {
+        "w": 172,
+        "h": 174
+      },
+      "scaleFactor": 0.3663,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_borda_001",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "borda",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 208,
+        "y": 804,
+        "w": 64,
+        "h": 33
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_borda_001.png",
+      "size": {
+        "w": 64,
+        "h": 33
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 0.52
+      },
+      "anchor": {
+        "x": 32,
+        "y": 33,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "walkableIfStairs": true,
+        "footprintPx": {
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 33
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        1365,
+        1874,
+        221,
+        115
+      ],
+      "sourceSize": {
+        "w": 221,
+        "h": 115
+      },
+      "scaleFactor": 0.287,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_borda_002",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "borda",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 768,
+        "y": 724,
+        "w": 63,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_borda_002.png",
+      "size": {
+        "w": 63,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 0.98,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 31,
+        "y": 64,
+        "normX": 0.4921,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "walkableIfStairs": true,
+        "footprintPx": {
+          "x": 0,
+          "y": 0,
+          "w": 63,
+          "h": 64
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        1647,
+        1874,
+        114,
+        115
+      ],
+      "sourceSize": {
+        "w": 114,
+        "h": 115
+      },
+      "scaleFactor": 0.5526,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_piso_006",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 361,
+        "y": 724,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_piso_006.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        3,
+        2048,
+        221,
+        221
+      ],
+      "sourceSize": {
+        "w": 221,
+        "h": 221
+      },
+      "scaleFactor": 0.2896,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_piso_007",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 429,
+        "y": 724,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_piso_007.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        230,
+        2048,
+        221,
+        221
+      ],
+      "sourceSize": {
+        "w": 221,
+        "h": 221
+      },
+      "scaleFactor": 0.2896,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_piso_008",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 497,
+        "y": 724,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_piso_008.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        457,
+        2048,
+        221,
+        221
+      ],
+      "sourceSize": {
+        "w": 221,
+        "h": 221
+      },
+      "scaleFactor": 0.2896,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_piso_009",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 565,
+        "y": 724,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_piso_009.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        684,
+        2048,
+        221,
+        221
+      ],
+      "sourceSize": {
+        "w": 221,
+        "h": 221
+      },
+      "scaleFactor": 0.2896,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_piso_010",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 835,
+        "y": 724,
+        "w": 50,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_piso_010.png",
+      "size": {
+        "w": 50,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 0.78,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 24,
+        "y": 64,
+        "normX": 0.48,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        936,
+        2048,
+        173,
+        221
+      ],
+      "sourceSize": {
+        "w": 173,
+        "h": 221
+      },
+      "scaleFactor": 0.289,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_borda_003",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "borda",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 633,
+        "y": 724,
+        "w": 64,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_borda_003.png",
+      "size": {
+        "w": 64,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "walkableIfStairs": true,
+        "footprintPx": {
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795488945242-santuario_arquitetura.webp",
+      "sourceBBox": [
+        1647,
+        2102,
+        114,
+        114
+      ],
+      "sourceSize": {
+        "w": 114,
+        "h": 114
+      },
+      "scaleFactor": 0.5614,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "santuario_estrutura_015",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 158,
+        "y": 2,
+        "w": 63,
+        "h": 288
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_estrutura_015.png",
+      "size": {
+        "w": 63,
+        "h": 288
+      },
+      "tileSpan": {
+        "cols": 0.98,
+        "rows": 4.5
+      },
+      "anchor": {
+        "x": 32,
+        "y": 288,
+        "normX": 0.5079,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 9,
+          "y": 167,
+          "w": 46,
+          "h": 121
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 2
+        }
+      },
+      "sourceSheet": "1795489056807-relogio_fogo.webp",
+      "sourceBBox": [
+        10,
+        3,
+        165,
+        753
+      ],
+      "sourceSize": {
+        "w": 165,
+        "h": 753
+      },
+      "scaleFactor": 0.3818,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "base_isometrica_30deg",
+        "estado_relogio_12h"
+      ]
+    },
+    {
+      "id": "santuario_estrutura_016",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 359,
+        "y": 2,
+        "w": 62,
+        "h": 288
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_estrutura_016.png",
+      "size": {
+        "w": 62,
+        "h": 288
+      },
+      "tileSpan": {
+        "cols": 0.97,
+        "rows": 4.5
+      },
+      "anchor": {
+        "x": 30,
+        "y": 288,
+        "normX": 0.4839,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 7,
+          "y": 167,
+          "w": 46,
+          "h": 121
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 2
+        }
+      },
+      "sourceSheet": "1795489056807-relogio_fogo.webp",
+      "sourceBBox": [
+        181,
+        3,
+        162,
+        754
+      ],
+      "sourceSize": {
+        "w": 162,
+        "h": 754
+      },
+      "scaleFactor": 0.382,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "base_isometrica_30deg",
+        "estado_relogio_11h"
+      ]
+    },
+    {
+      "id": "santuario_estrutura_017",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 689,
+        "y": 2,
+        "w": 61,
+        "h": 288
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_estrutura_017.png",
+      "size": {
+        "w": 61,
+        "h": 288
+      },
+      "tileSpan": {
+        "cols": 0.95,
+        "rows": 4.5
+      },
+      "anchor": {
+        "x": 30,
+        "y": 288,
+        "normX": 0.4918,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 8,
+          "y": 167,
+          "w": 45,
+          "h": 121
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 2
+        }
+      },
+      "sourceSheet": "1795489056807-relogio_fogo.webp",
+      "sourceBBox": [
+        350,
+        3,
+        159,
+        753
+      ],
+      "sourceSize": {
+        "w": 159,
+        "h": 753
+      },
+      "scaleFactor": 0.3825,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "base_isometrica_30deg",
+        "estado_relogio_10h"
+      ]
+    },
+    {
+      "id": "santuario_estrutura_018",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 754,
+        "y": 2,
+        "w": 61,
+        "h": 288
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_estrutura_018.png",
+      "size": {
+        "w": 61,
+        "h": 288
+      },
+      "tileSpan": {
+        "cols": 0.95,
+        "rows": 4.5
+      },
+      "anchor": {
+        "x": 30,
+        "y": 288,
+        "normX": 0.4918,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 8,
+          "y": 167,
+          "w": 45,
+          "h": 121
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 2
+        }
+      },
+      "sourceSheet": "1795489056807-relogio_fogo.webp",
+      "sourceBBox": [
+        516,
+        3,
+        159,
+        753
+      ],
+      "sourceSize": {
+        "w": 159,
+        "h": 753
+      },
+      "scaleFactor": 0.3825,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "base_isometrica_30deg",
+        "estado_relogio_9h"
+      ]
+    },
+    {
+      "id": "santuario_estrutura_019",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 425,
+        "y": 2,
+        "w": 62,
+        "h": 288
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_estrutura_019.png",
+      "size": {
+        "w": 62,
+        "h": 288
+      },
+      "tileSpan": {
+        "cols": 0.97,
+        "rows": 4.5
+      },
+      "anchor": {
+        "x": 30,
+        "y": 288,
+        "normX": 0.4839,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 7,
+          "y": 167,
+          "w": 46,
+          "h": 121
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 2
+        }
+      },
+      "sourceSheet": "1795489056807-relogio_fogo.webp",
+      "sourceBBox": [
+        682,
+        3,
+        161,
+        753
+      ],
+      "sourceSize": {
+        "w": 161,
+        "h": 753
+      },
+      "scaleFactor": 0.3825,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "base_isometrica_30deg",
+        "estado_relogio_8h"
+      ]
+    },
+    {
+      "id": "santuario_estrutura_020",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 491,
+        "y": 2,
+        "w": 62,
+        "h": 288
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_estrutura_020.png",
+      "size": {
+        "w": 62,
+        "h": 288
+      },
+      "tileSpan": {
+        "cols": 0.97,
+        "rows": 4.5
+      },
+      "anchor": {
+        "x": 30,
+        "y": 288,
+        "normX": 0.4839,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 7,
+          "y": 167,
+          "w": 46,
+          "h": 121
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 2
+        }
+      },
+      "sourceSheet": "1795489056807-relogio_fogo.webp",
+      "sourceBBox": [
+        849,
+        3,
+        163,
+        753
+      ],
+      "sourceSize": {
+        "w": 163,
+        "h": 753
+      },
+      "scaleFactor": 0.3804,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "base_isometrica_30deg",
+        "estado_relogio_7h"
+      ]
+    },
+    {
+      "id": "santuario_estrutura_021",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 225,
+        "y": 2,
+        "w": 63,
+        "h": 288
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_estrutura_021.png",
+      "size": {
+        "w": 63,
+        "h": 288
+      },
+      "tileSpan": {
+        "cols": 0.98,
+        "rows": 4.5
+      },
+      "anchor": {
+        "x": 32,
+        "y": 288,
+        "normX": 0.5079,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 9,
+          "y": 167,
+          "w": 46,
+          "h": 121
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 2
+        }
+      },
+      "sourceSheet": "1795489056807-relogio_fogo.webp",
+      "sourceBBox": [
+        10,
+        772,
+        165,
+        749
+      ],
+      "sourceSize": {
+        "w": 165,
+        "h": 749
+      },
+      "scaleFactor": 0.3818,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "base_isometrica_30deg",
+        "estado_relogio_6h"
+      ]
+    },
+    {
+      "id": "santuario_estrutura_022",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 557,
+        "y": 2,
+        "w": 62,
+        "h": 288
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_estrutura_022.png",
+      "size": {
+        "w": 62,
+        "h": 288
+      },
+      "tileSpan": {
+        "cols": 0.97,
+        "rows": 4.5
+      },
+      "anchor": {
+        "x": 30,
+        "y": 288,
+        "normX": 0.4839,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 7,
+          "y": 167,
+          "w": 46,
+          "h": 121
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 2
+        }
+      },
+      "sourceSheet": "1795489056807-relogio_fogo.webp",
+      "sourceBBox": [
+        181,
+        772,
+        162,
+        750
+      ],
+      "sourceSize": {
+        "w": 162,
+        "h": 750
+      },
+      "scaleFactor": 0.3827,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "base_isometrica_30deg",
+        "estado_relogio_5h"
+      ]
+    },
+    {
+      "id": "santuario_estrutura_023",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 819,
+        "y": 2,
+        "w": 61,
+        "h": 288
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_estrutura_023.png",
+      "size": {
+        "w": 61,
+        "h": 288
+      },
+      "tileSpan": {
+        "cols": 0.95,
+        "rows": 4.5
+      },
+      "anchor": {
+        "x": 30,
+        "y": 288,
+        "normX": 0.4918,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 8,
+          "y": 167,
+          "w": 45,
+          "h": 121
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 2
+        }
+      },
+      "sourceSheet": "1795489056807-relogio_fogo.webp",
+      "sourceBBox": [
+        350,
+        772,
+        159,
+        749
+      ],
+      "sourceSize": {
+        "w": 159,
+        "h": 749
+      },
+      "scaleFactor": 0.3836,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "base_isometrica_30deg",
+        "estado_relogio_4h"
+      ]
+    },
+    {
+      "id": "santuario_estrutura_024",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 884,
+        "y": 2,
+        "w": 61,
+        "h": 288
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_estrutura_024.png",
+      "size": {
+        "w": 61,
+        "h": 288
+      },
+      "tileSpan": {
+        "cols": 0.95,
+        "rows": 4.5
+      },
+      "anchor": {
+        "x": 30,
+        "y": 288,
+        "normX": 0.4918,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 8,
+          "y": 167,
+          "w": 45,
+          "h": 121
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 2
+        }
+      },
+      "sourceSheet": "1795489056807-relogio_fogo.webp",
+      "sourceBBox": [
+        516,
+        772,
+        159,
+        749
+      ],
+      "sourceSize": {
+        "w": 159,
+        "h": 749
+      },
+      "scaleFactor": 0.3836,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "base_isometrica_30deg",
+        "estado_relogio_3h"
+      ]
+    },
+    {
+      "id": "santuario_estrutura_025",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 623,
+        "y": 2,
+        "w": 62,
+        "h": 288
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_estrutura_025.png",
+      "size": {
+        "w": 62,
+        "h": 288
+      },
+      "tileSpan": {
+        "cols": 0.97,
+        "rows": 4.5
+      },
+      "anchor": {
+        "x": 30,
+        "y": 288,
+        "normX": 0.4839,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 7,
+          "y": 167,
+          "w": 46,
+          "h": 121
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 2
+        }
+      },
+      "sourceSheet": "1795489056807-relogio_fogo.webp",
+      "sourceBBox": [
+        682,
+        772,
+        161,
+        749
+      ],
+      "sourceSize": {
+        "w": 161,
+        "h": 749
+      },
+      "scaleFactor": 0.3845,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "base_isometrica_30deg",
+        "estado_relogio_2h"
+      ]
+    },
+    {
+      "id": "santuario_estrutura_026",
+      "mapSlug": "santuario",
+      "mapId": "sanctuary_athena",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/santuario_atlas.png",
+      "atlasRect": {
+        "x": 292,
+        "y": 2,
+        "w": 63,
+        "h": 288
+      },
+      "piecePng": "remake/preprocessado/pecas/santuario/santuario_estrutura_026.png",
+      "size": {
+        "w": 63,
+        "h": 288
+      },
+      "tileSpan": {
+        "cols": 0.98,
+        "rows": 4.5
+      },
+      "anchor": {
+        "x": 30,
+        "y": 288,
+        "normX": 0.4762,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 7,
+          "y": 167,
+          "w": 46,
+          "h": 121
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 2
+        }
+      },
+      "sourceSheet": "1795489056807-relogio_fogo.webp",
+      "sourceBBox": [
+        849,
+        772,
+        163,
+        749
+      ],
+      "sourceSize": {
+        "w": 163,
+        "h": 749
+      },
+      "scaleFactor": 0.3845,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "base_isometrica_30deg",
+        "estado_relogio_1h"
+      ]
+    }
+  ]
+}

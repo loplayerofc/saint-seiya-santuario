@@ -1,0 +1,277 @@
+{
+  "version": "1.1.0",
+  "characterId": "andromeda",
+  "characterName": "Shun de Andrômeda",
+  "constellation": "Andrômeda",
+  "themeColor": "#ff80b5",
+  "iconSheet": "assets/ui/talents/andromeda_icons.png",
+  "iconGrid": {
+    "cols": 5,
+    "rows": 3,
+    "cellSize": 128
+  },
+  "paths": [
+    {
+      "id": "andromeda_chain_path",
+      "name": "Corrente Astral",
+      "subtitle": "Alcance, Captura & Ataque Triangular",
+      "archetype": "Combate à Distância & Cadência",
+      "emblem": "assets/ui/talents/emblem_star.png",
+      "color": "#ff80b5",
+      "nodes": [
+        {
+          "id": "and_chn_1",
+          "name": "Elo de Andrômeda",
+          "roleHint": "Força e cadência das correntes",
+          "desc": "As correntes reagem à presença hostil instantaneamente: +{atkPct}% de Ataque Total e +{attackSpeedPct}% de Velocidade de Ataque.",
+          "icon": { "sheetRow": 0, "sheetCol": 0, "fallback": "⛓️" },
+          "tier": 1,
+          "prereq": null,
+          "maxRanks": 3,
+          "goldCostByRank": [250000, 500000, 1000000],
+          "effects": [
+            { "type": "attribute", "stat": "atkPct", "perRank": 0.03 },
+            { "type": "attribute", "stat": "attackSpeedPct", "perRank": 0.03 }
+          ]
+        },
+        {
+          "id": "and_chn_2",
+          "name": "Formação Quadrada",
+          "roleHint": "Aprimora Corrente Nebulosa e Relâmpago",
+          "desc": "Rastreia inimigos através do espaço: Corrente Nebulosa e Onda Relâmpago ganham +{skillDmg}% de Dano e +{skillRange}% de Alcance.",
+          "icon": { "sheetRow": 0, "sheetCol": 1, "fallback": "💠" },
+          "tier": 2,
+          "prereq": { "nodeId": "and_chn_1", "minRank": 3 },
+          "maxRanks": 3,
+          "goldCostByRank": [1500000, 2500000, 4000000],
+          "effects": [
+            { "type": "skill_modifier", "skillId": "nebula_chain", "dmgPct": 0.08, "rangePct": 0.06 },
+            { "type": "skill_modifier", "skillId": "thunder_wave", "dmgPct": 0.08, "rangePct": 0.06 }
+          ]
+        },
+        {
+          "id": "and_chn_3",
+          "name": "Chicote Perseguidor",
+          "roleHint": "Golpes críticos e açoite veloz",
+          "desc": "Concede +{critBonus}% Chance Crítica, e Chicote Nebuloso + Arco da Corrente ganham +{skillDmg}% de Dano e -{skillCd}% de Recarga.",
+          "icon": { "sheetRow": 0, "sheetCol": 2, "fallback": "⚡" },
+          "tier": 3,
+          "prereq": { "nodeId": "and_chn_2", "minRank": 3 },
+          "maxRanks": 3,
+          "goldCostByRank": [6000000, 9000000, 13000000],
+          "effects": [
+            { "type": "attribute", "stat": "critBonus", "perRank": 0.02 },
+            { "type": "skill_modifier", "skillId": "nebula_whip", "dmgPct": 0.07, "cooldownReductionPct": 0.05 },
+            { "type": "skill_modifier", "skillId": "chain_crescent", "dmgPct": 0.07, "cooldownReductionPct": 0.05 }
+          ]
+        },
+        {
+          "id": "and_chn_4",
+          "name": "Grande Captura de Andrômeda",
+          "roleHint": "Aprimora Prisão e Chuva de Correntes",
+          "desc": "Cerca o esquadrão inimigo sem escapatória: Prisão de Correntes e Chuva de Correntes ganham +{skillDmg}% de Dano e -{skillCd}% de Recarga.",
+          "icon": { "sheetRow": 0, "sheetCol": 3, "fallback": "🕸️" },
+          "tier": 4,
+          "prereq": { "nodeId": "and_chn_3", "minRank": 3 },
+          "maxRanks": 2,
+          "goldCostByRank": [20000000, 30000000],
+          "effects": [
+            { "type": "skill_modifier", "skillId": "seventh_sense_andromeda", "dmgPct": 0.14, "cooldownReductionPct": 0.08 },
+            { "type": "skill_modifier", "skillId": "chain_rain", "dmgPct": 0.14, "cooldownReductionPct": 0.08 }
+          ]
+        },
+        {
+          "id": "and_chn_5",
+          "name": "Corrente Triangular Suprema",
+          "roleHint": "Talento Final • Domínio Dimensional",
+          "desc": "A ponta triangular atravessa anos-luz: +9% Ataque Total, +8% Velocidade de Ataque, e todas as skills ganham +10% Alcance e -6% Recarga.",
+          "icon": { "sheetRow": 0, "sheetCol": 4, "fallback": "🔺" },
+          "tier": 5,
+          "prereq": { "nodeId": "and_chn_4", "minRank": 2, "minPathPoints": 11 },
+          "maxRanks": 1,
+          "goldCostByRank": [65000000],
+          "effects": [
+            { "type": "attribute", "stat": "atkPct", "perRank": 0.09 },
+            { "type": "attribute", "stat": "attackSpeedPct", "perRank": 0.08 },
+            { "type": "skill_modifier", "skillId": "all", "rangePct": 0.10, "cooldownReductionPct": 0.06 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "andromeda_tempest_path",
+      "name": "Tempestade Nebulosa",
+      "subtitle": "Cosmo Oculto, Vórtice & Dreno Vital",
+      "archetype": "Explosão Cósmica & Vampirismo",
+      "emblem": "assets/ui/talents/emblem_constellation.png",
+      "color": "#d580ff",
+      "nodes": [
+        {
+          "id": "and_tmp_1",
+          "name": "Névoa Cósmica",
+          "roleHint": "Cosmo imenso e poder de skills",
+          "desc": "Libera uma fração do imenso Cosmo adormecido de Shun: +{cosmoPct}% de Cosmo Máximo e +{skillDmgPct}% de Dano Global de Skills.",
+          "icon": { "sheetRow": 1, "sheetCol": 0, "fallback": "🌌" },
+          "tier": 1,
+          "prereq": null,
+          "maxRanks": 3,
+          "goldCostByRank": [250000, 500000, 1000000],
+          "effects": [
+            { "type": "attribute", "stat": "cosmoPct", "perRank": 0.06 },
+            { "type": "attribute", "stat": "skillDmgPct", "perRank": 0.03 }
+          ]
+        },
+        {
+          "id": "and_tmp_2",
+          "name": "Pulso Sacrificial",
+          "roleHint": "Amplifica o dreno vital da nebulosa",
+          "desc": "Aprimora a Corrente Vital: +{lifestealOnSig}% de Cura na Técnica de Assinatura e +{lifeStealPct}% de Roubo de Vida em todo dano.",
+          "icon": { "sheetRow": 1, "sheetCol": 1, "fallback": "💗" },
+          "tier": 2,
+          "prereq": { "nodeId": "and_tmp_1", "minRank": 3 },
+          "maxRanks": 3,
+          "goldCostByRank": [1500000, 2500000, 4000000],
+          "effects": [
+            { "type": "passive", "passiveKey": "lifestealOnSig", "perRank": 0.03 },
+            { "type": "attribute", "stat": "lifeStealPct", "perRank": 0.012 }
+          ]
+        },
+        {
+          "id": "and_tmp_3",
+          "name": "Fluxo da Nebulosa",
+          "roleHint": "Pressão em área e custo reduzido",
+          "desc": "A pressão atmosférica da Nebulosa cresce sem esforço: +{aoeDmgPct}% de Dano em Área e -{allCost}% de Custo de Cosmo em todas as skills.",
+          "icon": { "sheetRow": 1, "sheetCol": 2, "fallback": "🌀" },
+          "tier": 3,
+          "prereq": { "nodeId": "and_tmp_2", "minRank": 3 },
+          "maxRanks": 3,
+          "goldCostByRank": [6000000, 9000000, 13000000],
+          "effects": [
+            { "type": "attribute", "stat": "aoeDmgPct", "perRank": 0.045 },
+            { "type": "skill_modifier", "skillId": "all", "costReductionPct": 0.04 }
+          ]
+        },
+        {
+          "id": "and_tmp_4",
+          "name": "Fúria Contida de Shun",
+          "roleHint": "Expande Tempestade e Explosão Nebulosa",
+          "desc": "Quando as correntes caem, o Cosmo explode: Tempestade Nebulosa e Explosão Nebulosa ganham +{skillDmg}% de Dano e +{skillRadius}% de Raio.",
+          "icon": { "sheetRow": 1, "sheetCol": 3, "fallback": "🌩️" },
+          "tier": 4,
+          "prereq": { "nodeId": "and_tmp_3", "minRank": 3 },
+          "maxRanks": 2,
+          "goldCostByRank": [20000000, 30000000],
+          "effects": [
+            { "type": "skill_modifier", "skillId": "nebula_storm", "dmgPct": 0.16, "radiusPct": 0.10 },
+            { "type": "skill_modifier", "skillId": "nebula_rose_eruption", "dmgPct": 0.16, "radiusPct": 0.10 }
+          ]
+        },
+        {
+          "id": "and_tmp_5",
+          "name": "Tempestade Nebulosa Verdadeira",
+          "roleHint": "Talento Final • Verdadeiro Poder de Shun",
+          "desc": "Desperta o Cosmo divino de Andrômeda: +12% Dano de Skills, +10% Dano em Área, e Constelação de Andrômeda + Tempestade Nebulosa ganham +25% Dano e -15% Recarga.",
+          "icon": { "sheetRow": 1, "sheetCol": 4, "fallback": "🌌" },
+          "tier": 5,
+          "prereq": { "nodeId": "and_tmp_4", "minRank": 2, "minPathPoints": 11 },
+          "maxRanks": 1,
+          "goldCostByRank": [65000000],
+          "effects": [
+            { "type": "attribute", "stat": "skillDmgPct", "perRank": 0.12 },
+            { "type": "attribute", "stat": "aoeDmgPct", "perRank": 0.10 },
+            { "type": "skill_modifier", "skillId": "andromeda_divine_nebula", "dmgPct": 0.25, "cooldownReductionPct": 0.15 },
+            { "type": "skill_modifier", "skillId": "nebula_storm", "dmgPct": 0.25, "cooldownReductionPct": 0.15 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "andromeda_defense_path",
+      "name": "Defesa Circular",
+      "subtitle": "Cura Contínua & Bastião Sagrado",
+      "archetype": "Sustentação Imbatível & Sobrevivência",
+      "emblem": "assets/ui/talents/emblem_sun.png",
+      "color": "#7cf2b8",
+      "nodes": [
+        {
+          "id": "and_def_1",
+          "name": "Sopro Purificador",
+          "roleHint": "Vida máxima e regeneração em luta",
+          "desc": "O coração bondoso de Shun restaura suas forças: +{hpPct}% de HP Máximo e +{combatHpRegenPct}% de Regeneração de HP/s em Combate.",
+          "icon": { "sheetRow": 2, "sheetCol": 0, "fallback": "🍃" },
+          "tier": 1,
+          "prereq": null,
+          "maxRanks": 3,
+          "goldCostByRank": [250000, 500000, 1000000],
+          "effects": [
+            { "type": "attribute", "stat": "hpPct", "perRank": 0.05 },
+            { "type": "attribute", "stat": "combatHpRegenPct", "perRank": 0.0035 }
+          ]
+        },
+        {
+          "id": "and_def_2",
+          "name": "Graça da Ilha de Andrômeda",
+          "roleHint": "Defesa circular e esquiva fluida",
+          "desc": "As correntes desviam projéteis e golpes próximos, concedendo +{defPct}% de Defesa Total e +{dodgeBonus}% de Esquiva.",
+          "icon": { "sheetRow": 2, "sheetCol": 1, "fallback": "🌹" },
+          "tier": 2,
+          "prereq": { "nodeId": "and_def_1", "minRank": 3 },
+          "maxRanks": 3,
+          "goldCostByRank": [1500000, 2500000, 4000000],
+          "effects": [
+            { "type": "attribute", "stat": "defPct", "perRank": 0.05 },
+            { "type": "attribute", "stat": "dodgeBonus", "perRank": 0.02 }
+          ]
+        },
+        {
+          "id": "and_def_3",
+          "name": "Esfera Protetora",
+          "roleHint": "Mitigação e cura na Chama de Andrômeda",
+          "desc": "Reduz todo Dano Recebido em +{dmgReductionPct}%, e Chama de Andrômeda ganha +{skillDmg}% de Dano e +{skillHeal}% de Cura ao acertar.",
+          "icon": { "sheetRow": 2, "sheetCol": 2, "fallback": "🔮" },
+          "tier": 3,
+          "prereq": { "nodeId": "and_def_2", "minRank": 3 },
+          "maxRanks": 3,
+          "goldCostByRank": [6000000, 9000000, 13000000],
+          "effects": [
+            { "type": "attribute", "stat": "dmgReductionPct", "perRank": 0.025 },
+            { "type": "skill_modifier", "skillId": "andromeda_flare", "dmgPct": 0.07, "healOnHitPctBonus": 0.02 }
+          ]
+        },
+        {
+          "id": "and_def_4",
+          "name": "Círculo Intransponível",
+          "roleHint": "Aprimora Defesa Circular e Anel Cósmico",
+          "desc": "Defesa Circular e Anel Cósmico de Andrômeda ganham +{skillDmg}% de Dano, -{skillCd}% de Recarga e curam +{skillHeal}% do HP Máx.",
+          "icon": { "sheetRow": 2, "sheetCol": 3, "fallback": "🟢" },
+          "tier": 4,
+          "prereq": { "nodeId": "and_def_3", "minRank": 3 },
+          "maxRanks": 2,
+          "goldCostByRank": [20000000, 30000000],
+          "effects": [
+            { "type": "skill_modifier", "skillId": "rolling_defense", "dmgPct": 0.14, "cooldownReductionPct": 0.08, "healOnHitPctBonus": 0.04 },
+            { "type": "skill_modifier", "skillId": "andromeda_cosmic_ring", "dmgPct": 0.14, "cooldownReductionPct": 0.08, "healOnHitPctBonus": 0.04 }
+          ]
+        },
+        {
+          "id": "and_def_5",
+          "name": "Bastião Sagrado de Andrômeda",
+          "roleHint": "Talento Final • Sustentação Imortal",
+          "desc": "Ninguém transpõe a Defesa Circular: +12% HP Máximo, +12% Defesa Total, +5% Redução de Dano, +3% Roubo de Vida e +10% Cura na Constelação de Andrômeda.",
+          "icon": { "sheetRow": 2, "sheetCol": 4, "fallback": "🛡️" },
+          "tier": 5,
+          "prereq": { "nodeId": "and_def_4", "minRank": 2, "minPathPoints": 11 },
+          "maxRanks": 1,
+          "goldCostByRank": [65000000],
+          "effects": [
+            { "type": "attribute", "stat": "hpPct", "perRank": 0.12 },
+            { "type": "attribute", "stat": "defPct", "perRank": 0.12 },
+            { "type": "attribute", "stat": "dmgReductionPct", "perRank": 0.05 },
+            { "type": "attribute", "stat": "lifeStealPct", "perRank": 0.03 },
+            { "type": "skill_modifier", "skillId": "andromeda_divine_nebula", "healPctBonus": 0.10 }
+          ]
+        }
+      ]
+    }
+  ]
+}

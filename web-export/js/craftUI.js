@@ -681,7 +681,7 @@ window.CraftUI = (function () {
         <h4>${escapeHtml(pendingConfirm.title)}</h4>
         <p>${escapeHtml(pendingConfirm.desc)}</p>
         <div class="craft-confirm-costs">
-          <div><b>Moedas:</b> ${fmt(pendingConfirm.goldCost)} 🪙</div>
+          <div><b>Moedas:</b> ${fmt(pendingConfirm.goldCost)} 💰</div>
           <div><b>Materiais:</b> ${escapeHtml(pendingConfirm.matsSummary.join(" • "))}</div>
         </div>
         <div class="craft-confirm-actions">
@@ -776,7 +776,7 @@ window.CraftUI = (function () {
       return { label: "🧱 Materiais insuficientes", cls: "missing", disabled: true };
     }
     if (check.reasonCode === "no_gold") {
-      return { label: "🪙 Moedas insuficientes", cls: "missing", disabled: true };
+      return { label: "💰 Moedas insuficientes", cls: "missing", disabled: true };
     }
     if (check.reasonCode === "full_inventory") {
       return { label: "🎒 Mochila cheia (24/24)", cls: "missing", disabled: true };
@@ -821,7 +821,7 @@ window.CraftUI = (function () {
           <span>HP ${targetItem.hp} → <b class="up">${upCheck.preview.hp}</b></span>
         </div>
         <button type="button" id="btn-craft-upgrade-rarity" class="action-btn full craft-upg-btn${goldOk ? "" : " miss"}" ${upCheck.ok && !isForging ? "" : "disabled"} data-upg-item-id="${escapeHtml(targetItem.id)}">
-          ⬆ Aprimorar para ${escapeHtml(nextMeta.label)} (${fmt(upCheck.goldCost)} 🪙)
+          ⬆ Aprimorar para ${escapeHtml(nextMeta.label)} (${fmt(upCheck.goldCost)} 💰)
         </button>
         ${!goldOk ? `<small class="miss-txt">Faltam ${fmt(upCheck.missingGold || 0)} moedas de Ouro</small>` : ""}
       `;
@@ -848,7 +848,7 @@ window.CraftUI = (function () {
           <span>HP ${targetItem.hp} → <b class="up">${enhCheck.preview.hp}</b></span>
         </div>
         <button type="button" id="btn-craft-enhance" class="action-btn full craft-upg-btn${enhGoldOk ? "" : " miss"}" ${enhCheck.ok && !isForging ? "" : "disabled"} data-enh-item-id="${escapeHtml(targetItem.id)}">
-          ⚒ Fortalecer +${enhCheck.nextLevel} (${fmt(enhCheck.goldCost)} 🪙)
+          ⚒ Fortalecer +${enhCheck.nextLevel} (${fmt(enhCheck.goldCost)} 💰)
         </button>
         ${!enhGoldOk ? `<small class="miss-txt">Faltam ${fmt(enhCheck.missingGold || 0)} moedas</small>` : ""}
       `;
@@ -1221,7 +1221,7 @@ window.CraftUI = (function () {
                   <b>${info.ratio}×</b> ${escapeHtml(info.fromMat.name)} <span style="opacity:.7">(${haveFrom})</span> → <b>1×</b> ${escapeHtml(info.toMat.name)}
                 </span>
                 <button type="button" class="action-btn secondary" style="padding:3px 8px;font-size:11px;white-space:nowrap;" data-transmute-tier="${t}" ${canDo ? "" : "disabled"} title="${escapeHtml(trCheck.reason || "")}">
-                  ⚗️ Fundir (${fmt(info.goldCost)} 🪙)
+                  ⚗️ Fundir (${fmt(info.goldCost)} 💰)
                 </button>
               </div>
             `;
@@ -1285,7 +1285,7 @@ window.CraftUI = (function () {
           <div class="craft-mats-list">${prevPieceRowHtml}${matsHtml}</div>
 
           <div class="craft-cost-bar">
-            <span>Custo: <b class="${goldOk ? "ok" : "miss"}">${fmt(goldNeed)} 🪙</b> <small>(Possui ${fmt(state.gold)})</small></span>
+            <span>Custo: <b class="${goldOk ? "ok" : "miss"}">${fmt(goldNeed)} 💰</b> <small>(Possui ${fmt(state.gold)})</small></span>
             <span>Mochila: <b class="ok">${invLen} (∞)</b></span>
           </div>
 
@@ -1294,7 +1294,7 @@ window.CraftUI = (function () {
               ${escapeHtml(btnState.label)}
             </button>
             <button type="button" id="btn-craft-full-set" class="action-btn secondary full" ${(fullCheck.ok && !isForging) ? "" : "disabled"} title="${escapeHtml(fullCheck.reason)}">
-              ${fullCheck.reasonCode === "already_complete" ? "✓ Conjunto Concluído (5/5)" : `✨ Fabricar Set Completo (${fullCheck.missingSlots?.length || 0} faltando • ${fmt(fullCheck.totalGoldCost || 0)} 🪙)`}
+              ${fullCheck.reasonCode === "already_complete" ? "✓ Conjunto Concluído (5/5)" : `✨ Fabricar Set Completo (${fullCheck.missingSlots?.length || 0} faltando • ${fmt(fullCheck.totalGoldCost || 0)} 💰)`}
             </button>
           </div>
           ${!check.ok ? `<div class="craft-reason-note">${escapeHtml(check.reason)}</div>` : ""}

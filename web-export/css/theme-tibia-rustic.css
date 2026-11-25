@@ -250,3 +250,16 @@ body {
   border-color: #8a672a !important;
   color: #ede0c4 !important;
 }
+
+/* Contraste legível em todos os cabeçalhos de modais no tema rústico escuro */
+[data-theme="gold"] .modal-head {
+  background: linear-gradient(180deg, #2e2217 0%, #1b140d 100%) !important;
+  border-bottom: 1px solid rgba(190, 145, 60, 0.42) !important;
+}
+[data-theme="gold"] .modal-head h3,
+[data-theme="gold"] #modal-offline .modal-head h3,
+[data-theme="gold"] #modal-talents .modal-head h3 {
+  color: #f0cb73 !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92), 0 0 10px rgba(240, 203, 115, 0.25) !important;
+}
+

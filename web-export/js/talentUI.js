@@ -8,12 +8,22 @@ window.TalentUI = (function () {
   let busy = false;
   let feedbackTimer = null;
 
+  const DEFAULT_PATH_EMBLEMS = [
+    "assets/ui/talents/emblem_star.png",
+    "assets/ui/talents/emblem_wings.png",
+    "assets/ui/talents/emblem_sun.png"
+  ];
+
   function el(id) {
     return document.getElementById(id);
   }
 
   function escapeHtml(s) {
     return String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
+  }
+
+  function highlightDescNumbers(safeEscapedHtml) {
+    return safeEscapedHtml.replace(/([+-]?\d+(?:[.,]\d+)?%|\+\d+\b)/g, "<span class=\"talent-desc-num\">$1</span>");
   }
 
   function formatGold(n) {
@@ -26,6 +36,16 @@ window.TalentUI = (function () {
     if (val >= 1000000) return `${(val / 1000000).toFixed(val % 1000000 === 0 ? 0 : 2).replace(".", ",")}M`;
     if (val >= 1000) return `${(val / 1000).toFixed(val % 1000 === 0 ? 0 : 0)}K`;
     return String(val);
+  }
+
+  function buildSkillNamesMap(chDef) {
+    const map = {};
+    if (chDef && Array.isArray(chDef.skills)) {
+      for (const sk of chDef.skills) {
+        if (sk && sk.id && sk.name) map[sk.id] = sk.name;
+      }
+    }
+    return map;
   }
 
   function getDraft(charId) {
@@ -42,6 +62,19 @@ window.TalentUI = (function () {
   function countDraftEntries(draft) {
     if (!draft) return 0;
     return Object.values(draft).reduce((s, v) => s + Math.max(0, Math.floor(Number(v || 0))), 0);
+  }
+
+  function mergeEffectiveRanks(charId, draft) {
+    const TS = window.TalentSystem;
+    const entry = TS ? TS.ensureCharacterTalentState(state, charId) : { ranks: {} };
+    const merged = Object.assign({}, entry.ranks || {});
+    if (draft && typeof draft === "object") {
+      for (const [nid, addRaw] of Object.entries(draft)) {
+        const add = Math.max(0, Math.floor(Number(addRaw || 0)));
+        if (add > 0) merged[nid] = Math.max(0, Number(merged[nid] || 0)) + add;
+      }
+    }
+    return merged;
   }
 
   function showFeedback(msg, tone = "info") {
@@ -67,7 +100,7 @@ window.TalentUI = (function () {
     const tip = el("game-tooltip");
     if (!tip) return;
     tip.innerHTML = html;
-    tip.style.maxWidth = "310px";
+    tip.style.maxWidth = "330px";
     tip.classList.remove("hidden");
     const rect = tip.getBoundingClientRect();
     let nx = clientX + 16;
@@ -87,8 +120,8 @@ window.TalentUI = (function () {
   }
 
   function stateLabelInfo(snap) {
-    if (snap.isMaxed && snap.pendingAdd === 0) return { cls: "st-unlocked", text: "Máximo", color: "#ffd54f" };
-    if (snap.visualState === "unlocked") return { cls: "st-unlocked", text: "Desbloqueado", color: "#ffd54f" };
+    if (snap.isMaxed && snap.pendingAdd === 0) return { cls: "st-unlocked", text: "★ Máximo", color: "#ffd54f" };
+    if (snap.visualState === "unlocked") return { cls: "st-unlocked", text: "Ativo", color: "#ffd54f" };
     if (snap.visualState === "available") return { cls: "st-available", text: "Disponível", color: "#4fc3f7" };
     return { cls: "st-locked", text: "Bloqueado", color: "#cfd8dc" };
   }
@@ -143,9 +176,9 @@ window.TalentUI = (function () {
     } else if (!snap.isMaxed && snap.blockReason && !snap.canAddRank) {
       html += `<div style="font-size:11px;color:#ffb74d;margin-top:4px;">⚠️ ${escapeHtml(snap.blockReason)}</div>`;
     } else if (snap.canAddRank) {
-      html += `<div style="font-size:10.5px;color:#81c784;margin-top:5px;">✦ Clique para alocar • Clique direito para remover</div>`;
+      html += `<div style="font-size:10.5px;color:#81c784;margin-top:5px;">✦ Clique ou [+] para alocar • Clique direito ou [−] para remover</div>`;
     } else if (snap.pendingAdd > 0) {
-      html += `<div style="font-size:10.5px;color:#4fc3f7;margin-top:5px;">↺ Clique direito para desfazer rank pendente</div>`;
+      html += `<div style="font-size:10.5px;color:#4fc3f7;margin-top:5px;">↺ Clique direito ou [−] para desfazer rank pendente</div>`;
     }
 
     return html;
@@ -156,11 +189,11 @@ window.TalentUI = (function () {
     if (icon.url) {
       return `background-image:url('${escapeHtml(icon.url)}');background-size:cover;background-position:center;`;
     }
-    const sheetUrl = tree.iconSheet;
+    const sheetUrl = icon.sheet || tree.iconSheet;
     if (sheetUrl && typeof icon.sheetCol === "number" && typeof icon.sheetRow === "number") {
       const cols = Math.max(1, Number(tree.iconGrid?.cols || 5));
       const rows = Math.max(1, Number(tree.iconGrid?.rows || 3));
-      const dispSize = isCapstone ? 42 : 40;
+      const dispSize = isCapstone ? 48 : 44;
       const bgW = cols * dispSize;
       const bgH = rows * dispSize;
       const posX = -icon.sheetCol * dispSize;
@@ -168,6 +201,12 @@ window.TalentUI = (function () {
       return `background-image:url('${escapeHtml(sheetUrl)}');background-size:${bgW}px ${bgH}px;background-position:${posX}px ${posY}px;`;
     }
     return "";
+  }
+
+  function getCrestUrlForTier(tier, isCapstone) {
+    if (isCapstone || tier >= 5) return "assets/ui/talents/crest_tier_5.png";
+    const clamped = Math.max(1, Math.min(4, Math.floor(Number(tier || 1))));
+    return `assets/ui/talents/crest_tier_${clamped}.png`;
   }
 
   function syncRuntimeAfterTalentChange() {
@@ -258,7 +297,6 @@ window.TalentUI = (function () {
             result = remote;
           }
         } catch (err) {
-          // Se foi erro de validação de negócio do servidor, exibe direto
           if (err && err.message && !/Failed to fetch|NetworkError|offline/i.test(err.message)) {
             showFeedback(err.message, "error");
             closeResetConfirm();
@@ -372,14 +410,74 @@ window.TalentUI = (function () {
     render();
   }
 
+  function renderActiveBonusesBar(charId, draft, pendingCount, skillNamesMap) {
+    const bar = el("talent-active-bonuses-bar");
+    if (!bar || !window.TalentSystem) return;
+    const TS = window.TalentSystem;
+    const effRanks = mergeEffectiveRanks(charId, draft);
+    const bonuses = TS.computeTalentBonuses(state, charId, effRanks);
+    const items = typeof TS.summarizeActiveBonuses === "function"
+      ? TS.summarizeActiveBonuses(bonuses, skillNamesMap)
+      : [];
+
+    if (!items.length) {
+      bar.innerHTML = `
+        <span class="talent-bonuses-title">✦ Bônus da Árvore:</span>
+        <span class="talent-bonuses-empty">Nenhum talento ativo ainda — clique em qualquer nó disponível ou no botão <b>[+]</b> para ver os efeitos da sua build.</span>
+      `;
+      return;
+    }
+
+    const label = pendingCount > 0
+      ? `<span class="talent-bonuses-title is-preview">✦ Prévia da Build (${bonuses.spentPoints} pts c/ +${pendingCount} pendente):</span>`
+      : `<span class="talent-bonuses-title">✦ Bônus Ativos (${bonuses.spentPoints} pts):</span>`;
+
+    const chipsHtml = items.map((it) => (
+      `<span class="talent-summary-chip kind-${escapeHtml(it.kind || "stat")}">${escapeHtml(it.text)}</span>`
+    )).join("");
+
+    bar.innerHTML = `${label}<div class="talent-bonuses-list">${chipsHtml}</div>`;
+  }
+
+  function buildNodeInlineDescHtml(snap, skillNamesMap) {
+    const TS = window.TalentSystem;
+    const node = snap.node;
+    const shownRank = snap.currentRank > 0 ? snap.currentRank : 1;
+    const mainDesc = TS.formatNodeDescription(node, shownRank);
+
+    let subHintHtml = "";
+    if (snap.currentRank === 0 && snap.maxRanks > 1) {
+      const maxChips = typeof TS.describeNodeEffects === "function"
+        ? TS.describeNodeEffects(node, snap.maxRanks, skillNamesMap)
+        : [];
+      if (maxChips.length > 0) {
+        subHintHtml = `<span class="talent-node-next-hint">No Rank máx. (${snap.maxRanks}/${snap.maxRanks}): <b>${escapeHtml(maxChips.map((c) => c.text).join(" • "))}</b></span>`;
+      }
+    } else if (snap.currentRank > 0 && !snap.isMaxed) {
+      const nextChips = typeof TS.describeNodeEffects === "function"
+        ? TS.describeNodeEffects(node, snap.currentRank + 1, skillNamesMap)
+        : [];
+      if (nextChips.length > 0) {
+        subHintHtml = `<span class="talent-node-next-hint">Próx. Rank (${snap.currentRank + 1}/${snap.maxRanks}): <b>${escapeHtml(nextChips.map((c) => c.text).join(" • "))}</b></span>`;
+      }
+    }
+
+    return `
+      <div class="talent-node-desc-box">
+        <p class="talent-node-desc">${highlightDescNumbers(escapeHtml(mainDesc))}</p>
+        ${subHintHtml}
+      </div>
+    `;
+  }
+
   function render() {
     if (!isOpen || !state || !window.TalentSystem) return;
-    // Sempre acompanha o Cavaleiro ativo do jogador
     activeCharId = state.saintId || "pegasus";
 
     const TS = window.TalentSystem;
     const CM = window.CharacterManager;
     const chDef = CM ? CM.getCharacterDef(activeCharId) : { id: activeCharId, name: activeCharId, fullName: activeCharId };
+    const skillNamesMap = buildSkillNamesMap(chDef);
     const summary = TS.getCharacterPointsSummary(state, activeCharId);
     const tree = TS.getTree(activeCharId);
     const draft = getDraft(activeCharId);
@@ -425,6 +523,8 @@ window.TalentUI = (function () {
       ruleChipEl.innerHTML = `Ganha <b>+1 Ponto</b> a cada <b>${lvRule} Níveis</b> • Nível 5 exige caminho completo`;
     }
 
+    renderActiveBonusesBar(activeCharId, draft, pendingCount, skillNamesMap);
+
     const viewport = el("talent-paths-viewport");
     if (!viewport) return;
 
@@ -437,7 +537,7 @@ window.TalentUI = (function () {
         </div>
       `;
     } else {
-      const colsHtml = tree.paths.map((pathDef) => {
+      const colsHtml = tree.paths.map((pathDef, pathIdx) => {
         let pathSpent = 0;
         let pathMax = 0;
         const snaps = pathDef.nodes.map((n) => {
@@ -447,10 +547,22 @@ window.TalentUI = (function () {
           return sn;
         });
 
+        const pctFill = pathMax > 0 ? Math.min(100, Math.round((pathSpent / pathMax) * 100)) : 0;
+        const emblemUrl = pathDef.emblem || DEFAULT_PATH_EMBLEMS[pathIdx % DEFAULT_PATH_EMBLEMS.length];
+
         const nodesHtml = snaps.map((snap, idx) => {
           const node = snap.node;
           const stInfo = stateLabelInfo(snap);
-          const classes = [
+          const stepClasses = [
+            "talent-tier-step",
+            `state-${snap.visualState}`,
+            snap.isMaxed ? "is-maxed" : "",
+            snap.isCapstone ? "is-capstone" : "",
+            snap.pendingAdd > 0 ? "has-pending" : "",
+            snap.canAddRank ? "can-add" : ""
+          ].filter(Boolean).join(" ");
+
+          const rowClasses = [
             "talent-node-row",
             `state-${snap.visualState}`,
             snap.isMaxed ? "is-maxed" : "",
@@ -459,54 +571,111 @@ window.TalentUI = (function () {
             snap.canAddRank ? "can-add" : ""
           ].filter(Boolean).join(" ");
 
-          let connectorHtml = "";
+          // Segmentos da espinha vertical ligando centro-a-centro os medalhões
+          let topSpineHtml = "";
           if (idx > 0) {
-            const connState = snap.currentRank > 0
+            const topState = snap.currentRank > 0
               ? "state-unlocked"
               : (snap.prereqMet ? "state-available" : "state-locked");
-            connectorHtml = `<div class="talent-connector ${connState}" aria-hidden="true"></div>`;
+            topSpineHtml = `<div class="talent-spine-line is-top ${topState}" aria-hidden="true"></div>`;
+          }
+
+          let bottomSpineHtml = "";
+          if (idx < snaps.length - 1) {
+            const nextSnap = snaps[idx + 1];
+            const botState = nextSnap.currentRank > 0
+              ? "state-unlocked"
+              : (nextSnap.prereqMet ? "state-available" : "state-locked");
+            bottomSpineHtml = `<div class="talent-spine-line is-bottom ${botState}" aria-hidden="true"></div>`;
           }
 
           const iconStyle = renderIconStyle(tree, node, snap.isCapstone);
           const fallbackEmoji = !iconStyle ? escapeHtml(node.icon?.fallback || "✦") : "";
+          const crestUrl = getCrestUrlForTier(node.tier, snap.isCapstone);
+
+          const perRankChips = typeof TS.describeNodeEffects === "function"
+            ? TS.describeNodeEffects(node, 1, skillNamesMap)
+            : [];
+          const chipsHtml = perRankChips.length > 0
+            ? `<div class="talent-effect-chips">${perRankChips.map((c) => (
+                `<span class="talent-eff-chip kind-${escapeHtml(c.kind)}">${escapeHtml(c.text)}${snap.maxRanks > 1 ? "/rk" : ""}</span>`
+              )).join("")}</div>`
+            : "";
+
           const costHtml = snap.isMaxed
-            ? `<span class="talent-gold-tag">✦ Completo</span>`
-            : `<span class="talent-gold-tag ${haveGold - pendingGold < snap.nextRankGoldCost ? "miss" : ""}">🪙 ${formatCompactGold(snap.nextRankGoldCost)}</span>`;
+            ? `<span class="talent-gold-tag">✦ Rank Máximo</span>`
+            : `<span class="talent-gold-tag ${haveGold - pendingGold < snap.nextRankGoldCost ? "miss" : ""}">1 pt + <img src="assets/ui/icon_gold.png" alt="" style="width:12px;height:12px;vertical-align:-2px;"> ${formatCompactGold(snap.nextRankGoldCost)} Ouro</span>`;
+
+          const statusRightHtml = (!snap.prereqMet && snap.prereqReason)
+            ? `<span class="talent-prereq-inline">🔒 ${escapeHtml(snap.prereqReason)}</span>`
+            : `<span class="talent-state-badge ${stInfo.cls}">${stInfo.text}</span>`;
 
           return `
-            ${connectorHtml}
-            <div class="${classes}" data-talent-node="${escapeHtml(node.id)}" role="button" tabindex="0" aria-label="${escapeHtml(node.name)} (${snap.currentRank}/${snap.maxRanks})">
-              <div class="talent-medallion">
-                <span class="talent-medallion-frame"></span>
-                <span class="talent-icon-sprite" style="${iconStyle}">${fallbackEmoji}</span>
-                ${snap.visualState === "locked" ? `<span class="talent-lock-tag" aria-hidden="true">🔒</span>` : ""}
-                ${snap.pendingAdd > 0 ? `<span class="talent-pending-pill">+${snap.pendingAdd}</span>` : ""}
-              </div>
-              <div class="talent-node-info">
-                <div class="talent-node-top">
-                  <span class="talent-tier-tag">${snap.isCapstone ? "★ Nível 5 • Final" : `Nível ${node.tier}`}</span>
-                  <span class="talent-rank-pill">${snap.currentRank}/${snap.maxRanks}</span>
+            <div class="${stepClasses}" data-talent-node="${escapeHtml(node.id)}" role="button" tabindex="0" aria-label="${escapeHtml(node.name)} (${snap.currentRank}/${snap.maxRanks})">
+              <div class="talent-spine-col">
+                ${topSpineHtml}
+                <div class="talent-medallion">
+                  <span class="talent-medallion-disc"></span>
+                  <span class="talent-icon-sprite" style="${iconStyle}">${fallbackEmoji}</span>
+                  <span class="talent-medallion-frame"></span>
+                  <span class="talent-tier-crest" style="background-image:url('${escapeHtml(crestUrl)}');"></span>
+                  ${snap.pendingAdd > 0 ? `<span class="talent-pending-pill">+${snap.pendingAdd}</span>` : ""}
                 </div>
-                <strong class="talent-node-name">${escapeHtml(node.name)}</strong>
+                <span class="talent-card-bridge" aria-hidden="true"></span>
+                ${bottomSpineHtml}
+              </div>
+
+              <div class="${rowClasses}">
+                <div class="talent-node-top">
+                  <div class="talent-node-headings">
+                    <div class="talent-tier-line">
+                      <span class="talent-tier-tag">${snap.isCapstone ? "★ Nível 5 • Final" : `Nível ${node.tier}`}</span>
+                      ${node.roleHint ? `<span class="talent-role-hint">• ${escapeHtml(node.roleHint)}</span>` : ""}
+                    </div>
+                    <strong class="talent-node-name">${escapeHtml(node.name)}</strong>
+                  </div>
+                  <div class="talent-rank-controls">
+                    <button type="button" class="talent-step-btn is-minus" data-talent-minus="${escapeHtml(node.id)}" ${snap.pendingAdd > 0 ? "" : "disabled"} title="Remover 1 ponto pendente">−</button>
+                    <span class="talent-rank-pill">${snap.currentRank}/${snap.maxRanks}</span>
+                    <button type="button" class="talent-step-btn is-plus" data-talent-plus="${escapeHtml(node.id)}" ${snap.canAddRank ? "" : "disabled"} title="Adicionar 1 ponto">+</button>
+                  </div>
+                </div>
+
+                ${buildNodeInlineDescHtml(snap, skillNamesMap)}
+                ${chipsHtml}
+
                 <div class="talent-node-cost">
                   ${costHtml}
-                  <span class="talent-state-badge ${stInfo.cls}">${stInfo.text}</span>
+                  ${statusRightHtml}
                 </div>
               </div>
-              ${snap.pendingAdd > 0 ? `<button type="button" class="talent-minus-btn" data-talent-minus="${escapeHtml(node.id)}" title="Remover 1 ponto pendente">−</button>` : ""}
             </div>
           `;
         }).join("");
 
         return `
           <section class="talent-path-col" style="--path-accent:${escapeHtml(pathDef.color || tree.themeColor || "#ffd54f")};">
+            <span class="talent-greek-corner is-tl" aria-hidden="true"></span>
+            <span class="talent-greek-corner is-tr" aria-hidden="true"></span>
             <header class="talent-path-head">
-              <div class="talent-path-title-wrap">
-                <h4 class="talent-path-title">${escapeHtml(pathDef.name)}</h4>
-                <span class="talent-path-sub">${escapeHtml(pathDef.subtitle || "")}</span>
+              <div class="talent-path-head-top">
+                <div class="talent-path-identity">
+                  <span class="talent-path-emblem" style="background-image:url('${escapeHtml(emblemUrl)}');" aria-hidden="true"></span>
+                  <div class="talent-path-title-wrap">
+                    <h4 class="talent-path-title">${escapeHtml(pathDef.name)}</h4>
+                    <span class="talent-path-sub">${escapeHtml(pathDef.subtitle || "")}</span>
+                  </div>
+                </div>
+                <span class="talent-path-pts">${pathSpent}/${pathMax} pts</span>
               </div>
-              <span class="talent-path-pts">${pathSpent}/${pathMax} pts</span>
+              <div class="talent-path-progress-row">
+                <div class="talent-path-progress-track" title="Progresso do caminho (${pathSpent}/${pathMax})">
+                  <div class="talent-path-progress-fill" style="width:${pctFill}%;"></div>
+                </div>
+                <span class="talent-path-archetype">${escapeHtml(pathDef.archetype || (pathSpent >= pathMax - 1 ? "★ Final liberado" : `Faltam ${Math.max(0, (pathMax - 1) - Math.min(pathMax - 1, pathSpent))} p/ Nv.5`))}</span>
+              </div>
             </header>
+            <div class="talent-path-meander" aria-hidden="true"></div>
             <div class="talent-nodes-stack">
               ${nodesHtml}
             </div>
@@ -516,34 +685,34 @@ window.TalentUI = (function () {
 
       viewport.innerHTML = `<div class="talent-paths-grid">${colsHtml}</div>`;
 
-      // Eventos de nós (clique, clique direito, hover tooltip)
-      viewport.querySelectorAll("[data-talent-node]").forEach((rowEl) => {
-        const nid = rowEl.getAttribute("data-talent-node");
-        rowEl.addEventListener("click", (e) => {
+      // Eventos de nós (clique, botões +/-, clique direito, hover tooltip)
+      viewport.querySelectorAll("[data-talent-node]").forEach((stepEl) => {
+        const nid = stepEl.getAttribute("data-talent-node");
+        stepEl.addEventListener("click", (e) => {
           if (e.target.closest("[data-talent-minus]")) return;
           hideTooltip();
           handleNodeClick(nid);
         });
-        rowEl.addEventListener("contextmenu", (e) => {
+        stepEl.addEventListener("contextmenu", (e) => {
           e.preventDefault();
           hideTooltip();
           handleNodeRemoveDraft(nid);
         });
-        rowEl.addEventListener("keydown", (e) => {
+        stepEl.addEventListener("keydown", (e) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
             handleNodeClick(nid);
           }
         });
-        rowEl.addEventListener("mouseenter", (e) => {
+        stepEl.addEventListener("mouseenter", (e) => {
           const sn = TS.getNodeSnapshot(state, activeCharId, nid, getDraft(activeCharId));
           if (sn) showTooltip(buildNodeTooltipHtml(sn, tree), e.clientX, e.clientY);
         });
-        rowEl.addEventListener("mousemove", (e) => {
+        stepEl.addEventListener("mousemove", (e) => {
           const sn = TS.getNodeSnapshot(state, activeCharId, nid, getDraft(activeCharId));
           if (sn) showTooltip(buildNodeTooltipHtml(sn, tree), e.clientX, e.clientY);
         });
-        rowEl.addEventListener("mouseleave", hideTooltip);
+        stepEl.addEventListener("mouseleave", hideTooltip);
       });
 
       viewport.querySelectorAll("[data-talent-minus]").forEach((btn) => {
@@ -551,6 +720,14 @@ window.TalentUI = (function () {
           e.stopPropagation();
           hideTooltip();
           handleNodeRemoveDraft(btn.getAttribute("data-talent-minus"));
+        });
+      });
+
+      viewport.querySelectorAll("[data-talent-plus]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          hideTooltip();
+          handleNodeClick(btn.getAttribute("data-talent-plus"));
         });
       });
     }
@@ -563,7 +740,7 @@ window.TalentUI = (function () {
       } else if (pendingCount > 0 && draftCheck && !draftCheck.ok) {
         summaryEl.innerHTML = `<span style="color:#fca5a5;">${escapeHtml(draftCheck.error)}</span>`;
       } else {
-        summaryEl.innerHTML = `Clique nos talentos disponíveis para planejar sua build e pressione <b>Confirmar</b>.`;
+        summaryEl.innerHTML = `Clique nos nós ou nos botões <b>[+]</b> para planejar sua build e pressione <b>Confirmar Talentos</b>.`;
       }
     }
 
@@ -652,7 +829,6 @@ window.TalentUI = (function () {
       }
 
       if (!e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === "n") {
-        // Respeita caso o jogador tenha vinculado N a um slot da barra de habilidades
         if (window.SkillKeybinds && window.SkillKeybinds.resolve(e) >= 0) return;
         e.preventDefault();
         toggle();
