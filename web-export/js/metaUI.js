@@ -317,6 +317,11 @@ window.MetaUI = (function () {
     for (const k of keys) delete state[k];
     Object.assign(state, res.state);
     if (window.MetaBonus) window.MetaBonus.ensureAll(state);
+    if (window.CharacterManager && window.CharacterManager.ensureState) {
+      window.CharacterManager.ensureState(state);
+      if (window.CharacterManager.reconcileStarterLocks) window.CharacterManager.reconcileStarterLocks(state);
+    }
+    if (window.TrainingSystem && window.TrainingSystem.ensureTrainingState) window.TrainingSystem.ensureTrainingState(state);
     if (window.GameEngine && window.GameEngine.loadRegion) {
       window.GameEngine.loadRegion("sanctuary_athena", 19, 20, { manualTeleport: true });
     }
