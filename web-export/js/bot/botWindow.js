@@ -420,7 +420,7 @@ window.BotUI = (function () {
       const row = document.createElement("div");
       row.className = "bot-rarity-row rarity-" + rKey;
       row.innerHTML = `
-        <span><b>${rDef.label}</b> (${rDef.price}🪙)</span>
+        <span><b>${rDef.label}</b> (${rDef.price}💰)</span>
         <div class="rarity-choices">
           <label class="bot-check"><input type="radio" name="rar_${rKey}" value="sell" ${mode === "sell" ? "checked" : ""}/> Vender</label>
           <label class="bot-check"><input type="radio" name="rar_${rKey}" value="keep" ${mode === "keep" ? "checked" : ""}/> Guardar</label>

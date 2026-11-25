@@ -1,0 +1,275 @@
+{
+  "version": "1.1.0",
+  "characterId": "cygnus",
+  "characterName": "Hyoga de Cisne",
+  "constellation": "Cisne",
+  "themeColor": "#9ae5ff",
+  "iconSheet": "assets/ui/talents/cygnus_icons.png",
+  "iconGrid": {
+    "cols": 5,
+    "rows": 3,
+    "cellSize": 128
+  },
+  "paths": [
+    {
+      "id": "cygnus_blizzard_path",
+      "name": "Pó de Diamante",
+      "subtitle": "Nevasca em Área & Explosão Cristalina",
+      "archetype": "Mago de Área & Limpeza Rápida",
+      "emblem": "assets/ui/talents/emblem_wings.png",
+      "color": "#9ae5ff",
+      "nodes": [
+        {
+          "id": "cyg_blz_1",
+          "name": "Cristal da Sibéria",
+          "roleHint": "Ataque gélido e dano em área",
+          "desc": "Cristaliza a umidade do ar em estilhaços cortantes: +{atkPct}% de Ataque Total e +{aoeDmgPct}% de Dano em Área.",
+          "icon": { "sheetRow": 0, "sheetCol": 0, "fallback": "❄️" },
+          "tier": 1,
+          "prereq": null,
+          "maxRanks": 3,
+          "goldCostByRank": [250000, 500000, 1000000],
+          "effects": [
+            { "type": "attribute", "stat": "atkPct", "perRank": 0.025 },
+            { "type": "attribute", "stat": "aoeDmgPct", "perRank": 0.035 }
+          ]
+        },
+        {
+          "id": "cyg_blz_2",
+          "name": "Flocos de Diamante",
+          "roleHint": "Aprimora Pó de Diamante e Rajada",
+          "desc": "Pó de Diamante e Rajada de Gelo brilham com intensidade letal, ganhando +{skillDmg}% de Dano e -{skillCd}% de Recarga.",
+          "icon": { "sheetRow": 0, "sheetCol": 1, "fallback": "💎" },
+          "tier": 2,
+          "prereq": { "nodeId": "cyg_blz_1", "minRank": 3 },
+          "maxRanks": 3,
+          "goldCostByRank": [1500000, 2500000, 4000000],
+          "effects": [
+            { "type": "skill_modifier", "skillId": "diamond_dust", "dmgPct": 0.08, "cooldownReductionPct": 0.05 },
+            { "type": "skill_modifier", "skillId": "ice_comet", "dmgPct": 0.08, "cooldownReductionPct": 0.05 }
+          ]
+        },
+        {
+          "id": "cyg_blz_3",
+          "name": "Vendaval Ártico",
+          "roleHint": "Amplifica skills e nevascas",
+          "desc": "Sopra o inverno eterno sobre grupos inteiros de monstros: +{skillDmgPct}% Dano Global de Skills e +{aoeDmgPct}% Dano em Área.",
+          "icon": { "sheetRow": 0, "sheetCol": 2, "fallback": "🌨️" },
+          "tier": 3,
+          "prereq": { "nodeId": "cyg_blz_2", "minRank": 3 },
+          "maxRanks": 3,
+          "goldCostByRank": [6000000, 9000000, 13000000],
+          "effects": [
+            { "type": "attribute", "stat": "skillDmgPct", "perRank": 0.04 },
+            { "type": "attribute", "stat": "aoeDmgPct", "perRank": 0.04 }
+          ]
+        },
+        {
+          "id": "cyg_blz_4",
+          "name": "Turbilhão Kholodnyi Smerch",
+          "roleHint": "Expande o raio das tempestades",
+          "desc": "Chuva de Diamantes e Nevasca Espiral varrem uma área maior com +{skillDmg}% de Dano e +{skillRadius}% de Raio de Área.",
+          "icon": { "sheetRow": 0, "sheetCol": 3, "fallback": "🌀" },
+          "tier": 4,
+          "prereq": { "nodeId": "cyg_blz_3", "minRank": 3 },
+          "maxRanks": 2,
+          "goldCostByRank": [20000000, 30000000],
+          "effects": [
+            { "type": "skill_modifier", "skillId": "diamond_rain", "dmgPct": 0.14, "radiusPct": 0.12 },
+            { "type": "skill_modifier", "skillId": "glacial_vortex", "dmgPct": 0.14, "radiusPct": 0.12 }
+          ]
+        },
+        {
+          "id": "cyg_blz_5",
+          "name": "Asas do Cisne Branco",
+          "roleHint": "Talento Final • Nevasca Absoluta",
+          "desc": "Majestade da Constelação de Cisne: +12% Dano em Área, +8% Ataque Total, e todas as habilidades ganham +8% Raio de Área e -6% Recarga.",
+          "icon": { "sheetRow": 0, "sheetCol": 4, "fallback": "🦢" },
+          "tier": 5,
+          "prereq": { "nodeId": "cyg_blz_4", "minRank": 2, "minPathPoints": 11 },
+          "maxRanks": 1,
+          "goldCostByRank": [65000000],
+          "effects": [
+            { "type": "attribute", "stat": "aoeDmgPct", "perRank": 0.12 },
+            { "type": "attribute", "stat": "atkPct", "perRank": 0.08 },
+            { "type": "skill_modifier", "skillId": "all", "radiusPct": 0.08, "cooldownReductionPct": 0.06 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cygnus_coffin_path",
+      "name": "Esquife de Gelo",
+      "subtitle": "Controle Glacial & Estilhaçar",
+      "archetype": "Controle, Defesa de Gelo & Estilhaçar",
+      "emblem": "assets/ui/talents/emblem_constellation.png",
+      "color": "#52c4ff",
+      "nodes": [
+        {
+          "id": "cyg_cof_1",
+          "name": "Grilhões Congelantes",
+          "roleHint": "Blindagem cristalina e vida",
+          "desc": "Reveste a Armadura de Cisne com gelo eterno, concedendo +{hpPct}% de HP Máximo e +{defPct}% de Defesa Total.",
+          "icon": { "sheetRow": 1, "sheetCol": 0, "fallback": "⛓️" },
+          "tier": 1,
+          "prereq": null,
+          "maxRanks": 3,
+          "goldCostByRank": [250000, 500000, 1000000],
+          "effects": [
+            { "type": "attribute", "stat": "hpPct", "perRank": 0.05 },
+            { "type": "attribute", "stat": "defPct", "perRank": 0.05 }
+          ]
+        },
+        {
+          "id": "cyg_cof_2",
+          "name": "Fratura Glacial",
+          "roleHint": "Multiplica o efeito Estilhaçar",
+          "desc": "Trinca alvos congelados por dentro: +{shatterBonus}% de Dano de Estilhaçar em alvos lentos e +{critBonus}% de Chance Crítica.",
+          "icon": { "sheetRow": 1, "sheetCol": 1, "fallback": "🧊" },
+          "tier": 2,
+          "prereq": { "nodeId": "cyg_cof_1", "minRank": 3 },
+          "maxRanks": 3,
+          "goldCostByRank": [1500000, 2500000, 4000000],
+          "effects": [
+            { "type": "passive", "passiveKey": "shatterBonus", "perRank": 0.04 },
+            { "type": "attribute", "stat": "critBonus", "perRank": 0.02 }
+          ]
+        },
+        {
+          "id": "cyg_cof_3",
+          "name": "Prisão Eterna de Gelo",
+          "roleHint": "Lentidão passiva e Esquife de Gelo",
+          "desc": "Aumenta a Lentidão Glacial em +{frostSlowPct}%, e Esquife de Gelo ganha +{skillDmg}% de Dano e -{skillCd}% de Recarga.",
+          "icon": { "sheetRow": 1, "sheetCol": 2, "fallback": "🧊" },
+          "tier": 3,
+          "prereq": { "nodeId": "cyg_cof_2", "minRank": 3 },
+          "maxRanks": 3,
+          "goldCostByRank": [6000000, 9000000, 13000000],
+          "effects": [
+            { "type": "passive", "passiveKey": "frostSlowPct", "perRank": 0.04 },
+            { "type": "skill_modifier", "skillId": "freezing_coffin", "dmgPct": 0.08, "cooldownReductionPct": 0.05 }
+          ]
+        },
+        {
+          "id": "cyg_cof_4",
+          "name": "Círculo Koliso",
+          "roleHint": "Anéis de gelo e redução de dano",
+          "desc": "Concede +{dmgReductionPct}% Redução de Dano, e Escudo do Cisne + Anel do Zero Absoluto ganham +{skillDmg}% Dano e +{skillShatter}% Estilhaçar.",
+          "icon": { "sheetRow": 1, "sheetCol": 3, "fallback": "💠" },
+          "tier": 4,
+          "prereq": { "nodeId": "cyg_cof_3", "minRank": 3 },
+          "maxRanks": 2,
+          "goldCostByRank": [20000000, 30000000],
+          "effects": [
+            { "type": "attribute", "stat": "dmgReductionPct", "perRank": 0.03 },
+            { "type": "skill_modifier", "skillId": "ice_shield", "dmgPct": 0.15, "shatterBonus": 0.08 },
+            { "type": "skill_modifier", "skillId": "absolute_zero_ring", "dmgPct": 0.15, "shatterBonus": 0.08 }
+          ]
+        },
+        {
+          "id": "cyg_cof_5",
+          "name": "Domínio do Zero Absoluto",
+          "roleHint": "Talento Final • -273,15 °C",
+          "desc": "Congela até Armaduras de Ouro: +15% Dano de Estilhaçar em alvos lentos, +7% Lentidão Glacial adicional e +10% Dano Global de Skills.",
+          "icon": { "sheetRow": 1, "sheetCol": 4, "fallback": "🌐" },
+          "tier": 5,
+          "prereq": { "nodeId": "cyg_cof_4", "minRank": 2, "minPathPoints": 11 },
+          "maxRanks": 1,
+          "goldCostByRank": [65000000],
+          "effects": [
+            { "type": "passive", "passiveKey": "shatterBonus", "perRank": 0.15 },
+            { "type": "passive", "passiveKey": "frostSlowPct", "perRank": 0.07 },
+            { "type": "attribute", "stat": "skillDmgPct", "perRank": 0.10 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cygnus_aurora_path",
+      "name": "Execução Aurora",
+      "subtitle": "Cosmo Frio, Precisão & Legado de Aquário",
+      "archetype": "Explosão de Alvo Único & Cosmo",
+      "emblem": "assets/ui/talents/emblem_star.png",
+      "color": "#7cf2ff",
+      "nodes": [
+        {
+          "id": "cyg_aur_1",
+          "name": "Brisa Boreal",
+          "roleHint": "Mobilidade ártica e reserva de Cosmo",
+          "desc": "Desliza sobre o gelo com leveza: +{speedPct}% de Velocidade de Movimento e +{cosmoPct}% de Cosmo Máximo.",
+          "icon": { "sheetRow": 2, "sheetCol": 0, "fallback": "🌬️" },
+          "tier": 1,
+          "prereq": null,
+          "maxRanks": 3,
+          "goldCostByRank": [250000, 500000, 1000000],
+          "effects": [
+            { "type": "attribute", "stat": "speedPct", "perRank": 0.03 },
+            { "type": "attribute", "stat": "cosmoPct", "perRank": 0.05 }
+          ]
+        },
+        {
+          "id": "cyg_aur_2",
+          "name": "Cosmo Cristalino",
+          "roleHint": "Regeneração e economia de Cosmo",
+          "desc": "Mente fria e serena em combate: +{cosmoRegenPct}% de Regen de Cosmo/s e -{allCost}% de Custo de Cosmo em todas as habilidades.",
+          "icon": { "sheetRow": 2, "sheetCol": 1, "fallback": "💧" },
+          "tier": 2,
+          "prereq": { "nodeId": "cyg_aur_1", "minRank": 3 },
+          "maxRanks": 3,
+          "goldCostByRank": [1500000, 2500000, 4000000],
+          "effects": [
+            { "type": "attribute", "stat": "cosmoRegenPct", "perRank": 0.003 },
+            { "type": "skill_modifier", "skillId": "all", "costReductionPct": 0.04 }
+          ]
+        },
+        {
+          "id": "cyg_aur_3",
+          "name": "Lança Boreal",
+          "roleHint": "Perfuração crítica à distância",
+          "desc": "Concede +{critDmgBonus}% Dano Crítico, e Lança Glacial + Gêiser Glacial ganham +{skillDmg}% de Dano e +{skillRange}% de Alcance.",
+          "icon": { "sheetRow": 2, "sheetCol": 2, "fallback": "🔱" },
+          "tier": 3,
+          "prereq": { "nodeId": "cyg_aur_2", "minRank": 3 },
+          "maxRanks": 3,
+          "goldCostByRank": [6000000, 9000000, 13000000],
+          "effects": [
+            { "type": "attribute", "stat": "critDmgBonus", "perRank": 0.05 },
+            { "type": "skill_modifier", "skillId": "ice_lance", "dmgPct": 0.08, "rangePct": 0.08 },
+            { "type": "skill_modifier", "skillId": "glacial_geyser", "dmgPct": 0.08, "rangePct": 0.08 }
+          ]
+        },
+        {
+          "id": "cyg_aur_4",
+          "name": "Relâmpago da Aurora",
+          "roleHint": "Aprimora Trovão Aurora e Sibéria",
+          "desc": "Trovão Aurora e Vento da Sibéria irrompem em velocidade glacial com +{skillDmg}% de Dano e -{skillCd}% de Recarga.",
+          "icon": { "sheetRow": 2, "sheetCol": 3, "fallback": "⚡" },
+          "tier": 4,
+          "prereq": { "nodeId": "cyg_aur_3", "minRank": 3 },
+          "maxRanks": 2,
+          "goldCostByRank": [20000000, 30000000],
+          "effects": [
+            { "type": "skill_modifier", "skillId": "aurora_thunder", "dmgPct": 0.14, "cooldownReductionPct": 0.08 },
+            { "type": "skill_modifier", "skillId": "seventh_sense_cygnus", "dmgPct": 0.14, "cooldownReductionPct": 0.08 }
+          ]
+        },
+        {
+          "id": "cyg_aur_5",
+          "name": "Execução Aurora de Camus",
+          "roleHint": "Talento Final • Técnica Suprema de Aquário",
+          "desc": "Une as mãos na ânfora de Aquário: +8% Chance Crítica, +20% Dano Crítico, e Execução Aurora ganha +30% Dano, +15% Alcance e -18% Recarga.",
+          "icon": { "sheetRow": 2, "sheetCol": 4, "fallback": "❄️" },
+          "tier": 5,
+          "prereq": { "nodeId": "cyg_aur_4", "minRank": 2, "minPathPoints": 11 },
+          "maxRanks": 1,
+          "goldCostByRank": [65000000],
+          "effects": [
+            { "type": "attribute", "stat": "critBonus", "perRank": 0.08 },
+            { "type": "attribute", "stat": "critDmgBonus", "perRank": 0.20 },
+            { "type": "skill_modifier", "skillId": "aurora_execution", "dmgPct": 0.30, "rangePct": 0.15, "cooldownReductionPct": 0.18 }
+          ]
+        }
+      ]
+    }
+  ]
+}

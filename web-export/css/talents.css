@@ -1,6 +1,7 @@
 /* ==========================================================================
-   ÁRVORE DE TALENTOS PROGRESSIVA — Santuário de Atena
-   Segue o estilo visual do HUD atual + molduras e meandros gregos pixel-art.
+   ÁRVORE DE TALENTOS PROGRESSIVA — Santuário de Atena (Layout v2)
+   Kit Visual Cósmico & Meandro Grego (image-13) + Espinha Conectada +
+   Descrição completa sempre visível em cada nó.
    ========================================================================== */
 
 .talents-icon-btn {
@@ -28,15 +29,15 @@
 
 .talent-modal-card {
   position: relative;
-  width: min(1040px, 96vw);
-  max-height: min(92dvh, 880px);
+  width: min(1340px, 97vw);
+  max-height: min(94dvh, 930px);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: linear-gradient(180deg, #0b1534 0%, #070e24 100%);
-  border: 2px solid var(--ds-border-gold, #f5c84c);
+  background: linear-gradient(180deg, #09122c 0%, #050b1c 100%);
+  border: 2px solid #e6b949;
   border-radius: 14px;
-  box-shadow: var(--ds-shadow-window);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85), 0 0 28px rgba(230, 185, 73, 0.18);
 }
 
 .talent-head-right {
@@ -57,11 +58,11 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 9px;
+  padding: 4px 10px;
   border-radius: 999px;
   font-size: 12px;
-  background: rgba(8, 17, 44, 0.85);
-  border: 1px solid rgba(245, 200, 76, 0.45);
+  background: rgba(7, 15, 38, 0.9);
+  border: 1px solid rgba(245, 200, 76, 0.5);
   color: #f2f6ff;
 }
 
@@ -86,9 +87,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 16px;
-  background: linear-gradient(90deg, rgba(16, 33, 78, 0.92), rgba(10, 20, 50, 0.92));
-  border-bottom: 1px solid rgba(245, 200, 76, 0.35);
+  padding: 10px 18px;
+  background:
+    linear-gradient(90deg, rgba(13, 27, 66, 0.96), rgba(8, 17, 44, 0.96));
+  border-bottom: 1px solid rgba(230, 185, 73, 0.38);
   flex-wrap: wrap;
 }
 
@@ -100,14 +102,14 @@
 }
 
 .talent-hero-portrait {
-  width: 48px;
-  height: 48px;
+  width: 50px;
+  height: 50px;
   border-radius: 50%;
   border: 2px solid #f5c84c;
   background: radial-gradient(circle at 50% 40%, #1d356e, #081029);
   object-fit: cover;
-  image-rendering: pixelated;
-  box-shadow: 0 0 12px rgba(245, 200, 76, 0.4);
+  image-rendering: auto;
+  box-shadow: 0 0 14px rgba(245, 200, 76, 0.42);
   flex-shrink: 0;
 }
 
@@ -118,15 +120,15 @@
 }
 
 .talent-hero-name {
-  font-size: 15px;
-  font-weight: 800;
+  font-size: 15.5px;
+  font-weight: 900;
   color: #ffd54f;
   letter-spacing: 0.3px;
 }
 
 .talent-hero-sub {
   font-size: 12px;
-  color: #c2d4f6;
+  color: #c7d9f8;
 }
 
 .talent-hero-right {
@@ -138,10 +140,10 @@
 
 .talent-rule-chip {
   font-size: 11.5px;
-  padding: 4px 10px;
+  padding: 5px 11px;
   border-radius: 8px;
-  background: rgba(10, 22, 56, 0.78);
-  border: 1px solid rgba(130, 195, 255, 0.32);
+  background: rgba(9, 20, 52, 0.85);
+  border: 1px solid rgba(130, 195, 255, 0.34);
   color: #dbeafe;
 }
 
@@ -149,39 +151,107 @@
   color: #ffd54f;
 }
 
+/* Barra de Bônus Ativos & Simulação da Build em Tempo Real */
+.talent-active-bonuses-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 18px;
+  background: linear-gradient(90deg, rgba(6, 13, 34, 0.96), rgba(11, 22, 54, 0.94));
+  border-bottom: 1px solid rgba(230, 185, 73, 0.28);
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  color: #cbd5e1;
+}
+
+.talent-bonuses-title {
+  font-weight: 800;
+  color: #ffd54f;
+  letter-spacing: 0.2px;
+  flex-shrink: 0;
+}
+
+.talent-bonuses-title.is-preview {
+  color: #72e6ff;
+}
+
+.talent-bonuses-list {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.talent-summary-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(245, 200, 76, 0.13);
+  border: 1px solid rgba(245, 200, 76, 0.42);
+  color: #fef08a;
+}
+
+.talent-summary-chip.kind-skill {
+  background: rgba(82, 196, 255, 0.14);
+  border-color: rgba(114, 230, 255, 0.45);
+  color: #bae6fd;
+}
+
+.talent-summary-chip.kind-passive {
+  background: rgba(192, 132, 252, 0.16);
+  border-color: rgba(216, 180, 254, 0.45);
+  color: #e9d5ff;
+}
+
+.talent-bonuses-empty {
+  color: #94a3b8;
+  font-size: 11.5px;
+}
+
 .talent-feedback-banner {
   padding: 6px 16px;
   font-size: 12px;
   font-weight: 700;
   text-align: center;
-  background: rgba(20, 42, 92, 0.9);
+  background: rgba(20, 42, 92, 0.92);
   border-bottom: 1px solid rgba(245, 200, 76, 0.3);
   color: #ffd54f;
 }
 
 .talent-feedback-banner.is-error {
-  background: rgba(127, 29, 29, 0.86);
+  background: rgba(127, 29, 29, 0.9);
   color: #fecaca;
 }
 
 .talent-feedback-banner.is-success {
-  background: rgba(20, 83, 45, 0.88);
+  background: rgba(20, 83, 45, 0.9);
   color: #bbf7d0;
 }
 
-/* Corpo principal: 3 caminhos lado a lado */
+/* ==========================================================================
+   CORPO PRINCIPAL DA ÁRVORE — 3 CAMINHOS COM CANTONEIRAS GREGAS & ARDÓSIA
+   (Sempre em contraste cósmico escuro para fidelidade aos medalhões/brilhos)
+   ========================================================================== */
+
 .talent-paths-viewport {
   flex: 1 1 auto;
   overflow-y: auto;
   overflow-x: auto;
-  padding: 14px 16px;
+  padding: 14px 16px 18px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(36, 72, 152, 0.24), transparent 65%),
+    linear-gradient(180deg, #050b1d 0%, #040816 100%);
 }
 
 .talent-paths-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(265px, 1fr));
-  gap: 14px;
-  min-width: 825px;
+  grid-template-columns: repeat(3, minmax(368px, 1fr));
+  gap: 16px;
+  min-width: 1136px;
+  align-items: start;
 }
 
 .talent-path-col {
@@ -190,27 +260,89 @@
   display: flex;
   flex-direction: column;
   border-radius: 12px;
-  border: 2px solid rgba(212, 167, 62, 0.62);
-  background-color: #221e1b;
+  border: 2px solid rgba(218, 173, 68, 0.72);
+  background-color: #091022;
   background-image:
-    radial-gradient(circle at 50% 0%, rgba(255, 215, 100, 0.12), rgba(10, 12, 18, 0.72) 72%),
+    radial-gradient(circle at 50% 0%, rgba(82, 196, 255, 0.11), rgba(4, 8, 20, 0.86) 72%),
     url("../assets/ui/talents/sanctuary_stone_bg.png");
-  background-size: 100% 100%, 220px 220px;
+  background-size: 100% 100%, 196px 196px;
   box-shadow:
-    inset 0 0 0 2px rgba(24, 18, 10, 0.85),
-    inset 0 0 28px rgba(0, 0, 0, 0.72),
-    0 8px 20px rgba(0, 0, 0, 0.45);
+    inset 0 0 0 1px rgba(255, 224, 130, 0.16),
+    inset 0 0 36px rgba(2, 6, 18, 0.86),
+    0 12px 28px rgba(0, 0, 0, 0.58);
   overflow: hidden;
 }
 
+/* Friso horizontal de meandro grego sob o cabeçalho de cada caminho */
+.talent-path-meander {
+  height: 11px;
+  width: 100%;
+  background-image: url("../assets/ui/talents/greek_border_h.png");
+  background-repeat: repeat-x;
+  background-size: auto 11px;
+  background-position: center;
+  opacity: 0.88;
+  border-bottom: 1px solid rgba(218, 173, 68, 0.35);
+}
+
+/* Cantoneiras gregas douradas nos cantos superiores da coluna */
+.talent-greek-corner {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  background-image: url("../assets/ui/talents/greek_corner.png");
+  background-size: contain;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  opacity: 0.78;
+  z-index: 3;
+}
+
+.talent-greek-corner.is-tl {
+  top: 2px;
+  left: 2px;
+}
+
+.talent-greek-corner.is-tr {
+  top: 2px;
+  right: 2px;
+  transform: scaleX(-1);
+}
+
 .talent-path-head {
-  padding: 10px 12px 9px;
-  background: linear-gradient(180deg, rgba(16, 18, 28, 0.92), rgba(22, 20, 18, 0.86));
-  border-bottom: 2px solid rgba(212, 167, 62, 0.55);
+  position: relative;
+  padding: 13px 14px 11px;
+  background: linear-gradient(180deg, rgba(8, 16, 38, 0.95), rgba(6, 11, 26, 0.92));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.talent-path-head-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
+}
+
+.talent-path-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.talent-path-emblem {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  background-color: rgba(6, 13, 32, 0.9);
+  border: 1px solid rgba(245, 200, 76, 0.55);
+  background-size: 32px 32px;
+  background-position: center;
+  background-repeat: no-repeat;
+  box-shadow: 0 0 12px rgba(245, 200, 76, 0.22);
+  flex-shrink: 0;
 }
 
 .talent-path-title-wrap {
@@ -219,73 +351,306 @@
 
 .talent-path-title {
   margin: 0;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 900;
   color: var(--path-accent, #ffd54f);
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
-  letter-spacing: 0.4px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+  letter-spacing: 0.35px;
 }
 
 .talent-path-sub {
   display: block;
-  font-size: 11px;
+  font-size: 11.5px;
   color: #cbd5e1;
   margin-top: 1px;
 }
 
 .talent-path-pts {
   flex-shrink: 0;
-  padding: 3px 8px;
+  padding: 4px 10px;
   border-radius: 999px;
-  font-size: 11px;
-  font-weight: 800;
+  font-size: 11.5px;
+  font-weight: 900;
   color: #fef08a;
-  background: rgba(0, 0, 0, 0.62);
-  border: 1px solid rgba(245, 200, 76, 0.5);
+  background: rgba(4, 9, 24, 0.88);
+  border: 1px solid rgba(245, 200, 76, 0.58);
 }
+
+/* Barra de progresso do caminho rumo ao Nível 5 (Talento Final) */
+.talent-path-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.talent-path-progress-track {
+  flex: 1 1 auto;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  overflow: hidden;
+}
+
+.talent-path-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--path-accent, #52c4ff), #ffd54f);
+  box-shadow: 0 0 8px rgba(255, 213, 79, 0.6);
+  transition: width 0.22s ease;
+}
+
+.talent-path-archetype {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #93c5fd;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   ESPINHA CONECTADA DE MEDALHÕES + CARTÃO DESCRITIVO DE CADA NÓ
+   ========================================================================== */
 
 .talent-nodes-stack {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  padding: 12px 12px 14px;
+  padding: 10px 12px 14px 8px;
 }
 
-/* Linhas de conexão em Meandro Grego entre os níveis */
-.talent-connector {
-  width: 20px;
-  height: 28px;
+.talent-tier-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  gap: 8px;
+  align-items: stretch;
+  padding: 6px 0;
+}
+
+/* Coluna esquerda: trilho alinhado onde o feixe cósmico liga centro a centro os medalhões */
+.talent-spine-col {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.talent-spine-line {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 22px;
   background-image: url("../assets/ui/talents/conn_locked.png");
   background-repeat: repeat-y;
   background-position: center;
-  background-size: 18px auto;
-  image-rendering: pixelated;
+  background-size: 20px auto;
   opacity: 0.78;
-  transition: filter 0.18s ease, opacity 0.18s ease;
+  z-index: 1;
+  pointer-events: none;
 }
 
-.talent-connector.state-available {
+.talent-spine-line.is-top {
+  top: -7px;
+  bottom: calc(50% + 22px);
+}
+
+.talent-spine-line.is-bottom {
+  top: calc(50% + 22px);
+  bottom: -7px;
+}
+
+.talent-spine-line.state-available {
   background-image: url("../assets/ui/talents/conn_glow.png");
-  opacity: 0.95;
-  filter: drop-shadow(0 0 5px rgba(245, 200, 76, 0.45));
+  opacity: 0.88;
+  filter: drop-shadow(0 0 5px rgba(114, 230, 255, 0.5));
 }
 
-.talent-connector.state-unlocked {
+.talent-spine-line.state-unlocked {
   background-image: url("../assets/ui/talents/conn_unlocked.png");
   opacity: 1;
-  filter: drop-shadow(0 0 7px rgba(255, 213, 79, 0.72));
+  filter: drop-shadow(0 0 8px rgba(255, 213, 79, 0.82));
 }
 
-/* Linha/Cartão de cada nó do caminho */
+/* Ponte horizontal curta ligando o aro do medalhão ao cartão de descrição */
+.talent-card-bridge {
+  position: absolute;
+  right: -8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(100, 116, 139, 0.55);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.talent-tier-step.state-available .talent-card-bridge {
+  background: linear-gradient(90deg, #38bdf8, rgba(56, 189, 248, 0.45));
+  box-shadow: 0 0 6px rgba(56, 189, 248, 0.55);
+}
+
+.talent-tier-step.state-unlocked .talent-card-bridge {
+  background: linear-gradient(90deg, #ffd54f, rgba(245, 200, 76, 0.55));
+  box-shadow: 0 0 8px rgba(255, 213, 79, 0.7);
+}
+
+/* Medalhão Circular Vazado + Ícone Interno + Brasão Alado de Tier */
+.talent-medallion {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  cursor: pointer;
+  transition: transform 0.14s ease;
+}
+
+.talent-tier-step:hover .talent-medallion {
+  transform: scale(1.05);
+}
+
+.talent-tier-step.is-capstone .talent-medallion {
+  width: 76px;
+  height: 76px;
+}
+
+.talent-medallion-disc {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #13254c 0%, #050b1b 100%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.talent-tier-step.is-capstone .talent-medallion-disc {
+  width: 48px;
+  height: 48px;
+}
+
+.talent-icon-sprite {
+  position: relative;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-repeat: no-repeat;
+  image-rendering: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.talent-tier-step.is-capstone .talent-icon-sprite {
+  width: 48px;
+  height: 48px;
+}
+
+.talent-tier-step.state-locked .talent-icon-sprite {
+  filter: grayscale(0.88) brightness(0.56);
+}
+
+/* Moldura vazada em z-index: 3 sobre a borda do ícone para encaixe real */
+.talent-medallion-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.talent-tier-step.state-locked .talent-medallion-frame {
+  background-image: url("../assets/ui/talents/node_locked.png");
+}
+
+.talent-tier-step.state-available .talent-medallion-frame {
+  background-image: url("../assets/ui/talents/node_available.png");
+  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.38));
+}
+
+.talent-tier-step.state-available.can-add .talent-medallion-frame,
+.talent-tier-step.has-pending .talent-medallion-frame {
+  background-image: url("../assets/ui/talents/node_glow.png");
+  filter: drop-shadow(0 0 10px rgba(82, 196, 255, 0.65));
+}
+
+.talent-tier-step.state-unlocked .talent-medallion-frame {
+  background-image: url("../assets/ui/talents/node_unlocked.png");
+  filter: drop-shadow(0 0 9px rgba(245, 200, 76, 0.52));
+}
+
+.talent-tier-step.is-capstone .talent-medallion-frame {
+  background-image: url("../assets/ui/talents/node_capstone.png");
+  filter: drop-shadow(0 0 12px rgba(255, 213, 79, 0.68));
+}
+
+.talent-tier-step.is-capstone.state-locked .talent-medallion-frame {
+  filter: grayscale(0.85) brightness(0.62);
+}
+
+/* Brasão de Nível (1★..5★) do kit image-13 na base do medalhão */
+.talent-tier-crest {
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 26px;
+  height: 26px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  z-index: 4;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.92));
+}
+
+.talent-tier-step.is-capstone .talent-tier-crest {
+  width: 32px;
+  height: 32px;
+  bottom: -9px;
+}
+
+.talent-tier-step.state-locked .talent-tier-crest {
+  filter: grayscale(0.75) brightness(0.72) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.9));
+}
+
+.talent-pending-pill {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  z-index: 5;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #38bdf8, #0284c7);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 900;
+  border: 1px solid #e0f2fe;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.9);
+}
+
+/* ==========================================================================
+   CARTÃO DE INFORMAÇÕES E DESCRIÇÃO SEMPRE VISÍVEL DO NÓ
+   ========================================================================== */
+
 .talent-node-row {
   width: 100%;
   display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 7px 9px;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 11px;
   border-radius: 10px;
-  background: rgba(11, 14, 24, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: linear-gradient(180deg, rgba(10, 18, 40, 0.9), rgba(7, 12, 28, 0.92));
+  border: 1px solid rgba(148, 163, 184, 0.22);
   cursor: pointer;
   user-select: none;
   text-align: left;
@@ -295,198 +660,118 @@
 
 .talent-node-row:hover {
   transform: translateY(-1px);
-  background: rgba(18, 25, 44, 0.88);
-  border-color: rgba(245, 200, 76, 0.55);
+  background: linear-gradient(180deg, rgba(16, 28, 60, 0.95), rgba(10, 18, 42, 0.95));
+  border-color: rgba(245, 200, 76, 0.62);
 }
 
 .talent-node-row.state-locked {
-  opacity: 0.68;
-  background: rgba(9, 11, 18, 0.68);
+  background: rgba(8, 12, 24, 0.82);
   border-color: rgba(148, 163, 184, 0.16);
 }
 
 .talent-node-row.state-available {
-  border-color: rgba(130, 195, 255, 0.45);
-  background: rgba(13, 24, 48, 0.82);
+  border-color: rgba(82, 196, 255, 0.48);
+  background: linear-gradient(180deg, rgba(11, 25, 56, 0.92), rgba(8, 17, 38, 0.94));
 }
 
 .talent-node-row.state-available.can-add {
-  border-color: rgba(245, 200, 76, 0.75);
-  box-shadow: 0 0 12px rgba(245, 200, 76, 0.22);
+  border-color: rgba(245, 200, 76, 0.78);
+  box-shadow: 0 0 14px rgba(245, 200, 76, 0.16);
 }
 
 .talent-node-row.state-unlocked {
-  border-color: rgba(245, 200, 76, 0.82);
-  background: linear-gradient(90deg, rgba(45, 34, 12, 0.82), rgba(18, 24, 42, 0.86));
-  box-shadow: 0 0 14px rgba(245, 200, 76, 0.24);
+  border-color: rgba(245, 200, 76, 0.85);
+  background: linear-gradient(135deg, rgba(40, 31, 12, 0.88), rgba(11, 21, 46, 0.94));
+  box-shadow: 0 0 15px rgba(245, 200, 76, 0.2);
 }
 
 .talent-node-row.is-maxed {
   border-color: #ffd54f;
-  box-shadow: 0 0 16px rgba(255, 213, 79, 0.36);
+  box-shadow: 0 0 18px rgba(255, 213, 79, 0.28);
 }
 
 .talent-node-row.has-pending {
   border-color: #72e6ff;
-  box-shadow: 0 0 0 1px rgba(114, 230, 255, 0.5), 0 0 16px rgba(82, 196, 255, 0.38);
+  box-shadow: 0 0 0 1px rgba(114, 230, 255, 0.48), 0 0 16px rgba(82, 196, 255, 0.3);
 }
 
 .talent-node-row.is-capstone {
-  padding: 9px 10px;
-  background: linear-gradient(90deg, rgba(52, 36, 9, 0.88), rgba(22, 18, 34, 0.90));
+  padding: 10px 12px;
+  border-width: 1.5px;
+  background: linear-gradient(135deg, rgba(52, 36, 10, 0.92), rgba(16, 18, 42, 0.95));
 }
 
 .talent-node-row.is-capstone.state-locked {
-  background: rgba(12, 12, 18, 0.76);
+  background: linear-gradient(180deg, rgba(12, 15, 30, 0.88), rgba(8, 11, 22, 0.9));
 }
 
-/* Medalhão / Moldura Circular + Ícone Recortado */
-.talent-medallion {
-  position: relative;
-  width: 62px;
-  height: 62px;
-  flex-shrink: 0;
+/* Topo do cartão: Nível + Nome completo + Controles [−] Rank [+] */
+.talent-node-top {
   display: flex;
-  align-items: center;
-  justify-content: center;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
 }
 
-.talent-node-row.is-capstone .talent-medallion {
-  width: 70px;
-  height: 70px;
-}
-
-.talent-medallion-frame {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: contain;
-  image-rendering: pixelated;
-  pointer-events: none;
-  z-index: 2;
-}
-
-.talent-node-row.state-locked .talent-medallion-frame {
-  background-image: url("../assets/ui/talents/node_locked.png");
-}
-
-.talent-node-row.state-available .talent-medallion-frame {
-  background-image: url("../assets/ui/talents/node_available.png");
-}
-
-.talent-node-row.state-available.can-add .talent-medallion-frame,
-.talent-node-row.has-pending .talent-medallion-frame {
-  background-image: url("../assets/ui/talents/node_glow.png");
-}
-
-.talent-node-row.state-unlocked .talent-medallion-frame {
-  background-image: url("../assets/ui/talents/node_glow.png");
-}
-
-.talent-node-row.is-maxed .talent-medallion-frame {
-  background-image: url("../assets/ui/talents/node_unlocked.png");
-}
-
-.talent-node-row.is-capstone .talent-medallion-frame {
-  background-image: url("../assets/ui/talents/node_capstone.png");
-}
-
-.talent-node-row.is-capstone.state-locked .talent-medallion-frame {
-  filter: grayscale(0.85) brightness(0.62);
-}
-
-/* Ícone do Talento dentro da moldura */
-.talent-icon-sprite {
-  position: relative;
-  z-index: 3;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background-repeat: no-repeat;
-  image-rendering: pixelated;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.85));
-}
-
-.talent-node-row.is-capstone .talent-icon-sprite {
-  width: 42px;
-  height: 42px;
-  margin-top: 4px;
-}
-
-.talent-node-row.state-locked .talent-icon-sprite {
-  filter: grayscale(0.92) brightness(0.55);
-}
-
-.talent-lock-tag {
-  position: absolute;
-  bottom: -2px;
-  right: -2px;
-  z-index: 4;
-  font-size: 11px;
-  background: rgba(9, 13, 26, 0.92);
-  border: 1px solid rgba(148, 163, 184, 0.45);
-  border-radius: 999px;
-  width: 19px;
-  height: 19px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.talent-pending-pill {
-  position: absolute;
-  top: -4px;
-  right: -4px;
-  z-index: 5;
-  padding: 1px 5px;
-  border-radius: 999px;
-  background: #0ea5e9;
-  color: #ffffff;
-  font-size: 10px;
-  font-weight: 900;
-  border: 1px solid #bae6fd;
-  box-shadow: 0 0 8px rgba(56, 189, 248, 0.85);
-}
-
-/* Informações textuais ao lado do medalhão */
-.talent-node-info {
-  flex: 1 1 auto;
+.talent-node-headings {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 1px;
 }
 
-.talent-node-top {
+.talent-tier-line {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 6px;
+  flex-wrap: wrap;
 }
 
 .talent-tier-tag {
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 900;
   text-transform: uppercase;
-  letter-spacing: 0.4px;
-  color: #94a3b8;
+  letter-spacing: 0.45px;
+  color: #93c5fd;
 }
 
 .talent-node-row.is-capstone .talent-tier-tag {
   color: #ffd54f;
 }
 
+.talent-role-hint {
+  font-size: 10px;
+  color: #94a3b8;
+}
+
+.talent-node-name {
+  font-size: 13px;
+  font-weight: 900;
+  color: #f8fafc;
+  line-height: 1.22;
+}
+
+.talent-node-row.state-unlocked .talent-node-name,
+.talent-node-row.is-capstone .talent-node-name {
+  color: #fef08a;
+}
+
+.talent-rank-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
 .talent-rank-pill {
   font-size: 11px;
   font-weight: 900;
-  padding: 1px 7px;
+  padding: 2px 7px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.9);
+  background: rgba(6, 12, 28, 0.92);
   border: 1px solid rgba(245, 200, 76, 0.45);
   color: #e2e8f0;
+  white-space: nowrap;
 }
 
 .talent-node-row.state-unlocked .talent-rank-pill {
@@ -499,31 +784,146 @@
   border-color: #72e6ff;
 }
 
-.talent-node-name {
-  font-size: 12.5px;
-  font-weight: 800;
-  color: #f8fafc;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.talent-step-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  background: rgba(15, 25, 52, 0.92);
+  color: #e2e8f0;
+  font-weight: 900;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
 }
 
+.talent-step-btn.is-plus:not(:disabled) {
+  border-color: rgba(245, 200, 76, 0.75);
+  background: rgba(161, 98, 7, 0.35);
+  color: #fde047;
+}
+
+.talent-step-btn.is-plus:hover:not(:disabled) {
+  background: rgba(202, 138, 4, 0.65);
+  color: #ffffff;
+}
+
+.talent-step-btn.is-minus:not(:disabled) {
+  border-color: rgba(114, 230, 255, 0.7);
+  background: rgba(12, 52, 88, 0.75);
+  color: #72e6ff;
+}
+
+.talent-step-btn.is-minus:hover:not(:disabled) {
+  background: rgba(14, 116, 144, 0.9);
+  color: #ffffff;
+}
+
+.talent-step-btn:disabled {
+  opacity: 0.28;
+  cursor: default;
+}
+
+/* BLOCO DE DESCRIÇÃO DO NÓ (O QUE CADA TALENTO FAZ) */
+.talent-node-desc-box {
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: rgba(4, 9, 22, 0.68);
+  border-left: 2px solid var(--path-accent, #52c4ff);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.talent-node-row.state-locked .talent-node-desc-box {
+  border-left-color: rgba(148, 163, 184, 0.45);
+}
+
+.talent-node-row.state-unlocked .talent-node-desc-box {
+  border-left-color: #ffd54f;
+  background: rgba(10, 16, 32, 0.75);
+}
+
+.talent-node-desc {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.38;
+  color: #dbeafe;
+}
+
+.talent-node-row.state-locked .talent-node-desc {
+  color: #cbd5e1;
+}
+
+.talent-desc-num {
+  color: #fde047;
+  font-weight: 800;
+}
+
+.talent-node-next-hint {
+  font-size: 10.5px;
+  line-height: 1.3;
+  color: #7dd3fc;
+}
+
+/* Pílulas resumidas de bônus numéricos do nó */
+.talent-effect-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.talent-eff-chip {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(30, 58, 110, 0.45);
+  border: 1px solid rgba(125, 211, 252, 0.28);
+  color: #e0f2fe;
+}
+
+.talent-eff-chip.kind-skill {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.38);
+  color: #bae6fd;
+}
+
+.talent-eff-chip.kind-passive {
+  background: rgba(168, 85, 247, 0.18);
+  border-color: rgba(216, 180, 254, 0.4);
+  color: #f3e8ff;
+}
+
+/* Rodapé do cartão: Custo em Ouro + Status / Pré-requisito */
 .talent-node-cost {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  font-size: 11px;
+  padding-top: 2px;
+  font-size: 10.5px;
   color: #cbd5e1;
+  flex-wrap: wrap;
 }
 
 .talent-gold-tag {
   color: #ffd54f;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .talent-gold-tag.miss {
   color: #fca5a5;
+}
+
+.talent-prereq-inline {
+  font-size: 10px;
+  color: #fca5a5;
+  font-weight: 700;
 }
 
 .talent-state-badge {
@@ -535,39 +935,17 @@
 
 .talent-state-badge.st-locked {
   color: #94a3b8;
-  background: rgba(51, 65, 85, 0.45);
+  background: rgba(51, 65, 85, 0.48);
 }
 
 .talent-state-badge.st-available {
   color: #7dd3fc;
-  background: rgba(14, 116, 144, 0.38);
+  background: rgba(14, 116, 144, 0.42);
 }
 
 .talent-state-badge.st-unlocked {
   color: #fde047;
-  background: rgba(161, 98, 7, 0.42);
-}
-
-.talent-minus-btn {
-  flex-shrink: 0;
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
-  border: 1px solid rgba(114, 230, 255, 0.6);
-  background: rgba(12, 34, 66, 0.92);
-  color: #72e6ff;
-  font-weight: 900;
-  font-size: 14px;
-  line-height: 1;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.talent-minus-btn:hover {
-  background: rgba(14, 116, 144, 0.85);
-  color: #ffffff;
+  background: rgba(161, 98, 7, 0.48);
 }
 
 /* Estado vazio data-driven quando um JSON de personagem ainda não foi criado */
@@ -575,8 +953,8 @@
   padding: 44px 24px;
   text-align: center;
   border-radius: 12px;
-  background: rgba(10, 20, 48, 0.72);
-  border: 1px dashed rgba(245, 200, 76, 0.45);
+  background: rgba(10, 20, 48, 0.85);
+  border: 1px dashed rgba(245, 200, 76, 0.48);
   color: #e2e8f0;
 }
 
@@ -592,8 +970,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 11px 16px;
-  background: linear-gradient(90deg, rgba(12, 24, 58, 0.96), rgba(9, 18, 44, 0.98));
+  padding: 11px 18px;
+  background: linear-gradient(90deg, rgba(10, 21, 52, 0.97), rgba(7, 15, 38, 0.98));
   border-top: 1px solid rgba(245, 200, 76, 0.42);
   flex-wrap: wrap;
 }
@@ -642,7 +1020,7 @@
   padding: 7px 12px;
   border-radius: 8px;
   border: 1px solid rgba(148, 163, 184, 0.45);
-  background: rgba(30, 41, 59, 0.75);
+  background: rgba(30, 41, 59, 0.78);
   color: #e2e8f0;
   font-size: 12px;
   font-weight: 700;
@@ -682,7 +1060,7 @@
   position: absolute;
   inset: 0;
   z-index: 30;
-  background: rgba(4, 8, 20, 0.82);
+  background: rgba(4, 8, 20, 0.85);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -719,72 +1097,64 @@
   margin-top: 14px;
 }
 
-/* Compatibilidade com Tema Ouro (Branco & Dourado) */
+/* Compatibilidade harmônica com Tema Ouro / Rústico Escuro */
 [data-theme="gold"] .talent-modal-card {
-  background: var(--ouro-grad-ivory, #fbf6ea);
   border: 2px solid var(--ouro-mid, #c8962e);
-  color: var(--ouro-text-main, #2c2008);
 }
 
 [data-theme="gold"] .talent-hero-bar,
 [data-theme="gold"] .talent-footer-bar {
-  background: var(--ouro-grad-cream, linear-gradient(180deg, #f7eed7, #efe1bd));
-  border-color: rgba(168, 118, 26, 0.42);
+  background: linear-gradient(180deg, rgba(22, 17, 12, 0.98) 0%, rgba(12, 10, 16, 0.98) 100%);
+  border-color: rgba(190, 145, 60, 0.42);
 }
 
 [data-theme="gold"] .talent-hero-name {
-  color: #8c5a00;
+  color: #f4d06f;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 }
 
 [data-theme="gold"] .talent-hero-sub,
 [data-theme="gold"] .talent-footer-center {
-  color: #4b3915;
+  color: #cbd5e1;
 }
 
 [data-theme="gold"] .talent-footer-center b {
-  color: #8c5a00;
+  color: #ffd54f;
 }
 
 [data-theme="gold"] .talent-head-pill,
 [data-theme="gold"] .talent-rule-chip {
-  background: #fffdf7;
-  border-color: rgba(168, 118, 26, 0.48);
-  color: #3a2a0d;
+  background: rgba(12, 16, 30, 0.92);
+  border-color: rgba(240, 203, 115, 0.45);
+  color: #ede0c4;
 }
 
 [data-theme="gold"] .talent-head-pill b,
 [data-theme="gold"] .talent-rule-chip b {
-  color: #8c5a00;
+  color: #ffd54f;
 }
 
 [data-theme="gold"] .talent-head-pill.pts-pill b {
-  color: #0e6ba8;
+  color: #72e6ff;
 }
 
 [data-theme="gold"] .talent-reset-btn {
-  background: #fee2e2;
-  border-color: #dc2626;
-  color: #991b1b;
+  background: rgba(127, 29, 29, 0.36);
+  border-color: rgba(248, 113, 113, 0.6);
+  color: #fecaca;
 }
 
 [data-theme="gold"] .talent-clear-btn {
-  background: #f1ebd9;
-  border-color: rgba(168, 118, 26, 0.48);
-  color: #3a2a0d;
+  background: rgba(30, 41, 59, 0.8);
+  border-color: rgba(148, 163, 184, 0.45);
+  color: #e2e8f0;
 }
 
-[data-theme="gold"] .talent-confirm-box {
-  background: #fbf6ea;
-  border-color: #c8962e;
-  color: #2c2008;
-}
-
-[data-theme="gold"] .talent-confirm-box h4 {
-  color: #8c5a00;
-}
-
-[data-theme="gold"] .talent-confirm-box p {
-  color: #4b3915;
+@media (max-width: 900px) {
+  .talent-paths-grid {
+    grid-template-columns: 1fr;
+    min-width: 0;
+  }
 }
 
 @media (max-width: 720px) {
@@ -796,7 +1166,20 @@
     padding: 10px;
   }
   .talent-hero-bar,
+  .talent-active-bonuses-bar,
   .talent-footer-bar {
     padding: 8px 10px;
+  }
+  .talent-tier-step {
+    grid-template-columns: 68px minmax(0, 1fr);
+    gap: 6px;
+  }
+  .talent-medallion {
+    width: 60px;
+    height: 60px;
+  }
+  .talent-tier-step.is-capstone .talent-medallion {
+    width: 66px;
+    height: 66px;
   }
 }

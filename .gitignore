@@ -1,6 +1,7 @@
 # Dependências e builds
 node_modules/
 backend/node_modules/
+.venv/
 
 # Segredos e variáveis de ambiente (NUNCA subir para o GitHub!)
 .env

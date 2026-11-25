@@ -14,8 +14,8 @@
   <link rel="stylesheet" href="css/mobile.css?v=20261123af" />
   <link rel="stylesheet" href="css/drawer.css?v=20261123af" />
   <link rel="stylesheet" href="css/theme-ouro.css?v=20261123af" />
-  <link rel="stylesheet" href="css/theme-tibia-rustic.css?v=20261123af" />
-  <link rel="stylesheet" href="css/talents.css?v=20261124-tal1" />
+  <link rel="stylesheet" href="css/theme-tibia-rustic.css?v=20261125-tal3" />
+  <link rel="stylesheet" href="css/talents.css?v=20261125-tal3" />
   <link rel="stylesheet" href="css/ui-animations.css?v=20261123af" />
   <!-- Portão de acesso: só entra quem criou conta (ver js/authGate.js) -->
   <script src="js/authGate.js?v=20261123ag"></script>
@@ -889,7 +889,7 @@
         <h3>⚒ Oficina da Ferraria — Mu de Áries</h3>
         <div class="craft-head-right">
           <div class="craft-head-stats">
-            <span class="craft-head-pill" title="Moedas de Ouro">🪙 <b id="craft-head-gold">0</b></span>
+            <span class="craft-head-pill" title="Moedas de Ouro"><img src="assets/ui/icon_gold.png" alt="" style="width:14px;height:14px;vertical-align:-2px;"> <b id="craft-head-gold">0</b></span>
             <span class="craft-head-pill" title="Espaço na Mochila">🎒 <b id="craft-head-bag">0/24</b></span>
             <button type="button" id="btn-craft-history-toggle" class="mini-btn craft-hist-btn" title="Ver histórico recente da oficina">📜 Histórico (<span id="craft-head-total">0</span>)</button>
           </div>
@@ -1022,7 +1022,7 @@
         <div class="talent-head-right">
           <div class="talent-head-stats">
             <span class="talent-head-pill pts-pill" title="Pontos de Talento do Cavaleiro Ativo">✦ <b id="talent-head-pts">0 disp.</b></span>
-            <span class="talent-head-pill" title="Moedas de Ouro">🪙 <b id="talent-head-gold">0</b></span>
+            <span class="talent-head-pill" title="Moedas de Ouro"><img src="assets/ui/icon_gold.png" alt="" style="width:14px;height:14px;vertical-align:-2px;"> <b id="talent-head-gold">0</b></span>
           </div>
           <span class="talent-shortcut-hint">Atalho: N • ESC</span>
           <button type="button" class="close-modal-btn" id="btn-close-talents" title="Fechar (ESC)">✕</button>
@@ -1031,7 +1031,7 @@
 
       <div class="talent-hero-bar">
         <div class="talent-hero-left">
-          <img id="talent-hero-portrait" class="talent-hero-portrait" src="assets/portraits/pegasus_seiya.png" alt="Cavaleiro" />
+          <img id="talent-hero-portrait" class="talent-hero-portrait" src="assets/ui/seiya_portrait.png" alt="Cavaleiro" />
           <div class="talent-hero-meta">
             <span id="talent-hero-name" class="talent-hero-name">Seiya de Pégaso • Nv. 1</span>
             <span id="talent-hero-sub" class="talent-hero-sub">Próximo ponto no Nv. 20</span>
@@ -1041,6 +1041,8 @@
           <span id="talent-rule-chip" class="talent-rule-chip">Ganha <b>+1 Ponto</b> a cada <b>20 Níveis</b> • Nível 5 exige caminho completo</span>
         </div>
       </div>
+
+      <div id="talent-active-bonuses-bar" class="talent-active-bonuses-bar"></div>
 
       <div id="talent-feedback-banner" class="talent-feedback-banner hidden" role="status" aria-live="polite"></div>
 
@@ -1068,14 +1070,14 @@
   <script src="js/starSystem.js?v=20261122ax"></script>
   <script src="js/fragmentSystem.js?v=20261122ax"></script>
   <script src="js/trainingSystem.js?v=20261122ax"></script>
-  <script src="js/talentSystem.js?v=20261124-tal1"></script>
-  <script src="js/characterManager.js?v=20261124-tal1"></script>
+  <script src="js/talentSystem.js?v=20261125-tal3"></script>
+  <script src="js/characterManager.js?v=20261125-tal3"></script>
   <script src="js/craftManager.js?v=20261122ax"></script>
   <script src="js/skillSystem.js?v=20261122ax"></script>
   <script src="js/combatManager.js?v=20261123af"></script>
   <script src="js/config.js?v=20261123af"></script>
   <script src="js/maps.js?v=20261122ax"></script>
-  <script src="js/offlineSystem.js?v=20261124-off1"></script>
+  <script src="js/offlineSystem.js?v=20261125-off2"></script>
   <script src="js/responsive.js?v=20261122ax"></script>
   <script src="js/network.js?v=20261124-save1"></script>
   <script src="js/keybinds.js?v=20261123af"></script>
@@ -1086,20 +1088,20 @@
   <script src="js/bot/huntController.js?v=20261122ax"></script>
   <script src="js/bot/lootManager.js?v=20261122ax"></script>
   <script src="js/bot/botManager.js?v=20261122ax"></script>
-  <script src="js/bot/botWindow.js?v=20261122ax"></script>
+  <script src="js/bot/botWindow.js?v=20261125-tal3"></script>
   <script src="js/battleListUI.js?v=20261123af"></script>
   <script src="js/skillsWindowUI.js?v=20261122ax"></script>
   <script src="js/autoLootUI.js?v=20261122ax"></script>
   <script src="js/pixelScale.js?v=20261123ai"></script>
-  <script src="js/engine.js?v=20261123aj"></script>
+  <script src="js/engine.js?v=20261125-off2"></script>
   <script src="js/worldSync.js?v=20261123af"></script>
   <script src="js/ui/drawerComponents.js?v=20261122ax"></script>
-  <script src="js/craftUI.js?v=20261122ax"></script>
-  <script src="js/talentUI.js?v=20261124-tal1"></script>
+  <script src="js/craftUI.js?v=20261125-tal3"></script>
+  <script src="js/talentUI.js?v=20261125-tal3"></script>
   <script src="js/tutorialUI.js?v=20261122ax"></script>
-  <script src="js/ui.js?v=20261124-save1"></script>
+  <script src="js/ui.js?v=20261125-off2"></script>
   <script src="js/ui-animations.js?v=20261122ax"></script>
   <script src="js/versionSync.js?v=20261123af"></script>
-  <script src="js/main.js?v=20261124-save1"></script>
+  <script src="js/main.js?v=20261125-off2"></script>
 </body>
 </html>

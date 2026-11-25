@@ -318,6 +318,134 @@ test("7. Extensibilidade 100% Data-Driven: adicionar JSON de novo personagem fun
   assert.strictEqual(res.ok, true);
   const afterDef = CM.computeCharacterStats(state, "dragon", TIER0, SLOTS, {}, null, charsData, deps).def;
   assert.ok(afterDef > beforeDef, "Novo JSON aplica bônus automaticamente sem alterar CharacterManager");
+  assert.strictEqual(TS.formatNodeDescription(mockNewSaintJson.paths[0].nodes[0], 2), "+8% DEF.");
+});
+
+test("8. Descrições de todos os 15 nós, chips de efeito, resumo de build e assets do novo Kit Visual", () => {
+  const fs = require("fs");
+  const path = require("path");
+  const root = path.join(__dirname, "..");
+
+  const seiyaDef = charsData.characters.find((c) => c.id === "pegasus");
+  const skillNames = {};
+  seiyaDef.skills.forEach((s) => { skillNames[s.id] = s.name; });
+
+  for (const p of pegasusTree.paths) {
+    assert.ok(p.emblem, `Caminho ${p.id} deve ter emblema`);
+    for (const n of p.nodes) {
+      assert.ok(n.desc && n.desc.length >= 30, `Nó ${n.id} deve ter descrição detalhada`);
+      assert.ok(n.roleHint && n.roleHint.length >= 6, `Nó ${n.id} deve ter resumo de função`);
+      for (let rk = 1; rk <= n.maxRanks; rk++) {
+        const formatted = TS.formatNodeDescription(n, rk);
+        assert.ok(!/\{[a-zA-Z0-9_]+\}/.test(formatted), `Placeholder não substituído em ${n.id} rank ${rk}: ${formatted}`);
+      }
+      const chips = TS.describeNodeEffects(n, 1, skillNames);
+      assert.ok(chips.length >= 1, `Nó ${n.id} deve gerar chips de efeito`);
+    }
+  }
+
+  const bonuses = TS.computeTalentBonuses(null, "pegasus", { peg_meteor_1: 3, peg_meteor_2: 2 });
+  const summaryList = TS.summarizeActiveBonuses(bonuses, skillNames);
+  assert.ok(summaryList.some((i) => i.text.includes("+7.5% ATQ Total")));
+  assert.ok(summaryList.some((i) => i.text.includes("Meteoro de Pégaso")));
+
+  const requiredAssets = [
+    "node_locked.png", "node_available.png", "node_unlocked.png", "node_glow.png", "node_capstone.png",
+    "conn_locked.png", "conn_unlocked.png", "conn_glow.png", "conn_branch_locked.png", "conn_branch_glow.png",
+    "crest_tier_1.png", "crest_tier_2.png", "crest_tier_3.png", "crest_tier_4.png", "crest_tier_5.png",
+    "sanctuary_stone_bg.png", "greek_corner.png", "greek_border_h.png", "cosmic_icons.png"
+  ];
+  for (const fn of requiredAssets) {
+    assert.ok(fs.existsSync(path.join(root, "web-export/assets/ui/talents", fn)), `Asset ausente: ${fn}`);
+  }
+
+  const uiJs = fs.readFileSync(path.join(root, "web-export/js/talentUI.js"), "utf8");
+  assert.ok(uiJs.includes("talent-node-desc-box"), "talentUI.js deve renderizar caixa de descrição visível em cada nó");
+  assert.ok(uiJs.includes("talent-spine-line"), "talentUI.js deve alinhar a espinha conectora aos medalhões");
+});
+
+test("9. Todos os 5 Cavaleiros (Seiya, Shiryu, Hyoga, Shun e Ikki) possuem Árvore 3x5 completa, ícones válidos e passivas ativas", () => {
+  const fs = require("fs");
+  const path = require("path");
+  const root = path.join(__dirname, "..");
+
+  const treesMap = {};
+  for (const ch of charsData.characters) {
+    const jsonPath = path.join(root, "web-export/data/talents", `${ch.id}.json`);
+    assert.ok(fs.existsSync(jsonPath), `Arquivo de talentos ausente para ${ch.id}: ${jsonPath}`);
+    treesMap[ch.id] = JSON.parse(fs.readFileSync(jsonPath, "utf8"));
+  }
+  TS.init(talentCfg, treesMap);
+
+  for (const ch of charsData.characters) {
+    assert.ok(TS.hasTree(ch.id), `TalentSystem deve registrar árvore de ${ch.id}`);
+    const tree = TS.getTree(ch.id);
+    assert.strictEqual(tree.characterId, ch.id);
+    assert.strictEqual(tree.paths.length, 3, `${ch.id} deve ter exatamente 3 caminhos`);
+    assert.ok(fs.existsSync(path.join(root, "web-export", tree.iconSheet)), `IconSheet ausente para ${ch.id}: ${tree.iconSheet}`);
+
+    const validSkillIds = new Set(ch.skills.map((s) => s.id));
+    const skillNames = Object.fromEntries(ch.skills.map((s) => [s.id, s.name]));
+
+    for (const p of tree.paths) {
+      assert.strictEqual(p.nodes.length, 5, `Caminho ${p.id} (${ch.id}) deve ter 5 tiers`);
+      let pathMaxPts = 0;
+      p.nodes.forEach((n, idx) => {
+        assert.strictEqual(n.tier, idx + 1);
+        pathMaxPts += n.maxRanks;
+        assert.ok(n.desc && n.desc.length >= 30, `Nó ${n.id} (${ch.id}) precisa de descrição clara`);
+        assert.ok(n.roleHint && n.roleHint.length >= 6, `Nó ${n.id} (${ch.id}) precisa de roleHint`);
+        for (let rk = 1; rk <= n.maxRanks; rk++) {
+          const formatted = TS.formatNodeDescription(n, rk);
+          assert.ok(!/\{[a-zA-Z0-9_]+\}/.test(formatted), `Placeholder não resolvido em ${ch.id}/${n.id} rk ${rk}: ${formatted}`);
+        }
+        const chips = TS.describeNodeEffects(n, 1, skillNames);
+        assert.ok(chips.length >= 1, `Nó ${n.id} (${ch.id}) deve gerar chips`);
+        for (const eff of n.effects) {
+          if (eff.type === "skill_modifier" && eff.skillId !== "all") {
+            assert.ok(validSkillIds.has(eff.skillId), `Skill inexistente "${eff.skillId}" em ${ch.id}/${n.id}`);
+          }
+        }
+      });
+      assert.strictEqual(pathMaxPts, 12, `Caminho ${p.id} (${ch.id}) deve somar 12 pontos máximos (3+3+3+2+1)`);
+    }
+  }
+
+  // Valida mecânicas exclusivas dos Capstones de Ikki, Shiryu, Hyoga e Shun no CharacterManager
+  const st = makeLegacySave(300, 999000000);
+  for (const ch of charsData.characters) {
+    st.characters[ch.id] = { unlocked: true, stars: 5, level: 300, xp: 0 };
+  }
+  CM.ensureState(st, charsData, deps);
+
+  // Ikki: Renascimento sobe de 30% -> 55% com Caminho 3 completo
+  const ikkiBase = CM.computeCharacterStats(st, "phoenix", TIER0, SLOTS, {}, null, charsData, deps);
+  assert.strictEqual(ikkiBase.phoenixRevivePct, 0.30);
+  const ikkiAlloc = TS.confirmAllocations(st, "phoenix", { phx_reb_1: 3, phx_reb_2: 3, phx_reb_3: 3, phx_reb_4: 2, phx_reb_5: 1 }, undefined, deps);
+  assert.strictEqual(ikkiAlloc.ok, true);
+  const ikkiFull = CM.computeCharacterStats(st, "phoenix", TIER0, SLOTS, {}, null, charsData, deps);
+  assert.strictEqual(ikkiFull.phoenixRevivePct, 0.55);
+
+  // Hyoga: Lentidão Glacial soma aditivamente sobre os 40% nativos (40% + 12% + 7% = 59%) e Estilhaçar sobe
+  const hyogaBase = CM.computeCharacterStats(st, "cygnus", TIER0, SLOTS, {}, null, charsData, deps);
+  const hyogaAlloc = TS.confirmAllocations(st, "cygnus", { cyg_cof_1: 3, cyg_cof_2: 3, cyg_cof_3: 3, cyg_cof_4: 2, cyg_cof_5: 1 }, undefined, deps);
+  assert.strictEqual(hyogaAlloc.ok, true);
+  const hyogaFull = CM.computeCharacterStats(st, "cygnus", TIER0, SLOTS, {}, null, charsData, deps);
+  assert.ok(hyogaFull.frostSlowPct > hyogaBase.frostSlowPct + 0.15, "Hyoga deve acumular lentidão glacial adicional");
+  assert.ok(hyogaFull.shatterBonus > hyogaBase.shatterBonus + 0.25, "Hyoga deve acumular bônus de Estilhaçar");
+
+  // Shiryu: Mitigação de Escudo aumenta com Caminho 1 completo
+  const shiryuBase = CM.computeCharacterStats(st, "dragon", TIER0, SLOTS, {}, null, charsData, deps);
+  const shiryuAlloc = TS.confirmAllocations(st, "dragon", { drg_shd_1: 3, drg_shd_2: 3, drg_shd_3: 3, drg_shd_4: 2, drg_shd_5: 1 }, undefined, deps);
+  assert.strictEqual(shiryuAlloc.ok, true);
+  const shiryuFull = CM.computeCharacterStats(st, "dragon", TIER0, SLOTS, {}, null, charsData, deps);
+  assert.ok(shiryuFull.blockMitigationBonus >= shiryuBase.blockMitigationBonus + 0.14, "Shiryu deve ganhar +14% Mitigação de Escudo");
+
+  // Shun: Dreno de assinatura aumenta no Caminho 2
+  const shunAlloc = TS.confirmAllocations(st, "andromeda", { and_tmp_1: 3, and_tmp_2: 3 }, undefined, deps);
+  assert.strictEqual(shunAlloc.ok, true);
+  const shunFull = CM.computeCharacterStats(st, "andromeda", TIER0, SLOTS, {}, null, charsData, deps);
+  assert.ok(shunFull.lifestealOnSigBonus >= 0.09, "Shun deve ganhar +9% cura na técnica de assinatura");
 });
 
 console.log(`\nALL ${passed} TALENT SYSTEM TESTS PASSED!`);

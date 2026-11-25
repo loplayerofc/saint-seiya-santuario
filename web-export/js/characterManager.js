@@ -413,7 +413,7 @@
       critDmgBonus: (setBon.critDmgBonus || 0) + Number(passive.critDmgBonus || 0) + Number(talBon?.critDmgBonus || 0),
       dmgReductionPct: Math.min(0.45, (setBon.dmgReductionPct || 0) + Number(passive.dmgReductionPct || 0) + Number(talBon?.dmgReductionPct || 0)),
       aoeDmgPct: (setBon.aoeDmgPct || 0) + Number(passive.aoeDmgPct || 0) + Number(talBon?.aoeDmgPct || 0),
-      frostSlowPct: Math.max(setBon.frostSlowPct || 0, Number(passive.slowPct || 0), Number(talBon?.frostSlowPct || 0)),
+      frostSlowPct: Math.min(0.75, Math.max(setBon.frostSlowPct || 0, Number(passive.slowPct || 0)) + Number(talBon?.frostSlowPct || 0)),
       lifeStealPct: (setBon.lifeStealPct || 0) + Number(passive.lifeStealPct || 0) + Number(talBon?.lifeStealPct || 0),
       phoenixRevivePct: Math.max(setBon.phoenixRevivePct || 0, Number(passive.phoenixRevivePct || 0), Number(talBon?.phoenixRevivePct || 0)),
       attackSpeedMult: Number((Number(passive.attackSpeedMult || 1.0) * Number(tBonus.attackSpeedMult || 1.0) * (1 + Number(talBon?.attackSpeedPct || 0))).toFixed(3)),

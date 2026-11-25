@@ -1,0 +1,1644 @@
+{
+  "mapSlug": "jamir",
+  "tileSizePx": 64,
+  "atlasImage": "assets/remake/atlases/jamir_atlas.png",
+  "atlasSize": {
+    "w": 1024,
+    "h": 578
+  },
+  "pieceCount": 28,
+  "pieces": [
+    {
+      "id": "jamir_estrutura_001",
+      "mapSlug": "jamir",
+      "mapId": "jamir",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/jamir_atlas.png",
+      "atlasRect": {
+        "x": 288,
+        "y": 211,
+        "w": 132,
+        "h": 141
+      },
+      "piecePng": "remake/preprocessado/pecas/jamir/jamir_estrutura_001.png",
+      "size": {
+        "w": 132,
+        "h": 141
+      },
+      "tileSpan": {
+        "cols": 2.06,
+        "rows": 2.2
+      },
+      "anchor": {
+        "x": 66,
+        "y": 141,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 31,
+          "y": 82,
+          "w": 70,
+          "h": 59
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489733867-jamiel.webp",
+      "sourceBBox": [
+        15,
+        12,
+        206,
+        220
+      ],
+      "sourceSize": {
+        "w": 206,
+        "h": 220
+      },
+      "scaleFactor": 0.6408,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "perspectiva_isometrica_45"
+      ]
+    },
+    {
+      "id": "jamir_piso_001",
+      "mapSlug": "jamir",
+      "mapId": "jamir",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/jamir_atlas.png",
+      "atlasRect": {
+        "x": 510,
+        "y": 488,
+        "w": 96,
+        "h": 76
+      },
+      "piecePng": "remake/preprocessado/pecas/jamir/jamir_piso_001.png",
+      "size": {
+        "w": 96,
+        "h": 76
+      },
+      "tileSpan": {
+        "cols": 1.5,
+        "rows": 1.19
+      },
+      "anchor": {
+        "x": 46,
+        "y": 76,
+        "normX": 0.4792,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795489733867-jamiel.webp",
+      "sourceBBox": [
+        244,
+        63,
+        191,
+        151
+      ],
+      "sourceSize": {
+        "w": 191,
+        "h": 151
+      },
+      "scaleFactor": 0.5026,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "perspectiva_isometrica_45"
+      ]
+    },
+    {
+      "id": "jamir_estrutura_002",
+      "mapSlug": "jamir",
+      "mapId": "jamir",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/jamir_atlas.png",
+      "atlasRect": {
+        "x": 806,
+        "y": 2,
+        "w": 141,
+        "h": 141
+      },
+      "piecePng": "remake/preprocessado/pecas/jamir/jamir_estrutura_002.png",
+      "size": {
+        "w": 141,
+        "h": 141
+      },
+      "tileSpan": {
+        "cols": 2.2,
+        "rows": 2.2
+      },
+      "anchor": {
+        "x": 65,
+        "y": 141,
+        "normX": 0.461,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 23,
+          "y": 82,
+          "w": 84,
+          "h": 59
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489733867-jamiel.webp",
+      "sourceBBox": [
+        449,
+        27,
+        207,
+        207
+      ],
+      "sourceSize": {
+        "w": 207,
+        "h": 207
+      },
+      "scaleFactor": 0.6812,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "perspectiva_isometrica_45"
+      ]
+    },
+    {
+      "id": "jamir_estrutura_003",
+      "mapSlug": "jamir",
+      "mapId": "jamir",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/jamir_atlas.png",
+      "atlasRect": {
+        "x": 424,
+        "y": 211,
+        "w": 126,
+        "h": 141
+      },
+      "piecePng": "remake/preprocessado/pecas/jamir/jamir_estrutura_003.png",
+      "size": {
+        "w": 126,
+        "h": 141
+      },
+      "tileSpan": {
+        "cols": 1.97,
+        "rows": 2.2
+      },
+      "anchor": {
+        "x": 60,
+        "y": 141,
+        "normX": 0.4762,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 19,
+          "y": 82,
+          "w": 82,
+          "h": 59
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489733867-jamiel.webp",
+      "sourceBBox": [
+        678,
+        23,
+        190,
+        212
+      ],
+      "sourceSize": {
+        "w": 190,
+        "h": 212
+      },
+      "scaleFactor": 0.6632,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "perspectiva_isometrica_45"
+      ]
+    },
+    {
+      "id": "jamir_objeto_001",
+      "mapSlug": "jamir",
+      "mapId": "jamir",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/jamir_atlas.png",
+      "atlasRect": {
+        "x": 370,
+        "y": 356,
+        "w": 88,
+        "h": 102
+      },
+      "piecePng": "remake/preprocessado/pecas/jamir/jamir_objeto_001.png",
+      "size": {
+        "w": 88,
+        "h": 102
+      },
+      "tileSpan": {
+        "cols": 1.38,
+        "rows": 1.59
+      },
+      "anchor": {
+        "x": 46,
+        "y": 102,
+        "normX": 0.5227,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 18,
+          "y": 53,
+          "w": 56,
+          "h": 49
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489733867-jamiel.webp",
+      "sourceBBox": [
+        898,
+        38,
+        167,
+        194
+      ],
+      "sourceSize": {
+        "w": 167,
+        "h": 194
+      },
+      "scaleFactor": 0.5258,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "perspectiva_isometrica_45"
+      ]
+    },
+    {
+      "id": "jamir_objeto_002",
+      "mapSlug": "jamir",
+      "mapId": "jamir",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/jamir_atlas.png",
+      "atlasRect": {
+        "x": 266,
+        "y": 356,
+        "w": 100,
+        "h": 102
+      },
+      "piecePng": "remake/preprocessado/pecas/jamir/jamir_objeto_002.png",
+      "size": {
+        "w": 100,
+        "h": 102
+      },
+      "tileSpan": {
+        "cols": 1.56,
+        "rows": 1.59
+      },
+      "anchor": {
+        "x": 52,
+        "y": 102,
+        "normX": 0.52,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 18,
+          "y": 53,
+          "w": 68,
+          "h": 49
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489733867-jamiel.webp",
+      "sourceBBox": [
+        1106,
+        52,
+        177,
+        180
+      ],
+      "sourceSize": {
+        "w": 177,
+        "h": 180
+      },
+      "scaleFactor": 0.565,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "perspectiva_isometrica_45"
+      ]
+    },
+    {
+      "id": "jamir_objeto_003",
+      "mapSlug": "jamir",
+      "mapId": "jamir",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/jamir_atlas.png",
+      "atlasRect": {
+        "x": 320,
+        "y": 488,
+        "w": 102,
+        "h": 81
+      },
+      "piecePng": "remake/preprocessado/pecas/jamir/jamir_objeto_003.png",
+      "size": {
+        "w": 102,
+        "h": 81
+      },
+      "tileSpan": {
+        "cols": 1.59,
+        "rows": 1.27
+      },
+      "anchor": {
+        "x": 46,
+        "y": 81,
+        "normX": 0.451,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 12,
+          "y": 42,
+          "w": 69,
+          "h": 39
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489733867-jamiel.webp",
+      "sourceBBox": [
+        1338,
+        94,
+        162,
+        129
+      ],
+      "sourceSize": {
+        "w": 162,
+        "h": 129
+      },
+      "scaleFactor": 0.6279,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "perspectiva_isometrica_45"
+      ]
+    },
+    {
+      "id": "jamir_estrutura_004",
+      "mapSlug": "jamir",
+      "mapId": "jamir",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/jamir_atlas.png",
+      "atlasRect": {
+        "x": 554,
+        "y": 211,
+        "w": 122,
+        "h": 141
+      },
+      "piecePng": "remake/preprocessado/pecas/jamir/jamir_estrutura_004.png",
+      "size": {
+        "w": 122,
+        "h": 141
+      },
+      "tileSpan": {
+        "cols": 1.91,
+        "rows": 2.2
+      },
+      "anchor": {
+        "x": 60,
+        "y": 141,
+        "normX": 0.4918,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 13,
+          "y": 82,
+          "w": 94,
+          "h": 59
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489733867-jamiel.webp",
+      "sourceBBox": [
+        16,
+        266,
+        193,
+        223
+      ],
+      "sourceSize": {
+        "w": 193,
+        "h": 223
+      },
+      "scaleFactor": 0.6321,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "perspectiva_isometrica_45"
+      ]
+    },
+    {
+      "id": "jamir_piso_002",
+      "mapSlug": "jamir",
+      "mapId": "jamir",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/jamir_atlas.png",
+      "atlasRect": {
+        "x": 426,
+        "y": 488,
+        "w": 80,
+        "h": 77
+      },
+      "piecePng": "remake/preprocessado/pecas/jamir/jamir_piso_002.png",
+      "size": {
+        "w": 80,
+        "h": 77
+      },
+      "tileSpan": {
+        "cols": 1.25,
+        "rows": 1.2
+      },
+      "anchor": {
+        "x": 37,
+        "y": 77,
+        "normX": 0.4625,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795489733867-jamiel.webp",
+      "sourceBBox": [
+        242,
+        281,
+        191,
+        184
+      ],
+      "sourceSize": {
+        "w": 191,
+        "h": 184
+      },
+      "scaleFactor": 0.4185,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "perspectiva_isometrica_45"
+      ]
+    },
+    {
+      "id": "jamir_estrutura_005",
+      "mapSlug": "jamir",
+      "mapId": "jamir",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/jamir_atlas.png",
+      "atlasRect": {
+        "x": 146,
+        "y": 211,
+        "w": 138,
+        "h": 141
+      },
+      "piecePng": "remake/preprocessado/pecas/jamir/jamir_estrutura_005.png",
+      "size": {
+        "w": 138,
+        "h": 141
+      },
+      "tileSpan": {
+        "cols": 2.16,
+        "rows": 2.2
+      },
+      "anchor": {
+        "x": 68,
+        "y": 141,
+        "normX": 0.4928,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 21,
+          "y": 82,
+          "w": 94,
+          "h": 59
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489733867-jamiel.webp",
+      "sourceBBox": [
+        454,
+        271,
+        200,
+        205
+      ],
+      "sourceSize": {
+        "w": 200,
+        "h": 205
+      },
+      "scaleFactor": 0.6878,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "perspectiva_isometrica_45"
+      ]
+    },
+    {
+      "id": "jamir_estrutura_006",
+      "mapSlug": "jamir",
+      "mapId": "jamir",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/jamir_atlas.png",
+      "atlasRect": {
+        "x": 2,
+        "y": 211,
+        "w": 140,
+        "h": 141
+      },
+      "piecePng": "remake/preprocessado/pecas/jamir/jamir_estrutura_006.png",
+      "size": {
+        "w": 140,
+        "h": 141
+      },
+      "tileSpan": {
+        "cols": 2.19,
+        "rows": 2.2
+      },
+      "anchor": {
+        "x": 70,
+        "y": 141,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 18,
+          "y": 82,
+          "w": 105,
+          "h": 59
+        },
+        "footprintTiles": {
+          "cols": 2,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489733867-jamiel.webp",
+      "sourceBBox": [
+        669,
+        276,
+        197,
+        198
+      ],
+      "sourceSize": {
+        "w": 197,
+        "h": 198
+      },
+      "scaleFactor": 0.7107,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "perspectiva_isometrica_45"
+      ]
+    },
+    {
+      "id": "jamir_objeto_004",
+      "mapSlug": "jamir",
+      "mapId": "jamir",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/jamir_atlas.png",
+      "atlasRect": {
+        "x": 108,
+        "y": 488,
+        "w": 102,
+        "h": 84
+      },
+      "piecePng": "remake/preprocessado/pecas/jamir/jamir_objeto_004.png",
+      "size": {
+        "w": 102,
+        "h": 84
+      },
+      "tileSpan": {
+        "cols": 1.59,
+        "rows": 1.31
+      },
+      "anchor": {
+        "x": 50,
+        "y": 84,
+        "normX": 0.4902,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 20,
+          "y": 44,
+          "w": 61,
+          "h": 40
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489733867-jamiel.webp",
+      "sourceBBox": [
+        890,
+        309,
+        189,
+        156
+      ],
+      "sourceSize": {
+        "w": 189,
+        "h": 156
+      },
+      "scaleFactor": 0.5385,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "perspectiva_isometrica_45"
+      ]
+    },
+    {
+      "id": "jamir_objeto_005",
+      "mapSlug": "jamir",
+      "mapId": "jamir",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/jamir_atlas.png",
+      "atlasRect": {
+        "x": 870,
+        "y": 356,
+        "w": 102,
+        "h": 88
+      },
+      "piecePng": "remake/preprocessado/pecas/jamir/jamir_objeto_005.png",
+      "size": {
+        "w": 102,
+        "h": 88
+      },
+      "tileSpan": {
+        "cols": 1.59,
+        "rows": 1.38
+      },
+      "anchor": {
+        "x": 54,
+        "y": 88,
+        "normX": 0.5294,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 21,
+          "y": 46,
+          "w": 67,
+          "h": 42
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489733867-jamiel.webp",
+      "sourceBBox": [
+        1105,
+        288,
+        200,
+        172
+      ],
+      "sourceSize": {
+        "w": 200,
+        "h": 172
+      },
+      "scaleFactor": 0.51,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "perspectiva_isometrica_45"
+      ]
+    },
+    {
+      "id": "jamir_objeto_006",
+      "mapSlug": "jamir",
+      "mapId": "jamir",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/jamir_atlas.png",
+      "atlasRect": {
+        "x": 214,
+        "y": 488,
+        "w": 102,
+        "h": 83
+      },
+      "piecePng": "remake/preprocessado/pecas/jamir/jamir_objeto_006.png",
+      "size": {
+        "w": 102,
+        "h": 83
+      },
+      "tileSpan": {
+        "cols": 1.59,
+        "rows": 1.3
+      },
+      "anchor": {
+        "x": 68,
+        "y": 83,
+        "normX": 0.6667,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 45,
+          "y": 43,
+          "w": 47,
+          "h": 40
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489733867-jamiel.webp",
+      "sourceBBox": [
+        1328,
+        308,
+        190,
+        154
+      ],
+      "sourceSize": {
+        "w": 190,
+        "h": 154
+      },
+      "scaleFactor": 0.5368,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "perspectiva_isometrica_45"
+      ]
+    },
+    {
+      "id": "jamir_estrutura_007",
+      "mapSlug": "jamir",
+      "mapId": "jamir",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/jamir_atlas.png",
+      "atlasRect": {
+        "x": 121,
+        "y": 356,
+        "w": 141,
+        "h": 106
+      },
+      "piecePng": "remake/preprocessado/pecas/jamir/jamir_estrutura_007.png",
+      "size": {
+        "w": 141,
+        "h": 106
+      },
+      "tileSpan": {
+        "cols": 2.2,
+        "rows": 1.66
+      },
+      "anchor": {
+        "x": 70,
+        "y": 106,
+        "normX": 0.4965,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 26,
+          "y": 61,
+          "w": 88,
+          "h": 45
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489733867-jamiel.webp",
+      "sourceBBox": [
+        11,
+        530,
+        211,
+        158
+      ],
+      "sourceSize": {
+        "w": 211,
+        "h": 158
+      },
+      "scaleFactor": 0.6682,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "perspectiva_isometrica_45"
+      ]
+    },
+    {
+      "id": "jamir_estrutura_008",
+      "mapSlug": "jamir",
+      "mapId": "jamir",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/jamir_atlas.png",
+      "atlasRect": {
+        "x": 680,
+        "y": 211,
+        "w": 141,
+        "h": 135
+      },
+      "piecePng": "remake/preprocessado/pecas/jamir/jamir_estrutura_008.png",
+      "size": {
+        "w": 141,
+        "h": 135
+      },
+      "tileSpan": {
+        "cols": 2.2,
+        "rows": 2.11
+      },
+      "anchor": {
+        "x": 72,
+        "y": 135,
+        "normX": 0.5106,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 29,
+          "y": 78,
+          "w": 86,
+          "h": 57
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489733867-jamiel.webp",
+      "sourceBBox": [
+        244,
+        514,
+        187,
+        179
+      ],
+      "sourceSize": {
+        "w": 187,
+        "h": 179
+      },
+      "scaleFactor": 0.754,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "perspectiva_isometrica_45"
+      ]
+    },
+    {
+      "id": "jamir_objeto_007",
+      "mapSlug": "jamir",
+      "mapId": "jamir",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/jamir_atlas.png",
+      "atlasRect": {
+        "x": 658,
+        "y": 356,
+        "w": 102,
+        "h": 89
+      },
+      "piecePng": "remake/preprocessado/pecas/jamir/jamir_objeto_007.png",
+      "size": {
+        "w": 102,
+        "h": 89
+      },
+      "tileSpan": {
+        "cols": 1.59,
+        "rows": 1.39
+      },
+      "anchor": {
+        "x": 68,
+        "y": 89,
+        "normX": 0.6667,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 47,
+          "y": 46,
+          "w": 42,
+          "h": 43
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489733867-jamiel.webp",
+      "sourceBBox": [
+        459,
+        527,
+        188,
+        164
+      ],
+      "sourceSize": {
+        "w": 188,
+        "h": 164
+      },
+      "scaleFactor": 0.5426,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "perspectiva_isometrica_45"
+      ]
+    },
+    {
+      "id": "jamir_objeto_008",
+      "mapSlug": "jamir",
+      "mapId": "jamir",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/jamir_atlas.png",
+      "atlasRect": {
+        "x": 2,
+        "y": 488,
+        "w": 102,
+        "h": 88
+      },
+      "piecePng": "remake/preprocessado/pecas/jamir/jamir_objeto_008.png",
+      "size": {
+        "w": 102,
+        "h": 88
+      },
+      "tileSpan": {
+        "cols": 1.59,
+        "rows": 1.38
+      },
+      "anchor": {
+        "x": 45,
+        "y": 88,
+        "normX": 0.4412,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 14,
+          "y": 46,
+          "w": 62,
+          "h": 42
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489733867-jamiel.webp",
+      "sourceBBox": [
+        682,
+        521,
+        183,
+        157
+      ],
+      "sourceSize": {
+        "w": 183,
+        "h": 157
+      },
+      "scaleFactor": 0.5574,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "perspectiva_isometrica_45"
+      ]
+    },
+    {
+      "id": "jamir_objeto_009",
+      "mapSlug": "jamir",
+      "mapId": "jamir",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/jamir_atlas.png",
+      "atlasRect": {
+        "x": 552,
+        "y": 356,
+        "w": 102,
+        "h": 98
+      },
+      "piecePng": "remake/preprocessado/pecas/jamir/jamir_objeto_009.png",
+      "size": {
+        "w": 102,
+        "h": 98
+      },
+      "tileSpan": {
+        "cols": 1.59,
+        "rows": 1.53
+      },
+      "anchor": {
+        "x": 50,
+        "y": 98,
+        "normX": 0.4902,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 12,
+          "y": 51,
+          "w": 76,
+          "h": 47
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489733867-jamiel.webp",
+      "sourceBBox": [
+        892,
+        520,
+        184,
+        177
+      ],
+      "sourceSize": {
+        "w": 184,
+        "h": 177
+      },
+      "scaleFactor": 0.5537,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "perspectiva_isometrica_45"
+      ]
+    },
+    {
+      "id": "jamir_objeto_010",
+      "mapSlug": "jamir",
+      "mapId": "jamir",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/jamir_atlas.png",
+      "atlasRect": {
+        "x": 764,
+        "y": 356,
+        "w": 102,
+        "h": 89
+      },
+      "piecePng": "remake/preprocessado/pecas/jamir/jamir_objeto_010.png",
+      "size": {
+        "w": 102,
+        "h": 89
+      },
+      "tileSpan": {
+        "cols": 1.59,
+        "rows": 1.39
+      },
+      "anchor": {
+        "x": 51,
+        "y": 89,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 22,
+          "y": 46,
+          "w": 58,
+          "h": 43
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489733867-jamiel.webp",
+      "sourceBBox": [
+        1102,
+        511,
+        203,
+        177
+      ],
+      "sourceSize": {
+        "w": 203,
+        "h": 177
+      },
+      "scaleFactor": 0.5025,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "perspectiva_isometrica_45"
+      ]
+    },
+    {
+      "id": "jamir_objeto_011",
+      "mapSlug": "jamir",
+      "mapId": "jamir",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/jamir_atlas.png",
+      "atlasRect": {
+        "x": 462,
+        "y": 356,
+        "w": 86,
+        "h": 102
+      },
+      "piecePng": "remake/preprocessado/pecas/jamir/jamir_objeto_011.png",
+      "size": {
+        "w": 86,
+        "h": 102
+      },
+      "tileSpan": {
+        "cols": 1.34,
+        "rows": 1.59
+      },
+      "anchor": {
+        "x": 43,
+        "y": 102,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 15,
+          "y": 53,
+          "w": 57,
+          "h": 49
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489733867-jamiel.webp",
+      "sourceBBox": [
+        1355,
+        525,
+        136,
+        161
+      ],
+      "sourceSize": {
+        "w": 136,
+        "h": 161
+      },
+      "scaleFactor": 0.6324,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "perspectiva_isometrica_45"
+      ]
+    },
+    {
+      "id": "jamir_estrutura_009",
+      "mapSlug": "jamir",
+      "mapId": "jamir",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/jamir_atlas.png",
+      "atlasRect": {
+        "x": 323,
+        "y": 2,
+        "w": 151,
+        "h": 205
+      },
+      "piecePng": "remake/preprocessado/pecas/jamir/jamir_estrutura_009.png",
+      "size": {
+        "w": 151,
+        "h": 205
+      },
+      "tileSpan": {
+        "cols": 2.36,
+        "rows": 3.2
+      },
+      "anchor": {
+        "x": 75,
+        "y": 205,
+        "normX": 0.4967,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 17,
+          "y": 119,
+          "w": 117,
+          "h": 86
+        },
+        "footprintTiles": {
+          "cols": 2,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489733867-jamiel.webp",
+      "sourceBBox": [
+        7,
+        728,
+        212,
+        287
+      ],
+      "sourceSize": {
+        "w": 212,
+        "h": 287
+      },
+      "scaleFactor": 0.7123,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "perspectiva_isometrica_45"
+      ]
+    },
+    {
+      "id": "jamir_estrutura_010",
+      "mapSlug": "jamir",
+      "mapId": "jamir",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/jamir_atlas.png",
+      "atlasRect": {
+        "x": 163,
+        "y": 2,
+        "w": 156,
+        "h": 205
+      },
+      "piecePng": "remake/preprocessado/pecas/jamir/jamir_estrutura_010.png",
+      "size": {
+        "w": 156,
+        "h": 205
+      },
+      "tileSpan": {
+        "cols": 2.44,
+        "rows": 3.2
+      },
+      "anchor": {
+        "x": 76,
+        "y": 205,
+        "normX": 0.4872,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 17,
+          "y": 119,
+          "w": 118,
+          "h": 86
+        },
+        "footprintTiles": {
+          "cols": 2,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489733867-jamiel.webp",
+      "sourceBBox": [
+        233,
+        738,
+        205,
+        269
+      ],
+      "sourceSize": {
+        "w": 205,
+        "h": 269
+      },
+      "scaleFactor": 0.761,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "perspectiva_isometrica_45"
+      ]
+    },
+    {
+      "id": "jamir_estrutura_011",
+      "mapSlug": "jamir",
+      "mapId": "jamir",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/jamir_atlas.png",
+      "atlasRect": {
+        "x": 2,
+        "y": 2,
+        "w": 157,
+        "h": 205
+      },
+      "piecePng": "remake/preprocessado/pecas/jamir/jamir_estrutura_011.png",
+      "size": {
+        "w": 157,
+        "h": 205
+      },
+      "tileSpan": {
+        "cols": 2.45,
+        "rows": 3.2
+      },
+      "anchor": {
+        "x": 81,
+        "y": 205,
+        "normX": 0.5159,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 26,
+          "y": 119,
+          "w": 111,
+          "h": 86
+        },
+        "footprintTiles": {
+          "cols": 2,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489733867-jamiel.webp",
+      "sourceBBox": [
+        457,
+        743,
+        199,
+        260
+      ],
+      "sourceSize": {
+        "w": 199,
+        "h": 260
+      },
+      "scaleFactor": 0.7885,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "perspectiva_isometrica_45"
+      ]
+    },
+    {
+      "id": "jamir_estrutura_012",
+      "mapSlug": "jamir",
+      "mapId": "jamir",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/jamir_atlas.png",
+      "atlasRect": {
+        "x": 642,
+        "y": 2,
+        "w": 160,
+        "h": 183
+      },
+      "piecePng": "remake/preprocessado/pecas/jamir/jamir_estrutura_012.png",
+      "size": {
+        "w": 160,
+        "h": 183
+      },
+      "tileSpan": {
+        "cols": 2.5,
+        "rows": 2.86
+      },
+      "anchor": {
+        "x": 78,
+        "y": 183,
+        "normX": 0.4875,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 28,
+          "y": 106,
+          "w": 100,
+          "h": 77
+        },
+        "footprintTiles": {
+          "cols": 2,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489733867-jamiel.webp",
+      "sourceBBox": [
+        666,
+        758,
+        201,
+        230
+      ],
+      "sourceSize": {
+        "w": 201,
+        "h": 230
+      },
+      "scaleFactor": 0.7957,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "perspectiva_isometrica_45"
+      ]
+    },
+    {
+      "id": "jamir_fundo_001",
+      "mapSlug": "jamir",
+      "mapId": "jamir",
+      "category": "fundo",
+      "atlas": "assets/remake/atlases/jamir_atlas.png",
+      "atlasRect": {
+        "x": 825,
+        "y": 211,
+        "w": 123,
+        "h": 128
+      },
+      "piecePng": "remake/preprocessado/pecas/jamir/jamir_fundo_001.png",
+      "size": {
+        "w": 123,
+        "h": 128
+      },
+      "tileSpan": {
+        "cols": 1.92,
+        "rows": 2.0
+      },
+      "anchor": {
+        "x": 63,
+        "y": 128,
+        "normX": 0.5122,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795489733867-jamiel.webp",
+      "sourceBBox": [
+        879,
+        767,
+        210,
+        219
+      ],
+      "sourceSize": {
+        "w": 210,
+        "h": 219
+      },
+      "scaleFactor": 0.5845,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "perspectiva_isometrica_45"
+      ]
+    },
+    {
+      "id": "jamir_fundo_002",
+      "mapSlug": "jamir",
+      "mapId": "jamir",
+      "category": "fundo",
+      "atlas": "assets/remake/atlases/jamir_atlas.png",
+      "atlasRect": {
+        "x": 2,
+        "y": 356,
+        "w": 115,
+        "h": 128
+      },
+      "piecePng": "remake/preprocessado/pecas/jamir/jamir_fundo_002.png",
+      "size": {
+        "w": 115,
+        "h": 128
+      },
+      "tileSpan": {
+        "cols": 1.8,
+        "rows": 2.0
+      },
+      "anchor": {
+        "x": 42,
+        "y": 128,
+        "normX": 0.3652,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795489733867-jamiel.webp",
+      "sourceBBox": [
+        1095,
+        751,
+        210,
+        233
+      ],
+      "sourceSize": {
+        "w": 210,
+        "h": 233
+      },
+      "scaleFactor": 0.5476,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "perspectiva_isometrica_45"
+      ]
+    },
+    {
+      "id": "jamir_estrutura_013",
+      "mapSlug": "jamir",
+      "mapId": "jamir",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/jamir_atlas.png",
+      "atlasRect": {
+        "x": 478,
+        "y": 2,
+        "w": 160,
+        "h": 191
+      },
+      "piecePng": "remake/preprocessado/pecas/jamir/jamir_estrutura_013.png",
+      "size": {
+        "w": 160,
+        "h": 191
+      },
+      "tileSpan": {
+        "cols": 2.5,
+        "rows": 2.98
+      },
+      "anchor": {
+        "x": 82,
+        "y": 191,
+        "normX": 0.5125,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 26,
+          "y": 111,
+          "w": 112,
+          "h": 80
+        },
+        "footprintTiles": {
+          "cols": 2,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489733867-jamiel.webp",
+      "sourceBBox": [
+        1311,
+        747,
+        220,
+        262
+      ],
+      "sourceSize": {
+        "w": 220,
+        "h": 262
+      },
+      "scaleFactor": 0.7273,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "perspectiva_isometrica_45"
+      ]
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "characterId": "pegasus",
   "characterName": "Seiya de Pégaso",
   "constellation": "Pégaso",
@@ -15,12 +15,15 @@
       "id": "pegasus_meteor_path",
       "name": "Punho Estelar",
       "subtitle": "Ofensiva Cósmica & Meteoros",
+      "archetype": "Dano Explosivo & Alcance",
+      "emblem": "assets/ui/talents/emblem_star.png",
       "color": "#52c4ff",
       "nodes": [
         {
           "id": "peg_meteor_1",
           "name": "Punho de Pégaso",
-          "desc": "Concentra o Cosmo nos punhos, aumentando o Ataque Total em +{atkPct}% e a Precisão (Hit) em +{hitBonus}% por rank.",
+          "roleHint": "Base ofensiva e acerto",
+          "desc": "Concentra o Cosmo nos punhos, aumentando o Ataque Total em +{atkPct}% e a Precisão (Hit) em +{hitBonus}%.",
           "icon": { "sheetRow": 0, "sheetCol": 0, "fallback": "☄️" },
           "tier": 1,
           "prereq": null,
@@ -34,7 +37,8 @@
         {
           "id": "peg_meteor_2",
           "name": "Rajada Supersônica",
-          "desc": "Aprimora Meteoro de Pégaso: +{skillDmg}% de dano e -{skillCd}% de tempo de recarga por rank.",
+          "roleHint": "Aprimora Meteoro de Pégaso",
+          "desc": "Intensifica a cadência do Meteoro de Pégaso, concedendo +{skillDmg}% de Dano e -{skillCd}% de Tempo de Recarga.",
           "icon": { "sheetRow": 0, "sheetCol": 1, "fallback": "☄️" },
           "tier": 2,
           "prereq": { "nodeId": "peg_meteor_1", "minRank": 3 },
@@ -47,7 +51,8 @@
         {
           "id": "peg_meteor_3",
           "name": "Chuva de Meteoros",
-          "desc": "Expande o impacto estelar de Seiya, concedendo +{skillDmgPct}% Dano Global de Skills e +{aoeDmgPct}% Dano em Área por rank.",
+          "roleHint": "Amplifica todas as técnicas e AoE",
+          "desc": "Expande a pressão estelar sobre múltiplos inimigos: +{skillDmgPct}% Dano Global de Skills e +{aoeDmgPct}% Dano em Área.",
           "icon": { "sheetRow": 0, "sheetCol": 2, "fallback": "🌠" },
           "tier": 3,
           "prereq": { "nodeId": "peg_meteor_2", "minRank": 3 },
@@ -61,7 +66,8 @@
         {
           "id": "peg_meteor_4",
           "name": "Impacto do Cometa",
-          "desc": "Concentra os meteoros num único ponto: Cometa de Pégaso e Impacto Meteórico ganham +{skillDmg}% Dano e +{skillRange}% Alcance por rank.",
+          "roleHint": "Perfuração e alcance estendido",
+          "desc": "Foca os meteoros num ponto único: Cometa de Pégaso e Impacto Meteórico ganham +{skillDmg}% de Dano e +{skillRange}% de Alcance.",
           "icon": { "sheetRow": 0, "sheetCol": 3, "fallback": "💫" },
           "tier": 4,
           "prereq": { "nodeId": "peg_meteor_3", "minRank": 3 },
@@ -75,7 +81,8 @@
         {
           "id": "peg_meteor_5",
           "name": "Fúria da Constelação de Pégaso",
-          "desc": "Talento Final: Constelação Divina de Pégaso e Chama de Sagitário causam +25% Dano com -15% Recarga, além de conceder +8% Ataque Total permanente.",
+          "roleHint": "Talento Final • Técnicas Supremas",
+          "desc": "Desperta o poder máximo de Pégaso: +8% Ataque Total permanente, e Constelação Divina de Pégaso + Chama de Sagitário ganham +25% Dano e -15% Recarga.",
           "icon": { "sheetRow": 0, "sheetCol": 4, "fallback": "🐎" },
           "tier": 5,
           "prereq": { "nodeId": "peg_meteor_4", "minRank": 2, "minPathPoints": 11 },
@@ -93,12 +100,15 @@
       "id": "pegasus_lightspeed_path",
       "name": "Velocidade da Luz",
       "subtitle": "Combo Veloz, Crítico & Esquiva",
+      "archetype": "DPS Contínuo & Mobilidade",
+      "emblem": "assets/ui/talents/emblem_wings.png",
       "color": "#80e8ff",
       "nodes": [
         {
           "id": "peg_speed_1",
           "name": "Passos Alados",
-          "desc": "Acelera o deslocamento e o ritmo de golpes: +{speedPct}% Velocidade de Movimento e +{attackSpeedPct}% Velocidade de Ataque por rank.",
+          "roleHint": "Mobilidade e cadência de golpes",
+          "desc": "Acelera o deslocamento pelo mapa e o ritmo de combate: +{speedPct}% Velocidade de Movimento e +{attackSpeedPct}% Velocidade de Ataque.",
           "icon": { "sheetRow": 1, "sheetCol": 0, "fallback": "🪽" },
           "tier": 1,
           "prereq": null,
@@ -112,7 +122,8 @@
         {
           "id": "peg_speed_2",
           "name": "Impulso Relâmpago",
-          "desc": "Ataca nos pontos vitais antes da reação inimiga: +{critBonus}% Chance Crítica e +{dodgeBonus}% Esquiva por rank.",
+          "roleHint": "Golpes críticos e evasão",
+          "desc": "Ataca os pontos vitais antes da reação inimiga, concedendo +{critBonus}% de Chance Crítica e +{dodgeBonus}% de Esquiva.",
           "icon": { "sheetRow": 1, "sheetCol": 1, "fallback": "⚡" },
           "tier": 2,
           "prereq": { "nodeId": "peg_speed_1", "minRank": 3 },
@@ -126,7 +137,8 @@
         {
           "id": "peg_speed_3",
           "name": "Miragem Supersônica",
-          "desc": "Passiva Determinação de Pégaso: cada Crítico restaura +{critCosmoBonus} Cosmo adicional e causa +{critDmgBonus}% Dano Crítico por rank.",
+          "roleHint": "Sinergia com a Passiva de Seiya",
+          "desc": "Aprimora a Determinação de Pégaso: cada acerto Crítico restaura +{critCosmoBonus} de Cosmo extra e causa +{critDmgBonus}% de Dano Crítico.",
           "icon": { "sheetRow": 1, "sheetCol": 2, "fallback": "💨" },
           "tier": 3,
           "prereq": { "nodeId": "peg_speed_2", "minRank": 3 },
@@ -140,7 +152,8 @@
         {
           "id": "peg_speed_4",
           "name": "Punho na Velocidade da Luz",
-          "desc": "Rompe a barreira do som: reduz a Recarga de todas as skills em -{allCd}% e aumenta a Velocidade de Ataque em +{attackSpeedPct}% por rank.",
+          "roleHint": "Redução global de recarga",
+          "desc": "Rompe a barreira do som: reduz a Recarga de todas as habilidades em -{allCd}% e aumenta a Velocidade de Ataque em +{attackSpeedPct}%.",
           "icon": { "sheetRow": 1, "sheetCol": 3, "fallback": "👊" },
           "tier": 4,
           "prereq": { "nodeId": "peg_speed_3", "minRank": 3 },
@@ -154,7 +167,8 @@
         {
           "id": "peg_speed_5",
           "name": "Asas da Velocidade da Luz",
-          "desc": "Talento Final: +8% Chance Crítica, +22% Dano Crítico, +10% Vel. Ataque, e Asas de Pégaso + Chuva Estelar Dourada causam +24% de Dano.",
+          "roleHint": "Talento Final • Crítico & Asas Douradas",
+          "desc": "Domínio da Velocidade da Luz: +8% Chance Crítica, +22% Dano Crítico, +10% Vel. de Ataque, e +24% Dano em Asas de Pégaso e Chuva Estelar Dourada.",
           "icon": { "sheetRow": 1, "sheetCol": 4, "fallback": "🌟" },
           "tier": 5,
           "prereq": { "nodeId": "peg_speed_4", "minRank": 2, "minPathPoints": 11 },
@@ -174,12 +188,15 @@
       "id": "pegasus_resolve_path",
       "name": "Determinação de Atena",
       "subtitle": "Cosmo, Resiliência & Sétimo Sentido",
+      "archetype": "Sustentação, Cosmo & Sobrevivência",
+      "emblem": "assets/ui/talents/emblem_sun.png",
       "color": "#ffd54f",
       "nodes": [
         {
           "id": "peg_resolve_1",
           "name": "Centelha do Cosmo",
-          "desc": "Expande a queima interior do Cosmo: +{cosmoPct}% Cosmo Máximo e +{cosmoRegenPct}% Regeneração de Cosmo/s por rank.",
+          "roleHint": "Reserva e regeneração de Cosmo",
+          "desc": "Expande a queima interior do Cosmo, garantindo +{cosmoPct}% de Cosmo Máximo e +{cosmoRegenPct}% de Regeneração de Cosmo por segundo.",
           "icon": { "sheetRow": 2, "sheetCol": 0, "fallback": "✨" },
           "tier": 1,
           "prereq": null,
@@ -193,7 +210,8 @@
         {
           "id": "peg_resolve_2",
           "name": "Espírito Inabalável",
-          "desc": "Mesmo com a armadura trincada, Seiya sempre se ergue: +{hpPct}% HP Máximo e +{defPct}% Defesa Total por rank.",
+          "roleHint": "Vida máxima e resistência física",
+          "desc": "Mesmo com a armadura trincada, Seiya sempre se ergue: concede +{hpPct}% de HP Máximo e +{defPct}% de Defesa Total.",
           "icon": { "sheetRow": 2, "sheetCol": 1, "fallback": "🛡️" },
           "tier": 2,
           "prereq": { "nodeId": "peg_resolve_1", "minRank": 3 },
@@ -207,7 +225,8 @@
         {
           "id": "peg_resolve_3",
           "name": "Chama da Determinação",
-          "desc": "Domínio do fluxo cósmico: reduz o custo de Cosmo de todas as skills em -{allCost}% e reduz o Dano Recebido em +{dmgReductionPct}% por rank.",
+          "roleHint": "Economia de Cosmo e mitigação",
+          "desc": "Controla o fluxo vital do Cosmo: reduz o custo de Cosmo de todas as skills em -{allCost}% e reduz todo o Dano Recebido em +{dmgReductionPct}%.",
           "icon": { "sheetRow": 2, "sheetCol": 2, "fallback": "🔥" },
           "tier": 3,
           "prereq": { "nodeId": "peg_resolve_2", "minRank": 3 },
@@ -221,7 +240,8 @@
         {
           "id": "peg_resolve_4",
           "name": "Luz do Sétimo Sentido",
-          "desc": "Bênção da Deusa: Escudo de Atena e Chama do Sétimo Sentido causam +{skillDmg}% Dano e restauram +{skillHeal}% HP por inimigo atingido por rank.",
+          "roleHint": "Cura ao atingir com técnicas sagradas",
+          "desc": "Bênção da Deusa: Escudo de Atena e Chama do Sétimo Sentido causam +{skillDmg}% de Dano e curam +{skillHeal}% do HP Máximo ao acertar.",
           "icon": { "sheetRow": 2, "sheetCol": 3, "fallback": "🌟" },
           "tier": 4,
           "prereq": { "nodeId": "peg_resolve_3", "minRank": 3 },
@@ -235,7 +255,8 @@
         {
           "id": "peg_resolve_5",
           "name": "Milagre da Armadura Divina",
-          "desc": "Talento Final: +12% HP Máximo, +3% Roubo de Vida, +0.45% Regen HP/s em combate e Milagre de Atena (renasce com 25% HP/Cosmo ao sofrer golpe fatal).",
+          "roleHint": "Talento Final • Renascimento em Combate",
+          "desc": "Concede +12% HP Máximo, +3% Roubo de Vida, +0.45% Regen HP/s em combate e o Milagre de Atena: ao sofrer dano fatal, renasce com 25% de HP e Cosmo.",
           "icon": { "sheetRow": 2, "sheetCol": 4, "fallback": "👼" },
           "tier": 5,
           "prereq": { "nodeId": "peg_resolve_4", "minRank": 2, "minPathPoints": 11 },

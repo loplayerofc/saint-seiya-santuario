@@ -1,0 +1,3291 @@
+{
+  "mapSlug": "hades",
+  "tileSizePx": 64,
+  "atlasImage": "assets/remake/atlases/hades_atlas.png",
+  "atlasSize": {
+    "w": 1032,
+    "h": 879
+  },
+  "pieceCount": 59,
+  "pieces": [
+    {
+      "id": "hades_piso_001",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 83,
+        "y": 816,
+        "w": 64,
+        "h": 61
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_piso_001.png",
+      "size": {
+        "w": 64,
+        "h": 61
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 0.95
+      },
+      "anchor": {
+        "x": 29,
+        "y": 61,
+        "normX": 0.4531,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        18,
+        13,
+        140,
+        134
+      ],
+      "sourceSize": {
+        "w": 140,
+        "h": 134
+      },
+      "scaleFactor": 0.4552,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_piso_002",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 151,
+        "y": 816,
+        "w": 64,
+        "h": 61
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_piso_002.png",
+      "size": {
+        "w": 64,
+        "h": 61
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 0.95
+      },
+      "anchor": {
+        "x": 32,
+        "y": 61,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        193,
+        13,
+        140,
+        133
+      ],
+      "sourceSize": {
+        "w": 140,
+        "h": 133
+      },
+      "scaleFactor": 0.4571,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_piso_003",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 935,
+        "y": 741,
+        "w": 64,
+        "h": 62
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_piso_003.png",
+      "size": {
+        "w": 64,
+        "h": 62
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 0.97
+      },
+      "anchor": {
+        "x": 32,
+        "y": 62,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        368,
+        13,
+        140,
+        136
+      ],
+      "sourceSize": {
+        "w": 140,
+        "h": 136
+      },
+      "scaleFactor": 0.4559,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_piso_004",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 300,
+        "y": 816,
+        "w": 64,
+        "h": 59
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_piso_004.png",
+      "size": {
+        "w": 64,
+        "h": 59
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 0.92
+      },
+      "anchor": {
+        "x": 32,
+        "y": 59,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        532,
+        12,
+        152,
+        139
+      ],
+      "sourceSize": {
+        "w": 152,
+        "h": 139
+      },
+      "scaleFactor": 0.4211,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_objeto_001",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 2,
+        "y": 816,
+        "w": 77,
+        "h": 61
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_objeto_001.png",
+      "size": {
+        "w": 77,
+        "h": 61
+      },
+      "tileSpan": {
+        "cols": 1.2,
+        "rows": 0.95
+      },
+      "anchor": {
+        "x": 34,
+        "y": 61,
+        "normX": 0.4416,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 5,
+          "y": 32,
+          "w": 58,
+          "h": 29
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        716,
+        29,
+        152,
+        121
+      ],
+      "sourceSize": {
+        "w": 152,
+        "h": 121
+      },
+      "scaleFactor": 0.5041,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_objeto_002",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 557,
+        "y": 647,
+        "w": 77,
+        "h": 75
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_objeto_002.png",
+      "size": {
+        "w": 77,
+        "h": 75
+      },
+      "tileSpan": {
+        "cols": 1.2,
+        "rows": 1.17
+      },
+      "anchor": {
+        "x": 38,
+        "y": 75,
+        "normX": 0.4935,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 9,
+          "y": 39,
+          "w": 59,
+          "h": 36
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        894,
+        13,
+        140,
+        136
+      ],
+      "sourceSize": {
+        "w": 140,
+        "h": 136
+      },
+      "scaleFactor": 0.55,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_objeto_003",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 793,
+        "y": 647,
+        "w": 77,
+        "h": 73
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_objeto_003.png",
+      "size": {
+        "w": 77,
+        "h": 73
+      },
+      "tileSpan": {
+        "cols": 1.2,
+        "rows": 1.14
+      },
+      "anchor": {
+        "x": 34,
+        "y": 73,
+        "normX": 0.4416,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 10,
+          "y": 38,
+          "w": 49,
+          "h": 35
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        1069,
+        16,
+        141,
+        133
+      ],
+      "sourceSize": {
+        "w": 141,
+        "h": 133
+      },
+      "scaleFactor": 0.5461,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_objeto_004",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 257,
+        "y": 741,
+        "w": 77,
+        "h": 68
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_objeto_004.png",
+      "size": {
+        "w": 77,
+        "h": 68
+      },
+      "tileSpan": {
+        "cols": 1.2,
+        "rows": 1.06
+      },
+      "anchor": {
+        "x": 39,
+        "y": 68,
+        "normX": 0.5065,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 13,
+          "y": 35,
+          "w": 53,
+          "h": 33
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        1239,
+        18,
+        144,
+        127
+      ],
+      "sourceSize": {
+        "w": 144,
+        "h": 127
+      },
+      "scaleFactor": 0.5347,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_borda_001",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "borda",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 733,
+        "y": 536,
+        "w": 96,
+        "h": 91
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_borda_001.png",
+      "size": {
+        "w": 96,
+        "h": 91
+      },
+      "tileSpan": {
+        "cols": 1.5,
+        "rows": 1.42
+      },
+      "anchor": {
+        "x": 46,
+        "y": 91,
+        "normX": 0.4792,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "walkableIfStairs": true,
+        "footprintPx": {
+          "x": 0,
+          "y": 27,
+          "w": 96,
+          "h": 64
+        },
+        "footprintTiles": {
+          "cols": 2,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        11,
+        165,
+        153,
+        145
+      ],
+      "sourceSize": {
+        "w": 153,
+        "h": 145
+      },
+      "scaleFactor": 0.6275,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_borda_002",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "borda",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 933,
+        "y": 536,
+        "w": 96,
+        "h": 90
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_borda_002.png",
+      "size": {
+        "w": 96,
+        "h": 90
+      },
+      "tileSpan": {
+        "cols": 1.5,
+        "rows": 1.41
+      },
+      "anchor": {
+        "x": 48,
+        "y": 90,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "walkableIfStairs": true,
+        "footprintPx": {
+          "x": 0,
+          "y": 26,
+          "w": 96,
+          "h": 64
+        },
+        "footprintTiles": {
+          "cols": 2,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        186,
+        166,
+        154,
+        144
+      ],
+      "sourceSize": {
+        "w": 154,
+        "h": 144
+      },
+      "scaleFactor": 0.6234,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_borda_003",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "borda",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 102,
+        "y": 647,
+        "w": 96,
+        "h": 89
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_borda_003.png",
+      "size": {
+        "w": 96,
+        "h": 89
+      },
+      "tileSpan": {
+        "cols": 1.5,
+        "rows": 1.39
+      },
+      "anchor": {
+        "x": 46,
+        "y": 89,
+        "normX": 0.4792,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "walkableIfStairs": true,
+        "footprintPx": {
+          "x": 0,
+          "y": 25,
+          "w": 96,
+          "h": 64
+        },
+        "footprintTiles": {
+          "cols": 2,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        361,
+        166,
+        154,
+        143
+      ],
+      "sourceSize": {
+        "w": 154,
+        "h": 143
+      },
+      "scaleFactor": 0.6224,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_borda_004",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "borda",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 2,
+        "y": 647,
+        "w": 96,
+        "h": 90
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_borda_004.png",
+      "size": {
+        "w": 96,
+        "h": 90
+      },
+      "tileSpan": {
+        "cols": 1.5,
+        "rows": 1.41
+      },
+      "anchor": {
+        "x": 38,
+        "y": 90,
+        "normX": 0.3958,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "walkableIfStairs": true,
+        "footprintPx": {
+          "x": 0,
+          "y": 26,
+          "w": 96,
+          "h": 64
+        },
+        "footprintTiles": {
+          "cols": 2,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        539,
+        168,
+        152,
+        142
+      ],
+      "sourceSize": {
+        "w": 152,
+        "h": 142
+      },
+      "scaleFactor": 0.6316,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_borda_005",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "borda",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 833,
+        "y": 536,
+        "w": 96,
+        "h": 91
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_borda_005.png",
+      "size": {
+        "w": 96,
+        "h": 91
+      },
+      "tileSpan": {
+        "cols": 1.5,
+        "rows": 1.42
+      },
+      "anchor": {
+        "x": 48,
+        "y": 91,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "walkableIfStairs": true,
+        "footprintPx": {
+          "x": 0,
+          "y": 27,
+          "w": 96,
+          "h": 64
+        },
+        "footprintTiles": {
+          "cols": 2,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        713,
+        166,
+        153,
+        145
+      ],
+      "sourceSize": {
+        "w": 153,
+        "h": 145
+      },
+      "scaleFactor": 0.6275,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_borda_006",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "borda",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 633,
+        "y": 536,
+        "w": 96,
+        "h": 92
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_borda_006.png",
+      "size": {
+        "w": 96,
+        "h": 92
+      },
+      "tileSpan": {
+        "cols": 1.5,
+        "rows": 1.44
+      },
+      "anchor": {
+        "x": 47,
+        "y": 92,
+        "normX": 0.4896,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "walkableIfStairs": true,
+        "footprintPx": {
+          "x": 0,
+          "y": 28,
+          "w": 96,
+          "h": 64
+        },
+        "footprintTiles": {
+          "cols": 2,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        888,
+        167,
+        153,
+        146
+      ],
+      "sourceSize": {
+        "w": 153,
+        "h": 146
+      },
+      "scaleFactor": 0.6275,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_borda_007",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "borda",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 252,
+        "y": 536,
+        "w": 73,
+        "h": 96
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_borda_007.png",
+      "size": {
+        "w": 73,
+        "h": 96
+      },
+      "tileSpan": {
+        "cols": 1.14,
+        "rows": 1.5
+      },
+      "anchor": {
+        "x": 32,
+        "y": 96,
+        "normX": 0.4384,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "walkableIfStairs": true,
+        "footprintPx": {
+          "x": 0,
+          "y": 32,
+          "w": 73,
+          "h": 64
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        1085,
+        167,
+        109,
+        143
+      ],
+      "sourceSize": {
+        "w": 109,
+        "h": 143
+      },
+      "scaleFactor": 0.6697,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_borda_008",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "borda",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 166,
+        "y": 536,
+        "w": 82,
+        "h": 96
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_borda_008.png",
+      "size": {
+        "w": 82,
+        "h": 96
+      },
+      "tileSpan": {
+        "cols": 1.28,
+        "rows": 1.5
+      },
+      "anchor": {
+        "x": 42,
+        "y": 96,
+        "normX": 0.5122,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "walkableIfStairs": true,
+        "footprintPx": {
+          "x": 0,
+          "y": 32,
+          "w": 82,
+          "h": 64
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        1254,
+        168,
+        120,
+        141
+      ],
+      "sourceSize": {
+        "w": 120,
+        "h": 141
+      },
+      "scaleFactor": 0.6809,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_estrutura_001",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 794,
+        "y": 260,
+        "w": 122,
+        "h": 128
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_estrutura_001.png",
+      "size": {
+        "w": 122,
+        "h": 128
+      },
+      "tileSpan": {
+        "cols": 1.91,
+        "rows": 2.0
+      },
+      "anchor": {
+        "x": 61,
+        "y": 128,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": true,
+        "footprintPx": {
+          "x": 10,
+          "y": 74,
+          "w": 102,
+          "h": 54
+        },
+        "footprintTiles": {
+          "cols": 2,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        15,
+        319,
+        144,
+        151
+      ],
+      "sourceSize": {
+        "w": 144,
+        "h": 151
+      },
+      "scaleFactor": 0.8472,
+      "resampleFilter": "nearest",
+      "flags": []
+    },
+    {
+      "id": "hades_estrutura_002",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 2,
+        "y": 404,
+        "w": 116,
+        "h": 128
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_estrutura_002.png",
+      "size": {
+        "w": 116,
+        "h": 128
+      },
+      "tileSpan": {
+        "cols": 1.81,
+        "rows": 2.0
+      },
+      "anchor": {
+        "x": 58,
+        "y": 128,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": true,
+        "footprintPx": {
+          "x": 9,
+          "y": 74,
+          "w": 98,
+          "h": 54
+        },
+        "footprintTiles": {
+          "cols": 2,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        194,
+        319,
+        137,
+        151
+      ],
+      "sourceSize": {
+        "w": 137,
+        "h": 151
+      },
+      "scaleFactor": 0.8467,
+      "resampleFilter": "nearest",
+      "flags": []
+    },
+    {
+      "id": "hades_estrutura_003",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 750,
+        "y": 404,
+        "w": 128,
+        "h": 116
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_estrutura_003.png",
+      "size": {
+        "w": 128,
+        "h": 116
+      },
+      "tileSpan": {
+        "cols": 2.0,
+        "rows": 1.81
+      },
+      "anchor": {
+        "x": 64,
+        "y": 116,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 8,
+          "y": 67,
+          "w": 112,
+          "h": 49
+        },
+        "footprintTiles": {
+          "cols": 2,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        361,
+        324,
+        155,
+        140
+      ],
+      "sourceSize": {
+        "w": 155,
+        "h": 140
+      },
+      "scaleFactor": 0.8258,
+      "resampleFilter": "nearest",
+      "flags": []
+    },
+    {
+      "id": "hades_estrutura_004",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 882,
+        "y": 404,
+        "w": 128,
+        "h": 115
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_estrutura_004.png",
+      "size": {
+        "w": 128,
+        "h": 115
+      },
+      "tileSpan": {
+        "cols": 2.0,
+        "rows": 1.8
+      },
+      "anchor": {
+        "x": 63,
+        "y": 115,
+        "normX": 0.4922,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 8,
+          "y": 67,
+          "w": 111,
+          "h": 48
+        },
+        "footprintTiles": {
+          "cols": 2,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        537,
+        326,
+        153,
+        137
+      ],
+      "sourceSize": {
+        "w": 153,
+        "h": 137
+      },
+      "scaleFactor": 0.8366,
+      "resampleFilter": "nearest",
+      "flags": []
+    },
+    {
+      "id": "hades_estrutura_005",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 618,
+        "y": 404,
+        "w": 128,
+        "h": 118
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_estrutura_005.png",
+      "size": {
+        "w": 128,
+        "h": 118
+      },
+      "tileSpan": {
+        "cols": 2.0,
+        "rows": 1.84
+      },
+      "anchor": {
+        "x": 56,
+        "y": 118,
+        "normX": 0.4375,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 11,
+          "y": 68,
+          "w": 91,
+          "h": 50
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        720,
+        334,
+        142,
+        131
+      ],
+      "sourceSize": {
+        "w": 142,
+        "h": 131
+      },
+      "scaleFactor": 0.9008,
+      "resampleFilter": "nearest",
+      "flags": []
+    },
+    {
+      "id": "hades_coluna_001",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "coluna",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 725,
+        "y": 647,
+        "w": 64,
+        "h": 74
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_coluna_001.png",
+      "size": {
+        "w": 64,
+        "h": 74
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.16
+      },
+      "anchor": {
+        "x": 31,
+        "y": 74,
+        "normX": 0.4844,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 6,
+          "y": 53,
+          "w": 51,
+          "h": 21
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        892,
+        319,
+        133,
+        153
+      ],
+      "sourceSize": {
+        "w": 133,
+        "h": 153
+      },
+      "scaleFactor": 0.4812,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_coluna_002",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "coluna",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 2,
+        "y": 536,
+        "w": 64,
+        "h": 107
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_coluna_002.png",
+      "size": {
+        "w": 64,
+        "h": 107
+      },
+      "tileSpan": {
+        "cols": 1.0,
+        "rows": 1.67
+      },
+      "anchor": {
+        "x": 31,
+        "y": 107,
+        "normX": 0.4844,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 6,
+          "y": 77,
+          "w": 50,
+          "h": 30
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        1105,
+        323,
+        89,
+        149
+      ],
+      "sourceSize": {
+        "w": 89,
+        "h": 149
+      },
+      "scaleFactor": 0.7181,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_estatua_001",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "estatua",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 122,
+        "y": 404,
+        "w": 96,
+        "h": 128
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_estatua_001.png",
+      "size": {
+        "w": 96,
+        "h": 128
+      },
+      "tileSpan": {
+        "cols": 1.5,
+        "rows": 2.0
+      },
+      "anchor": {
+        "x": 46,
+        "y": 128,
+        "normX": 0.4792,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 22,
+          "y": 87,
+          "w": 49,
+          "h": 41
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        1259,
+        323,
+        112,
+        149
+      ],
+      "sourceSize": {
+        "w": 112,
+        "h": 149
+      },
+      "scaleFactor": 0.8571,
+      "resampleFilter": "nearest",
+      "flags": []
+    },
+    {
+      "id": "hades_objeto_005",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 389,
+        "y": 647,
+        "w": 83,
+        "h": 78
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_objeto_005.png",
+      "size": {
+        "w": 83,
+        "h": 78
+      },
+      "tileSpan": {
+        "cols": 1.3,
+        "rows": 1.22
+      },
+      "anchor": {
+        "x": 38,
+        "y": 78,
+        "normX": 0.4578,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 9,
+          "y": 41,
+          "w": 58,
+          "h": 37
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        13,
+        488,
+        151,
+        141
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 141
+      },
+      "scaleFactor": 0.5497,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_objeto_006",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 419,
+        "y": 741,
+        "w": 83,
+        "h": 65
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_objeto_006.png",
+      "size": {
+        "w": 83,
+        "h": 65
+      },
+      "tileSpan": {
+        "cols": 1.3,
+        "rows": 1.02
+      },
+      "anchor": {
+        "x": 54,
+        "y": 65,
+        "normX": 0.6506,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 31,
+          "y": 34,
+          "w": 47,
+          "h": 31
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        190,
+        507,
+        142,
+        111
+      ],
+      "sourceSize": {
+        "w": 142,
+        "h": 111
+      },
+      "scaleFactor": 0.5845,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_objeto_007",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 506,
+        "y": 741,
+        "w": 83,
+        "h": 65
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_objeto_007.png",
+      "size": {
+        "w": 83,
+        "h": 65
+      },
+      "tileSpan": {
+        "cols": 1.3,
+        "rows": 1.02
+      },
+      "anchor": {
+        "x": 36,
+        "y": 65,
+        "normX": 0.4337,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 8,
+          "y": 34,
+          "w": 57,
+          "h": 31
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        364,
+        507,
+        151,
+        119
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 119
+      },
+      "scaleFactor": 0.5462,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_objeto_008",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 2,
+        "y": 741,
+        "w": 83,
+        "h": 71
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_objeto_008.png",
+      "size": {
+        "w": 83,
+        "h": 71
+      },
+      "tileSpan": {
+        "cols": 1.3,
+        "rows": 1.11
+      },
+      "anchor": {
+        "x": 32,
+        "y": 71,
+        "normX": 0.3855,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 6,
+          "y": 37,
+          "w": 53,
+          "h": 34
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        550,
+        509,
+        129,
+        111
+      ],
+      "sourceSize": {
+        "w": 129,
+        "h": 111
+      },
+      "scaleFactor": 0.6396,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_objeto_009",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 874,
+        "y": 647,
+        "w": 83,
+        "h": 72
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_objeto_009.png",
+      "size": {
+        "w": 83,
+        "h": 72
+      },
+      "tileSpan": {
+        "cols": 1.3,
+        "rows": 1.12
+      },
+      "anchor": {
+        "x": 40,
+        "y": 72,
+        "normX": 0.4819,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 12,
+          "y": 37,
+          "w": 57,
+          "h": 35
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        713,
+        495,
+        152,
+        131
+      ],
+      "sourceSize": {
+        "w": 152,
+        "h": 131
+      },
+      "scaleFactor": 0.5461,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_objeto_010",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 638,
+        "y": 647,
+        "w": 83,
+        "h": 74
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_objeto_010.png",
+      "size": {
+        "w": 83,
+        "h": 74
+      },
+      "tileSpan": {
+        "cols": 1.3,
+        "rows": 1.16
+      },
+      "anchor": {
+        "x": 40,
+        "y": 74,
+        "normX": 0.4819,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 7,
+          "y": 38,
+          "w": 67,
+          "h": 36
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        889,
+        491,
+        152,
+        136
+      ],
+      "sourceSize": {
+        "w": 152,
+        "h": 136
+      },
+      "scaleFactor": 0.5441,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_objeto_011",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 170,
+        "y": 741,
+        "w": 83,
+        "h": 68
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_objeto_011.png",
+      "size": {
+        "w": 83,
+        "h": 68
+      },
+      "tileSpan": {
+        "cols": 1.3,
+        "rows": 1.06
+      },
+      "anchor": {
+        "x": 42,
+        "y": 68,
+        "normX": 0.506,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 11,
+          "y": 35,
+          "w": 62,
+          "h": 33
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        1063,
+        511,
+        143,
+        118
+      ],
+      "sourceSize": {
+        "w": 143,
+        "h": 118
+      },
+      "scaleFactor": 0.5763,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_objeto_012",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 302,
+        "y": 647,
+        "w": 83,
+        "h": 82
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_objeto_012.png",
+      "size": {
+        "w": 83,
+        "h": 82
+      },
+      "tileSpan": {
+        "cols": 1.3,
+        "rows": 1.28
+      },
+      "anchor": {
+        "x": 42,
+        "y": 82,
+        "normX": 0.506,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 11,
+          "y": 43,
+          "w": 63,
+          "h": 39
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        1245,
+        491,
+        139,
+        138
+      ],
+      "sourceSize": {
+        "w": 139,
+        "h": 138
+      },
+      "scaleFactor": 0.5942,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_vegetacao_001",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "vegetacao",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 266,
+        "y": 260,
+        "w": 128,
+        "h": 133
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_vegetacao_001.png",
+      "size": {
+        "w": 128,
+        "h": 133
+      },
+      "tileSpan": {
+        "cols": 2.0,
+        "rows": 2.08
+      },
+      "anchor": {
+        "x": 64,
+        "y": 133,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 22,
+          "y": 98,
+          "w": 85,
+          "h": 35
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        13,
+        645,
+        151,
+        157
+      ],
+      "sourceSize": {
+        "w": 151,
+        "h": 157
+      },
+      "scaleFactor": 0.8471,
+      "resampleFilter": "nearest",
+      "flags": []
+    },
+    {
+      "id": "hades_vegetacao_002",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "vegetacao",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 398,
+        "y": 260,
+        "w": 128,
+        "h": 132
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_vegetacao_002.png",
+      "size": {
+        "w": 128,
+        "h": 132
+      },
+      "tileSpan": {
+        "cols": 2.0,
+        "rows": 2.06
+      },
+      "anchor": {
+        "x": 66,
+        "y": 132,
+        "normX": 0.5156,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 27,
+          "y": 98,
+          "w": 79,
+          "h": 34
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        188,
+        644,
+        150,
+        155
+      ],
+      "sourceSize": {
+        "w": 150,
+        "h": 155
+      },
+      "scaleFactor": 0.8516,
+      "resampleFilter": "nearest",
+      "flags": []
+    },
+    {
+      "id": "hades_vegetacao_003",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "vegetacao",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 662,
+        "y": 260,
+        "w": 128,
+        "h": 128
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_vegetacao_003.png",
+      "size": {
+        "w": 128,
+        "h": 128
+      },
+      "tileSpan": {
+        "cols": 2.0,
+        "rows": 2.0
+      },
+      "anchor": {
+        "x": 58,
+        "y": 128,
+        "normX": 0.4531,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 17,
+          "y": 95,
+          "w": 82,
+          "h": 33
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        363,
+        646,
+        156,
+        156
+      ],
+      "sourceSize": {
+        "w": 156,
+        "h": 156
+      },
+      "scaleFactor": 0.8205,
+      "resampleFilter": "nearest",
+      "flags": []
+    },
+    {
+      "id": "hades_vegetacao_004",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "vegetacao",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 530,
+        "y": 260,
+        "w": 128,
+        "h": 131
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_vegetacao_004.png",
+      "size": {
+        "w": 128,
+        "h": 131
+      },
+      "tileSpan": {
+        "cols": 2.0,
+        "rows": 2.05
+      },
+      "anchor": {
+        "x": 66,
+        "y": 131,
+        "normX": 0.5156,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 24,
+          "y": 97,
+          "w": 85,
+          "h": 34
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        540,
+        647,
+        148,
+        152
+      ],
+      "sourceSize": {
+        "w": 148,
+        "h": 152
+      },
+      "scaleFactor": 0.8618,
+      "resampleFilter": "nearest",
+      "flags": []
+    },
+    {
+      "id": "hades_vegetacao_005",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "vegetacao",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 134,
+        "y": 260,
+        "w": 128,
+        "h": 134
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_vegetacao_005.png",
+      "size": {
+        "w": 128,
+        "h": 134
+      },
+      "tileSpan": {
+        "cols": 2.0,
+        "rows": 2.09
+      },
+      "anchor": {
+        "x": 66,
+        "y": 134,
+        "normX": 0.5156,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 23,
+          "y": 99,
+          "w": 86,
+          "h": 35
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        715,
+        646,
+        149,
+        156
+      ],
+      "sourceSize": {
+        "w": 149,
+        "h": 156
+      },
+      "scaleFactor": 0.859,
+      "resampleFilter": "nearest",
+      "flags": []
+    },
+    {
+      "id": "hades_vegetacao_006",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "vegetacao",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 486,
+        "y": 404,
+        "w": 128,
+        "h": 125
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_vegetacao_006.png",
+      "size": {
+        "w": 128,
+        "h": 125
+      },
+      "tileSpan": {
+        "cols": 2.0,
+        "rows": 1.95
+      },
+      "anchor": {
+        "x": 61,
+        "y": 125,
+        "normX": 0.4766,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 17,
+          "y": 93,
+          "w": 89,
+          "h": 32
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        889,
+        649,
+        157,
+        153
+      ],
+      "sourceSize": {
+        "w": 157,
+        "h": 153
+      },
+      "scaleFactor": 0.8153,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_estrutura_006",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 2,
+        "y": 260,
+        "w": 128,
+        "h": 140
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_estrutura_006.png",
+      "size": {
+        "w": 128,
+        "h": 140
+      },
+      "tileSpan": {
+        "cols": 2.0,
+        "rows": 2.19
+      },
+      "anchor": {
+        "x": 64,
+        "y": 140,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 14,
+          "y": 81,
+          "w": 101,
+          "h": 59
+        },
+        "footprintTiles": {
+          "cols": 2,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        1063,
+        644,
+        144,
+        158
+      ],
+      "sourceSize": {
+        "w": 144,
+        "h": 158
+      },
+      "scaleFactor": 0.8861,
+      "resampleFilter": "nearest",
+      "flags": []
+    },
+    {
+      "id": "hades_estrutura_007",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 222,
+        "y": 404,
+        "w": 128,
+        "h": 126
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_estrutura_007.png",
+      "size": {
+        "w": 128,
+        "h": 126
+      },
+      "tileSpan": {
+        "cols": 2.0,
+        "rows": 1.97
+      },
+      "anchor": {
+        "x": 64,
+        "y": 126,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 11,
+          "y": 73,
+          "w": 107,
+          "h": 53
+        },
+        "footprintTiles": {
+          "cols": 2,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        1232,
+        644,
+        161,
+        158
+      ],
+      "sourceSize": {
+        "w": 161,
+        "h": 158
+      },
+      "scaleFactor": 0.795,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_efeito_001",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "efeito",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 402,
+        "y": 536,
+        "w": 46,
+        "h": 96
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_efeito_001.png",
+      "size": {
+        "w": 46,
+        "h": 96
+      },
+      "tileSpan": {
+        "cols": 0.72,
+        "rows": 1.5
+      },
+      "anchor": {
+        "x": 30,
+        "y": 96,
+        "normX": 0.6522,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        52,
+        814,
+        60,
+        124
+      ],
+      "sourceSize": {
+        "w": 60,
+        "h": 124
+      },
+      "scaleFactor": 0.7667,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_efeito_002",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "efeito",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 329,
+        "y": 536,
+        "w": 69,
+        "h": 96
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_efeito_002.png",
+      "size": {
+        "w": 69,
+        "h": 96
+      },
+      "tileSpan": {
+        "cols": 1.08,
+        "rows": 1.5
+      },
+      "anchor": {
+        "x": 47,
+        "y": 96,
+        "normX": 0.6812,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        223,
+        817,
+        85,
+        118
+      ],
+      "sourceSize": {
+        "w": 85,
+        "h": 118
+      },
+      "scaleFactor": 0.8118,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_efeito_003",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "efeito",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 452,
+        "y": 536,
+        "w": 77,
+        "h": 95
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_efeito_003.png",
+      "size": {
+        "w": 77,
+        "h": 95
+      },
+      "tileSpan": {
+        "cols": 1.2,
+        "rows": 1.48
+      },
+      "anchor": {
+        "x": 44,
+        "y": 94,
+        "normX": 0.5714,
+        "normY": 0.9895,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        381,
+        814,
+        97,
+        120
+      ],
+      "sourceSize": {
+        "w": 97,
+        "h": 120
+      },
+      "scaleFactor": 0.7917,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_efeito_004",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "efeito",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 476,
+        "y": 647,
+        "w": 77,
+        "h": 78
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_efeito_004.png",
+      "size": {
+        "w": 77,
+        "h": 78
+      },
+      "tileSpan": {
+        "cols": 1.2,
+        "rows": 1.22
+      },
+      "anchor": {
+        "x": 46,
+        "y": 78,
+        "normX": 0.5974,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        545,
+        822,
+        105,
+        107
+      ],
+      "sourceSize": {
+        "w": 105,
+        "h": 107
+      },
+      "scaleFactor": 0.729,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_efeito_005",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "efeito",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 89,
+        "y": 741,
+        "w": 77,
+        "h": 69
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_efeito_005.png",
+      "size": {
+        "w": 77,
+        "h": 69
+      },
+      "tileSpan": {
+        "cols": 1.2,
+        "rows": 1.08
+      },
+      "anchor": {
+        "x": 43,
+        "y": 69,
+        "normX": 0.5584,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        717,
+        817,
+        128,
+        115
+      ],
+      "sourceSize": {
+        "w": 128,
+        "h": 115
+      },
+      "scaleFactor": 0.6,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_efeito_006",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "efeito",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 219,
+        "y": 816,
+        "w": 77,
+        "h": 60
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_efeito_006.png",
+      "size": {
+        "w": 77,
+        "h": 60
+      },
+      "tileSpan": {
+        "cols": 1.2,
+        "rows": 0.94
+      },
+      "anchor": {
+        "x": 45,
+        "y": 60,
+        "normX": 0.5844,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        887,
+        823,
+        138,
+        107
+      ],
+      "sourceSize": {
+        "w": 138,
+        "h": 107
+      },
+      "scaleFactor": 0.558,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_efeito_007",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "efeito",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 338,
+        "y": 741,
+        "w": 77,
+        "h": 68
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_efeito_007.png",
+      "size": {
+        "w": 77,
+        "h": 68
+      },
+      "tileSpan": {
+        "cols": 1.2,
+        "rows": 1.06
+      },
+      "anchor": {
+        "x": 40,
+        "y": 68,
+        "normX": 0.5195,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        1075,
+        824,
+        125,
+        111
+      ],
+      "sourceSize": {
+        "w": 125,
+        "h": 111
+      },
+      "scaleFactor": 0.6126,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_efeito_008",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "efeito",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 593,
+        "y": 741,
+        "w": 77,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_efeito_008.png",
+      "size": {
+        "w": 77,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 1.2,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 28,
+        "y": 64,
+        "normX": 0.3636,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        1254,
+        829,
+        119,
+        99
+      ],
+      "sourceSize": {
+        "w": 119,
+        "h": 99
+      },
+      "scaleFactor": 0.6465,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_piso_005",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 807,
+        "y": 741,
+        "w": 60,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_piso_005.png",
+      "size": {
+        "w": 60,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 0.94,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 29,
+        "y": 64,
+        "normX": 0.4833,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        13,
+        953,
+        152,
+        163
+      ],
+      "sourceSize": {
+        "w": 152,
+        "h": 163
+      },
+      "scaleFactor": 0.3926,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_piso_006",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 871,
+        "y": 741,
+        "w": 60,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_piso_006.png",
+      "size": {
+        "w": 60,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 0.94,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 30,
+        "y": 64,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        185,
+        953,
+        155,
+        164
+      ],
+      "sourceSize": {
+        "w": 155,
+        "h": 164
+      },
+      "scaleFactor": 0.3871,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_piso_007",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 674,
+        "y": 741,
+        "w": 63,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_piso_007.png",
+      "size": {
+        "w": 63,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 0.98,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 31,
+        "y": 64,
+        "normX": 0.4921,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        354,
+        949,
+        165,
+        167
+      ],
+      "sourceSize": {
+        "w": 165,
+        "h": 167
+      },
+      "scaleFactor": 0.3818,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_piso_008",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 741,
+        "y": 741,
+        "w": 62,
+        "h": 64
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_piso_008.png",
+      "size": {
+        "w": 62,
+        "h": 64
+      },
+      "tileSpan": {
+        "cols": 0.97,
+        "rows": 1.0
+      },
+      "anchor": {
+        "x": 30,
+        "y": 64,
+        "normX": 0.4839,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        535,
+        950,
+        159,
+        163
+      ],
+      "sourceSize": {
+        "w": 159,
+        "h": 163
+      },
+      "scaleFactor": 0.3899,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_efeito_009",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "efeito",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 202,
+        "y": 647,
+        "w": 96,
+        "h": 89
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_efeito_009.png",
+      "size": {
+        "w": 96,
+        "h": 89
+      },
+      "tileSpan": {
+        "cols": 1.5,
+        "rows": 1.39
+      },
+      "anchor": {
+        "x": 48,
+        "y": 89,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        704,
+        955,
+        169,
+        156
+      ],
+      "sourceSize": {
+        "w": 169,
+        "h": 156
+      },
+      "scaleFactor": 0.568,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_objeto_013",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 533,
+        "y": 536,
+        "w": 96,
+        "h": 93
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_objeto_013.png",
+      "size": {
+        "w": 96,
+        "h": 93
+      },
+      "tileSpan": {
+        "cols": 1.5,
+        "rows": 1.45
+      },
+      "anchor": {
+        "x": 48,
+        "y": 93,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 11,
+          "y": 48,
+          "w": 75,
+          "h": 45
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        882,
+        955,
+        165,
+        159
+      ],
+      "sourceSize": {
+        "w": 165,
+        "h": 159
+      },
+      "scaleFactor": 0.5818,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_objeto_014",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "objeto",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 70,
+        "y": 536,
+        "w": 92,
+        "h": 96
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_objeto_014.png",
+      "size": {
+        "w": 92,
+        "h": 96
+      },
+      "tileSpan": {
+        "cols": 1.44,
+        "rows": 1.5
+      },
+      "anchor": {
+        "x": 28,
+        "y": 96,
+        "normX": 0.3043,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 6,
+          "y": 50,
+          "w": 44,
+          "h": 46
+        },
+        "footprintTiles": {
+          "cols": 1,
+          "rows": 1
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        1068,
+        958,
+        137,
+        143
+      ],
+      "sourceSize": {
+        "w": 137,
+        "h": 143
+      },
+      "scaleFactor": 0.6713,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_piso_009",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "piso",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 354,
+        "y": 404,
+        "w": 128,
+        "h": 126
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_piso_009.png",
+      "size": {
+        "w": 128,
+        "h": 126
+      },
+      "tileSpan": {
+        "cols": 2.0,
+        "rows": 1.97
+      },
+      "anchor": {
+        "x": 60,
+        "y": 126,
+        "normX": 0.4688,
+        "normY": 1.0,
+        "type": "tile_center_bottom"
+      },
+      "collision": {
+        "solid": false,
+        "passableArch": false,
+        "footprintPx": null,
+        "footprintTiles": {
+          "cols": 0,
+          "rows": 0
+        }
+      },
+      "sourceSheet": "1795489498328-hades.webp",
+      "sourceBBox": [
+        1230,
+        954,
+        162,
+        159
+      ],
+      "sourceSize": {
+        "w": 162,
+        "h": 159
+      },
+      "scaleFactor": 0.7901,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": []
+    },
+    {
+      "id": "hades_estrutura_008",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 134,
+        "y": 2,
+        "w": 512,
+        "h": 251
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_estrutura_008.png",
+      "size": {
+        "w": 512,
+        "h": 251
+      },
+      "tileSpan": {
+        "cols": 8.0,
+        "rows": 3.92
+      },
+      "anchor": {
+        "x": 255,
+        "y": 251,
+        "normX": 0.498,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 43,
+          "y": 146,
+          "w": 424,
+          "h": 105
+        },
+        "footprintTiles": {
+          "cols": 7,
+          "rows": 2
+        }
+      },
+      "sourceSheet": "1795489287497-muralha_hades.webp",
+      "sourceBBox": [
+        2,
+        2,
+        1770,
+        869
+      ],
+      "sourceSize": {
+        "w": 1770,
+        "h": 869
+      },
+      "scaleFactor": 0.2888,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "landmark_unico_muralha_lamentacoes"
+      ]
+    },
+    {
+      "id": "hades_estrutura_009",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 2,
+        "y": 2,
+        "w": 128,
+        "h": 254
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_estrutura_009.png",
+      "size": {
+        "w": 128,
+        "h": 254
+      },
+      "tileSpan": {
+        "cols": 2.0,
+        "rows": 3.97
+      },
+      "anchor": {
+        "x": 65,
+        "y": 254,
+        "normX": 0.5078,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 14,
+          "y": 147,
+          "w": 102,
+          "h": 107
+        },
+        "footprintTiles": {
+          "cols": 2,
+          "rows": 2
+        }
+      },
+      "sourceSheet": "1795489287497-muralha_hades.webp",
+      "sourceBBox": [
+        3,
+        3,
+        437,
+        868
+      ],
+      "sourceSize": {
+        "w": 437,
+        "h": 868
+      },
+      "scaleFactor": 0.2926,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "modulo_muralha"
+      ]
+    },
+    {
+      "id": "hades_estrutura_010",
+      "mapSlug": "hades",
+      "mapId": "underworld_hades",
+      "category": "estrutura",
+      "atlas": "assets/remake/atlases/hades_atlas.png",
+      "atlasRect": {
+        "x": 650,
+        "y": 2,
+        "w": 256,
+        "h": 248
+      },
+      "piecePng": "remake/preprocessado/pecas/hades/hades_estrutura_010.png",
+      "size": {
+        "w": 256,
+        "h": 248
+      },
+      "tileSpan": {
+        "cols": 4.0,
+        "rows": 3.88
+      },
+      "anchor": {
+        "x": 128,
+        "y": 248,
+        "normX": 0.5,
+        "normY": 1.0,
+        "type": "foot_center"
+      },
+      "collision": {
+        "solid": true,
+        "passableArch": false,
+        "footprintPx": {
+          "x": 22,
+          "y": 144,
+          "w": 213,
+          "h": 104
+        },
+        "footprintTiles": {
+          "cols": 3,
+          "rows": 2
+        }
+      },
+      "sourceSheet": "1795489287497-muralha_hades.webp",
+      "sourceBBox": [
+        446,
+        6,
+        881,
+        854
+      ],
+      "sourceSize": {
+        "w": 881,
+        "h": 854
+      },
+      "scaleFactor": 0.2904,
+      "resampleFilter": "lanczos_premult_palette64",
+      "flags": [
+        "modulo_muralha"
+      ]
+    }
+  ]
+}
