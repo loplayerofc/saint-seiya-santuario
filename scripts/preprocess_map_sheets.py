@@ -656,6 +656,32 @@ def compute_anchor_and_collision(rgba: np.ndarray, category: str, passable_arch:
 # 4. DEFINIÇÃO EXATA DAS 16 SHEETS E RECORTE INTELIGENTE DE CADA UMA
 # ============================================================================
 
+# ---------------------------------------------------------------------------
+# Peças descartadas por decisão do usuário (ver remake/ARTE_MAPAS_TODO.md):
+# - Rodório (vila_grega): as 6 vinhetas ilustrativas com céu (categoria "fundo")
+#   → opção A: só as peças recortadas entram no mapa.
+# - Poseidon (objetos_mistos): os 7 mini-dioramas da linha 4 (escala ~1:15,
+#   incompatível com personagem) identificados pelos bboxes das células.
+EXCLUDED_VILA_CATEGORIES = {"fundo"}
+EXCLUDED_MISTOS_BBOXES = {
+    (454, 535, 125, 159), (597, 555, 131, 138),
+    (1043, 536, 126, 157), (452, 725, 119, 142), (602, 726, 126, 138),
+    (745, 723, 126, 144), (1045, 763, 130, 105),
+    # duplicata visual de um dos dioramas (mesma linha 4); antes era removida
+    # como duplicata do canônico agora excluído antes da dedup
+    (897, 724, 124, 143),
+}
+
+
+def filter_excluded_pieces(source_file: str, pieces: List[Dict]) -> List[Dict]:
+    """Remove do pipeline as peças descartadas por decisão do usuário."""
+    if source_file.endswith("vila_grega.webp"):
+        return [p for p in pieces if p["category"] not in EXCLUDED_VILA_CATEGORIES]
+    if source_file.endswith("objetos_mistos.webp"):
+        return [p for p in pieces if tuple(p["sourceCellBox"]) not in EXCLUDED_MISTOS_BBOXES]
+    return pieces
+
+
 SHEET_SPECS = [
     {
         "file": "1795488762266-templos_zodiaco.webp",
@@ -1464,6 +1490,7 @@ def main() -> None:
         px_stats = measure_sheet_pixel_art_score(raw_rgba)
 
         clean_sheet_im, pieces = extract_pieces_for_sheet(spec, raw_im)
+        pieces = filter_excluded_pieces(spec["file"], pieces)
         clean_sheet_path = CLEAN_SHEETS_DIR / f"{spec['sheetKey']}.png"
         clean_sheet_im.save(clean_sheet_path, optimize=True)
 
