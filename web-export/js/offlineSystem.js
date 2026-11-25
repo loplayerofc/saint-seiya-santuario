@@ -9,7 +9,7 @@
 
   const MIN_OFFLINE_SEC = 15;
   const MAX_OFFLINE_SEC = 12 * 3600;
-  const DEFAULT_XP_RATE_MULT = 8.0;
+  const DEFAULT_XP_RATE_MULT = 1.0;
 
   const ARMOR_TIERS = [
     { id: 0, name: "Bronze", atkMult: 1.0, hpMult: 1.0 },
@@ -563,7 +563,7 @@
       state.stats.monstersDefeated = Number(state.stats.monstersDefeated || 0) + stepKills;
 
       for (let k = 0; k < stepKills; k++) {
-        if (mob.isMiniBoss || rng() < (pvpActive ? 0.35 : 0.20)) {
+        if (mob.isMiniBoss || rng() < (pvpActive ? 0.24 : 0.12)) {
           shardsEarnedTotal += 1;
         }
       }
@@ -572,7 +572,7 @@
       while (state.mapKillCounts[zoneInfo.regionId] >= 500) {
         state.mapKillCounts[zoneInfo.regionId] -= 500;
         state.stats.bossesDefeated = Number(state.stats.bossesDefeated || 0) + 1;
-        shardsEarnedTotal += 3;
+        shardsEarnedTotal += 2;
         if (Frag && typeof Frag.rollFragmentDrops === "function") {
           const boss500Mob = Object.assign({}, mob, { isBoss: true, isMap500Boss: true, level: Math.max(mob.level || 1, state.level) });
           const fDrops = Frag.rollFragmentDrops(boss500Mob, zoneInfo.regionId, state, rng, dropOpts);

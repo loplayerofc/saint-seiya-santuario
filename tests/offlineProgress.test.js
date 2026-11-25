@@ -74,7 +74,7 @@ async function test(name, fn) {
 }
 
 (async () => {
-  await test("1. Paridade XP/Ouro Offline vs Online (inclui XP_RATE_MULT 8x, mapas 1-600 e materiais/fragmentos)", () => {
+  await test("1. Paridade XP/Ouro Offline vs Online (inclui XP_RATE_MULT 1x, mapas 1-600 e materiais/fragmentos)", () => {
     const scenarios = [
       { lv: 25, stars: 2, regionId: "death_forest", posX: 30 * 64, posY: 14 * 64 },
       { lv: 80, stars: 5, regionId: "queen_island", posX: 16 * 64, posY: 15 * 64 },
@@ -98,10 +98,10 @@ async function test(name, fn) {
 
       const poolInfo = OfflineSystem.selectZoneMonsterPool(st, { ProgressionSystem: PS, WorldMaps: Maps });
       const sampleMob = poolInfo.pool[0];
-      const onlineSingleKillXp = PS.computeMonsterXpGain(sc.lv, sampleMob).xp * 8.0;
+      const onlineSingleKillXp = PS.computeMonsterXpGain(sc.lv, sampleMob).xp * 1.0;
       const expectedOnlineHourMin = onlineSingleKillXp * 350;
 
-      const rep = OfflineSystem.simulateAndApply(st, 3600, { xpRateMult: 8.0, seed: 42 });
+      const rep = OfflineSystem.simulateAndApply(st, 3600, { xpRateMult: 1.0, seed: 42 });
       assert.ok(rep, `Relatório deve existir para ${sc.regionId}`);
       assert.ok(rep.kills >= 400 && rep.kills <= 7500, `Kills/h (${rep.kills}) em ${sc.regionId} deve refletir caça AoE online em tempo real`);
       assert.ok(rep.xpEarned >= expectedOnlineHourMin, `XP/h offline (${rep.xpEarned}) deve igualar o ritmo online em ${sc.regionId}`);
@@ -122,8 +122,8 @@ async function test(name, fn) {
     // Bônus de Canal PvP 2x XP/Drop também funciona offline em paridade com engine.js
     const pve35 = JSON.parse(JSON.stringify(entrance35));
     const pvp35 = Object.assign(JSON.parse(JSON.stringify(entrance35)), { inPvpChannel: true });
-    const repPve = OfflineSystem.simulateAndApply(pve35, 300, { xpRateMult: 8.0, seed: 55 });
-    const repPvp = OfflineSystem.simulateAndApply(pvp35, 300, { xpRateMult: 8.0, seed: 55 });
+    const repPve = OfflineSystem.simulateAndApply(pve35, 300, { xpRateMult: 1.0, seed: 55 });
+    const repPvp = OfflineSystem.simulateAndApply(pvp35, 300, { xpRateMult: 1.0, seed: 55 });
     assert.ok(repPvp.xpEarned > repPve.xpEarned * 1.4, `Canal PvP (${repPvp.xpEarned} XP) deve render significativamente mais XP que PvE (${repPve.xpEarned} XP)`);
 
     // Equipamentos e armadura aumentam o KPH offline igual ao modo online
@@ -140,8 +140,8 @@ async function test(name, fn) {
       },
       characters: { pegasus: { unlocked: true, stars: 14, level: 265, xp: 0 } }
     };
-    const repNaked = OfflineSystem.simulateAndApply(naked265, 3600, { xpRateMult: 8.0, seed: 11 });
-    const repGeared = OfflineSystem.simulateAndApply(geared265, 3600, { xpRateMult: 8.0, seed: 11 });
+    const repNaked = OfflineSystem.simulateAndApply(naked265, 3600, { xpRateMult: 1.0, seed: 11 });
+    const repGeared = OfflineSystem.simulateAndApply(geared265, 3600, { xpRateMult: 1.0, seed: 11 });
     assert.ok(repGeared.kills > repNaked.kills, `Personagem equipado (${repGeared.kills} KPH) deve farmar mais rápido que sem set (${repNaked.kills} KPH)`);
   });
 
@@ -159,7 +159,7 @@ async function test(name, fn) {
       characters: { pegasus: { unlocked: true, stars: 2, level: 16, xp: 0 } }
     };
 
-    const rep = OfflineSystem.simulateAndApply(st, 2 * 3600, { xpRateMult: 8.0, seed: 777 });
+    const rep = OfflineSystem.simulateAndApply(st, 2 * 3600, { xpRateMult: 1.0, seed: 777 });
     assert.ok(rep.endLevel >= 20, `Esperava subir além do Nv.20 em 2h em Rodório, obteve Nv.${rep.endLevel}`);
     assert.strictEqual(st.level, rep.endLevel);
     assert.strictEqual(st.characters.pegasus.level, rep.endLevel);
@@ -178,7 +178,7 @@ async function test(name, fn) {
       gold: 0,
       characters: { pegasus: { unlocked: true, stars: 1, level: 20, xp: 0 } }
     };
-    const rep = OfflineSystem.simulateAndApply(st, 1800, { xpRateMult: 8.0, seed: 99 });
+    const rep = OfflineSystem.simulateAndApply(st, 1800, { xpRateMult: 1.0, seed: 99 });
     assert.strictEqual(rep.mode, "trainer");
     assert.strictEqual(rep.kills, 0);
     assert.ok(st.trainingByChar.pegasus.melee.level >= 5, "30 min nos Trainers deve evoluir Melee significativamente");

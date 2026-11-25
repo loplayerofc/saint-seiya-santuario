@@ -256,7 +256,7 @@ test("Material drops obey level bands, boss guaranteed drops, and farm-time cali
     console.log(
       `${row.name.padEnd(11)} | Lv ${String(row.unlockLevel).padEnd(3)} | Drop ${row.dropBand.padEnd(7)} | Ouro: ${row.totalGold.toLocaleString("pt-BR").padEnd(9)} | Gold/h(700): ${goldPerHour700.toLocaleString("pt-BR").padEnd(9)} (${goldHours}h) | Mats(~${row.bottleneckKills} kills): 500/h=${row.hoursByRate[500]}h | 700/h=${row.hoursByRate[700]}h | 900/h=${row.hoursByRate[900]}h`
     );
-    assert.ok(row.hoursByRate[700] >= 0.4 && row.hoursByRate[700] <= 1.5, `${row.name} hours ${row.hoursByRate[700]} in target range`);
+    assert.ok(row.hoursByRate[700] >= 0.6 && row.hoursByRate[700] <= 2.6, `${row.name} hours ${row.hoursByRate[700]} in target range (drops mais raros)`);
   }
 });
 

@@ -2207,13 +2207,13 @@ window.GameEngine = (function () {
       }
       if (m.isBoss) {
         state.stats.bossesDefeated += 1;
-        state.shards += 3;
+        state.shards += 2;
         if (!state.bossClearedRegions || typeof state.bossClearedRegions !== "object") state.bossClearedRegions = {};
         if (currentMap && currentMap.id) state.bossClearedRegions[currentMap.id] = true;
       } else if (m.isMiniBoss) {
         state.stats.bossesDefeated += 1;
         state.shards += 1;
-      } else if (Math.random() < 0.2) {
+      } else if (Math.random() < 0.12) {
         state.shards += 1;
       }
 

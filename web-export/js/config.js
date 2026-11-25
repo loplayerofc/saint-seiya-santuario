@@ -1,7 +1,10 @@
 window.SSConfig = {
   GAME_VERSION: "2.6.0-meta-sistemas",
   TILE_SIZE: 64,
-  XP_RATE_MULT: 8.0,
+  // Ritmo de XP voltou ao design original (pacing.json): 1x = difícil de upar.
+  // As janelas de horas do pacing.json foram calibradas SEM multiplicador.
+  // Zonas PvP continuam com +100% (2.0x) de XP e drop para equilibrar o risco.
+  XP_RATE_MULT: 1.0,
   POTION_COOLDOWN_SEC: 3.5,
   SAVE_STORAGE_KEY: "ss_openworld_mmorpg_save_v3",
   TOKEN_STORAGE_KEY: "ss_idle_mmorpg_token_v1",
