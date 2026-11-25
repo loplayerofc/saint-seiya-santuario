@@ -171,6 +171,16 @@ window.GameUI = (function () {
     el("floating-drawer").classList.add("hidden");
   }
 
+  // Atalhos alternam: se o drawer está fechado → abre na aba; se aberto na
+  // MESMA aba → fecha; se aberto em outra aba → troca para a aba da tecla.
+  function togglePanelHotkey(tabKey) {
+    const drawer = el("floating-drawer");
+    const isOpen = drawer && !drawer.classList.contains("hidden");
+    const activeTab = document.querySelector(".drawer-tabs [data-panel-tab].active");
+    if (isOpen && (!activeTab || activeTab.dataset.panelTab === tabKey)) closePanel();
+    else openPanel(tabKey);
+  }
+
   const FRAG_CHAR_COL = { pegasus: 0, dragon: 1, cygnus: 2, andromeda: 3, phoenix: 4 };
   const FRAG_CHAR_COLORS = {
     pegasus: "#52c4ff",
@@ -2829,13 +2839,15 @@ window.GameUI = (function () {
       if (e.code === "Escape") {
         if (document.querySelector(".ds-modal-backdrop")) { UI?.closeConfirmModal(); return; }
         if (document.querySelector(".ds-context-menu")) { UI?.closeContextMenu(); return; }
+        const openModal = document.querySelector(".modal-backdrop:not(.hidden)");
+        if (openModal) { openModal.classList.add("hidden"); return; }
         if (drawerOpen) { closePanel(); return; }
       }
 
-      if (drawerOpen && (e.key === "Tab" || k === "q" || k === "e")) {
+      if (drawerOpen && e.key === "Tab") {
         const tabs = Array.from(document.querySelectorAll(".drawer-tabs [data-panel-tab]")).filter((b) => !b.classList.contains("hidden"));
         const curIdx = Math.max(0, tabs.findIndex((b) => b.classList.contains("active")));
-        const step = (e.key === "Tab" && e.shiftKey) || k === "q" ? -1 : 1;
+        const step = e.shiftKey ? -1 : 1;
         const nextTab = tabs[(curIdx + step + tabs.length) % tabs.length];
         if (nextTab) {
           e.preventDefault();
@@ -2844,10 +2856,11 @@ window.GameUI = (function () {
         return;
       }
 
-      if (k === "c") openPanel("character");
-      else if (k === "e" || k === "i") openPanel("inventory");
-      else if (k === "q") openPanel("quests");
-      else if (k === "m") openPanel("worldmap");
+      // Atalhos alternam (mesma tecla abre e fecha — ex.: I abre e fecha a mochila)
+      if (k === "c") togglePanelHotkey("character");
+      else if (k === "e" || k === "i") togglePanelHotkey("inventory");
+      else if (k === "q") togglePanelHotkey("quests");
+      else if (k === "m") togglePanelHotkey("worldmap");
       else if (k === "t") window.SkillsWindowUI?.toggleWindow?.();
       else if (e.code === "Enter") toggleDockedChat(true, true);
       else if (k === "r") { state.autoAssist = !state.autoAssist; renderAll(); }
