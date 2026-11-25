@@ -708,6 +708,7 @@ window.MetaUI = (function () {
         <button class="meta-btn primary" id="btn-armor-repair" ${anyMissing && canPay ? "" : "disabled"}>
           ${anyMissing ? "🔨 Reparar" : "Sem reparos necessários"}
         </button>
+        <button class="meta-btn" id="btn-armor-evolve" title="Evolução de estrelas/tier na tela Herói [C]">✦ Evoluir</button>
       </div>
       <p class="muted-note">"Armadura Renascida": cada reparo deixa a armadura mais forte (+${((armorCfg.reborn.bonusPerRepairPct || 0) * 100).toFixed(1)}% por reparo, até ${pctOf(armorCfg.reborn.maxBonusPctPerPiece, 0)} por peça). Repare com ${esc(armorCfg.repair.remoteNpcName || "Mu de Áries")} em Jamiel ou no Santuário.</p>`;
 
@@ -728,6 +729,15 @@ window.MetaUI = (function () {
           : "Nada a reparar.", "loot");
         renderArmor();
         if (window.GameUI && window.GameUI.renderAll) window.GameUI.renderAll();
+      };
+    }
+    const evolveBtn = win.body.querySelector("#btn-armor-evolve");
+    if (evolveBtn) {
+      evolveBtn.onclick = () => {
+        closeAll();
+        if (window.GameUI && window.GameUI.openPanel) window.GameUI.openPanel("character");
+        else if (window.GameEngine && window.GameEngine.isNearNpc) { /* fallback: tecla C */ }
+        if (window.GameLog) window.GameLog("Use a tela Herói [C] para evoluir estrelas/tier com fragmentos e ouro.", "info");
       };
     }
   }

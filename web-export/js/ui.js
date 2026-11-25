@@ -2842,5 +2842,5 @@ window.GameUI = (function () {
     }, 8000);
   }
 
-  return { init, renderAll, updateHudRuntime, updatePrompt, openNpcDialog, showOfflineModal, addChatLog, toggleDockedChat };
+  return { init, renderAll, updateHudRuntime, updatePrompt, openNpcDialog, openPanel, showOfflineModal, addChatLog, toggleDockedChat };
 })();

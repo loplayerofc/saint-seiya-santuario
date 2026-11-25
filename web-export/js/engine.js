@@ -1448,7 +1448,96 @@ window.GameEngine = (function () {
       facingLeft: true
     }));
 
+    maybeSpawnGrandMaster();
     if (uiSyncCb) uiSyncCb();
+  }
+
+  /**
+   * Grande Mestre (boss final das 12 Casas): spawna nos Campos Elísios quando
+   * as 12 Casas foram vencidas e ele ainda não foi derrotado nesta vida
+   * (re-spawn até a 1ª vitória; depois o estado houses.grandMaster.defeated
+   * impede novas aparições).
+   */
+  function maybeSpawnGrandMaster() {
+    if (!currentMap || currentMap.id !== "elysium") return null;
+    const HS = window.HousesSystem;
+    if (!HS || typeof HS.canChallengeGrandMaster !== "function") return null;
+    if (!HS.canChallengeGrandMaster(state)) return null;
+    if (state.houses && state.houses.grandMaster && state.houses.grandMaster.defeated) return null;
+    if (monsters.some((m) => m.isGrandMaster && m.state !== "dead")) return null;
+
+    const pool = (currentMap.spawners || []).filter((s) => s.isBoss && !s.isTrainer);
+    const template = pool.length
+      ? pool.reduce((best, cur) => ((cur.level || 1) >= (best.level || 1) ? cur : best), pool[0])
+      : { level: 600, hp: 90000, atk: 900, def: 80, x: 28, y: 20, enemyRow: 3 };
+
+    let sx = template.x != null ? template.x * TS + 32 : player.x;
+    let sy = template.y != null ? template.y * TS + 32 : player.y;
+    for (let ring = 3; ring <= 10 && sx === player.x; ring++) {
+      for (let a = 0; a < 12; a++) {
+        const ang = (a / 12) * Math.PI * 2;
+        const cx = player.x + Math.cos(ang) * ring * TS;
+        const cy = player.y + Math.sin(ang) * ring * TS;
+        if (canOccupy(cx, cy, 26) && !isInSafeZone(cx, cy)) { sx = cx; sy = cy; break; }
+      }
+    }
+
+    const gmObj = {
+      id: `grand_master_${Date.now()}`,
+      templateId: "grand_master",
+      zoneName: "Salão do Mestre",
+      name: "Grande Mestre",
+      level: 600,
+      enemyRow: template.enemyRow != null ? template.enemyRow : 3,
+      sheetKey: template.sheetKey || null,
+      isBoss: true,
+      isGrandMaster: true,
+      isMiniBoss: false,
+      isTrainer: false,
+      behavior: "boss",
+      dropTableId: "boss_map7",
+      regionTag: "elysium",
+      homeX: sx,
+      homeY: sy,
+      x: sx,
+      y: sy,
+      radius: 26,
+      hp: Math.round(Math.max(60000, Number(template.hp || 60000) * 2.4)),
+      maxHp: Math.round(Math.max(60000, Number(template.hp || 60000) * 2.4)),
+      atk: Math.round(Math.max(700, Number(template.atk || 700) * 1.2)),
+      def: Math.round(Math.max(60, Number(template.def || 60) * 1.3)),
+      attackIntervalSec: 1.6,
+      gold: 90000,
+      xpBase: 4800000,
+      xp: 4800000,
+      respawnSec: 600,
+      respawnMin: 600,
+      respawnMax: 900,
+      patrolRadiusTiles: 4.0,
+      aggroRadiusTiles: 8.0,
+      respawnMaxTimer: 600,
+      spawnFade: 1.2,
+      respawnTimer: 0,
+      state: "patrol",
+      patrolTarget: null,
+      patrolWait: 0.6,
+      attackCooldown: 1.0,
+      attackAnim: 0,
+      hitFlash: 0,
+      animTime: 0,
+      facing: 0,
+      moving: false,
+      facingLeft: true
+    };
+    monsters.push(gmObj);
+    emitParticles(sx, sy - 24, "#ffd54f", 34);
+    spawnFxBurst(sx, sy - 16, 1, "fx", 104);
+    spawnFloatingText(player.x, player.y - 78, "👑 O GRANDE MESTRE AGUARDA...", "#ffd54f", 1.25);
+    if (window.GameLog) {
+      window.GameLog("👑 O Grande Mestre surgiu nos Campos Elísios! Derrote-o para conquistar o bônus final das 12 Casas.", "warn");
+    }
+    if (window.BattleListUI) window.BattleListUI.renderList();
+    return gmObj;
   }
 
   let fastForwardActive = false;
