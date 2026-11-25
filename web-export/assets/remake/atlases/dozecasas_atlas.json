@@ -176,7 +176,7 @@
         "h": 315
       },
       "scaleFactor": 0.8127,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -233,7 +233,7 @@
         "h": 318
       },
       "scaleFactor": 0.805,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -290,7 +290,7 @@
         "h": 323
       },
       "scaleFactor": 0.7926,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -347,7 +347,7 @@
         "h": 322
       },
       "scaleFactor": 0.795,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -575,7 +575,7 @@
         "h": 318
       },
       "scaleFactor": 0.805,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -632,7 +632,7 @@
         "h": 336
       },
       "scaleFactor": 0.759,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -689,7 +689,7 @@
         "h": 337
       },
       "scaleFactor": 0.759,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -746,7 +746,7 @@
         "h": 322
       },
       "scaleFactor": 0.7939,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -803,7 +803,7 @@
         "h": 323
       },
       "scaleFactor": 0.7926,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -860,7 +860,7 @@
         "h": 332
       },
       "scaleFactor": 0.7711,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -917,7 +917,7 @@
         "h": 333
       },
       "scaleFactor": 0.7688,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -974,7 +974,7 @@
         "h": 333
       },
       "scaleFactor": 0.7688,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "sagitario_ceu_lateral_removido"
       ]
@@ -1033,7 +1033,7 @@
         "h": 342
       },
       "scaleFactor": 0.747,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "sagitario_ceu_lateral_removido"
       ]
@@ -1092,7 +1092,7 @@
         "h": 335
       },
       "scaleFactor": 0.7642,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1149,7 +1149,7 @@
         "h": 341
       },
       "scaleFactor": 0.7507,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1206,7 +1206,7 @@
         "h": 333
       },
       "scaleFactor": 0.7688,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1263,7 +1263,7 @@
         "h": 352
       },
       "scaleFactor": 0.7273,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1320,7 +1320,7 @@
         "h": 315
       },
       "scaleFactor": 0.8127,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1377,7 +1377,7 @@
         "h": 315
       },
       "scaleFactor": 0.8127,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     }
   ]

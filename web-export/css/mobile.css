@@ -1,36 +1,93 @@
-/* MOBILE HUD: Joystick Virtual + Botões grandes + Menus expansíveis sem cobrir exploração */
+/* ============================================================================
+   MOBILE HUD — compacto e jogável no celular.
+   Princípios: (1) HUD cabe em 360px de largura; (2) poucos botões visíveis
+   (strip de 5 + "☰ Mais"); (3) nada cobre o joystick ou o cluster de combate;
+   (4) barras/placas de monstros enxutas (regra no engine.js).
+   ============================================================================ */
 body.layout-mobile .desktop-only {
   display: none !important;
 }
 
+/* ---------- FAIXA SUPERIOR: painel do jogador compacto ---------- */
 body.layout-mobile .hud-left-stack {
-  width: min(272px, 60vw);
+  width: 232px; /* painel 272px escalado 0.82 */
   gap: 4px;
 }
 
+body.layout-mobile .player-status-panel {
+  transform: scale(0.82);
+  transform-origin: top left;
+}
+
 body.layout-mobile .hud-top-center-stack {
-  top: calc(114px + var(--safe-top));
-  width: min(300px, 90vw);
+  top: calc(126px + var(--safe-top));
+  width: min(280px, 88vw);
 }
 
 body.layout-mobile .hud-top-right {
-  max-width: 38vw;
+  max-width: 34vw;
+  gap: 4px;
+}
+
+body.layout-mobile .minimap-box {
+  padding: 4px 6px;
 }
 
 body.layout-mobile #minimap-canvas {
-  width: 104px;
-  height: 78px;
+  width: 92px;
+  height: 64px;
+}
+
+body.layout-mobile .minimap-head span {
+  font-size: 9px;
+}
+
+/* No mobile o minimapa ganha só o botão de modo (zoom via pinça no mapa-mundo) */
+body.layout-mobile .minimap-tools #btn-zoom-in,
+body.layout-mobile .minimap-tools #btn-zoom-out {
+  display: none;
 }
 
 body.layout-mobile #hud-fps-badge {
   display: none;
 }
 
-/* JOYSTICK VIRTUAL (CANTO INFERIOR ESQUERDO) */
+body.layout-mobile .mini-icon-btn {
+  width: 24px;
+  height: 24px;
+  font-size: 11px;
+}
+
+body.layout-mobile .world-instance-pill {
+  padding: 3px 8px;
+  font-size: 10px;
+  max-width: 33vw;
+}
+
+/* ---------- CHAT: recolhido por padrão (ui.js fecha no mobile), acesso via ☰ → 💬 ---------- */
+body.layout-mobile #docked-chat-toggle {
+  display: none !important;
+}
+
+body.layout-mobile .docked-chat-wrap {
+  bottom: calc(196px + var(--safe-bottom));
+  left: calc(8px + var(--safe-left));
+}
+
+body.layout-mobile .docked-chat-panel {
+  width: min(280px, 88vw);
+  height: 132px;
+}
+
+body.layout-mobile .docked-chat-messages {
+  font-size: 11px;
+}
+
+/* ---------- JOYSTICK VIRTUAL (CANTO INFERIOR ESQUERDO) ---------- */
 body.layout-mobile .virtual-joystick {
   position: absolute;
   left: calc(14px + var(--safe-left));
-  bottom: calc(58px + var(--safe-bottom));
+  bottom: calc(62px + var(--safe-bottom));
   z-index: 30;
   width: 116px;
   height: 116px;
@@ -62,25 +119,25 @@ body.layout-mobile .joystick-knob {
   pointer-events: none;
 }
 
-/* BOTÕES DE ATAQUE E HABILIDADES (CANTO INFERIOR DIREITO) */
+/* ---------- CLUSTER DE COMBATE (CANTO INFERIOR DIREITO) ---------- */
 body.layout-mobile .mobile-combat-cluster {
   position: absolute;
-  right: calc(12px + var(--safe-right));
-  bottom: calc(58px + var(--safe-bottom));
+  right: calc(10px + var(--safe-right));
+  bottom: calc(62px + var(--safe-bottom));
   z-index: 30;
   display: grid;
-  grid-template-columns: repeat(3, 52px);
-  gap: 8px;
+  grid-template-columns: repeat(3, 50px);
+  gap: 7px;
   align-items: center;
 }
 
 body.layout-mobile .touch-atk-btn {
   grid-column: 3;
   grid-row: 1 / span 2;
-  width: 62px;
-  height: 62px;
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
-  font-size: 26px;
+  font-size: 25px;
   background: linear-gradient(135deg, #c62828, #ef5350);
   border: 2px solid #ffcdd2;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
@@ -89,8 +146,8 @@ body.layout-mobile .touch-atk-btn {
 body.layout-mobile .touch-skill-btn {
   --sk-accent: #76b9ff;
   position: relative;
-  width: 50px;
-  height: 50px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -106,11 +163,11 @@ body.layout-mobile .touch-skill-btn.sk-tier-ultimate { border-color: #ffe082; bo
 body.layout-mobile .touch-skill-btn.primary { border-color: var(--sk-accent, var(--cosmo)); }
 body.layout-mobile .touch-skill-btn.ult { border-color: var(--sk-accent, var(--gold)); }
 body.layout-mobile .touch-skill-btn.on-cooldown { opacity: 0.52; }
-body.layout-mobile .sk-icon { font-size: 20px; display: inline-flex; align-items: center; justify-content: center; }
-body.layout-mobile .m-skill-thumb { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
+body.layout-mobile .sk-icon { font-size: 19px; display: inline-flex; align-items: center; justify-content: center; }
+body.layout-mobile .m-skill-thumb { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
 body.layout-mobile .touch-skill-page-btn {
   grid-column: 1 / span 2;
-  height: 26px;
+  height: 24px;
   padding: 0 8px;
   border-radius: 999px;
   font-size: 10px;
@@ -121,7 +178,7 @@ body.layout-mobile .touch-skill-page-btn {
 }
 body.layout-mobile .sk-cd { position: absolute; font-size: 11px; font-weight: 800; color: #fff; text-shadow: 0 1px 3px #000; }
 
-/* MENU COMPACTO INFERIOR */
+/* ---------- MENU COMPACTO: 5 pílulas + "☰ Mais" ---------- */
 body.layout-mobile .mobile-menu-strip {
   position: absolute;
   left: 50%;
@@ -130,33 +187,124 @@ body.layout-mobile .mobile-menu-strip {
   z-index: 30;
   display: flex;
   gap: 6px;
-  padding: 5px 8px;
+  padding: 5px 7px;
   border-radius: 999px;
   background: var(--bg-hud);
   border: 1px solid var(--border-gold);
+  max-width: 96vw;
 }
 
 body.layout-mobile .m-pill {
-  width: 38px;
-  height: 36px;
-  font-size: 16px;
+  width: 40px;
+  height: 38px;
+  font-size: 17px;
   padding: 0;
   border-radius: 50%;
+  flex-shrink: 0;
 }
 body.layout-mobile .m-pill.active {
   background: rgba(46, 125, 50, 0.45);
   border-color: #66bb6a;
 }
+body.layout-mobile .m-more-toggle.active {
+  background: rgba(120, 60, 160, 0.5);
+  border-color: #ce93d8;
+}
+
+body.layout-mobile .m-pill-badge {
+  position: absolute;
+  top: -3px;
+  right: -2px;
+  font-size: 10px;
+  font-weight: 800;
+  color: #ffd54f;
+  text-shadow: 0 1px 2px #000;
+}
+
+/* Menu expandido "Mais": grade acima da strip, alinhada ao centro */
+body.layout-mobile .mobile-more-menu {
+  position: absolute;
+  left: 50%;
+  bottom: calc(58px + var(--safe-bottom));
+  transform: translateX(-50%);
+  z-index: 40;
+  display: grid;
+  grid-template-columns: repeat(4, 44px);
+  gap: 8px;
+  padding: 10px;
+  border-radius: 14px;
+  background: rgba(10, 16, 40, 0.94);
+  border: 1px solid var(--border-gold);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
+}
+body.layout-mobile .mobile-more-menu.hidden {
+  display: none;
+}
+body.layout-mobile .mobile-more-menu .m-pill {
+  width: 44px;
+  height: 42px;
+}
 
 body.layout-mobile .interact-prompt {
-  bottom: calc(185px + var(--safe-bottom));
+  bottom: calc(196px + var(--safe-bottom));
 }
 
+/* ---------- PAISAGEM: um pouco mais de espaço para o mundo ---------- */
 body.layout-mobile.orientation-landscape .virtual-joystick {
-  width: 102px;
-  height: 102px;
-  bottom: calc(48px + var(--safe-bottom));
+  width: 104px;
+  height: 104px;
+  bottom: calc(52px + var(--safe-bottom));
 }
 body.layout-mobile.orientation-landscape .mobile-combat-cluster {
-  bottom: calc(48px + var(--safe-bottom));
+  bottom: calc(52px + var(--safe-bottom));
+}
+body.layout-mobile.orientation-landscape .player-status-panel {
+  transform: scale(0.76);
+}
+body.layout-mobile.orientation-landscape .hud-left-stack {
+  width: 208px;
+}
+body.layout-mobile.orientation-landscape .docked-chat-wrap {
+  bottom: calc(180px + var(--safe-bottom));
+}
+
+/* ---------- RETRATO (celular na vertical): HUD mínimo ---------- */
+body.layout-mobile.orientation-portrait .player-status-panel {
+  transform: scale(0.68);
+}
+body.layout-mobile.orientation-portrait .hud-left-stack {
+  width: 190px;
+}
+body.layout-mobile.orientation-portrait .hud-top-center-stack {
+  top: calc(112px + var(--safe-top));
+  width: min(240px, 84vw);
+}
+body.layout-mobile.orientation-portrait .hud-top-right {
+  max-width: 38vw;
+}
+body.layout-mobile.orientation-portrait #minimap-canvas {
+  width: 74px;
+  height: 52px;
+}
+body.layout-mobile.orientation-portrait .virtual-joystick {
+  width: 106px;
+  height: 106px;
+  bottom: calc(64px + var(--safe-bottom));
+}
+body.layout-mobile.orientation-portrait .mobile-combat-cluster {
+  grid-template-columns: repeat(3, 46px);
+  gap: 6px;
+  bottom: calc(64px + var(--safe-bottom));
+}
+body.layout-mobile.orientation-portrait .touch-atk-btn {
+  width: 56px;
+  height: 56px;
+  font-size: 23px;
+}
+body.layout-mobile.orientation-portrait .touch-skill-btn {
+  width: 44px;
+  height: 44px;
+}
+body.layout-mobile.orientation-portrait .mobile-more-menu {
+  grid-template-columns: repeat(4, 42px);
 }

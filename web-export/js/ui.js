@@ -2319,6 +2319,7 @@ window.GameUI = (function () {
     const badge = el("docked-chat-badge");
     if (panel) panel.classList.toggle("hidden", !dockedChatOpen);
     if (dockedChatOpen && badge) badge.classList.add("hidden");
+    el("m-chat-badge")?.classList.toggle("hidden", dockedChatOpen);
     if (dockedChatOpen) {
       renderDockedChat();
       if (focusInput && activeChatChannel !== "log") {
@@ -2385,6 +2386,40 @@ window.GameUI = (function () {
     el("btn-manual-strike")?.addEventListener("click", () => window.GameEngine.performBasicAttack());
     el("btn-mobile-attack")?.addEventListener("click", () => window.GameEngine.performBasicAttack());
     el("btn-auto-assist")?.addEventListener("click", () => { state.autoAssist = !state.autoAssist; renderAll(); });
+
+    // ---- Menu "Mais" do mobile (menu expandido compacto) ----
+    const moreBtn = el("m-btn-more");
+    const moreMenu = el("mobile-more-menu");
+    function setMobileMoreMenu(open) {
+      if (!moreMenu || !moreBtn) return;
+      moreMenu.classList.toggle("hidden", !open);
+      moreBtn.classList.toggle("active", open);
+      moreBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    el("m-btn-more")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setMobileMoreMenu(moreMenu?.classList.contains("hidden"));
+    });
+    document.addEventListener("pointerdown", (e) => {
+      if (!moreMenu || moreMenu.classList.contains("hidden")) return;
+      if (!moreMenu.contains(e.target) && !moreBtn?.contains(e.target)) setMobileMoreMenu(false);
+    });
+    el("m-btn-autoloot")?.addEventListener("click", () => { setMobileMoreMenu(false); window.AutoLootUI?.toggleWindow?.(); });
+    el("m-btn-settings")?.addEventListener("click", () => { setMobileMoreMenu(false); el("modal-settings")?.classList.remove("hidden"); });
+    el("m-btn-account")?.addEventListener("click", () => { setMobileMoreMenu(false); updateAccountModal(); el("modal-account")?.classList.remove("hidden"); });
+    el("m-btn-chat")?.addEventListener("click", () => { setMobileMoreMenu(false); toggleDockedChat(); });
+
+    // No mobile o chat inicia recolhido (não cobre o joystick) e fecha ao trocar para o layout mobile
+    if (window.ResponsiveAdapter) {
+      let lastChatLayoutMode = null;
+      window.ResponsiveAdapter.onChange((infoM) => {
+        if (lastChatLayoutMode !== infoM.mode) {
+          lastChatLayoutMode = infoM.mode;
+          if (infoM.mode === "mobile" && dockedChatOpen) toggleDockedChat(false);
+        }
+      });
+    }
+
     el("btn-mobile-auto")?.addEventListener("click", () => { state.autoAssist = !state.autoAssist; renderAll(); });
 
     document.querySelectorAll(".touch-skill-btn").forEach((b) => {
@@ -2842,5 +2877,5 @@ window.GameUI = (function () {
     }, 8000);
   }
 
-  return { init, renderAll, updateHudRuntime, updatePrompt, openNpcDialog, showOfflineModal, addChatLog, toggleDockedChat };
+  return { init, renderAll, updateHudRuntime, updatePrompt, openNpcDialog, openPanel, showOfflineModal, addChatLog, toggleDockedChat };
 })();

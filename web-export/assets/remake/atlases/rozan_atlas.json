@@ -57,7 +57,7 @@
         "h": 194
       },
       "scaleFactor": 0.5614,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "vista_horizonte_montanhas"
       ]
@@ -116,7 +116,7 @@
         "h": 184
       },
       "scaleFactor": 0.625,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -168,7 +168,7 @@
         "h": 199
       },
       "scaleFactor": 0.6332,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -220,7 +220,7 @@
         "h": 199
       },
       "scaleFactor": 0.6382,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -277,7 +277,7 @@
         "h": 473
       },
       "scaleFactor": 0.6089,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -562,7 +562,7 @@
         "h": 96
       },
       "scaleFactor": 0.5938,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -676,7 +676,7 @@
         "h": 95
       },
       "scaleFactor": 0.7217,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -733,7 +733,7 @@
         "h": 94
       },
       "scaleFactor": 0.7,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -790,7 +790,7 @@
         "h": 99
       },
       "scaleFactor": 0.697,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -847,7 +847,7 @@
         "h": 261
       },
       "scaleFactor": 0.636,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -904,7 +904,7 @@
         "h": 266
       },
       "scaleFactor": 0.477,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1226,7 +1226,7 @@
         "h": 138
       },
       "scaleFactor": 0.7391,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1283,7 +1283,7 @@
         "h": 74
       },
       "scaleFactor": 0.6351,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1340,7 +1340,7 @@
         "h": 71
       },
       "scaleFactor": 0.6338,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1506,7 +1506,7 @@
         "h": 169
       },
       "scaleFactor": 0.5714,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     }
   ]

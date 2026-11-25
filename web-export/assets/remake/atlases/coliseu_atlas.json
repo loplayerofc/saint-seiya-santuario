@@ -1105,7 +1105,7 @@
         "h": 119
       },
       "scaleFactor": 0.5364,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1391,7 +1391,7 @@
         "h": 119
       },
       "scaleFactor": 0.5364,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {

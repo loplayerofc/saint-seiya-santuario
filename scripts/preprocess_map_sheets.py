@@ -464,7 +464,7 @@ def resize_and_standardize_palette(
     target_w: int,
     target_h: int,
     use_nearest: bool = False,
-    palette_colors: int = 56,
+    palette_colors: int = 256,
     preserve_soft_alpha: bool = False,
 ) -> Image.Image:
     """
@@ -655,6 +655,32 @@ def compute_anchor_and_collision(rgba: np.ndarray, category: str, passable_arch:
 # ============================================================================
 # 4. DEFINIÇÃO EXATA DAS 16 SHEETS E RECORTE INTELIGENTE DE CADA UMA
 # ============================================================================
+
+# ---------------------------------------------------------------------------
+# Peças descartadas por decisão do usuário (ver remake/ARTE_MAPAS_TODO.md):
+# - Rodório (vila_grega): as 6 vinhetas ilustrativas com céu (categoria "fundo")
+#   → opção A: só as peças recortadas entram no mapa.
+# - Poseidon (objetos_mistos): os 7 mini-dioramas da linha 4 (escala ~1:15,
+#   incompatível com personagem) identificados pelos bboxes das células.
+EXCLUDED_VILA_CATEGORIES = {"fundo"}
+EXCLUDED_MISTOS_BBOXES = {
+    (454, 535, 125, 159), (597, 555, 131, 138),
+    (1043, 536, 126, 157), (452, 725, 119, 142), (602, 726, 126, 138),
+    (745, 723, 126, 144), (1045, 763, 130, 105),
+    # duplicata visual de um dos dioramas (mesma linha 4); antes era removida
+    # como duplicata do canônico agora excluído antes da dedup
+    (897, 724, 124, 143),
+}
+
+
+def filter_excluded_pieces(source_file: str, pieces: List[Dict]) -> List[Dict]:
+    """Remove do pipeline as peças descartadas por decisão do usuário."""
+    if source_file.endswith("vila_grega.webp"):
+        return [p for p in pieces if p["category"] not in EXCLUDED_VILA_CATEGORIES]
+    if source_file.endswith("objetos_mistos.webp"):
+        return [p for p in pieces if tuple(p["sourceCellBox"]) not in EXCLUDED_MISTOS_BBOXES]
+    return pieces
+
 
 SHEET_SPECS = [
     {
@@ -1464,6 +1490,7 @@ def main() -> None:
         px_stats = measure_sheet_pixel_art_score(raw_rgba)
 
         clean_sheet_im, pieces = extract_pieces_for_sheet(spec, raw_im)
+        pieces = filter_excluded_pieces(spec["file"], pieces)
         clean_sheet_path = CLEAN_SHEETS_DIR / f"{spec['sheetKey']}.png"
         clean_sheet_im.save(clean_sheet_path, optimize=True)
 
@@ -1489,7 +1516,7 @@ def main() -> None:
                 tw,
                 th,
                 use_nearest=use_nearest,
-                palette_colors=64,
+                palette_colors=256,
                 preserve_soft_alpha=p["preserveSoftAlpha"],
             )
             raw_candidates.append({
@@ -1504,7 +1531,7 @@ def main() -> None:
                 "sourceBBox": p["sourceCellBox"],
                 "size": {"w": int(scaled_im.width), "h": int(scaled_im.height)},
                 "scaleFactor": scale_factor,
-                "resampleFilter": "nearest" if use_nearest else "lanczos_premult_palette64",
+                "resampleFilter": "nearest" if use_nearest else "lanczos_premult_palette256",
                 "isNativePixelArt": bool(px_stats["isNativePixelArt"]),
                 "fullTile": p["fullTile"],
                 "passableArch": p["passableArch"],
@@ -1732,7 +1759,7 @@ def write_asset_report(
 
     for sm in sheet_metrics:
         px_st = sm["pixelArtStats"]
-        filt = "Nearest Neighbor" if px_st["isNativePixelArt"] else "Lanczos Premult + Paleta 64c"
+        filt = "Nearest Neighbor" if px_st["isNativePixelArt"] else "Lanczos Premult + Paleta 256c"
         lines.append(
             f"| `{sm['file']}` | `{sm['sourceSize']['w']}×{sm['sourceSize']['h']}` | {bg_labels.get(sm['bgType'], sm['bgType'])} | **`{sm['mapSlug']}`** ({sm['mapTitle']}) | {sm['rawPieceCount']} | {sm['perspectiveLabel']} | {filt} | {status_badges.get(sm['styleStatus'], sm['styleStatus'])} |"
         )

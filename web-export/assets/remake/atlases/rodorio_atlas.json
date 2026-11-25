@@ -4,9 +4,9 @@
   "atlasImage": "assets/remake/atlases/rodorio_atlas.png",
   "atlasSize": {
     "w": 1024,
-    "h": 822
+    "h": 765
   },
-  "pieceCount": 48,
+  "pieceCount": 42,
   "pieces": [
     {
       "id": "rodorio_estrutura_001",
@@ -369,8 +369,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 2,
-        "y": 626,
+        "x": 200,
+        "y": 494,
         "w": 94,
         "h": 96
       },
@@ -416,7 +416,7 @@
         "h": 162
       },
       "scaleFactor": 0.5926,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -428,8 +428,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 572,
-        "y": 626,
+        "x": 770,
+        "y": 494,
         "w": 85,
         "h": 96
       },
@@ -475,7 +475,7 @@
         "h": 168
       },
       "scaleFactor": 0.5705,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -487,8 +487,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 197,
-        "y": 626,
+        "x": 395,
+        "y": 494,
         "w": 92,
         "h": 96
       },
@@ -534,7 +534,7 @@
         "h": 143
       },
       "scaleFactor": 0.6713,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -546,8 +546,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 388,
-        "y": 626,
+        "x": 586,
+        "y": 494,
         "w": 89,
         "h": 96
       },
@@ -593,7 +593,7 @@
         "h": 156
       },
       "scaleFactor": 0.6154,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -605,8 +605,8 @@
       "category": "vegetacao",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 380,
-        "y": 494,
+        "x": 554,
+        "y": 330,
         "w": 105,
         "h": 115
       },
@@ -652,7 +652,7 @@
         "h": 164
       },
       "scaleFactor": 0.7,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -664,8 +664,8 @@
       "category": "vegetacao",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 266,
-        "y": 494,
+        "x": 440,
+        "y": 330,
         "w": 110,
         "h": 115
       },
@@ -711,119 +711,9 @@
         "h": 169
       },
       "scaleFactor": 0.6805,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
-      ]
-    },
-    {
-      "id": "rodorio_fundo_001",
-      "mapSlug": "rodorio",
-      "mapId": "rodorio",
-      "category": "fundo",
-      "atlas": "assets/remake/atlases/rodorio_atlas.png",
-      "atlasRect": {
-        "x": 440,
-        "y": 330,
-        "w": 128,
-        "h": 128
-      },
-      "piecePng": "remake/preprocessado/pecas/rodorio/rodorio_fundo_001.png",
-      "size": {
-        "w": 128,
-        "h": 128
-      },
-      "tileSpan": {
-        "cols": 2.0,
-        "rows": 2.0
-      },
-      "anchor": {
-        "x": 64,
-        "y": 128,
-        "normX": 0.5,
-        "normY": 1.0,
-        "type": "tile_center_bottom"
-      },
-      "collision": {
-        "solid": false,
-        "passableArch": false,
-        "footprintPx": null,
-        "footprintTiles": {
-          "cols": 0,
-          "rows": 0
-        }
-      },
-      "sourceSheet": "1795489333250-vila_grega.webp",
-      "sourceBBox": [
-        722,
-        210,
-        174,
-        175
-      ],
-      "sourceSize": {
-        "w": 174,
-        "h": 175
-      },
-      "scaleFactor": 0.7314,
-      "resampleFilter": "lanczos_premult_palette64",
-      "flags": [
-        "perspectiva_isometrica_45",
-        "vinheta_cenario_fechado_com_ceu"
-      ]
-    },
-    {
-      "id": "rodorio_fundo_002",
-      "mapSlug": "rodorio",
-      "mapId": "rodorio",
-      "category": "fundo",
-      "atlas": "assets/remake/atlases/rodorio_atlas.png",
-      "atlasRect": {
-        "x": 572,
-        "y": 330,
-        "w": 128,
-        "h": 128
-      },
-      "piecePng": "remake/preprocessado/pecas/rodorio/rodorio_fundo_002.png",
-      "size": {
-        "w": 128,
-        "h": 128
-      },
-      "tileSpan": {
-        "cols": 2.0,
-        "rows": 2.0
-      },
-      "anchor": {
-        "x": 64,
-        "y": 128,
-        "normX": 0.5,
-        "normY": 1.0,
-        "type": "tile_center_bottom"
-      },
-      "collision": {
-        "solid": false,
-        "passableArch": false,
-        "footprintPx": null,
-        "footprintTiles": {
-          "cols": 0,
-          "rows": 0
-        }
-      },
-      "sourceSheet": "1795489333250-vila_grega.webp",
-      "sourceBBox": [
-        902,
-        210,
-        173,
-        175
-      ],
-      "sourceSize": {
-        "w": 173,
-        "h": 175
-      },
-      "scaleFactor": 0.7314,
-      "resampleFilter": "lanczos_premult_palette64",
-      "flags": [
-        "perspectiva_isometrica_45",
-        "vinheta_cenario_fechado_com_ceu"
       ]
     },
     {
@@ -833,8 +723,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 102,
-        "y": 726,
+        "x": 284,
+        "y": 594,
         "w": 96,
         "h": 90
       },
@@ -880,7 +770,7 @@
         "h": 153
       },
       "scaleFactor": 0.5882,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -892,8 +782,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 502,
-        "y": 726,
+        "x": 684,
+        "y": 594,
         "w": 96,
         "h": 88
       },
@@ -939,7 +829,7 @@
         "h": 134
       },
       "scaleFactor": 0.6531,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -951,8 +841,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 202,
-        "y": 726,
+        "x": 384,
+        "y": 594,
         "w": 96,
         "h": 90
       },
@@ -998,7 +888,7 @@
         "h": 143
       },
       "scaleFactor": 0.6294,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -1010,8 +900,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 602,
-        "y": 726,
+        "x": 784,
+        "y": 594,
         "w": 96,
         "h": 85
       },
@@ -1057,7 +947,7 @@
         "h": 129
       },
       "scaleFactor": 0.6589,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -1069,8 +959,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 702,
-        "y": 726,
+        "x": 884,
+        "y": 594,
         "w": 96,
         "h": 85
       },
@@ -1116,7 +1006,7 @@
         "h": 127
       },
       "scaleFactor": 0.6667,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -1128,8 +1018,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 692,
-        "y": 494,
+        "x": 866,
+        "y": 330,
         "w": 95,
         "h": 96
       },
@@ -1175,7 +1065,7 @@
         "h": 165
       },
       "scaleFactor": 0.5818,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -1187,8 +1077,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 832,
-        "y": 626,
+        "x": 84,
+        "y": 594,
         "w": 96,
         "h": 95
       },
@@ -1234,7 +1124,7 @@
         "h": 173
       },
       "scaleFactor": 0.5491,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -1246,7 +1136,7 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 791,
+        "x": 2,
         "y": 494,
         "w": 95,
         "h": 96
@@ -1293,7 +1183,7 @@
         "h": 152
       },
       "scaleFactor": 0.6291,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -1305,8 +1195,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 100,
-        "y": 626,
+        "x": 298,
+        "y": 494,
         "w": 93,
         "h": 96
       },
@@ -1352,7 +1242,7 @@
         "h": 174
       },
       "scaleFactor": 0.5517,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -1364,8 +1254,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 750,
-        "y": 626,
+        "x": 2,
+        "y": 594,
         "w": 78,
         "h": 96
       },
@@ -1411,7 +1301,7 @@
         "h": 169
       },
       "scaleFactor": 0.5652,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -1535,69 +1425,14 @@
       ]
     },
     {
-      "id": "rodorio_fundo_003",
-      "mapSlug": "rodorio",
-      "mapId": "rodorio",
-      "category": "fundo",
-      "atlas": "assets/remake/atlases/rodorio_atlas.png",
-      "atlasRect": {
-        "x": 704,
-        "y": 330,
-        "w": 128,
-        "h": 128
-      },
-      "piecePng": "remake/preprocessado/pecas/rodorio/rodorio_fundo_003.png",
-      "size": {
-        "w": 128,
-        "h": 128
-      },
-      "tileSpan": {
-        "cols": 2.0,
-        "rows": 2.0
-      },
-      "anchor": {
-        "x": 64,
-        "y": 128,
-        "normX": 0.5,
-        "normY": 1.0,
-        "type": "tile_center_bottom"
-      },
-      "collision": {
-        "solid": false,
-        "passableArch": false,
-        "footprintPx": null,
-        "footprintTiles": {
-          "cols": 0,
-          "rows": 0
-        }
-      },
-      "sourceSheet": "1795489333250-vila_grega.webp",
-      "sourceBBox": [
-        363,
-        571,
-        173,
-        175
-      ],
-      "sourceSize": {
-        "w": 173,
-        "h": 175
-      },
-      "scaleFactor": 0.7314,
-      "resampleFilter": "lanczos_premult_palette64",
-      "flags": [
-        "perspectiva_isometrica_45",
-        "vinheta_cenario_fechado_com_ceu"
-      ]
-    },
-    {
       "id": "rodorio_objeto_015",
       "mapSlug": "rodorio",
       "mapId": "rodorio",
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 293,
-        "y": 626,
+        "x": 491,
+        "y": 494,
         "w": 91,
         "h": 96
       },
@@ -1643,7 +1478,7 @@
         "h": 168
       },
       "scaleFactor": 0.5687,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45",
         "escala_miniatura_4_tendas"
@@ -1656,7 +1491,7 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 890,
+        "x": 101,
         "y": 494,
         "w": 95,
         "h": 96
@@ -1703,64 +1538,9 @@
         "h": 175
       },
       "scaleFactor": 0.546,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
-      ]
-    },
-    {
-      "id": "rodorio_fundo_004",
-      "mapSlug": "rodorio",
-      "mapId": "rodorio",
-      "category": "fundo",
-      "atlas": "assets/remake/atlases/rodorio_atlas.png",
-      "atlasRect": {
-        "x": 836,
-        "y": 330,
-        "w": 128,
-        "h": 128
-      },
-      "piecePng": "remake/preprocessado/pecas/rodorio/rodorio_fundo_004.png",
-      "size": {
-        "w": 128,
-        "h": 128
-      },
-      "tileSpan": {
-        "cols": 2.0,
-        "rows": 2.0
-      },
-      "anchor": {
-        "x": 64,
-        "y": 128,
-        "normX": 0.5,
-        "normY": 1.0,
-        "type": "tile_center_bottom"
-      },
-      "collision": {
-        "solid": false,
-        "passableArch": false,
-        "footprintPx": null,
-        "footprintTiles": {
-          "cols": 0,
-          "rows": 0
-        }
-      },
-      "sourceSheet": "1795489333250-vila_grega.webp",
-      "sourceBBox": [
-        902,
-        571,
-        173,
-        175
-      ],
-      "sourceSize": {
-        "w": 173,
-        "h": 175
-      },
-      "scaleFactor": 0.7314,
-      "resampleFilter": "lanczos_premult_palette64",
-      "flags": [
-        "perspectiva_isometrica_45",
-        "vinheta_cenario_fechado_com_ceu"
       ]
     },
     {
@@ -1947,8 +1727,8 @@
       "category": "vegetacao",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 573,
-        "y": 494,
+        "x": 747,
+        "y": 330,
         "w": 115,
         "h": 113
       },
@@ -1994,7 +1774,7 @@
         "h": 150
       },
       "scaleFactor": 0.7533,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -2006,8 +1786,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 481,
-        "y": 626,
+        "x": 679,
+        "y": 494,
         "w": 87,
         "h": 96
       },
@@ -2053,7 +1833,7 @@
         "h": 160
       },
       "scaleFactor": 0.6,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -2065,8 +1845,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 402,
-        "y": 726,
+        "x": 584,
+        "y": 594,
         "w": 96,
         "h": 89
       },
@@ -2112,7 +1892,7 @@
         "h": 137
       },
       "scaleFactor": 0.6496,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -2124,8 +1904,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 302,
-        "y": 726,
+        "x": 484,
+        "y": 594,
         "w": 96,
         "h": 90
       },
@@ -2171,7 +1951,7 @@
         "h": 152
       },
       "scaleFactor": 0.5921,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -2242,8 +2022,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 802,
-        "y": 726,
+        "x": 2,
+        "y": 694,
         "w": 96,
         "h": 69
       },
@@ -2289,7 +2069,7 @@
         "h": 110
       },
       "scaleFactor": 0.6273,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -2354,69 +2134,14 @@
       ]
     },
     {
-      "id": "rodorio_fundo_005",
-      "mapSlug": "rodorio",
-      "mapId": "rodorio",
-      "category": "fundo",
-      "atlas": "assets/remake/atlases/rodorio_atlas.png",
-      "atlasRect": {
-        "x": 2,
-        "y": 494,
-        "w": 128,
-        "h": 128
-      },
-      "piecePng": "remake/preprocessado/pecas/rodorio/rodorio_fundo_005.png",
-      "size": {
-        "w": 128,
-        "h": 128
-      },
-      "tileSpan": {
-        "cols": 2.0,
-        "rows": 2.0
-      },
-      "anchor": {
-        "x": 64,
-        "y": 128,
-        "normX": 0.5,
-        "normY": 1.0,
-        "type": "tile_center_bottom"
-      },
-      "collision": {
-        "solid": false,
-        "passableArch": false,
-        "footprintPx": null,
-        "footprintTiles": {
-          "cols": 0,
-          "rows": 0
-        }
-      },
-      "sourceSheet": "1795489333250-vila_grega.webp",
-      "sourceBBox": [
-        3,
-        922,
-        174,
-        170
-      ],
-      "sourceSize": {
-        "w": 174,
-        "h": 170
-      },
-      "scaleFactor": 0.7356,
-      "resampleFilter": "lanczos_premult_palette64",
-      "flags": [
-        "perspectiva_isometrica_45",
-        "vinheta_cenario_fechado_com_ceu"
-      ]
-    },
-    {
       "id": "rodorio_objeto_021",
       "mapSlug": "rodorio",
       "mapId": "rodorio",
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 2,
-        "y": 726,
+        "x": 184,
+        "y": 594,
         "w": 96,
         "h": 94
       },
@@ -2462,7 +2187,7 @@
         "h": 155
       },
       "scaleFactor": 0.6038,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -2592,8 +2317,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 661,
-        "y": 626,
+        "x": 859,
+        "y": 494,
         "w": 85,
         "h": 96
       },
@@ -2639,7 +2364,7 @@
         "h": 158
       },
       "scaleFactor": 0.6071,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -2710,8 +2435,8 @@
       "category": "vegetacao",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 489,
-        "y": 494,
+        "x": 663,
+        "y": 330,
         "w": 80,
         "h": 115
       },
@@ -2757,64 +2482,9 @@
         "h": 160
       },
       "scaleFactor": 0.7188,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
-      ]
-    },
-    {
-      "id": "rodorio_fundo_006",
-      "mapSlug": "rodorio",
-      "mapId": "rodorio",
-      "category": "fundo",
-      "atlas": "assets/remake/atlases/rodorio_atlas.png",
-      "atlasRect": {
-        "x": 134,
-        "y": 494,
-        "w": 128,
-        "h": 128
-      },
-      "piecePng": "remake/preprocessado/pecas/rodorio/rodorio_fundo_006.png",
-      "size": {
-        "w": 128,
-        "h": 128
-      },
-      "tileSpan": {
-        "cols": 2.0,
-        "rows": 2.0
-      },
-      "anchor": {
-        "x": 64,
-        "y": 128,
-        "normX": 0.5,
-        "normY": 1.0,
-        "type": "tile_center_bottom"
-      },
-      "collision": {
-        "solid": false,
-        "passableArch": false,
-        "footprintPx": null,
-        "footprintTiles": {
-          "cols": 0,
-          "rows": 0
-        }
-      },
-      "sourceSheet": "1795489333250-vila_grega.webp",
-      "sourceBBox": [
-        1261,
-        922,
-        173,
-        170
-      ],
-      "sourceSize": {
-        "w": 173,
-        "h": 170
-      },
-      "scaleFactor": 0.7399,
-      "resampleFilter": "lanczos_premult_palette64",
-      "flags": [
-        "perspectiva_isometrica_45",
-        "vinheta_cenario_fechado_com_ceu"
       ]
     }
   ]

@@ -1,0 +1,50 @@
+{
+  "version": "1.0.0",
+  "id": "constellations",
+  "name": "Atlas Celeste",
+  "groups": {
+    "bronze": "Cavaleiros de Bronze",
+    "zodiac": "Zodíaco Dourado",
+    "extra": "Sentinelas Celestes"
+  },
+  "collectionBonuses": {
+    "bronze_all": { "label": "Coleção Bronze completa", "bonus": { "hpPct": 0.05, "cosmoPct": 0.05 } },
+    "zodiac_all": { "label": "Zodíaco Dourado completo", "bonus": { "atkPct": 0.05, "dropPct": 0.05 } },
+    "all": { "label": "Atlas Celeste completo (22)", "bonus": { "xpPct": 0.10 } }
+  },
+  "globalDrops": {
+    "bossShardChance": 0.15,
+    "bossShardQty": 1,
+    "map500ShardQty": 2,
+    "houseFirstClearQty": 2,
+    "houseFirstClearPicksHouseConstellation": false,
+    "weeklyLootQtyMin": 1,
+    "weeklyLootQtyMax": 2,
+    "sagaChapterQty": 2,
+    "sagaCompletionQty": 5
+  },
+  "constellations": [
+    { "id": "pegasus", "name": "Pégaso", "group": "bronze", "shardColor": "#52c4ff", "bonus": { "atkPct": 0.03 }, "bonusLabel": "+3% Ataque", "stars": [[30,20],[55,20],[55,45],[30,45],[15,60],[65,65],[40,75]], "lines": [[0,1],[1,2],[2,3],[3,0],[0,4],[2,5],[2,6]] },
+    { "id": "dragon", "name": "Dragão", "group": "bronze", "shardColor": "#4de89f", "bonus": { "defPct": 0.04 }, "bonusLabel": "+4% Defesa", "stars": [[20,15],[30,25],[45,20],[55,30],[50,45],[65,55],[80,50],[85,70],[70,80]], "lines": [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8]] },
+    { "id": "cygnus", "name": "Cisne", "group": "bronze", "shardColor": "#9ae5ff", "bonus": { "freezeChancePct": 0.02 }, "bonusLabel": "+2% chance de congelar", "stars": [[50,15],[50,45],[50,58],[50,85],[20,50],[80,50],[35,35]], "lines": [[0,1],[1,2],[2,3],[4,1],[1,5],[6,1]] },
+    { "id": "andromeda", "name": "Andrômeda", "group": "bronze", "shardColor": "#ff80b5", "bonus": { "lifeDrainPct": 0.02 }, "bonusLabel": "+2% dreno de vida", "stars": [[20,25],[35,35],[50,42],[65,50],[62,68],[48,80],[35,72]], "lines": [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6]] },
+    { "id": "phoenix", "name": "Fênix", "group": "bronze", "shardColor": "#ff9b42", "bonus": { "hpPct": 0.03 }, "bonusLabel": "+3% HP máximo", "stars": [[50,85],[45,65],[38,50],[55,45],[65,30],[50,22],[35,25]], "lines": [[0,1],[1,2],[2,3],[3,4],[4,5],[4,6]] },
+    { "id": "aries", "name": "Áries", "group": "zodiac", "shardColor": "#ff6b6b", "bonus": { "cosmoPct": 0.02 }, "bonusLabel": "+2% Cosmo máximo", "stars": [[30,60],[45,40],[60,55],[75,35]], "lines": [[0,1],[1,2],[2,3]] },
+    { "id": "taurus", "name": "Touro", "group": "zodiac", "shardColor": "#d2a24c", "bonus": { "hpPct": 0.02 }, "bonusLabel": "+2% HP máximo", "stars": [[25,30],[40,50],[50,70],[60,50],[75,30],[50,85]], "lines": [[0,1],[1,2],[2,3],[3,4],[2,5]] },
+    { "id": "gemini", "name": "Gêmeos", "group": "zodiac", "shardColor": "#b388ff", "bonus": { "dodgePct": 0.015 }, "bonusLabel": "+1,5% Esquiva", "stars": [[30,20],[30,45],[30,70],[70,20],[70,45],[70,70],[50,30],[50,60]], "lines": [[0,1],[1,2],[3,4],[4,5],[0,6],[3,6],[6,7],[2,7]] },
+    { "id": "cancer", "name": "Câncer", "group": "zodiac", "shardColor": "#4dd0e1", "bonus": { "lifeDrainPct": 0.015 }, "bonusLabel": "+1,5% dreno de vida", "stars": [[50,20],[50,50],[50,62],[30,78],[70,78]], "lines": [[0,1],[1,2],[2,3],[2,4]] },
+    { "id": "leo", "name": "Leão", "group": "zodiac", "shardColor": "#ffb74d", "bonus": { "attackSpeedPct": 0.03 }, "bonusLabel": "+3% Velocidade de ataque", "stars": [[70,25],[60,30],[52,38],[46,50],[42,62],[55,68],[65,60]], "lines": [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,0]] },
+    { "id": "virgo", "name": "Virgem", "group": "zodiac", "shardColor": "#e1bee7", "bonus": { "cosmoRegenPct": 0.08 }, "bonusLabel": "+8% Regeneração de Cosmo", "stars": [[25,25],[40,35],[55,30],[65,45],[55,60],[40,70],[60,80]], "lines": [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[3,6]] },
+    { "id": "libra", "name": "Libra", "group": "zodiac", "shardColor": "#cfd8dc", "bonus": { "atkPct": 0.02 }, "bonusLabel": "+2% Ataque", "stars": [[25,60],[50,25],[75,60],[50,45]], "lines": [[0,1],[1,2],[2,0],[1,3]] },
+    { "id": "scorpio", "name": "Escorpião", "group": "zodiac", "shardColor": "#ef5350", "bonus": { "critChancePct": 0.015 }, "bonusLabel": "+1,5% Crítico", "stars": [[25,30],[35,25],[45,35],[55,45],[60,58],[55,72],[68,80],[80,72]], "lines": [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7]] },
+    { "id": "sagittarius", "name": "Sagitário", "group": "zodiac", "shardColor": "#f5c84c", "bonus": { "critDmgPct": 0.08 }, "bonusLabel": "+8% Dano crítico", "stars": [[25,55],[35,40],[50,45],[60,35],[72,45],[55,60],[45,68]], "lines": [[0,1],[1,2],[2,3],[3,4],[2,5],[5,6],[2,6]] },
+    { "id": "capricorn", "name": "Capricórnio", "group": "zodiac", "shardColor": "#90a4ae", "bonus": { "defPct": 0.02 }, "bonusLabel": "+2% Defesa", "stars": [[20,70],[40,40],[60,60],[80,35],[70,80]], "lines": [[0,1],[1,2],[2,3],[2,4]] },
+    { "id": "aquarius", "name": "Aquário", "group": "zodiac", "shardColor": "#72e6ff", "bonus": { "freezeChancePct": 0.02 }, "bonusLabel": "+2% chance de congelar", "stars": [[15,45],[30,55],[45,45],[60,55],[75,45],[85,60]], "lines": [[0,1],[1,2],[2,3],[3,4],[4,5]] },
+    { "id": "pisces", "name": "Peixes", "group": "zodiac", "shardColor": "#f48fb1", "bonus": { "dropPct": 0.03 }, "bonusLabel": "+3% Chance de drop", "stars": [[25,30],[40,45],[55,55],[70,70],[75,50],[60,35],[45,25]], "lines": [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,0]] },
+    { "id": "lupus", "name": "Lobo Celeste", "group": "extra", "shardColor": "#a5d6a7", "bonus": { "atkPct": 0.02 }, "bonusLabel": "+2% Ataque", "stars": [[30,30],[45,25],[55,40],[45,55],[30,65],[60,70]], "lines": [[0,1],[1,2],[2,3],[3,4],[2,5]] },
+    { "id": "monoceros", "name": "Unicórnio", "group": "extra", "shardColor": "#b39ddb", "bonus": { "hpPct": 0.02 }, "bonusLabel": "+2% HP máximo", "stars": [[35,70],[45,55],[55,42],[70,30],[80,42],[60,65]], "lines": [[0,1],[1,2],[2,3],[3,4],[2,5],[5,0]] },
+    { "id": "ursa_major", "name": "Grande Urso", "group": "extra", "shardColor": "#fff59d", "bonus": { "defPct": 0.03 }, "bonusLabel": "+3% Defesa", "stars": [[20,30],[32,35],[44,36],[56,42],[60,56],[74,60]], "lines": [[0,1],[1,2],[2,3],[3,4],[4,5]] },
+    { "id": "hydra", "name": "Hidra fêmea", "group": "extra", "shardColor": "#80cbc4", "bonus": { "lifeDrainPct": 0.015 }, "bonusLabel": "+1,5% dreno de vida", "stars": [[15,60],[25,50],[38,46],[50,52],[60,62],[72,70],[82,80]], "lines": [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6]] },
+    { "id": "leo_minor", "name": "Leão Menor", "group": "extra", "shardColor": "#ffcc80", "bonus": { "critChancePct": 0.01 }, "bonusLabel": "+1% Crítico", "stars": [[35,35],[50,30],[62,40],[55,55],[42,52]], "lines": [[0,1],[1,2],[2,3],[3,4],[4,0]] }
+  ]
+}

@@ -58,7 +58,7 @@
             "house_capricorn"
           ],
           "isBoss": false,
-          "chance": 0.0208,
+          "chance": 0.01352,
           "minQty": 1,
           "maxQty": 1
         },
@@ -73,7 +73,7 @@
             "Shura de Capricórnio",
             "Avatar do Grande Mestre"
           ],
-          "chance": 0.21,
+          "chance": 0.1365,
           "minQty": 1,
           "maxQty": 2
         },
@@ -81,7 +81,7 @@
           "kind": "highHunt",
           "minLevel": 300,
           "isBoss": false,
-          "chance": 0.013,
+          "chance": 0.00845,
           "minQty": 1,
           "maxQty": 2
         }
@@ -102,7 +102,7 @@
             "house_capricorn"
           ],
           "isBoss": false,
-          "chance": 0.0228,
+          "chance": 0.01482,
           "minQty": 1,
           "maxQty": 1
         },
@@ -117,7 +117,7 @@
             "Guardião de Libra",
             "Shura de Capricórnio"
           ],
-          "chance": 0.225,
+          "chance": 0.14625,
           "minQty": 1,
           "maxQty": 2
         },
@@ -125,7 +125,7 @@
           "kind": "highHunt",
           "minLevel": 300,
           "isBoss": false,
-          "chance": 0.013,
+          "chance": 0.00845,
           "minQty": 1,
           "maxQty": 2
         }
@@ -144,7 +144,7 @@
             "house_aquarius"
           ],
           "isBoss": false,
-          "chance": 0.0273,
+          "chance": 0.01775,
           "minQty": 1,
           "maxQty": 1
         },
@@ -157,7 +157,7 @@
             "Camus de Aquário",
             "Aspecto de Hades"
           ],
-          "chance": 0.255,
+          "chance": 0.16575,
           "minQty": 1,
           "maxQty": 2
         },
@@ -165,7 +165,7 @@
           "kind": "highHunt",
           "minLevel": 300,
           "isBoss": false,
-          "chance": 0.0143,
+          "chance": 0.0093,
           "minQty": 1,
           "maxQty": 2
         }
@@ -185,7 +185,7 @@
             "elysium"
           ],
           "isBoss": false,
-          "chance": 0.026,
+          "chance": 0.0169,
           "minQty": 1,
           "maxQty": 1
         },
@@ -197,7 +197,7 @@
             "Afrodite de Peixes",
             "Aspecto de Hades"
           ],
-          "chance": 0.24,
+          "chance": 0.156,
           "minQty": 1,
           "maxQty": 2
         },
@@ -205,7 +205,7 @@
           "kind": "highHunt",
           "minLevel": 300,
           "isBoss": false,
-          "chance": 0.0143,
+          "chance": 0.0093,
           "minQty": 1,
           "maxQty": 2
         }
@@ -225,7 +225,7 @@
             "elysium"
           ],
           "isBoss": false,
-          "chance": 0.0292,
+          "chance": 0.01898,
           "minQty": 1,
           "maxQty": 1
         },
@@ -239,7 +239,7 @@
             "Shaka de Virgem",
             "Aspecto de Hades"
           ],
-          "chance": 0.27,
+          "chance": 0.1755,
           "minQty": 1,
           "maxQty": 2
         },
@@ -247,7 +247,7 @@
           "kind": "highHunt",
           "minLevel": 300,
           "isBoss": false,
-          "chance": 0.0163,
+          "chance": 0.0106,
           "minQty": 1,
           "maxQty": 2
         }

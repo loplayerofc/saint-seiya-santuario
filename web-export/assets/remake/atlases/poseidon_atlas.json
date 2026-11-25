@@ -4,9 +4,9 @@
   "atlasImage": "assets/remake/atlases/poseidon_atlas.png",
   "atlasSize": {
     "w": 1024,
-    "h": 702
+    "h": 597
   },
-  "pieceCount": 100,
+  "pieceCount": 93,
   "pieces": [
     {
       "id": "poseidon_piso_001",
@@ -15,8 +15,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 83,
-        "y": 347,
+        "x": 326,
+        "y": 240,
         "w": 64,
         "h": 64
       },
@@ -57,7 +57,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -67,8 +67,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 151,
-        "y": 347,
+        "x": 394,
+        "y": 240,
         "w": 64,
         "h": 64
       },
@@ -109,7 +109,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -119,8 +119,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 219,
-        "y": 347,
+        "x": 462,
+        "y": 240,
         "w": 64,
         "h": 64
       },
@@ -161,7 +161,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -171,8 +171,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 287,
-        "y": 347,
+        "x": 530,
+        "y": 240,
         "w": 64,
         "h": 64
       },
@@ -213,7 +213,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -223,8 +223,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 355,
-        "y": 347,
+        "x": 598,
+        "y": 240,
         "w": 64,
         "h": 64
       },
@@ -265,7 +265,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -275,8 +275,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 423,
-        "y": 347,
+        "x": 666,
+        "y": 240,
         "w": 64,
         "h": 64
       },
@@ -317,7 +317,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -327,8 +327,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 491,
-        "y": 347,
+        "x": 734,
+        "y": 240,
         "w": 64,
         "h": 64
       },
@@ -369,7 +369,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -379,8 +379,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 559,
-        "y": 347,
+        "x": 802,
+        "y": 240,
         "w": 64,
         "h": 64
       },
@@ -421,7 +421,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -431,8 +431,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 627,
-        "y": 347,
+        "x": 870,
+        "y": 240,
         "w": 64,
         "h": 64
       },
@@ -473,7 +473,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -483,8 +483,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 695,
-        "y": 347,
+        "x": 938,
+        "y": 240,
         "w": 64,
         "h": 64
       },
@@ -525,7 +525,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -535,8 +535,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 763,
-        "y": 347,
+        "x": 2,
+        "y": 327,
         "w": 64,
         "h": 64
       },
@@ -577,7 +577,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -587,8 +587,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 831,
-        "y": 347,
+        "x": 70,
+        "y": 327,
         "w": 64,
         "h": 64
       },
@@ -629,7 +629,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -639,8 +639,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 899,
-        "y": 347,
+        "x": 138,
+        "y": 327,
         "w": 64,
         "h": 64
       },
@@ -681,7 +681,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -691,8 +691,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 2,
-        "y": 432,
+        "x": 206,
+        "y": 327,
         "w": 64,
         "h": 64
       },
@@ -733,7 +733,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -743,8 +743,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 70,
-        "y": 432,
+        "x": 274,
+        "y": 327,
         "w": 64,
         "h": 64
       },
@@ -785,7 +785,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -795,8 +795,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 138,
-        "y": 432,
+        "x": 342,
+        "y": 327,
         "w": 64,
         "h": 64
       },
@@ -837,7 +837,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -847,8 +847,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 206,
-        "y": 432,
+        "x": 410,
+        "y": 327,
         "w": 64,
         "h": 64
       },
@@ -889,7 +889,7 @@
         "h": 150
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -899,8 +899,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 274,
-        "y": 432,
+        "x": 478,
+        "y": 327,
         "w": 64,
         "h": 64
       },
@@ -941,7 +941,7 @@
         "h": 150
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -951,8 +951,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 342,
-        "y": 432,
+        "x": 546,
+        "y": 327,
         "w": 64,
         "h": 64
       },
@@ -993,7 +993,7 @@
         "h": 150
       },
       "scaleFactor": 0.4267,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1003,8 +1003,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 410,
-        "y": 432,
+        "x": 614,
+        "y": 327,
         "w": 64,
         "h": 64
       },
@@ -1045,7 +1045,7 @@
         "h": 150
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1055,8 +1055,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 478,
-        "y": 432,
+        "x": 682,
+        "y": 327,
         "w": 64,
         "h": 64
       },
@@ -1097,7 +1097,7 @@
         "h": 150
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1107,8 +1107,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 546,
-        "y": 432,
+        "x": 750,
+        "y": 327,
         "w": 64,
         "h": 64
       },
@@ -1149,7 +1149,7 @@
         "h": 150
       },
       "scaleFactor": 0.4267,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1159,8 +1159,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 614,
-        "y": 432,
+        "x": 818,
+        "y": 327,
         "w": 64,
         "h": 64
       },
@@ -1201,7 +1201,7 @@
         "h": 150
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1211,8 +1211,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 682,
-        "y": 432,
+        "x": 886,
+        "y": 327,
         "w": 64,
         "h": 64
       },
@@ -1253,7 +1253,7 @@
         "h": 150
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1263,8 +1263,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 750,
-        "y": 432,
+        "x": 954,
+        "y": 327,
         "w": 64,
         "h": 64
       },
@@ -1305,7 +1305,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1315,8 +1315,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 818,
-        "y": 432,
+        "x": 2,
+        "y": 395,
         "w": 64,
         "h": 64
       },
@@ -1357,7 +1357,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1367,8 +1367,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 886,
-        "y": 432,
+        "x": 70,
+        "y": 395,
         "w": 64,
         "h": 64
       },
@@ -1409,7 +1409,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1419,8 +1419,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 954,
-        "y": 432,
+        "x": 138,
+        "y": 395,
         "w": 64,
         "h": 64
       },
@@ -1461,7 +1461,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1471,8 +1471,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 2,
-        "y": 500,
+        "x": 206,
+        "y": 395,
         "w": 64,
         "h": 64
       },
@@ -1513,7 +1513,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1523,8 +1523,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 70,
-        "y": 500,
+        "x": 274,
+        "y": 395,
         "w": 64,
         "h": 64
       },
@@ -1565,7 +1565,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1575,8 +1575,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 138,
-        "y": 500,
+        "x": 342,
+        "y": 395,
         "w": 64,
         "h": 64
       },
@@ -1617,7 +1617,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1627,8 +1627,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 206,
-        "y": 500,
+        "x": 410,
+        "y": 395,
         "w": 64,
         "h": 64
       },
@@ -1669,7 +1669,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1679,8 +1679,8 @@
       "category": "borda",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 274,
-        "y": 500,
+        "x": 478,
+        "y": 395,
         "w": 64,
         "h": 64
       },
@@ -1726,7 +1726,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1736,8 +1736,8 @@
       "category": "borda",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 342,
-        "y": 500,
+        "x": 546,
+        "y": 395,
         "w": 64,
         "h": 64
       },
@@ -1783,7 +1783,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1793,8 +1793,8 @@
       "category": "borda",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 410,
-        "y": 500,
+        "x": 614,
+        "y": 395,
         "w": 64,
         "h": 64
       },
@@ -1840,7 +1840,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1850,8 +1850,8 @@
       "category": "borda",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 478,
-        "y": 500,
+        "x": 682,
+        "y": 395,
         "w": 64,
         "h": 64
       },
@@ -1897,7 +1897,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1907,8 +1907,8 @@
       "category": "borda",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 546,
-        "y": 500,
+        "x": 750,
+        "y": 395,
         "w": 64,
         "h": 64
       },
@@ -1954,7 +1954,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1964,8 +1964,8 @@
       "category": "borda",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 614,
-        "y": 500,
+        "x": 818,
+        "y": 395,
         "w": 64,
         "h": 64
       },
@@ -2011,7 +2011,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -2021,8 +2021,8 @@
       "category": "borda",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 682,
-        "y": 500,
+        "x": 886,
+        "y": 395,
         "w": 64,
         "h": 64
       },
@@ -2068,7 +2068,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -2078,8 +2078,8 @@
       "category": "borda",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 750,
-        "y": 500,
+        "x": 954,
+        "y": 395,
         "w": 64,
         "h": 64
       },
@@ -2125,7 +2125,7 @@
         "h": 150
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -2135,8 +2135,8 @@
       "category": "borda",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 818,
-        "y": 500,
+        "x": 2,
+        "y": 463,
         "w": 64,
         "h": 64
       },
@@ -2182,7 +2182,7 @@
         "h": 150
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -2192,8 +2192,8 @@
       "category": "borda",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 886,
-        "y": 500,
+        "x": 70,
+        "y": 463,
         "w": 64,
         "h": 64
       },
@@ -2239,7 +2239,7 @@
         "h": 150
       },
       "scaleFactor": 0.4267,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -2249,8 +2249,8 @@
       "category": "borda",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 954,
-        "y": 500,
+        "x": 138,
+        "y": 463,
         "w": 64,
         "h": 64
       },
@@ -2296,7 +2296,7 @@
         "h": 150
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -2306,8 +2306,8 @@
       "category": "borda",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 2,
-        "y": 568,
+        "x": 206,
+        "y": 463,
         "w": 64,
         "h": 64
       },
@@ -2353,7 +2353,7 @@
         "h": 150
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -2363,8 +2363,8 @@
       "category": "borda",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 70,
-        "y": 568,
+        "x": 274,
+        "y": 463,
         "w": 64,
         "h": 64
       },
@@ -2410,7 +2410,7 @@
         "h": 150
       },
       "scaleFactor": 0.4267,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -2420,8 +2420,8 @@
       "category": "borda",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 138,
-        "y": 568,
+        "x": 342,
+        "y": 463,
         "w": 64,
         "h": 64
       },
@@ -2467,7 +2467,7 @@
         "h": 150
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -2477,8 +2477,8 @@
       "category": "borda",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 206,
-        "y": 568,
+        "x": 410,
+        "y": 463,
         "w": 64,
         "h": 64
       },
@@ -2524,7 +2524,7 @@
         "h": 150
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -2534,8 +2534,8 @@
       "category": "borda",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 274,
-        "y": 568,
+        "x": 478,
+        "y": 463,
         "w": 64,
         "h": 64
       },
@@ -2581,7 +2581,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -2591,8 +2591,8 @@
       "category": "borda",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 342,
-        "y": 568,
+        "x": 546,
+        "y": 463,
         "w": 64,
         "h": 64
       },
@@ -2638,7 +2638,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -2648,8 +2648,8 @@
       "category": "borda",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 410,
-        "y": 568,
+        "x": 614,
+        "y": 463,
         "w": 64,
         "h": 64
       },
@@ -2695,7 +2695,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -2705,8 +2705,8 @@
       "category": "estrutura",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 478,
-        "y": 568,
+        "x": 682,
+        "y": 463,
         "w": 64,
         "h": 64
       },
@@ -2752,7 +2752,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -2762,8 +2762,8 @@
       "category": "estrutura",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 546,
-        "y": 568,
+        "x": 750,
+        "y": 463,
         "w": 64,
         "h": 64
       },
@@ -2809,7 +2809,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -2819,8 +2819,8 @@
       "category": "estrutura",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 614,
-        "y": 568,
+        "x": 818,
+        "y": 463,
         "w": 64,
         "h": 64
       },
@@ -2866,7 +2866,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -2876,8 +2876,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 682,
-        "y": 568,
+        "x": 886,
+        "y": 463,
         "w": 64,
         "h": 64
       },
@@ -2918,7 +2918,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -2928,8 +2928,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 750,
-        "y": 568,
+        "x": 954,
+        "y": 463,
         "w": 64,
         "h": 64
       },
@@ -2970,7 +2970,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -2980,8 +2980,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 818,
-        "y": 568,
+        "x": 2,
+        "y": 531,
         "w": 64,
         "h": 64
       },
@@ -3022,7 +3022,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -3032,8 +3032,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 886,
-        "y": 568,
+        "x": 70,
+        "y": 531,
         "w": 64,
         "h": 64
       },
@@ -3074,7 +3074,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -3084,8 +3084,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 954,
-        "y": 568,
+        "x": 138,
+        "y": 531,
         "w": 64,
         "h": 64
       },
@@ -3126,7 +3126,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -3136,8 +3136,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 2,
-        "y": 636,
+        "x": 206,
+        "y": 531,
         "w": 64,
         "h": 64
       },
@@ -3178,7 +3178,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -3188,8 +3188,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 70,
-        "y": 636,
+        "x": 274,
+        "y": 531,
         "w": 64,
         "h": 64
       },
@@ -3230,7 +3230,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -3240,8 +3240,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 138,
-        "y": 636,
+        "x": 342,
+        "y": 531,
         "w": 64,
         "h": 64
       },
@@ -3282,7 +3282,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -3292,7 +3292,7 @@
       "category": "coluna",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 648,
+        "x": 300,
         "y": 2,
         "w": 63,
         "h": 128
@@ -3339,7 +3339,7 @@
         "h": 158
       },
       "scaleFactor": 0.8077,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica"
       ]
@@ -3351,7 +3351,7 @@
       "category": "coluna",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 429,
+        "x": 81,
         "y": 2,
         "w": 74,
         "h": 128
@@ -3410,7 +3410,7 @@
       "category": "coluna",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 715,
+        "x": 367,
         "y": 2,
         "w": 62,
         "h": 128
@@ -3457,7 +3457,7 @@
         "h": 158
       },
       "scaleFactor": 0.8052,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica"
       ]
@@ -3469,7 +3469,7 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 781,
+        "x": 433,
         "y": 2,
         "w": 60,
         "h": 128
@@ -3516,7 +3516,7 @@
         "h": 163
       },
       "scaleFactor": 0.7853,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica"
       ]
@@ -3528,7 +3528,7 @@
       "category": "coluna",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 845,
+        "x": 497,
         "y": 2,
         "w": 77,
         "h": 125
@@ -3587,7 +3587,7 @@
       "category": "coluna",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 507,
+        "x": 159,
         "y": 2,
         "w": 68,
         "h": 128
@@ -3634,7 +3634,7 @@
         "h": 157
       },
       "scaleFactor": 0.8153,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica"
       ]
@@ -3646,7 +3646,7 @@
       "category": "coluna",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 350,
+        "x": 2,
         "y": 2,
         "w": 75,
         "h": 128
@@ -3705,7 +3705,7 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 579,
+        "x": 231,
         "y": 2,
         "w": 65,
         "h": 128
@@ -3752,7 +3752,7 @@
         "h": 160
       },
       "scaleFactor": 0.8,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica"
       ]
@@ -3764,8 +3764,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 462,
-        "y": 241,
+        "x": 639,
+        "y": 134,
         "w": 48,
         "h": 90
       },
@@ -3823,8 +3823,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 514,
-        "y": 241,
+        "x": 691,
+        "y": 134,
         "w": 46,
         "h": 90
       },
@@ -3882,8 +3882,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 2,
-        "y": 347,
+        "x": 245,
+        "y": 240,
         "w": 77,
         "h": 81
       },
@@ -3929,7 +3929,7 @@
         "h": 106
       },
       "scaleFactor": 0.7624,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica"
       ]
@@ -3941,8 +3941,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 695,
-        "y": 241,
+        "x": 872,
+        "y": 134,
         "w": 77,
         "h": 84
       },
@@ -3988,7 +3988,7 @@
         "h": 106
       },
       "scaleFactor": 0.7925,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica"
       ]
@@ -4000,8 +4000,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 564,
-        "y": 241,
+        "x": 741,
+        "y": 134,
         "w": 46,
         "h": 90
       },
@@ -4059,8 +4059,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 776,
-        "y": 241,
+        "x": 2,
+        "y": 240,
         "w": 77,
         "h": 83
       },
@@ -4106,7 +4106,7 @@
         "h": 107
       },
       "scaleFactor": 0.7757,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica"
       ]
@@ -4118,8 +4118,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 614,
-        "y": 241,
+        "x": 791,
+        "y": 134,
         "w": 77,
         "h": 89
       },
@@ -4177,8 +4177,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 857,
-        "y": 241,
+        "x": 83,
+        "y": 240,
         "w": 77,
         "h": 83
       },
@@ -4224,7 +4224,7 @@
         "h": 103
       },
       "scaleFactor": 0.8021,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica"
       ]
@@ -4236,8 +4236,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 207,
-        "y": 241,
+        "x": 384,
+        "y": 134,
         "w": 83,
         "h": 94
       },
@@ -4283,7 +4283,7 @@
         "h": 125
       },
       "scaleFactor": 0.752,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica"
       ]
@@ -4295,8 +4295,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 206,
-        "y": 636,
+        "x": 410,
+        "y": 531,
         "w": 83,
         "h": 55
       },
@@ -4342,7 +4342,7 @@
         "h": 94
       },
       "scaleFactor": 0.5851,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica"
       ]
@@ -4354,8 +4354,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 375,
-        "y": 241,
+        "x": 552,
+        "y": 134,
         "w": 83,
         "h": 90
       },
@@ -4413,7 +4413,7 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 830,
+        "x": 85,
         "y": 134,
         "w": 72,
         "h": 102
@@ -4460,7 +4460,7 @@
         "h": 138
       },
       "scaleFactor": 0.7347,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica"
       ]
@@ -4472,8 +4472,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 2,
-        "y": 241,
+        "x": 279,
+        "y": 134,
         "w": 49,
         "h": 102
       },
@@ -4519,7 +4519,7 @@
         "h": 150
       },
       "scaleFactor": 0.68,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica"
       ]
@@ -4531,7 +4531,7 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 906,
+        "x": 161,
         "y": 134,
         "w": 58,
         "h": 102
@@ -4590,7 +4590,7 @@
       "category": "estatua",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 968,
+        "x": 223,
         "y": 134,
         "w": 52,
         "h": 102
@@ -4637,7 +4637,7 @@
         "h": 149
       },
       "scaleFactor": 0.6842,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica"
       ]
@@ -4649,8 +4649,8 @@
       "category": "estrutura",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 496,
-        "y": 134,
+        "x": 854,
+        "y": 2,
         "w": 80,
         "h": 102
       },
@@ -4696,7 +4696,7 @@
         "h": 135
       },
       "scaleFactor": 0.7547,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica"
       ]
@@ -4708,8 +4708,8 @@
       "category": "estrutura",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 322,
-        "y": 134,
+        "x": 766,
+        "y": 2,
         "w": 84,
         "h": 102
       },
@@ -4755,7 +4755,7 @@
         "h": 157
       },
       "scaleFactor": 0.6497,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica"
       ]
@@ -4767,8 +4767,8 @@
       "category": "estrutura",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 230,
-        "y": 134,
+        "x": 674,
+        "y": 2,
         "w": 88,
         "h": 102
       },
@@ -4814,7 +4814,7 @@
         "h": 151
       },
       "scaleFactor": 0.6718,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica",
         "miniatura_mapa_mundi_escala_incompativel"
@@ -4827,8 +4827,8 @@
       "category": "estrutura",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 134,
-        "y": 134,
+        "x": 578,
+        "y": 2,
         "w": 92,
         "h": 102
       },
@@ -4874,127 +4874,7 @@
         "h": 147
       },
       "scaleFactor": 0.6939,
-      "resampleFilter": "lanczos_premult_palette64",
-      "flags": [
-        "base_isometrica",
-        "miniatura_mapa_mundi_escala_incompativel"
-      ]
-    },
-    {
-      "id": "poseidon_vegetacao_001",
-      "mapSlug": "poseidon",
-      "mapId": "poseidon",
-      "category": "vegetacao",
-      "atlas": "assets/remake/atlases/poseidon_atlas.png",
-      "atlasRect": {
-        "x": 580,
-        "y": 134,
-        "w": 80,
-        "h": 102
-      },
-      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_vegetacao_001.png",
-      "size": {
-        "w": 80,
-        "h": 102
-      },
-      "tileSpan": {
-        "cols": 1.25,
-        "rows": 1.59
-      },
-      "anchor": {
-        "x": 40,
-        "y": 102,
-        "normX": 0.5,
-        "normY": 1.0,
-        "type": "foot_center"
-      },
-      "collision": {
-        "solid": true,
-        "passableArch": false,
-        "footprintPx": {
-          "x": 21,
-          "y": 75,
-          "w": 39,
-          "h": 27
-        },
-        "footprintTiles": {
-          "cols": 1,
-          "rows": 1
-        }
-      },
-      "sourceSheet": "1795479514405-objetos_mistos.webp",
-      "sourceBBox": [
-        454,
-        535,
-        125,
-        159
-      ],
-      "sourceSize": {
-        "w": 125,
-        "h": 159
-      },
-      "scaleFactor": 0.64,
-      "resampleFilter": "lanczos_premult_palette64",
-      "flags": [
-        "base_isometrica",
-        "miniatura_mapa_mundi_escala_incompativel"
-      ]
-    },
-    {
-      "id": "poseidon_vegetacao_002",
-      "mapSlug": "poseidon",
-      "mapId": "poseidon",
-      "category": "vegetacao",
-      "atlas": "assets/remake/atlases/poseidon_atlas.png",
-      "atlasRect": {
-        "x": 107,
-        "y": 241,
-        "w": 96,
-        "h": 101
-      },
-      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_vegetacao_002.png",
-      "size": {
-        "w": 96,
-        "h": 101
-      },
-      "tileSpan": {
-        "cols": 1.5,
-        "rows": 1.58
-      },
-      "anchor": {
-        "x": 49,
-        "y": 101,
-        "normX": 0.5104,
-        "normY": 1.0,
-        "type": "foot_center"
-      },
-      "collision": {
-        "solid": true,
-        "passableArch": false,
-        "footprintPx": {
-          "x": 29,
-          "y": 75,
-          "w": 40,
-          "h": 26
-        },
-        "footprintTiles": {
-          "cols": 1,
-          "rows": 1
-        }
-      },
-      "sourceSheet": "1795479514405-objetos_mistos.webp",
-      "sourceBBox": [
-        597,
-        555,
-        131,
-        138
-      ],
-      "sourceSize": {
-        "w": 131,
-        "h": 138
-      },
-      "scaleFactor": 0.7319,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica",
         "miniatura_mapa_mundi_escala_incompativel"
@@ -5007,8 +4887,8 @@
       "category": "estrutura",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 664,
-        "y": 134,
+        "x": 938,
+        "y": 2,
         "w": 79,
         "h": 102
       },
@@ -5054,7 +4934,7 @@
         "h": 160
       },
       "scaleFactor": 0.6371,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica",
         "miniatura_mapa_mundi_escala_incompativel"
@@ -5067,7 +4947,7 @@
       "category": "estrutura",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 747,
+        "x": 2,
         "y": 134,
         "w": 79,
         "h": 102
@@ -5114,67 +4994,7 @@
         "h": 164
       },
       "scaleFactor": 0.622,
-      "resampleFilter": "lanczos_premult_palette64",
-      "flags": [
-        "base_isometrica",
-        "miniatura_mapa_mundi_escala_incompativel"
-      ]
-    },
-    {
-      "id": "poseidon_estrutura_010",
-      "mapSlug": "poseidon",
-      "mapId": "poseidon",
-      "category": "estrutura",
-      "atlas": "assets/remake/atlases/poseidon_atlas.png",
-      "atlasRect": {
-        "x": 410,
-        "y": 134,
-        "w": 82,
-        "h": 102
-      },
-      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_estrutura_010.png",
-      "size": {
-        "w": 82,
-        "h": 102
-      },
-      "tileSpan": {
-        "cols": 1.28,
-        "rows": 1.59
-      },
-      "anchor": {
-        "x": 40,
-        "y": 102,
-        "normX": 0.4878,
-        "normY": 1.0,
-        "type": "foot_center"
-      },
-      "collision": {
-        "solid": true,
-        "passableArch": false,
-        "footprintPx": {
-          "x": 16,
-          "y": 59,
-          "w": 48,
-          "h": 43
-        },
-        "footprintTiles": {
-          "cols": 1,
-          "rows": 1
-        }
-      },
-      "sourceSheet": "1795479514405-objetos_mistos.webp",
-      "sourceBBox": [
-        1043,
-        536,
-        126,
-        157
-      ],
-      "sourceSize": {
-        "w": 126,
-        "h": 157
-      },
-      "scaleFactor": 0.6497,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica",
         "miniatura_mapa_mundi_escala_incompativel"
@@ -5187,8 +5007,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 55,
-        "y": 241,
+        "x": 332,
+        "y": 134,
         "w": 48,
         "h": 102
       },
@@ -5234,7 +5054,7 @@
         "h": 133
       },
       "scaleFactor": 0.7619,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica"
       ]
@@ -5246,8 +5066,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 294,
-        "y": 241,
+        "x": 471,
+        "y": 134,
         "w": 77,
         "h": 91
       },
@@ -5305,8 +5125,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 938,
-        "y": 241,
+        "x": 164,
+        "y": 240,
         "w": 77,
         "h": 83
       },
@@ -5352,243 +5172,7 @@
         "h": 116
       },
       "scaleFactor": 0.713,
-      "resampleFilter": "lanczos_premult_palette64",
-      "flags": [
-        "base_isometrica"
-      ]
-    },
-    {
-      "id": "poseidon_estrutura_011",
-      "mapSlug": "poseidon",
-      "mapId": "poseidon",
-      "category": "estrutura",
-      "atlas": "assets/remake/atlases/poseidon_atlas.png",
-      "atlasRect": {
-        "x": 239,
-        "y": 2,
-        "w": 107,
-        "h": 128
-      },
-      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_estrutura_011.png",
-      "size": {
-        "w": 107,
-        "h": 128
-      },
-      "tileSpan": {
-        "cols": 1.67,
-        "rows": 2.0
-      },
-      "anchor": {
-        "x": 58,
-        "y": 128,
-        "normX": 0.5421,
-        "normY": 1.0,
-        "type": "foot_center"
-      },
-      "collision": {
-        "solid": true,
-        "passableArch": false,
-        "footprintPx": {
-          "x": 30,
-          "y": 74,
-          "w": 57,
-          "h": 54
-        },
-        "footprintTiles": {
-          "cols": 1,
-          "rows": 1
-        }
-      },
-      "sourceSheet": "1795479514405-objetos_mistos.webp",
-      "sourceBBox": [
-        452,
-        725,
-        119,
-        142
-      ],
-      "sourceSize": {
-        "w": 119,
-        "h": 142
-      },
-      "scaleFactor": 0.8992,
-      "resampleFilter": "nearest",
-      "flags": [
-        "base_isometrica"
-      ]
-    },
-    {
-      "id": "poseidon_estrutura_012",
-      "mapSlug": "poseidon",
-      "mapId": "poseidon",
-      "category": "estrutura",
-      "atlas": "assets/remake/atlases/poseidon_atlas.png",
-      "atlasRect": {
-        "x": 2,
-        "y": 2,
-        "w": 117,
-        "h": 128
-      },
-      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_estrutura_012.png",
-      "size": {
-        "w": 117,
-        "h": 128
-      },
-      "tileSpan": {
-        "cols": 1.83,
-        "rows": 2.0
-      },
-      "anchor": {
-        "x": 54,
-        "y": 128,
-        "normX": 0.4615,
-        "normY": 1.0,
-        "type": "foot_center"
-      },
-      "collision": {
-        "solid": true,
-        "passableArch": false,
-        "footprintPx": {
-          "x": 27,
-          "y": 74,
-          "w": 55,
-          "h": 54
-        },
-        "footprintTiles": {
-          "cols": 1,
-          "rows": 1
-        }
-      },
-      "sourceSheet": "1795479514405-objetos_mistos.webp",
-      "sourceBBox": [
-        602,
-        726,
-        126,
-        138
-      ],
-      "sourceSize": {
-        "w": 126,
-        "h": 138
-      },
-      "scaleFactor": 0.9275,
-      "resampleFilter": "nearest",
-      "flags": [
-        "base_isometrica"
-      ]
-    },
-    {
-      "id": "poseidon_estrutura_013",
-      "mapSlug": "poseidon",
-      "mapId": "poseidon",
-      "category": "estrutura",
-      "atlas": "assets/remake/atlases/poseidon_atlas.png",
-      "atlasRect": {
-        "x": 123,
-        "y": 2,
-        "w": 112,
-        "h": 128
-      },
-      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_estrutura_013.png",
-      "size": {
-        "w": 112,
-        "h": 128
-      },
-      "tileSpan": {
-        "cols": 1.75,
-        "rows": 2.0
-      },
-      "anchor": {
-        "x": 56,
-        "y": 128,
-        "normX": 0.5,
-        "normY": 1.0,
-        "type": "foot_center"
-      },
-      "collision": {
-        "solid": true,
-        "passableArch": false,
-        "footprintPx": {
-          "x": 27,
-          "y": 74,
-          "w": 58,
-          "h": 54
-        },
-        "footprintTiles": {
-          "cols": 1,
-          "rows": 1
-        }
-      },
-      "sourceSheet": "1795479514405-objetos_mistos.webp",
-      "sourceBBox": [
-        745,
-        723,
-        126,
-        144
-      ],
-      "sourceSize": {
-        "w": 126,
-        "h": 144
-      },
-      "scaleFactor": 0.8889,
-      "resampleFilter": "nearest",
-      "flags": [
-        "base_isometrica"
-      ]
-    },
-    {
-      "id": "poseidon_estrutura_014",
-      "mapSlug": "poseidon",
-      "mapId": "poseidon",
-      "category": "estrutura",
-      "atlas": "assets/remake/atlases/poseidon_atlas.png",
-      "atlasRect": {
-        "x": 2,
-        "y": 134,
-        "w": 128,
-        "h": 103
-      },
-      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_estrutura_014.png",
-      "size": {
-        "w": 128,
-        "h": 103
-      },
-      "tileSpan": {
-        "cols": 2.0,
-        "rows": 1.61
-      },
-      "anchor": {
-        "x": 62,
-        "y": 103,
-        "normX": 0.4844,
-        "normY": 1.0,
-        "type": "foot_center"
-      },
-      "collision": {
-        "solid": true,
-        "passableArch": false,
-        "footprintPx": {
-          "x": 38,
-          "y": 60,
-          "w": 48,
-          "h": 43
-        },
-        "footprintTiles": {
-          "cols": 1,
-          "rows": 1
-        }
-      },
-      "sourceSheet": "1795479514405-objetos_mistos.webp",
-      "sourceBBox": [
-        1045,
-        763,
-        130,
-        105
-      ],
-      "sourceSize": {
-        "w": 130,
-        "h": 105
-      },
-      "scaleFactor": 0.981,
-      "resampleFilter": "nearest",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica"
       ]

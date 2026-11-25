@@ -687,7 +687,14 @@ window.GameEngine = (function () {
   let lastCombatAt = 0;
 
   function markCombat() {
+    const prevCombatAt = lastCombatAt;
     lastCombatAt = Date.now();
+    // Recarrega os charges de revive por combate (Casa de Sagitário) ao iniciar um novo combate
+    if (window.HousesSystem && typeof window.HousesSystem.beginCombat === "function" && state) {
+      if (!state.houses || !state.houses._revive || (Date.now() - prevCombatAt) > 8000) {
+        try { window.HousesSystem.beginCombat(state); } catch (_) {}
+      }
+    }
   }
 
   function isInCombat() {
@@ -1008,6 +1015,15 @@ window.GameEngine = (function () {
 
   let computedStatsCache = { sig: "", at: 0, val: null };
 
+  /** Penalidade global por peças de armadura quebradas (5% por peça, máx. 25%). */
+  function brokenGearPenaltyPct(st) {
+    const AS = window.ArmorSystem;
+    if (!AS || typeof AS.countBroken !== "function") return 0;
+    try {
+      return Math.min(0.25, AS.countBroken(st) * 0.05);
+    } catch (_) { return 0; }
+  }
+
   function getComputedStats() {
     const nowMs = typeof performance !== "undefined" ? performance.now() : Date.now();
     const saintId = state.saintId || "pegasus";
@@ -1022,7 +1038,10 @@ window.GameEngine = (function () {
     const talSig = (window.TalentSystem && typeof window.TalentSystem.getStateSignature === "function")
       ? window.TalentSystem.getStateSignature(state, saintId)
       : "";
-    const sig = `${saintId}|${state.level || 1}|${state.tier || 0}|${state.stars || 1}|${upg.atkLevel || 0}:${upg.defLevel || 0}:${upg.hpLevel || 0}:${upg.cosmoLevel || 0}|${trSig}|${talSig}|${player.charBuffTimer > 0 ? 1 : 0}|${equipSig}`;
+    const metaSig = (window.MetaBonus && typeof window.MetaBonus.signature === "function")
+      ? window.MetaBonus.signature(state)
+      : "";
+    const sig = `${saintId}|${state.level || 1}|${state.tier || 0}|${state.stars || 1}|${upg.atkLevel || 0}:${upg.defLevel || 0}:${upg.hpLevel || 0}:${upg.cosmoLevel || 0}|${trSig}|${talSig}|${player.charBuffTimer > 0 ? 1 : 0}|${equipSig}|${metaSig}`;
     if (computedStatsCache.val && computedStatsCache.sig === sig && (nowMs - computedStatsCache.at) < 200) {
       return computedStatsCache.val;
     }
@@ -1065,6 +1084,31 @@ window.GameEngine = (function () {
         skillDmgMult: (res.skillDmgMult || 1) + (b.skillDmgBonus || 0),
         lifeStealPct: (res.lifeStealPct || 0) + (b.lifeStealBonus || 0)
       });
+    }
+
+    // Bônus permanentes dos sistemas meta (Despertar, Atlas, Casas, Sagas, Armadura
+    // Renascida): sempre ADITIVOS ao resultado do pipeline existente.
+    if (window.MetaBonus && typeof window.MetaBonus.getBonus === "function") {
+      const meta = window.MetaBonus.getBonus(state);
+      if (meta) {
+        const bAtk = 1 + (meta.atkPct || 0);
+        const bHp = 1 + (meta.hpPct || 0);
+        const bDef = 1 + (meta.defPct || 0) * 0.6; // defesa acompanha 60% do bônus físico
+        const brokenPenalty = 1 - Math.min(0.6, brokenGearPenaltyPct(state));
+        res = Object.assign({}, res, {
+          atk: Math.round((res.atk || 10) * bAtk * brokenPenalty),
+          def: Math.round((res.def || 5) * bDef * brokenPenalty),
+          maxHp: Math.round((res.maxHp || 100) * bHp * brokenPenalty),
+          maxCosmo: Math.round((res.maxCosmo || 100) * (1 + (meta.cosmoPct || 0))),
+          critChance: Math.min(0.85, (res.critChance || 0.08) + (meta.critChancePct || 0)),
+          critDmgBonus: (res.critDmgBonus || 0) + (meta.critDmgPct || 0),
+          dodgeBonus: (res.dodgeBonus || 0) + (meta.dodgePct || 0),
+          attackSpeedMult: Math.max(0.5, (res.attackSpeedMult || 1) * (1 + (meta.attackSpeedPct || 0))),
+          lifeStealPct: (res.lifeStealPct || 0) + (meta.lifeDrainPct || 0),
+          freezeChancePct: (res.freezeChancePct || 0) + (meta.freezeChancePct || 0),
+          cosmoRegenPerSec: Number((((res.cosmoRegenPerSec || 5) * (1 + (meta.cosmoRegenPct || 0)))).toFixed(2))
+        });
+      }
     }
     computedStatsCache.sig = sig;
     computedStatsCache.at = nowMs;
@@ -1404,7 +1448,96 @@ window.GameEngine = (function () {
       facingLeft: true
     }));
 
+    maybeSpawnGrandMaster();
     if (uiSyncCb) uiSyncCb();
+  }
+
+  /**
+   * Grande Mestre (boss final das 12 Casas): spawna nos Campos Elísios quando
+   * as 12 Casas foram vencidas e ele ainda não foi derrotado nesta vida
+   * (re-spawn até a 1ª vitória; depois o estado houses.grandMaster.defeated
+   * impede novas aparições).
+   */
+  function maybeSpawnGrandMaster() {
+    if (!currentMap || currentMap.id !== "elysium") return null;
+    const HS = window.HousesSystem;
+    if (!HS || typeof HS.canChallengeGrandMaster !== "function") return null;
+    if (!HS.canChallengeGrandMaster(state)) return null;
+    if (state.houses && state.houses.grandMaster && state.houses.grandMaster.defeated) return null;
+    if (monsters.some((m) => m.isGrandMaster && m.state !== "dead")) return null;
+
+    const pool = (currentMap.spawners || []).filter((s) => s.isBoss && !s.isTrainer);
+    const template = pool.length
+      ? pool.reduce((best, cur) => ((cur.level || 1) >= (best.level || 1) ? cur : best), pool[0])
+      : { level: 600, hp: 90000, atk: 900, def: 80, x: 28, y: 20, enemyRow: 3 };
+
+    let sx = template.x != null ? template.x * TS + 32 : player.x;
+    let sy = template.y != null ? template.y * TS + 32 : player.y;
+    for (let ring = 3; ring <= 10 && sx === player.x; ring++) {
+      for (let a = 0; a < 12; a++) {
+        const ang = (a / 12) * Math.PI * 2;
+        const cx = player.x + Math.cos(ang) * ring * TS;
+        const cy = player.y + Math.sin(ang) * ring * TS;
+        if (canOccupy(cx, cy, 26) && !isInSafeZone(cx, cy)) { sx = cx; sy = cy; break; }
+      }
+    }
+
+    const gmObj = {
+      id: `grand_master_${Date.now()}`,
+      templateId: "grand_master",
+      zoneName: "Salão do Mestre",
+      name: "Grande Mestre",
+      level: 600,
+      enemyRow: template.enemyRow != null ? template.enemyRow : 3,
+      sheetKey: template.sheetKey || null,
+      isBoss: true,
+      isGrandMaster: true,
+      isMiniBoss: false,
+      isTrainer: false,
+      behavior: "boss",
+      dropTableId: "boss_map7",
+      regionTag: "elysium",
+      homeX: sx,
+      homeY: sy,
+      x: sx,
+      y: sy,
+      radius: 26,
+      hp: Math.round(Math.max(60000, Number(template.hp || 60000) * 2.4)),
+      maxHp: Math.round(Math.max(60000, Number(template.hp || 60000) * 2.4)),
+      atk: Math.round(Math.max(700, Number(template.atk || 700) * 1.2)),
+      def: Math.round(Math.max(60, Number(template.def || 60) * 1.3)),
+      attackIntervalSec: 1.6,
+      gold: 90000,
+      xpBase: 4800000,
+      xp: 4800000,
+      respawnSec: 600,
+      respawnMin: 600,
+      respawnMax: 900,
+      patrolRadiusTiles: 4.0,
+      aggroRadiusTiles: 8.0,
+      respawnMaxTimer: 600,
+      spawnFade: 1.2,
+      respawnTimer: 0,
+      state: "patrol",
+      patrolTarget: null,
+      patrolWait: 0.6,
+      attackCooldown: 1.0,
+      attackAnim: 0,
+      hitFlash: 0,
+      animTime: 0,
+      facing: 0,
+      moving: false,
+      facingLeft: true
+    };
+    monsters.push(gmObj);
+    emitParticles(sx, sy - 24, "#ffd54f", 34);
+    spawnFxBurst(sx, sy - 16, 1, "fx", 104);
+    spawnFloatingText(player.x, player.y - 78, "👑 O GRANDE MESTRE AGUARDA...", "#ffd54f", 1.25);
+    if (window.GameLog) {
+      window.GameLog("👑 O Grande Mestre surgiu nos Campos Elísios! Derrote-o para conquistar o bônus final das 12 Casas.", "warn");
+    }
+    if (window.BattleListUI) window.BattleListUI.renderList();
+    return gmObj;
   }
 
   let fastForwardActive = false;
@@ -1559,7 +1692,10 @@ window.GameEngine = (function () {
     };
 
     const instanceBonus = getInstanceBonuses();
-    const dropOpts = instanceBonus.dropMult > 1 ? { chanceMult: instanceBonus.dropMult } : null;
+    const metaDropMult = 1 + (window.MetaBonus ? Number(window.MetaBonus.getBonus(state).dropPct || 0) : 0);
+    const dropOpts = instanceBonus.dropMult > 1 || metaDropMult > 1
+      ? { chanceMult: Math.max(0.1, instanceBonus.dropMult * metaDropMult) }
+      : null;
 
     if (window.ProgressionSystem) {
       const dropsCfg = window.ProgressionSystem.getConfig().dropsCfg;
@@ -1608,6 +1744,59 @@ window.GameEngine = (function () {
       }
     }
     if (anyCollected && uiSyncCb) uiSyncCb();
+  }
+
+  function metaGrantRareItem() {
+    if (!window.CraftManager || !window.ProgressionSystem) return;
+    try {
+      const dropsCfg = window.ProgressionSystem.getConfig().dropsCfg;
+      const fakeBoss = { isBoss: true, level: Math.max(1, state.level || 1) };
+      const mats = window.CraftManager.rollCraftMaterialDrops
+        ? window.CraftManager.rollCraftMaterialDrops(fakeBoss, dropsCfg, Math.random, null) : [];
+      for (const md of mats || []) {
+        const addQty = Math.max(1, Number(md.qty || 1));
+        window.CraftManager.addMaterial(state, md.materialId, addQty);
+        spawnFloatingText(player.x, player.y - 58, `⚒ +${addQty} ${md.name} (raro!)`, "#ce93d8", 1.0);
+        if (window.GameLog) window.GameLog(`Mochila: +${addQty}x ${md.name} (material raro da semana)`, "loot");
+      }
+    } catch (_) {}
+  }
+
+  /** Helpers para os sistemas meta concederem recompensas durante kills. */
+  function buildMetaKillHelpers() {
+    return {
+      rng: Math.random,
+      grantGold: (n) => {
+        state.gold += Math.max(0, Math.round(Number(n) || 0));
+        spawnFloatingText(player.x, player.y - 72, `+${Math.round(Number(n))} Ouro`, "#f5c84c", 1.0);
+      },
+      grantShards: (n) => {
+        state.shards += Math.max(0, Math.round(Number(n) || 0));
+        spawnFloatingText(player.x, player.y - 86, `+${Math.round(Number(n))} Cristais`, "#72e6ff", 1.0);
+      },
+      grantMaterial: (id, qty) => {
+        if (window.CraftManager) window.CraftManager.addMaterial(state, id, Math.max(1, Math.round(Number(qty) || 1)));
+        else if (!state.materials) state.materials = { [id]: Math.max(1, Math.round(Number(qty) || 1)) };
+        else state.materials[id] = (state.materials[id] || 0) + Math.max(1, Math.round(Number(qty) || 1));
+        spawnFloatingText(player.x, player.y - 92, `+${Math.round(Number(qty) || 1)} Sangue de Cavaleiro`, "#ff8a80", 1.0);
+      },
+      grantRareItem: metaGrantRareItem,
+      grantRandomShards: (qty) => {
+        const cfg = window.MetaBonus.getConfig();
+        const msg = window.ConstellationSystem
+          ? window.ConstellationSystem.grantRandomShards(state, cfg ? cfg.constellations : null, qty) : null;
+        if (msg) spawnFloatingText(player.x, player.y - 92, msg.slice(0, 44), "#ffd54f", 1.0);
+        return msg;
+      },
+      grantConstellationShards: (constId, qty) => {
+        const cfg = window.MetaBonus.getConfig();
+        const msg = constId
+          ? (window.ConstellationSystem ? window.ConstellationSystem.grantConstellationShards(state, constId, qty, cfg ? cfg.constellations : null) : null)
+          : null;
+        if (msg) spawnFloatingText(player.x, player.y - 92, msg.slice(0, 44), "#ffd54f", 1.0);
+        return msg;
+      }
+    };
   }
 
   function pickupDrop(dropId) {
@@ -1962,6 +2151,13 @@ window.GameEngine = (function () {
       m.slowTimer = Math.max(m.slowTimer || 0, slowInfo.slowDuration);
       m.slowTint = damageType === "ice" ? "ice" : "chain";
     }
+    // Congelamento (bônus de Aquário/Atlas): chance de travar o alvo por um instante
+    if ((stats.freezeChancePct || 0) > 0 && Math.random() < stats.freezeChancePct) {
+      m.slowFactor = Math.max(m.slowFactor || 0, 0.78);
+      m.slowTimer = Math.max(m.slowTimer || 0, 1.6);
+      m.slowTint = "ice";
+      spawnFloatingText(m.x, m.y - 58, "❄ CONGELADO!", "#81d4fa", 1.0);
+    }
     if (m.state === "patrol") m.state = "chase";
     state.stats.totalDamage += dmg;
 
@@ -1999,7 +2195,8 @@ window.GameEngine = (function () {
       const xpRateMult = Number((window.SSConfig && window.SSConfig.XP_RATE_MULT) || 1.0);
       const challengeBonus = m.isBoss ? 1.50 : (m.isMiniBoss ? 1.15 : 1.0);
       const instanceBonus = getInstanceBonuses();
-      const xpEarned = Math.max(1, Math.round(adjustedXp * xpRateMult * challengeBonus * instanceBonus.xpMult));
+      const metaXpMult = 1 + (window.MetaBonus ? Number(window.MetaBonus.getBonus(state).xpPct || 0) : 0);
+      const xpEarned = Math.max(1, Math.round(adjustedXp * xpRateMult * challengeBonus * instanceBonus.xpMult * metaXpMult));
 
       state.gold += m.gold;
       state.stats.monstersDefeated += 1;
@@ -2010,13 +2207,13 @@ window.GameEngine = (function () {
       }
       if (m.isBoss) {
         state.stats.bossesDefeated += 1;
-        state.shards += 3;
+        state.shards += 2;
         if (!state.bossClearedRegions || typeof state.bossClearedRegions !== "object") state.bossClearedRegions = {};
         if (currentMap && currentMap.id) state.bossClearedRegions[currentMap.id] = true;
       } else if (m.isMiniBoss) {
         state.stats.bossesDefeated += 1;
         state.shards += 1;
-      } else if (Math.random() < 0.2) {
+      } else if (Math.random() < 0.12) {
         state.shards += 1;
       }
 
@@ -2040,6 +2237,13 @@ window.GameEngine = (function () {
       if (window.GameLog) window.GameLog(`Derrotou ${m.name} (Nv.${m.level}) (+${m.gold} Ouro, +${xpEarned} XP${modNote}${pvpNote})`, "kill");
       maybeDropLoot(m);
       updateQuestsOnKill(m);
+      if (window.MetaBonus) {
+        const metaMsgs = window.MetaBonus.onMonsterKilled(state, m, currentMap ? currentMap.id : state.regionId, buildMetaKillHelpers()) || [];
+        for (const msg of metaMsgs) {
+          spawnFloatingText(player.x, player.y - 84, msg.slice(0, 48), "#ffd54f", 1.06);
+          if (window.GameLog) window.GameLog(msg, "loot");
+        }
+      }
       applyXpGain(xpEarned);
       if (uiSyncCb) uiSyncCb();
     }
@@ -2975,6 +3179,18 @@ window.GameEngine = (function () {
               if (uiSyncCb) uiSyncCb();
               continue;
             }
+            // Revive por combate (bônus da Casa de Sagitário)
+            if (window.MetaBonus && window.MetaBonus.tryRevive(state)) {
+              player.hp = Math.max(1, Math.round(playerStats.maxHp * 0.40));
+              player.cosmo = Math.max(player.cosmo, Math.round(playerStats.maxCosmo * 0.4));
+              player.invulnTimer = Math.max(player.invulnTimer, 1.8);
+              emitParticles(player.x, player.y - 20, "#ffd54f", 28);
+              spawnFxBurst(player.x, player.y - 20, 0);
+              spawnFloatingText(player.x, player.y - 68, "🏹 OITAVO SENTIDO: REVIVEU!", "#ffd54f", 1.25);
+              if (window.GameLog) window.GameLog("A bênção de Sagitário reviveu você no meio do combate!", "loot");
+              if (uiSyncCb) uiSyncCb();
+              continue;
+            }
             applyDeathPenalty(false);
           }
         }
@@ -2990,6 +3206,14 @@ window.GameEngine = (function () {
     player.charBuffElapsed = 0;
     player.charBuffFadeTimer = 0;
     if (window.SkillSystem) window.SkillSystem.resetCooldowns();
+    if (window.MetaBonus) {
+      const armorMsgs = window.MetaBonus.onPlayerDeath(state, {}) || [];
+      for (const msg of armorMsgs) {
+        if (window.GameLog) window.GameLog(msg, "warn");
+        spawnFloatingText(player.x, player.y - 76, msg.slice(0, 48), "#ff8a80", 1.0);
+      }
+      if (window.HousesSystem && window.HousesSystem.endCombat) window.HousesSystem.endCombat(state);
+    }
     const pen = window.ProgressionSystem
       ? window.ProgressionSystem.computeDeathPenalty(state, undefined, { isPvpDeath })
       : { tierName: isPvpDeath ? "PvP" : "Fácil", isPvpDeath, levelLost: isPvpDeath && state.level > 1 ? 1 : 0, newLevel: isPvpDeath ? Math.max(1, state.level - 1) : state.level, skillLevelLost: isPvpDeath ? 1 : 0, skillBarLossPct: isPvpDeath ? 0 : 0.20, xpLost: 0, goldLost: 0, newXp: state.xp, newGold: state.gold, respawnRegion: "sanctuary_athena", respawnX: 19, respawnY: 20, disableBotOnDeath: true };
@@ -3844,6 +4068,50 @@ window.GameEngine = (function () {
       return true;
     }
 
+    // Aura do Despertar (Oitavo Sentido): sheet com 8 frames por nível,
+    // duas linhas por nível (BACK/FRONT), brilho aditivo.
+    const AWAKENING_AURA_CELL = 96;
+    const AWAKENING_AURA_FRAMES = 8;
+    function drawAwakeningAuraPass(pass, level, bodyCx, bodyCy, entDrawSize, elapsedSec) {
+      const sheet = assets.auras && assets.auras.awakening;
+      if (!sheet || !level || level < 1) return false;
+      const lv = Math.min(5, level);
+      const backRow = (lv - 1) * 2;
+      const row = pass === "front" ? backRow + 1 : backRow;
+      const frameIdx = Math.floor(Math.max(0, elapsedSec || 0) * 8) % AWAKENING_AURA_FRAMES;
+      const sx = frameIdx * AWAKENING_AURA_CELL;
+      const sy = row * AWAKENING_AURA_CELL;
+      const drawSize = entDrawSize * (1.30 + lv * 0.10);
+      const feetY = bodyCy + entDrawSize * 0.48;
+      const dx = Math.round(bodyCx - drawSize / 2);
+      const dy = Math.round(feetY - drawSize * 0.88);
+      const pulse = 0.94 + 0.06 * Math.sin((elapsedSec || 0) * 3.4);
+      ctx.save();
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = pass === "front" ? 0.46 : 0.72;
+      ctx.drawImage(sheet, sx, sy, AWAKENING_AURA_CELL, AWAKENING_AURA_CELL, dx, dy, Math.round(drawSize * pulse), Math.round(drawSize * pulse));
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = pass === "front" ? 0.26 : 0.30;
+      ctx.drawImage(sheet, sx, sy, AWAKENING_AURA_CELL, AWAKENING_AURA_CELL, dx, dy, Math.round(drawSize * pulse), Math.round(drawSize * pulse));
+      ctx.restore();
+      return true;
+    }
+
+    // Aura dourada do título "Cavaleiro de Ouro" (halo suave nos pés)
+    function drawGoldKnightTitleAura(bodyCx, bodyCy, entDrawSize) {
+      const HS = window.HousesSystem;
+      if (!HS || !HS.hasTitle || !HS.hasTitle(state, "gold_knight")) return;
+      const gSpr = getGlowSprite("title_gold_knight", "rgba(245,200,76,0.55)");
+      const feetY = bodyCy + entDrawSize * 0.46;
+      const gSz = entDrawSize * 1.9;
+      if (gSpr) {
+        ctx.save();
+        ctx.globalAlpha = 0.5 + 0.12 * Math.sin(Date.now() * 0.004);
+        ctx.drawImage(gSpr, bodyCx - gSz * 0.5, feetY - gSz * 0.62, gSz, gSz * 0.62);
+        ctx.restore();
+      }
+    }
+
     ctx.textAlign = "center";
     // Drops no chão
     const pulse = 0.5 + 0.5 * Math.sin(Date.now() * 0.007);
@@ -4068,6 +4336,12 @@ window.GameEngine = (function () {
         const m = entry.data;
         const isSelected = selectedMonsterId === m.id;
         const isAttacking = m.state === "attack" || m.state === "chase";
+        // Mobile: reduz a poluição visual — placa (barra) e nome só em alvos relevantes;
+        // no desktop mantém o comportamento original (sempre visível).
+        const mobileHud = info.mode === "mobile";
+        const plateOn = !mobileHud || isSelected || isAttacking || m.hitFlash > 0 || m.hp < m.maxHp || m.isBoss || m.isMiniBoss || m.isTrainer;
+        const plateName = !mobileHud || isSelected || isAttacking || m.isBoss || m.isMiniBoss || m.isTrainer;
+        const plateBw = mobileHud ? (m.isBoss ? 48 : 34) : (m.isBoss ? 70 : 52);
         ctx.beginPath();
         ctx.ellipse(m.x, m.y + 4, 16, 7, 0, 0, Math.PI * 2);
         ctx.fillStyle = "rgba(0,0,0,0.32)";
@@ -4171,13 +4445,13 @@ window.GameEngine = (function () {
           }
           ctx.restore();
 
-          const bw = 54;
+          const bw = mobileHud ? 40 : 54;
           const pct = Math.max(0, m.hp / m.maxHp);
           ctx.fillStyle = "rgba(0,0,0,0.82)";
           ctx.fillRect(m.x - bw / 2, m.y - 76, bw, 5);
           ctx.fillStyle = isCosmoDummy ? "#4fc3f7" : "#43a047";
           ctx.fillRect(m.x - bw / 2 + 1, m.y - 75, (bw - 2) * pct, 3);
-          drawWorldLabel(`🎯 ${m.name}`, m.x, m.y - 80, isCosmoDummy ? "#80e8ff" : "#a5f3b4");
+          if (plateName) drawWorldLabel(`🎯 ${m.name}`, m.x, m.y - 80, isCosmoDummy ? "#80e8ff" : "#a5f3b4");
         } else if (mSheet) {
           const col = m.attackAnim > 0 ? 3 : (m.moving ? 1 + (Math.floor(m.animTime) % 2) : 0);
           const sz = m.isBoss ? 108 : 88;
@@ -4196,13 +4470,15 @@ window.GameEngine = (function () {
             (m.hitFlash > 0 ? 0.65 : 1) * spawnAlpha
           );
 
-          const bw = m.isBoss ? 70 : 52;
-          const pct = Math.max(0, m.hp / m.maxHp);
-          ctx.fillStyle = "rgba(0,0,0,0.82)";
-          ctx.fillRect(m.x - bw / 2, m.y - sz + 2, bw, 5);
-          ctx.fillStyle = m.isBoss ? "#ff9800" : "#ef5350";
-          ctx.fillRect(m.x - bw / 2 + 1, m.y - sz + 3, (bw - 2) * pct, 3);
-          drawWorldLabel(`${m.name} (${m.level})`, m.x, m.y - sz - 2, m.isBoss ? "#ffd54f" : "#ffffff");
+          if (plateOn) {
+            const bw = plateBw;
+            const pct = Math.max(0, m.hp / m.maxHp);
+            ctx.fillStyle = "rgba(0,0,0,0.82)";
+            ctx.fillRect(m.x - bw / 2, m.y - sz + 2, bw, 5);
+            ctx.fillStyle = m.isBoss ? "#ff9800" : "#ef5350";
+            ctx.fillRect(m.x - bw / 2 + 1, m.y - sz + 3, (bw - 2) * pct, 3);
+            if (plateName) drawWorldLabel(`${m.name} (${m.level})`, m.x, m.y - sz - 2, m.isBoss ? "#ffd54f" : "#ffffff");
+          }
         } else if (assets.enemies) {
           const frame = m.attackAnim > 0 ? 4 + (Math.floor(m.animTime) % 4) : (Math.floor(m.animTime) % 4);
           const sz = m.isBoss ? 106 : 86;
@@ -4225,13 +4501,15 @@ window.GameEngine = (function () {
           );
           ctx.restore();
 
-          const bw = m.isBoss ? 70 : 50;
-          const pct = Math.max(0, m.hp / m.maxHp);
-          ctx.fillStyle = "rgba(0,0,0,0.8)";
-          ctx.fillRect(m.x - bw / 2, m.y - sz - 2, bw, 5);
-          ctx.fillStyle = m.isBoss ? "#ff9800" : "#ef5350";
-          ctx.fillRect(m.x - bw / 2 + 1, m.y - sz - 1, (bw - 2) * pct, 3);
-          drawWorldLabel(`${m.name} (${m.level})`, m.x, m.y - sz - 6, m.isBoss ? "#ffd54f" : "#ffffff");
+          if (plateOn) {
+            const bw = plateBw;
+            const pct = Math.max(0, m.hp / m.maxHp);
+            ctx.fillStyle = "rgba(0,0,0,0.8)";
+            ctx.fillRect(m.x - bw / 2, m.y - sz - 2, bw, 5);
+            ctx.fillStyle = m.isBoss ? "#ff9800" : "#ef5350";
+            ctx.fillRect(m.x - bw / 2 + 1, m.y - sz - 1, (bw - 2) * pct, 3);
+            if (plateName) drawWorldLabel(`${m.name} (${m.level})`, m.x, m.y - sz - 6, m.isBoss ? "#ffd54f" : "#ffffff");
+          }
         }
       } else if (entry.kind === "player") {
         const saint = getSaintDef();
@@ -4255,6 +4533,12 @@ window.GameEngine = (function () {
         if (spritesheetAuraVisible) {
           drawCosmoAuraPass("back", saint.id, playerBodyCx, playerBodyCy, 88, player.charBuffElapsed, player.charBuffTimer, player.charBuffFadeTimer);
         }
+        const awakenAuraLevel = (window.AwakeningSystem && typeof window.AwakeningSystem.getAuraLevel === "function")
+          ? window.AwakeningSystem.getAuraLevel(state) : 0;
+        if (awakenAuraLevel > 0) {
+          drawAwakeningAuraPass("back", awakenAuraLevel, playerBodyCx, playerBodyCy, 88, envTime);
+        }
+        drawGoldKnightTitleAura(playerBodyCx, playerBodyCy, 88);
 
         if (sheet) {
           let col = 0;
@@ -4278,7 +4562,11 @@ window.GameEngine = (function () {
 
         if (spritesheetAuraVisible) {
           drawCosmoAuraPass("front", saint.id, playerBodyCx, playerBodyCy, 88, player.charBuffElapsed, player.charBuffTimer, player.charBuffFadeTimer);
-        } else if (auraDebugCrosshair && hasSpritesheetAura) {
+        }
+        if (awakenAuraLevel > 0) {
+          drawAwakeningAuraPass("front", awakenAuraLevel, playerBodyCx, playerBodyCy, 88, envTime);
+        }
+        if (!spritesheetAuraVisible && auraDebugCrosshair && hasSpritesheetAura) {
           ctx.save();
           ctx.strokeStyle = "#ff2222";
           ctx.lineWidth = 2;

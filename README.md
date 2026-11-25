@@ -36,7 +36,7 @@ MMORPG 2D de **mundo aberto top-down** exclusivo para navegadores web via HTTPS 
    - **5 canais fixos por mapa**: `PvE 1`, `PvE 2`, `PvE 3` (somente monstros) e `PvP 1`, `PvP 2` (jogadores sinalizados como alvos).
    - Seletor rápido no HUD (pílula ao lado do Minimapa), na aba **Mapa do Mundo** e nas **Configurações**; a escolha é salva por navegador.
    - Sincronização leve por HTTP a cada ~260 ms (com interpolação suave no cliente), presença expira automaticamente em 12 s e há reconexão automática quando o servidor volta.
-   - **Bônus das instâncias PvP (`PvP 1`/`PvP 2`)**: **+50% de XP sobre o XP padrão de cada monstro** e **+50% sobre a chance base de drop de cada item** (multiplicador `1.5` aplicado no sorteio, respeitando o teto de 100%). Vale para drops de monstros, fragmentos de personagem e materiais de craft; nas instâncias PvE o valor permanece o padrão. O bônus aparece na pílula de instância, no modal de instâncias e nos textos flutuantes/log durante a caça.
+   - **Bônus das instâncias PvP (`PvP 1`/`PvP 2`)**: **+100% de XP sobre o XP padrão de cada monstro** e **+100% sobre a chance base de drop de cada item** (multiplicador `2.0` aplicado no sorteio, respeitando o teto de 100%). Vale para drops de monstros, fragmentos de personagem e materiais de craft; nas instâncias PvE o valor permanece o padrão. Com o retorno do ritmo de XP original (1×), a zona PvP é a opção equilibrada de alto risco/ alta recompensa. O bônus aparece na pílula de instância, no modal de instâncias e nos textos flutuantes/log durante a caça.
 
 7. **Nome do Invocador + Nome do Personagem**:
    - O mapa desenha **duas linhas** acima de cada Cavaleiro: `✦ @conta` (nome do invocador que criou a conta) em dourado e, abaixo, o nome do personagem com o nível.

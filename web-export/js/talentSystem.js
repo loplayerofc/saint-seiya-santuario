@@ -259,7 +259,14 @@
 
     const earnedByLevel = unlocked ? computeEarnedPointsForLevel(level, cfg) : 0;
     const bonusPoints = unlocked ? entry.bonusPoints : 0;
-    const totalPoints = Math.max(0, earnedByLevel + bonusPoints);
+    // +Pontos de talento do Despertar (Dádiva do Oitavo Sentido), para cavaleiros desbloqueados
+    let metaTalentPoints = 0;
+    try {
+      if (typeof window !== "undefined" && window.MetaBonus && typeof window.MetaBonus.getBonus === "function") {
+        metaTalentPoints = Math.floor(Number(window.MetaBonus.getBonus(state).talentPoints || 0));
+      }
+    } catch (_) { metaTalentPoints = 0; }
+    const totalPoints = Math.max(0, earnedByLevel + bonusPoints + (unlocked ? metaTalentPoints : 0));
     const spentPoints = entry.spentPoints;
     const availablePoints = Math.max(0, totalPoints - spentPoints);
     const nextInfo = getNextPointLevelInfo(level, cfg);

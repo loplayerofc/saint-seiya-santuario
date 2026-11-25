@@ -1,0 +1,61 @@
+{
+  "version": "1.0.0",
+  "id": "houses",
+  "name": "As 12 Casas do Zodíaco",
+  "firstClearBonusLabel": "Bônus permanente da 1ª vitória",
+  "weeklyReset": { "cron": "iso-week", "label": "Loot semanal (reset toda segunda-feira)" },
+  "houses": [
+    { "order": 1, "id": "aries", "name": "1ª Casa: Áries", "constellation": "aries", "regionId": "twelve_houses", "bonus": { "maxCosmoPct": 0.05, "repairDiscountPct": 0.20 }, "bonusLabel": "+5% Cosmo máx. e -20% custo de reparo" },
+    { "order": 2, "id": "taurus", "name": "2ª Casa: Touro", "constellation": "taurus", "regionId": "house_taurus", "bonus": { "maxHpPct": 0.05 }, "bonusLabel": "+5% HP máximo" },
+    { "order": 3, "id": "gemini", "name": "3ª Casa: Gêmeos", "constellation": "gemini", "regionId": "house_gemini", "bonus": { "dodgePct": 0.03 }, "bonusLabel": "+3% Esquiva" },
+    { "order": 4, "id": "cancer", "name": "4ª Casa: Câncer", "constellation": "cancer", "regionId": "house_cancer", "bonus": { "lifeDrainPct": 0.05 }, "bonusLabel": "Dreno de vida: 5% do dano causado" },
+    { "order": 5, "id": "leo", "name": "5ª Casa: Leão", "constellation": "leo", "regionId": "house_leo", "bonus": { "attackSpeedPct": 0.08 }, "bonusLabel": "+8% Velocidade de ataque" },
+    { "order": 6, "id": "virgo", "name": "6ª Casa: Virgem", "constellation": "virgo", "regionId": "house_virgo", "bonus": { "cosmoRegenPct": 0.15, "debuffResistPct": 0.25 }, "bonusLabel": "+15% Regen. de Cosmo e +25% resist. a debuff" },
+    { "order": 7, "id": "libra", "name": "7ª Casa: Libra", "constellation": "libra", "regionId": "house_libra", "bonus": { "atkPct": 0.05 }, "bonusLabel": "+5% Dano físico" },
+    { "order": 8, "id": "scorpio", "name": "8ª Casa: Escorpião", "constellation": "scorpio", "regionId": "house_scorpio", "bonus": { "critChancePct": 0.03 }, "bonusLabel": "+3% Chance crítica" },
+    { "order": 9, "id": "sagittarius", "name": "9ª Casa: Sagitário", "constellation": "sagittarius", "regionId": "house_sagittarius", "bonus": { "revivePerCombat": 1 }, "bonusLabel": "Revive 1x por combate com 40% de HP" },
+    { "order": 10, "id": "capricorn", "name": "10ª Casa: Capricórnio", "constellation": "capricorn", "regionId": "house_capricorn", "bonus": { "critDmgPct": 0.15 }, "bonusLabel": "+15% Dano crítico" },
+    { "order": 11, "id": "aquarius", "name": "11ª Casa: Aquário", "constellation": "aquarius", "regionId": "house_aquarius", "bonus": { "freezeChancePct": 0.06 }, "bonusLabel": "+6% chance de congelar o alvo" },
+    { "order": 12, "id": "pisces", "name": "12ª Casa: Peixes", "constellation": "pisces", "regionId": "house_pisces", "bonus": { "dropPct": 0.06 }, "bonusLabel": "+6% Chance de drop" }
+  ],
+  "firstClearLoot": {
+    "goldMin": 20000,
+    "goldMax": 45000,
+    "shardsMin": 24,
+    "shardsMax": 40,
+    "constellationShards": 2,
+    "knightsBlood": 1
+  },
+  "weeklyLoot": {
+    "constellationShardsMin": 1,
+    "constellationShardsMax": 2,
+    "armorShardsMin": 8,
+    "armorShardsMax": 18,
+    "goldMin": 12000,
+    "goldMax": 26000,
+    "rareItemChance": 0.12,
+    "knightsBloodChance": 0.35
+  },
+  "grandMaster": {
+    "id": "grand_master",
+    "name": "Grande Mestre",
+    "regionId": "elysium",
+    "reqHousesCleared": 12,
+    "level": 600,
+    "firstClearBonus": { "atkPct": 0.05, "hpPct": 0.05 },
+    "bonusLabel": "+5% Ataque e +5% HP máximo",
+    "firstClearLoot": {
+      "gold": 900000,
+      "shards": 120,
+      "constellationShards": 8,
+      "knightsBlood": 5
+    }
+  },
+  "title": {
+    "id": "gold_knight",
+    "name": "Cavaleiro de Ouro",
+    "reqHousesCleared": 12,
+    "aura": "gold_knight",
+    "auraLabel": "Aura dourada permanente"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "version": "1.0.0",
+  "id": "armorRepair",
+  "name": "Armaduras — Durabilidade & Reparo",
+  "maxDurability": 100,
+  "deathDurLossMin": 6,
+  "deathDurLossMax": 12,
+  "brokenPieceStatFactor": 0.25,
+  "repair": {
+    "goldPerDurPoint": 55,
+    "bloodPerRepairBase": 1,
+    "bloodPerRepairAbove50": 2,
+    "ariesDiscountPct": 0.20,
+    "remoteMarkupPct": 0.25,
+    "npcRegionIds": ["sanctuary_athena", "death_forest"],
+    "remoteNpcName": "Mu de Áries"
+  },
+  "reborn": {
+    "bonusPerRepairPct": 0.004,
+    "maxBonusPctPerPiece": 0.06,
+    "maxTotalBonusPct": 0.06,
+    "appliesTo": "piece"
+  },
+  "material": {
+    "id": "mat_knights_blood",
+    "name": "Sangue de Cavaleiro",
+    "icon": "assets/meta/icons/materials.png",
+    "iconCol": 0
+  },
+  "evolution": {
+    "tiers": [
+      { "tier": 0, "name": "Bronze", "shards": 0, "gold": 0 },
+      { "tier": 1, "name": "Prata", "shards": 12, "gold": 1800 },
+      { "tier": 2, "name": "Ouro", "shards": 45, "gold": 18000 },
+      { "tier": 3, "name": "Divina", "shards": 140, "gold": 120000 }
+    ],
+    "note": "Custos espelham ARMOR_TIERS (SSConfig); evolução existente usa estrelas+fragmentos e não é alterada."
+  }
+}

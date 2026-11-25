@@ -1,17 +1,10 @@
 {
   "version": "2.0.0-preprocessed",
   "tileSizePx": 64,
-  "totalRawPieces": 688,
-  "totalUniquePieces": 658,
-  "totalDuplicatesRemoved": 30,
-  "referenceMockups": [
-    "remake/referencias/ref_hades_mundo_dos_mortos.webp",
-    "remake/referencias/ref_ilha_rainha_da_morte.webp",
-    "remake/referencias/ref_jamir_forja.webp",
-    "remake/referencias/ref_poseidon_submarino.webp",
-    "remake/referencias/ref_asgard_valhalla.webp",
-    "remake/referencias/ref_elisio_ruinas.webp"
-  ],
+  "totalRawPieces": 674,
+  "totalUniquePieces": 645,
+  "totalDuplicatesRemoved": 29,
+  "referenceMockups": [],
   "atlases": {
     "asgard": {
       "atlasImage": "web-export/assets/remake/atlases/asgard_atlas.png",
@@ -109,9 +102,9 @@
       "qaSheet": "remake/preprocessado/qa_sheets/qa_poseidon.png",
       "atlasSize": {
         "w": 1024,
-        "h": 702
+        "h": 597
       },
-      "pieceCount": 100
+      "pieceCount": 93
     },
     "rodorio": {
       "atlasImage": "web-export/assets/remake/atlases/rodorio_atlas.png",
@@ -119,9 +112,9 @@
       "qaSheet": "remake/preprocessado/qa_sheets/qa_rodorio.png",
       "atlasSize": {
         "w": 1024,
-        "h": 822
+        "h": 765
       },
-      "pieceCount": 48
+      "pieceCount": 42
     },
     "rozan": {
       "atlasImage": "web-export/assets/remake/atlases/rozan_atlas.png",
@@ -299,10 +292,10 @@
         "h": 1095
       },
       "cleanSheetPng": "remake/preprocessado/sheets_limpas/vila_grega.png",
-      "rawPieceCount": 48,
+      "rawPieceCount": 42,
       "avgPieceSrcSize": {
-        "w": 154.6,
-        "h": 160.8
+        "w": 151.9,
+        "h": 159.0
       },
       "perspective": "isometric_45",
       "styleStatus": "divergencia_forte",
@@ -515,10 +508,10 @@
         "h": 880
       },
       "cleanSheetPng": "remake/preprocessado/sheets_limpas/objetos_mistos.png",
-      "rawPieceCount": 40,
+      "rawPieceCount": 32,
       "avgPieceSrcSize": {
-        "w": 98.5,
-        "h": 132.0
+        "w": 91.7,
+        "h": 129.8
       },
       "perspective": "isometric_mixed_scale",
       "styleStatus": "divergencia_escala_bioma",
@@ -542,7 +535,7 @@
       "droppedCategory": "coluna",
       "canonicalId": "santuario_coluna_001",
       "canonicalSheet": "1795488945242-santuario_arquitetura.webp",
-      "meanRgbaDiff": 0.02183
+      "meanRgbaDiff": 0.02174
     },
     {
       "droppedSheet": "1795488945242-santuario_arquitetura.webp",
@@ -555,7 +548,7 @@
       "droppedCategory": "objeto",
       "canonicalId": "santuario_objeto_001",
       "canonicalSheet": "1795488945242-santuario_arquitetura.webp",
-      "meanRgbaDiff": 0.01682
+      "meanRgbaDiff": 0.01674
     },
     {
       "droppedSheet": "1795488945242-santuario_arquitetura.webp",
@@ -568,7 +561,7 @@
       "droppedCategory": "objeto",
       "canonicalId": "santuario_objeto_001",
       "canonicalSheet": "1795488945242-santuario_arquitetura.webp",
-      "meanRgbaDiff": 0.0197
+      "meanRgbaDiff": 0.01971
     },
     {
       "droppedSheet": "1795488945242-santuario_arquitetura.webp",
@@ -581,7 +574,7 @@
       "droppedCategory": "objeto",
       "canonicalId": "santuario_objeto_001",
       "canonicalSheet": "1795488945242-santuario_arquitetura.webp",
-      "meanRgbaDiff": 0.03971
+      "meanRgbaDiff": 0.03966
     },
     {
       "droppedSheet": "1795488945242-santuario_arquitetura.webp",
@@ -594,7 +587,7 @@
       "droppedCategory": "objeto",
       "canonicalId": "santuario_objeto_004",
       "canonicalSheet": "1795488945242-santuario_arquitetura.webp",
-      "meanRgbaDiff": 0.04109
+      "meanRgbaDiff": 0.0411
     },
     {
       "droppedSheet": "1795488945242-santuario_arquitetura.webp",
@@ -607,7 +600,7 @@
       "droppedCategory": "piso",
       "canonicalId": "santuario_piso_002",
       "canonicalSheet": "1795488945242-santuario_arquitetura.webp",
-      "meanRgbaDiff": 0.01501
+      "meanRgbaDiff": 0.01513
     },
     {
       "droppedSheet": "1795488945242-santuario_arquitetura.webp",
@@ -620,7 +613,7 @@
       "droppedCategory": "borda",
       "canonicalId": "santuario_piso_005",
       "canonicalSheet": "1795488945242-santuario_arquitetura.webp",
-      "meanRgbaDiff": 0.01172
+      "meanRgbaDiff": 0.01162
     },
     {
       "droppedSheet": "1795489016152-sala_grande_mestre.webp",
@@ -633,7 +626,7 @@
       "droppedCategory": "objeto",
       "canonicalId": "grandemestre_objeto_001",
       "canonicalSheet": "1795489016152-sala_grande_mestre.webp",
-      "meanRgbaDiff": 0.01782
+      "meanRgbaDiff": 0.0178
     },
     {
       "droppedSheet": "1795489016152-sala_grande_mestre.webp",
@@ -646,7 +639,7 @@
       "droppedCategory": "estrutura",
       "canonicalId": "grandemestre_estrutura_002",
       "canonicalSheet": "1795489016152-sala_grande_mestre.webp",
-      "meanRgbaDiff": 0.00809
+      "meanRgbaDiff": 0.00806
     },
     {
       "droppedSheet": "1795489016152-sala_grande_mestre.webp",
@@ -659,7 +652,7 @@
       "droppedCategory": "borda",
       "canonicalId": "grandemestre_borda_002",
       "canonicalSheet": "1795489016152-sala_grande_mestre.webp",
-      "meanRgbaDiff": 0.00826
+      "meanRgbaDiff": 0.00808
     },
     {
       "droppedSheet": "1795489016152-sala_grande_mestre.webp",
@@ -672,7 +665,7 @@
       "droppedCategory": "piso",
       "canonicalId": "grandemestre_piso_006",
       "canonicalSheet": "1795489016152-sala_grande_mestre.webp",
-      "meanRgbaDiff": 0.0148
+      "meanRgbaDiff": 0.01534
     },
     {
       "droppedSheet": "1795489016152-sala_grande_mestre.webp",
@@ -685,7 +678,7 @@
       "droppedCategory": "objeto",
       "canonicalId": "grandemestre_objeto_006",
       "canonicalSheet": "1795489016152-sala_grande_mestre.webp",
-      "meanRgbaDiff": 0.02136
+      "meanRgbaDiff": 0.02121
     },
     {
       "droppedSheet": "1795489086859-arena.webp",
@@ -789,7 +782,7 @@
       "droppedCategory": "piso",
       "canonicalId": "colinaestrelas_piso_005",
       "canonicalSheet": "1795489173909-ruinas_cosmicas.webp",
-      "meanRgbaDiff": 0.01472
+      "meanRgbaDiff": 0.015
     },
     {
       "droppedSheet": "1795489173909-ruinas_cosmicas.webp",
@@ -802,7 +795,7 @@
       "droppedCategory": "piso",
       "canonicalId": "colinaestrelas_piso_007",
       "canonicalSheet": "1795489173909-ruinas_cosmicas.webp",
-      "meanRgbaDiff": 0.01576
+      "meanRgbaDiff": 0.01598
     },
     {
       "droppedSheet": "1795489173909-ruinas_cosmicas.webp",
@@ -841,7 +834,7 @@
       "droppedCategory": "objeto",
       "canonicalId": "colinaestrelas_objeto_005",
       "canonicalSheet": "1795489173909-ruinas_cosmicas.webp",
-      "meanRgbaDiff": 0.01681
+      "meanRgbaDiff": 0.01692
     },
     {
       "droppedSheet": "1795489173909-ruinas_cosmicas.webp",
@@ -854,7 +847,7 @@
       "droppedCategory": "objeto",
       "canonicalId": "colinaestrelas_objeto_002",
       "canonicalSheet": "1795489173909-ruinas_cosmicas.webp",
-      "meanRgbaDiff": 0.02642
+      "meanRgbaDiff": 0.02655
     },
     {
       "droppedSheet": "1795490511297-ilha_rainha.webp",
@@ -867,7 +860,7 @@
       "droppedCategory": "estrutura",
       "canonicalId": "ilharainha_estrutura_020",
       "canonicalSheet": "1795490511297-ilha_rainha.webp",
-      "meanRgbaDiff": 0.04143
+      "meanRgbaDiff": 0.04162
     },
     {
       "droppedSheet": "1795478143437-poseidon_terreno.webp",
@@ -880,7 +873,7 @@
       "droppedCategory": "borda",
       "canonicalId": "poseidon_borda_002",
       "canonicalSheet": "1795478143437-poseidon_terreno.webp",
-      "meanRgbaDiff": 0.04068
+      "meanRgbaDiff": 0.04119
     },
     {
       "droppedSheet": "1795478143437-poseidon_terreno.webp",
@@ -893,7 +886,7 @@
       "droppedCategory": "borda",
       "canonicalId": "poseidon_borda_017",
       "canonicalSheet": "1795478143437-poseidon_terreno.webp",
-      "meanRgbaDiff": 0.04121
+      "meanRgbaDiff": 0.04236
     },
     {
       "droppedSheet": "1795478143437-poseidon_terreno.webp",
@@ -906,20 +899,7 @@
       "droppedCategory": "estrutura",
       "canonicalId": "poseidon_estrutura_001",
       "canonicalSheet": "1795478143437-poseidon_terreno.webp",
-      "meanRgbaDiff": 0.03453
-    },
-    {
-      "droppedSheet": "1795479514405-objetos_mistos.webp",
-      "droppedBBox": [
-        897,
-        724,
-        124,
-        143
-      ],
-      "droppedCategory": "estrutura",
-      "canonicalId": "poseidon_estrutura_013",
-      "canonicalSheet": "1795479514405-objetos_mistos.webp",
-      "meanRgbaDiff": 0.03788
+      "meanRgbaDiff": 0.03537
     }
   ],
   "mirroredPairsKept": [
@@ -1026,7 +1006,7 @@
         "h": 170
       },
       "scaleFactor": 0.3765,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1078,7 +1058,7 @@
         "h": 170
       },
       "scaleFactor": 0.3734,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1130,7 +1110,7 @@
         "h": 170
       },
       "scaleFactor": 0.3743,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1182,7 +1162,7 @@
         "h": 170
       },
       "scaleFactor": 0.3721,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1234,7 +1214,7 @@
         "h": 170
       },
       "scaleFactor": 0.3743,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1291,7 +1271,7 @@
         "h": 170
       },
       "scaleFactor": 0.3743,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1348,7 +1328,7 @@
         "h": 170
       },
       "scaleFactor": 0.5633,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1405,7 +1385,7 @@
         "h": 170
       },
       "scaleFactor": 0.5581,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1462,7 +1442,7 @@
         "h": 213
       },
       "scaleFactor": 0.5869,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1519,7 +1499,7 @@
         "h": 213
       },
       "scaleFactor": 0.5982,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1576,7 +1556,7 @@
         "h": 213
       },
       "scaleFactor": 0.5728,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1633,7 +1613,7 @@
         "h": 213
       },
       "scaleFactor": 0.6,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1690,7 +1670,7 @@
         "h": 213
       },
       "scaleFactor": 0.5203,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1747,7 +1727,7 @@
         "h": 207
       },
       "scaleFactor": 0.55,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1804,7 +1784,7 @@
         "h": 212
       },
       "scaleFactor": 0.6622,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1861,7 +1841,7 @@
         "h": 213
       },
       "scaleFactor": 0.6619,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1918,7 +1898,7 @@
         "h": 216
       },
       "scaleFactor": 0.6512,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -1975,7 +1955,7 @@
         "h": 194
       },
       "scaleFactor": 0.7268,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -2032,7 +2012,7 @@
         "h": 192
       },
       "scaleFactor": 0.7344,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -2089,7 +2069,7 @@
         "h": 216
       },
       "scaleFactor": 0.6157,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -2146,7 +2126,7 @@
         "h": 213
       },
       "scaleFactor": 0.662,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -2203,7 +2183,7 @@
         "h": 167
       },
       "scaleFactor": 0.568,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -2260,7 +2240,7 @@
         "h": 159
       },
       "scaleFactor": 0.566,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -2317,7 +2297,7 @@
         "h": 167
       },
       "scaleFactor": 0.568,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -2374,7 +2354,7 @@
         "h": 167
       },
       "scaleFactor": 0.5629,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -2426,7 +2406,7 @@
         "h": 167
       },
       "scaleFactor": 0.568,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -2478,7 +2458,7 @@
         "h": 167
       },
       "scaleFactor": 0.5749,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -2530,7 +2510,7 @@
         "h": 167
       },
       "scaleFactor": 0.568,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -2587,7 +2567,7 @@
         "h": 167
       },
       "scaleFactor": 0.5629,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -2644,7 +2624,7 @@
         "h": 162
       },
       "scaleFactor": 0.784,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -2701,7 +2681,7 @@
         "h": 162
       },
       "scaleFactor": 0.75,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -2758,7 +2738,7 @@
         "h": 162
       },
       "scaleFactor": 0.789,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -2815,7 +2795,7 @@
         "h": 162
       },
       "scaleFactor": 0.7901,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -2872,7 +2852,7 @@
         "h": 162
       },
       "scaleFactor": 0.4744,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -2929,7 +2909,7 @@
         "h": 162
       },
       "scaleFactor": 0.4753,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -2986,7 +2966,7 @@
         "h": 162
       },
       "scaleFactor": 0.4699,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -3043,7 +3023,7 @@
         "h": 162
       },
       "scaleFactor": 0.4753,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -3100,7 +3080,7 @@
         "h": 157
       },
       "scaleFactor": 0.4882,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -3157,7 +3137,7 @@
         "h": 162
       },
       "scaleFactor": 0.4724,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -3214,7 +3194,7 @@
         "h": 162
       },
       "scaleFactor": 0.4753,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -3271,7 +3251,7 @@
         "h": 162
       },
       "scaleFactor": 0.4477,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -3323,7 +3303,7 @@
         "h": 164
       },
       "scaleFactor": 0.3743,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -3375,7 +3355,7 @@
         "h": 164
       },
       "scaleFactor": 0.3743,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -3427,7 +3407,7 @@
         "h": 164
       },
       "scaleFactor": 0.3743,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -3479,7 +3459,7 @@
         "h": 164
       },
       "scaleFactor": 0.3721,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -3531,7 +3511,7 @@
         "h": 164
       },
       "scaleFactor": 0.3743,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -3583,7 +3563,7 @@
         "h": 164
       },
       "scaleFactor": 0.3743,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -3635,7 +3615,7 @@
         "h": 164
       },
       "scaleFactor": 0.3743,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -3687,7 +3667,7 @@
         "h": 164
       },
       "scaleFactor": 0.3721,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -4879,7 +4859,7 @@
         "h": 89
       },
       "scaleFactor": 0.5872,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -4931,7 +4911,7 @@
         "h": 89
       },
       "scaleFactor": 0.5872,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -4983,7 +4963,7 @@
         "h": 89
       },
       "scaleFactor": 0.5926,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -5035,7 +5015,7 @@
         "h": 89
       },
       "scaleFactor": 0.5926,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -5087,7 +5067,7 @@
         "h": 89
       },
       "scaleFactor": 0.5926,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -5139,7 +5119,7 @@
         "h": 89
       },
       "scaleFactor": 0.5926,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -5191,7 +5171,7 @@
         "h": 89
       },
       "scaleFactor": 0.5926,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -5243,7 +5223,7 @@
         "h": 89
       },
       "scaleFactor": 0.5926,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -7466,7 +7446,7 @@
         "h": 81
       },
       "scaleFactor": 0.7037,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -7523,7 +7503,7 @@
         "h": 80
       },
       "scaleFactor": 0.7064,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -7575,7 +7555,7 @@
         "h": 79
       },
       "scaleFactor": 0.7089,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -7632,7 +7612,7 @@
         "h": 82
       },
       "scaleFactor": 0.7073,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -7689,7 +7669,7 @@
         "h": 84
       },
       "scaleFactor": 0.713,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -7741,7 +7721,7 @@
         "h": 77
       },
       "scaleFactor": 0.713,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -7798,7 +7778,7 @@
         "h": 78
       },
       "scaleFactor": 0.713,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -7850,7 +7830,7 @@
         "h": 88
       },
       "scaleFactor": 0.713,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -7902,7 +7882,7 @@
         "h": 98
       },
       "scaleFactor": 0.5872,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -7954,7 +7934,7 @@
         "h": 98
       },
       "scaleFactor": 0.5872,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -8006,7 +7986,7 @@
         "h": 98
       },
       "scaleFactor": 0.5926,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -8058,7 +8038,7 @@
         "h": 98
       },
       "scaleFactor": 0.5926,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -8110,7 +8090,7 @@
         "h": 98
       },
       "scaleFactor": 0.5926,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -8162,7 +8142,7 @@
         "h": 98
       },
       "scaleFactor": 0.5926,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -8214,7 +8194,7 @@
         "h": 98
       },
       "scaleFactor": 0.5926,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -8266,7 +8246,7 @@
         "h": 98
       },
       "scaleFactor": 0.5926,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -8318,7 +8298,7 @@
         "h": 98
       },
       "scaleFactor": 0.5872,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -8370,7 +8350,7 @@
         "h": 98
       },
       "scaleFactor": 0.5926,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -9470,7 +9450,7 @@
         "h": 119
       },
       "scaleFactor": 0.5364,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -9756,7 +9736,7 @@
         "h": 119
       },
       "scaleFactor": 0.5364,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -9984,7 +9964,7 @@
         "h": 315
       },
       "scaleFactor": 0.8127,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -10041,7 +10021,7 @@
         "h": 318
       },
       "scaleFactor": 0.805,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -10098,7 +10078,7 @@
         "h": 323
       },
       "scaleFactor": 0.7926,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -10155,7 +10135,7 @@
         "h": 322
       },
       "scaleFactor": 0.795,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -10383,7 +10363,7 @@
         "h": 318
       },
       "scaleFactor": 0.805,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -10440,7 +10420,7 @@
         "h": 336
       },
       "scaleFactor": 0.759,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -10497,7 +10477,7 @@
         "h": 337
       },
       "scaleFactor": 0.759,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -10554,7 +10534,7 @@
         "h": 322
       },
       "scaleFactor": 0.7939,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -10611,7 +10591,7 @@
         "h": 323
       },
       "scaleFactor": 0.7926,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -10668,7 +10648,7 @@
         "h": 332
       },
       "scaleFactor": 0.7711,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -10725,7 +10705,7 @@
         "h": 333
       },
       "scaleFactor": 0.7688,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -10782,7 +10762,7 @@
         "h": 333
       },
       "scaleFactor": 0.7688,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "sagitario_ceu_lateral_removido"
       ]
@@ -10841,7 +10821,7 @@
         "h": 342
       },
       "scaleFactor": 0.747,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "sagitario_ceu_lateral_removido"
       ]
@@ -10900,7 +10880,7 @@
         "h": 335
       },
       "scaleFactor": 0.7642,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -10957,7 +10937,7 @@
         "h": 341
       },
       "scaleFactor": 0.7507,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -11014,7 +10994,7 @@
         "h": 333
       },
       "scaleFactor": 0.7688,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -11071,7 +11051,7 @@
         "h": 352
       },
       "scaleFactor": 0.7273,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -11128,7 +11108,7 @@
         "h": 315
       },
       "scaleFactor": 0.8127,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -11185,7 +11165,7 @@
         "h": 315
       },
       "scaleFactor": 0.8127,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -11237,7 +11217,7 @@
         "h": 132
       },
       "scaleFactor": 0.4444,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -11289,7 +11269,7 @@
         "h": 140
       },
       "scaleFactor": 0.4414,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -11341,7 +11321,7 @@
         "h": 140
       },
       "scaleFactor": 0.4571,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -11398,7 +11378,7 @@
         "h": 145
       },
       "scaleFactor": 0.6596,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -11455,7 +11435,7 @@
         "h": 144
       },
       "scaleFactor": 0.6575,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -11512,7 +11492,7 @@
         "h": 139
       },
       "scaleFactor": 0.6761,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -11569,7 +11549,7 @@
         "h": 139
       },
       "scaleFactor": 0.6906,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -11626,7 +11606,7 @@
         "h": 152
       },
       "scaleFactor": 0.6316,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -11683,7 +11663,7 @@
         "h": 156
       },
       "scaleFactor": 0.641,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -11740,7 +11720,7 @@
         "h": 109
       },
       "scaleFactor": 0.578,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -11911,7 +11891,7 @@
         "h": 130
       },
       "scaleFactor": 0.6923,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -11968,7 +11948,7 @@
         "h": 125
       },
       "scaleFactor": 0.608,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -12025,7 +12005,7 @@
         "h": 164
       },
       "scaleFactor": 0.7778,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -12082,7 +12062,7 @@
         "h": 159
       },
       "scaleFactor": 0.7218,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -12139,7 +12119,7 @@
         "h": 170
       },
       "scaleFactor": 0.7529,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -12196,7 +12176,7 @@
         "h": 155
       },
       "scaleFactor": 0.6443,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -12253,7 +12233,7 @@
         "h": 170
       },
       "scaleFactor": 0.7273,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -12310,7 +12290,7 @@
         "h": 156
       },
       "scaleFactor": 0.6529,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -12367,7 +12347,7 @@
         "h": 167
       },
       "scaleFactor": 0.5685,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -12424,7 +12404,7 @@
         "h": 156
       },
       "scaleFactor": 0.6506,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -12481,7 +12461,7 @@
         "h": 170
       },
       "scaleFactor": 0.598,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -12538,7 +12518,7 @@
         "h": 167
       },
       "scaleFactor": 0.6108,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -12595,7 +12575,7 @@
         "h": 165
       },
       "scaleFactor": 0.7515,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -12652,7 +12632,7 @@
         "h": 165
       },
       "scaleFactor": 0.7746,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -12709,7 +12689,7 @@
         "h": 160
       },
       "scaleFactor": 0.7688,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -12766,7 +12746,7 @@
         "h": 117
       },
       "scaleFactor": 0.6154,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -12823,7 +12803,7 @@
         "h": 136
       },
       "scaleFactor": 0.6029,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -12880,7 +12860,7 @@
         "h": 142
       },
       "scaleFactor": 0.539,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -12937,7 +12917,7 @@
         "h": 148
       },
       "scaleFactor": 0.5845,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -12994,7 +12974,7 @@
         "h": 118
       },
       "scaleFactor": 0.7034,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -13046,7 +13026,7 @@
         "h": 137
       },
       "scaleFactor": 0.6275,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -13098,7 +13078,7 @@
         "h": 135
       },
       "scaleFactor": 0.6194,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -13150,7 +13130,7 @@
         "h": 103
       },
       "scaleFactor": 0.6019,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -13306,7 +13286,7 @@
         "h": 150
       },
       "scaleFactor": 0.805,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -13358,7 +13338,7 @@
         "h": 148
       },
       "scaleFactor": 0.6446,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -13410,7 +13390,7 @@
         "h": 156
       },
       "scaleFactor": 0.6154,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -13462,7 +13442,7 @@
         "h": 140
       },
       "scaleFactor": 0.3902,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -13514,7 +13494,7 @@
         "h": 126
       },
       "scaleFactor": 0.4414,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -13566,7 +13546,7 @@
         "h": 126
       },
       "scaleFactor": 0.4812,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -13618,7 +13598,7 @@
         "h": 128
       },
       "scaleFactor": 0.4604,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -13670,7 +13650,7 @@
         "h": 136
       },
       "scaleFactor": 0.4559,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -13722,7 +13702,7 @@
         "h": 128
       },
       "scaleFactor": 0.4609,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -13779,7 +13759,7 @@
         "h": 122
       },
       "scaleFactor": 0.4571,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -13831,7 +13811,7 @@
         "h": 136
       },
       "scaleFactor": 0.4706,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -13883,7 +13863,7 @@
         "h": 111
       },
       "scaleFactor": 0.6923,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -13935,7 +13915,7 @@
         "h": 130
       },
       "scaleFactor": 0.5662,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -13987,7 +13967,7 @@
         "h": 103
       },
       "scaleFactor": 0.5704,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -14039,7 +14019,7 @@
         "h": 111
       },
       "scaleFactor": 0.5946,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -14091,7 +14071,7 @@
         "h": 111
       },
       "scaleFactor": 0.5405,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -14143,7 +14123,7 @@
         "h": 130
       },
       "scaleFactor": 0.5066,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -14195,7 +14175,7 @@
         "h": 128
       },
       "scaleFactor": 0.4843,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -14247,7 +14227,7 @@
         "h": 113
       },
       "scaleFactor": 0.5274,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -14304,7 +14284,7 @@
         "h": 223
       },
       "scaleFactor": 0.4695,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -14361,7 +14341,7 @@
         "h": 235
       },
       "scaleFactor": 0.4872,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -14418,7 +14398,7 @@
         "h": 235
       },
       "scaleFactor": 0.4681,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -14475,7 +14455,7 @@
         "h": 231
       },
       "scaleFactor": 0.6104,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -14532,7 +14512,7 @@
         "h": 235
       },
       "scaleFactor": 0.6,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -14589,7 +14569,7 @@
         "h": 232
       },
       "scaleFactor": 0.6069,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -14646,7 +14626,7 @@
         "h": 235
       },
       "scaleFactor": 0.4872,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -14703,7 +14683,7 @@
         "h": 207
       },
       "scaleFactor": 0.4529,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -14760,7 +14740,7 @@
         "h": 207
       },
       "scaleFactor": 0.4469,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -14817,7 +14797,7 @@
         "h": 207
       },
       "scaleFactor": 0.4469,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -14874,7 +14854,7 @@
         "h": 207
       },
       "scaleFactor": 0.4493,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -14926,7 +14906,7 @@
         "h": 358
       },
       "scaleFactor": 0.5363,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -14983,7 +14963,7 @@
         "h": 177
       },
       "scaleFactor": 0.3598,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -15040,7 +15020,7 @@
         "h": 177
       },
       "scaleFactor": 0.3616,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -15092,7 +15072,7 @@
         "h": 177
       },
       "scaleFactor": 0.3616,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -15144,7 +15124,7 @@
         "h": 177
       },
       "scaleFactor": 0.3616,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -15201,7 +15181,7 @@
         "h": 177
       },
       "scaleFactor": 0.3598,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -15253,7 +15233,7 @@
         "h": 177
       },
       "scaleFactor": 0.3616,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -15305,7 +15285,7 @@
         "h": 177
       },
       "scaleFactor": 0.3616,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -15357,7 +15337,7 @@
         "h": 177
       },
       "scaleFactor": 0.3616,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -15409,7 +15389,7 @@
         "h": 177
       },
       "scaleFactor": 0.3616,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -15461,7 +15441,7 @@
         "h": 177
       },
       "scaleFactor": 0.3616,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -15518,7 +15498,7 @@
         "h": 137
       },
       "scaleFactor": 0.4818,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -15575,7 +15555,7 @@
         "h": 139
       },
       "scaleFactor": 0.5324,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -15632,7 +15612,7 @@
         "h": 132
       },
       "scaleFactor": 0.447,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -15689,7 +15669,7 @@
         "h": 141
       },
       "scaleFactor": 0.4752,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -15746,7 +15726,7 @@
         "h": 143
       },
       "scaleFactor": 0.4755,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -15803,7 +15783,7 @@
         "h": 132
       },
       "scaleFactor": 0.4451,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -15860,7 +15840,7 @@
         "h": 137
       },
       "scaleFactor": 0.4873,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -15917,7 +15897,7 @@
         "h": 110
       },
       "scaleFactor": 0.4529,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -15974,7 +15954,7 @@
         "h": 116
       },
       "scaleFactor": 0.4451,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -16031,7 +16011,7 @@
         "h": 118
       },
       "scaleFactor": 0.435,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -16088,7 +16068,7 @@
         "h": 118
       },
       "scaleFactor": 0.435,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -16145,7 +16125,7 @@
         "h": 117
       },
       "scaleFactor": 0.4444,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -16202,7 +16182,7 @@
         "h": 110
       },
       "scaleFactor": 0.4503,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -16254,7 +16234,7 @@
         "h": 111
       },
       "scaleFactor": 0.4476,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -16306,7 +16286,7 @@
         "h": 134
       },
       "scaleFactor": 0.4552,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -16358,7 +16338,7 @@
         "h": 133
       },
       "scaleFactor": 0.4571,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -16410,7 +16390,7 @@
         "h": 136
       },
       "scaleFactor": 0.4559,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -16462,7 +16442,7 @@
         "h": 139
       },
       "scaleFactor": 0.4211,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -16519,7 +16499,7 @@
         "h": 121
       },
       "scaleFactor": 0.5041,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -16576,7 +16556,7 @@
         "h": 136
       },
       "scaleFactor": 0.55,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -16633,7 +16613,7 @@
         "h": 133
       },
       "scaleFactor": 0.5461,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -16690,7 +16670,7 @@
         "h": 127
       },
       "scaleFactor": 0.5347,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -16747,7 +16727,7 @@
         "h": 145
       },
       "scaleFactor": 0.6275,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -16804,7 +16784,7 @@
         "h": 144
       },
       "scaleFactor": 0.6234,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -16861,7 +16841,7 @@
         "h": 143
       },
       "scaleFactor": 0.6224,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -16918,7 +16898,7 @@
         "h": 142
       },
       "scaleFactor": 0.6316,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -16975,7 +16955,7 @@
         "h": 145
       },
       "scaleFactor": 0.6275,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -17032,7 +17012,7 @@
         "h": 146
       },
       "scaleFactor": 0.6275,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -17089,7 +17069,7 @@
         "h": 143
       },
       "scaleFactor": 0.6697,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -17146,7 +17126,7 @@
         "h": 141
       },
       "scaleFactor": 0.6809,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -17488,7 +17468,7 @@
         "h": 153
       },
       "scaleFactor": 0.4812,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -17545,7 +17525,7 @@
         "h": 149
       },
       "scaleFactor": 0.7181,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -17659,7 +17639,7 @@
         "h": 141
       },
       "scaleFactor": 0.5497,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -17716,7 +17696,7 @@
         "h": 111
       },
       "scaleFactor": 0.5845,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -17773,7 +17753,7 @@
         "h": 119
       },
       "scaleFactor": 0.5462,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -17830,7 +17810,7 @@
         "h": 111
       },
       "scaleFactor": 0.6396,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -17887,7 +17867,7 @@
         "h": 131
       },
       "scaleFactor": 0.5461,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -17944,7 +17924,7 @@
         "h": 136
       },
       "scaleFactor": 0.5441,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -18001,7 +17981,7 @@
         "h": 118
       },
       "scaleFactor": 0.5763,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -18058,7 +18038,7 @@
         "h": 138
       },
       "scaleFactor": 0.5942,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -18400,7 +18380,7 @@
         "h": 153
       },
       "scaleFactor": 0.8153,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -18514,7 +18494,7 @@
         "h": 158
       },
       "scaleFactor": 0.795,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -18566,7 +18546,7 @@
         "h": 124
       },
       "scaleFactor": 0.7667,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -18618,7 +18598,7 @@
         "h": 118
       },
       "scaleFactor": 0.8118,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -18670,7 +18650,7 @@
         "h": 120
       },
       "scaleFactor": 0.7917,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -18722,7 +18702,7 @@
         "h": 107
       },
       "scaleFactor": 0.729,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -18774,7 +18754,7 @@
         "h": 115
       },
       "scaleFactor": 0.6,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -18826,7 +18806,7 @@
         "h": 107
       },
       "scaleFactor": 0.558,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -18878,7 +18858,7 @@
         "h": 111
       },
       "scaleFactor": 0.6126,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -18930,7 +18910,7 @@
         "h": 99
       },
       "scaleFactor": 0.6465,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -18982,7 +18962,7 @@
         "h": 163
       },
       "scaleFactor": 0.3926,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -19034,7 +19014,7 @@
         "h": 164
       },
       "scaleFactor": 0.3871,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -19086,7 +19066,7 @@
         "h": 167
       },
       "scaleFactor": 0.3818,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -19138,7 +19118,7 @@
         "h": 163
       },
       "scaleFactor": 0.3899,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -19190,7 +19170,7 @@
         "h": 156
       },
       "scaleFactor": 0.568,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -19247,7 +19227,7 @@
         "h": 159
       },
       "scaleFactor": 0.5818,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -19304,7 +19284,7 @@
         "h": 143
       },
       "scaleFactor": 0.6713,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -19356,7 +19336,7 @@
         "h": 159
       },
       "scaleFactor": 0.7901,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -19413,7 +19393,7 @@
         "h": 869
       },
       "scaleFactor": 0.2888,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "landmark_unico_muralha_lamentacoes"
       ]
@@ -19472,7 +19452,7 @@
         "h": 868
       },
       "scaleFactor": 0.2926,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "modulo_muralha"
       ]
@@ -19531,7 +19511,7 @@
         "h": 854
       },
       "scaleFactor": 0.2904,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "modulo_muralha"
       ]
@@ -19585,7 +19565,7 @@
         "h": 164
       },
       "scaleFactor": 0.5671,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -19637,7 +19617,7 @@
         "h": 163
       },
       "scaleFactor": 0.5706,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -19689,7 +19669,7 @@
         "h": 164
       },
       "scaleFactor": 0.5714,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -19741,7 +19721,7 @@
         "h": 164
       },
       "scaleFactor": 0.5714,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -19793,7 +19773,7 @@
         "h": 166
       },
       "scaleFactor": 0.5714,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -19845,7 +19825,7 @@
         "h": 154
       },
       "scaleFactor": 0.5647,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -19897,7 +19877,7 @@
         "h": 155
       },
       "scaleFactor": 0.5677,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -19954,7 +19934,7 @@
         "h": 164
       },
       "scaleFactor": 0.5671,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -20011,7 +19991,7 @@
         "h": 159
       },
       "scaleFactor": 0.8027,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -20068,7 +20048,7 @@
         "h": 160
       },
       "scaleFactor": 0.7562,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -20125,7 +20105,7 @@
         "h": 160
       },
       "scaleFactor": 0.7619,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -20182,7 +20162,7 @@
         "h": 162
       },
       "scaleFactor": 0.7529,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -20239,7 +20219,7 @@
         "h": 162
       },
       "scaleFactor": 0.7654,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -20296,7 +20276,7 @@
         "h": 163
       },
       "scaleFactor": 0.7546,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -20353,7 +20333,7 @@
         "h": 161
       },
       "scaleFactor": 0.7574,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -20410,7 +20390,7 @@
         "h": 157
       },
       "scaleFactor": 0.7574,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -20467,7 +20447,7 @@
         "h": 160
       },
       "scaleFactor": 0.7562,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -20524,7 +20504,7 @@
         "h": 163
       },
       "scaleFactor": 0.7607,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -20581,7 +20561,7 @@
         "h": 159
       },
       "scaleFactor": 0.761,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -20638,7 +20618,7 @@
         "h": 148
       },
       "scaleFactor": 0.7635,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -20695,7 +20675,7 @@
         "h": 145
       },
       "scaleFactor": 0.7724,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -20752,7 +20732,7 @@
         "h": 146
       },
       "scaleFactor": 0.7574,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -20809,7 +20789,7 @@
         "h": 138
       },
       "scaleFactor": 0.7681,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -20866,7 +20846,7 @@
         "h": 155
       },
       "scaleFactor": 0.7613,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -20923,7 +20903,7 @@
         "h": 159
       },
       "scaleFactor": 0.6415,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -20980,7 +20960,7 @@
         "h": 151
       },
       "scaleFactor": 0.6755,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -21037,7 +21017,7 @@
         "h": 158
       },
       "scaleFactor": 0.6434,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -21094,7 +21074,7 @@
         "h": 115
       },
       "scaleFactor": 0.7445,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -21151,7 +21131,7 @@
         "h": 87
       },
       "scaleFactor": 0.7931,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -21208,7 +21188,7 @@
         "h": 121
       },
       "scaleFactor": 0.7107,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -21265,7 +21245,7 @@
         "h": 140
       },
       "scaleFactor": 0.6571,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -21322,7 +21302,7 @@
         "h": 113
       },
       "scaleFactor": 0.7257,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -21374,7 +21354,7 @@
         "h": 129
       },
       "scaleFactor": 0.3951,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -21426,7 +21406,7 @@
         "h": 129
       },
       "scaleFactor": 0.4,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -21478,7 +21458,7 @@
         "h": 131
       },
       "scaleFactor": 0.3951,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -21530,7 +21510,7 @@
         "h": 129
       },
       "scaleFactor": 0.3926,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -21582,7 +21562,7 @@
         "h": 130
       },
       "scaleFactor": 0.3975,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -21634,7 +21614,7 @@
         "h": 129
       },
       "scaleFactor": 0.3951,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -21686,7 +21666,7 @@
         "h": 127
       },
       "scaleFactor": 0.559,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -21738,7 +21718,7 @@
         "h": 125
       },
       "scaleFactor": 0.559,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -21795,7 +21775,7 @@
         "h": 143
       },
       "scaleFactor": 0.7823,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -21852,7 +21832,7 @@
         "h": 145
       },
       "scaleFactor": 0.7914,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -21909,7 +21889,7 @@
         "h": 150
       },
       "scaleFactor": 0.7667,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -21966,7 +21946,7 @@
         "h": 151
       },
       "scaleFactor": 0.7584,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -22023,7 +22003,7 @@
         "h": 148
       },
       "scaleFactor": 0.7468,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -22080,7 +22060,7 @@
         "h": 147
       },
       "scaleFactor": 0.7055,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -22137,7 +22117,7 @@
         "h": 141
       },
       "scaleFactor": 0.7012,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -22194,7 +22174,7 @@
         "h": 126
       },
       "scaleFactor": 0.6,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -22251,7 +22231,7 @@
         "h": 128
       },
       "scaleFactor": 0.6016,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -22308,7 +22288,7 @@
         "h": 118
       },
       "scaleFactor": 0.6575,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -22365,7 +22345,7 @@
         "h": 108
       },
       "scaleFactor": 0.6194,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -22417,7 +22397,7 @@
         "h": 120
       },
       "scaleFactor": 0.6,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -22474,7 +22454,7 @@
         "h": 134
       },
       "scaleFactor": 0.6119,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -22526,7 +22506,7 @@
         "h": 140
       },
       "scaleFactor": 0.568,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -22583,7 +22563,7 @@
         "h": 141
       },
       "scaleFactor": 0.5674,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -22640,7 +22620,7 @@
         "h": 220
       },
       "scaleFactor": 0.6408,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -22694,7 +22674,7 @@
         "h": 151
       },
       "scaleFactor": 0.5026,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -22753,7 +22733,7 @@
         "h": 207
       },
       "scaleFactor": 0.6812,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -22812,7 +22792,7 @@
         "h": 212
       },
       "scaleFactor": 0.6632,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -22871,7 +22851,7 @@
         "h": 194
       },
       "scaleFactor": 0.5258,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -22930,7 +22910,7 @@
         "h": 180
       },
       "scaleFactor": 0.565,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -22989,7 +22969,7 @@
         "h": 129
       },
       "scaleFactor": 0.6279,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -23048,7 +23028,7 @@
         "h": 223
       },
       "scaleFactor": 0.6321,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -23102,7 +23082,7 @@
         "h": 184
       },
       "scaleFactor": 0.4185,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -23161,7 +23141,7 @@
         "h": 205
       },
       "scaleFactor": 0.6878,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -23220,7 +23200,7 @@
         "h": 198
       },
       "scaleFactor": 0.7107,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -23279,7 +23259,7 @@
         "h": 156
       },
       "scaleFactor": 0.5385,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -23338,7 +23318,7 @@
         "h": 172
       },
       "scaleFactor": 0.51,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -23397,7 +23377,7 @@
         "h": 154
       },
       "scaleFactor": 0.5368,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -23456,7 +23436,7 @@
         "h": 158
       },
       "scaleFactor": 0.6682,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -23515,7 +23495,7 @@
         "h": 179
       },
       "scaleFactor": 0.754,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -23574,7 +23554,7 @@
         "h": 164
       },
       "scaleFactor": 0.5426,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -23633,7 +23613,7 @@
         "h": 157
       },
       "scaleFactor": 0.5574,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -23692,7 +23672,7 @@
         "h": 177
       },
       "scaleFactor": 0.5537,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -23751,7 +23731,7 @@
         "h": 177
       },
       "scaleFactor": 0.5025,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -23810,7 +23790,7 @@
         "h": 161
       },
       "scaleFactor": 0.6324,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -23869,7 +23849,7 @@
         "h": 287
       },
       "scaleFactor": 0.7123,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -23928,7 +23908,7 @@
         "h": 269
       },
       "scaleFactor": 0.761,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -23987,7 +23967,7 @@
         "h": 260
       },
       "scaleFactor": 0.7885,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -24046,7 +24026,7 @@
         "h": 230
       },
       "scaleFactor": 0.7957,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -24100,7 +24080,7 @@
         "h": 219
       },
       "scaleFactor": 0.5845,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -24154,7 +24134,7 @@
         "h": 233
       },
       "scaleFactor": 0.5476,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -24213,7 +24193,7 @@
         "h": 262
       },
       "scaleFactor": 0.7273,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -24225,8 +24205,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 83,
-        "y": 347,
+        "x": 326,
+        "y": 240,
         "w": 64,
         "h": 64
       },
@@ -24267,7 +24247,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -24277,8 +24257,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 151,
-        "y": 347,
+        "x": 394,
+        "y": 240,
         "w": 64,
         "h": 64
       },
@@ -24319,7 +24299,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -24329,8 +24309,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 219,
-        "y": 347,
+        "x": 462,
+        "y": 240,
         "w": 64,
         "h": 64
       },
@@ -24371,7 +24351,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -24381,8 +24361,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 287,
-        "y": 347,
+        "x": 530,
+        "y": 240,
         "w": 64,
         "h": 64
       },
@@ -24423,7 +24403,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -24433,8 +24413,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 355,
-        "y": 347,
+        "x": 598,
+        "y": 240,
         "w": 64,
         "h": 64
       },
@@ -24475,7 +24455,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -24485,8 +24465,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 423,
-        "y": 347,
+        "x": 666,
+        "y": 240,
         "w": 64,
         "h": 64
       },
@@ -24527,7 +24507,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -24537,8 +24517,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 491,
-        "y": 347,
+        "x": 734,
+        "y": 240,
         "w": 64,
         "h": 64
       },
@@ -24579,7 +24559,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -24589,8 +24569,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 559,
-        "y": 347,
+        "x": 802,
+        "y": 240,
         "w": 64,
         "h": 64
       },
@@ -24631,7 +24611,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -24641,8 +24621,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 627,
-        "y": 347,
+        "x": 870,
+        "y": 240,
         "w": 64,
         "h": 64
       },
@@ -24683,7 +24663,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -24693,8 +24673,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 695,
-        "y": 347,
+        "x": 938,
+        "y": 240,
         "w": 64,
         "h": 64
       },
@@ -24735,7 +24715,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -24745,8 +24725,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 763,
-        "y": 347,
+        "x": 2,
+        "y": 327,
         "w": 64,
         "h": 64
       },
@@ -24787,7 +24767,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -24797,8 +24777,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 831,
-        "y": 347,
+        "x": 70,
+        "y": 327,
         "w": 64,
         "h": 64
       },
@@ -24839,7 +24819,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -24849,8 +24829,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 899,
-        "y": 347,
+        "x": 138,
+        "y": 327,
         "w": 64,
         "h": 64
       },
@@ -24891,7 +24871,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -24901,8 +24881,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 2,
-        "y": 432,
+        "x": 206,
+        "y": 327,
         "w": 64,
         "h": 64
       },
@@ -24943,7 +24923,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -24953,8 +24933,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 70,
-        "y": 432,
+        "x": 274,
+        "y": 327,
         "w": 64,
         "h": 64
       },
@@ -24995,7 +24975,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -25005,8 +24985,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 138,
-        "y": 432,
+        "x": 342,
+        "y": 327,
         "w": 64,
         "h": 64
       },
@@ -25047,7 +25027,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -25057,8 +25037,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 206,
-        "y": 432,
+        "x": 410,
+        "y": 327,
         "w": 64,
         "h": 64
       },
@@ -25099,7 +25079,7 @@
         "h": 150
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -25109,8 +25089,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 274,
-        "y": 432,
+        "x": 478,
+        "y": 327,
         "w": 64,
         "h": 64
       },
@@ -25151,7 +25131,7 @@
         "h": 150
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -25161,8 +25141,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 342,
-        "y": 432,
+        "x": 546,
+        "y": 327,
         "w": 64,
         "h": 64
       },
@@ -25203,7 +25183,7 @@
         "h": 150
       },
       "scaleFactor": 0.4267,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -25213,8 +25193,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 410,
-        "y": 432,
+        "x": 614,
+        "y": 327,
         "w": 64,
         "h": 64
       },
@@ -25255,7 +25235,7 @@
         "h": 150
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -25265,8 +25245,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 478,
-        "y": 432,
+        "x": 682,
+        "y": 327,
         "w": 64,
         "h": 64
       },
@@ -25307,7 +25287,7 @@
         "h": 150
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -25317,8 +25297,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 546,
-        "y": 432,
+        "x": 750,
+        "y": 327,
         "w": 64,
         "h": 64
       },
@@ -25359,7 +25339,7 @@
         "h": 150
       },
       "scaleFactor": 0.4267,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -25369,8 +25349,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 614,
-        "y": 432,
+        "x": 818,
+        "y": 327,
         "w": 64,
         "h": 64
       },
@@ -25411,7 +25391,7 @@
         "h": 150
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -25421,8 +25401,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 682,
-        "y": 432,
+        "x": 886,
+        "y": 327,
         "w": 64,
         "h": 64
       },
@@ -25463,7 +25443,7 @@
         "h": 150
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -25473,8 +25453,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 750,
-        "y": 432,
+        "x": 954,
+        "y": 327,
         "w": 64,
         "h": 64
       },
@@ -25515,7 +25495,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -25525,8 +25505,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 818,
-        "y": 432,
+        "x": 2,
+        "y": 395,
         "w": 64,
         "h": 64
       },
@@ -25567,7 +25547,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -25577,8 +25557,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 886,
-        "y": 432,
+        "x": 70,
+        "y": 395,
         "w": 64,
         "h": 64
       },
@@ -25619,7 +25599,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -25629,8 +25609,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 954,
-        "y": 432,
+        "x": 138,
+        "y": 395,
         "w": 64,
         "h": 64
       },
@@ -25671,7 +25651,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -25681,8 +25661,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 2,
-        "y": 500,
+        "x": 206,
+        "y": 395,
         "w": 64,
         "h": 64
       },
@@ -25723,7 +25703,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -25733,8 +25713,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 70,
-        "y": 500,
+        "x": 274,
+        "y": 395,
         "w": 64,
         "h": 64
       },
@@ -25775,7 +25755,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -25785,8 +25765,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 138,
-        "y": 500,
+        "x": 342,
+        "y": 395,
         "w": 64,
         "h": 64
       },
@@ -25827,7 +25807,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -25837,8 +25817,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 206,
-        "y": 500,
+        "x": 410,
+        "y": 395,
         "w": 64,
         "h": 64
       },
@@ -25879,7 +25859,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -25889,8 +25869,8 @@
       "category": "borda",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 274,
-        "y": 500,
+        "x": 478,
+        "y": 395,
         "w": 64,
         "h": 64
       },
@@ -25936,7 +25916,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -25946,8 +25926,8 @@
       "category": "borda",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 342,
-        "y": 500,
+        "x": 546,
+        "y": 395,
         "w": 64,
         "h": 64
       },
@@ -25993,7 +25973,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -26003,8 +25983,8 @@
       "category": "borda",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 410,
-        "y": 500,
+        "x": 614,
+        "y": 395,
         "w": 64,
         "h": 64
       },
@@ -26050,7 +26030,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -26060,8 +26040,8 @@
       "category": "borda",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 478,
-        "y": 500,
+        "x": 682,
+        "y": 395,
         "w": 64,
         "h": 64
       },
@@ -26107,7 +26087,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -26117,8 +26097,8 @@
       "category": "borda",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 546,
-        "y": 500,
+        "x": 750,
+        "y": 395,
         "w": 64,
         "h": 64
       },
@@ -26164,7 +26144,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -26174,8 +26154,8 @@
       "category": "borda",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 614,
-        "y": 500,
+        "x": 818,
+        "y": 395,
         "w": 64,
         "h": 64
       },
@@ -26221,7 +26201,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -26231,8 +26211,8 @@
       "category": "borda",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 682,
-        "y": 500,
+        "x": 886,
+        "y": 395,
         "w": 64,
         "h": 64
       },
@@ -26278,7 +26258,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -26288,8 +26268,8 @@
       "category": "borda",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 750,
-        "y": 500,
+        "x": 954,
+        "y": 395,
         "w": 64,
         "h": 64
       },
@@ -26335,7 +26315,7 @@
         "h": 150
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -26345,8 +26325,8 @@
       "category": "borda",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 818,
-        "y": 500,
+        "x": 2,
+        "y": 463,
         "w": 64,
         "h": 64
       },
@@ -26392,7 +26372,7 @@
         "h": 150
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -26402,8 +26382,8 @@
       "category": "borda",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 886,
-        "y": 500,
+        "x": 70,
+        "y": 463,
         "w": 64,
         "h": 64
       },
@@ -26449,7 +26429,7 @@
         "h": 150
       },
       "scaleFactor": 0.4267,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -26459,8 +26439,8 @@
       "category": "borda",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 954,
-        "y": 500,
+        "x": 138,
+        "y": 463,
         "w": 64,
         "h": 64
       },
@@ -26506,7 +26486,7 @@
         "h": 150
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -26516,8 +26496,8 @@
       "category": "borda",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 2,
-        "y": 568,
+        "x": 206,
+        "y": 463,
         "w": 64,
         "h": 64
       },
@@ -26563,7 +26543,7 @@
         "h": 150
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -26573,8 +26553,8 @@
       "category": "borda",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 70,
-        "y": 568,
+        "x": 274,
+        "y": 463,
         "w": 64,
         "h": 64
       },
@@ -26620,7 +26600,7 @@
         "h": 150
       },
       "scaleFactor": 0.4267,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -26630,8 +26610,8 @@
       "category": "borda",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 138,
-        "y": 568,
+        "x": 342,
+        "y": 463,
         "w": 64,
         "h": 64
       },
@@ -26677,7 +26657,7 @@
         "h": 150
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -26687,8 +26667,8 @@
       "category": "borda",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 206,
-        "y": 568,
+        "x": 410,
+        "y": 463,
         "w": 64,
         "h": 64
       },
@@ -26734,7 +26714,7 @@
         "h": 150
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -26744,8 +26724,8 @@
       "category": "borda",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 274,
-        "y": 568,
+        "x": 478,
+        "y": 463,
         "w": 64,
         "h": 64
       },
@@ -26791,7 +26771,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -26801,8 +26781,8 @@
       "category": "borda",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 342,
-        "y": 568,
+        "x": 546,
+        "y": 463,
         "w": 64,
         "h": 64
       },
@@ -26848,7 +26828,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -26858,8 +26838,8 @@
       "category": "borda",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 410,
-        "y": 568,
+        "x": 614,
+        "y": 463,
         "w": 64,
         "h": 64
       },
@@ -26905,7 +26885,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -26915,8 +26895,8 @@
       "category": "estrutura",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 478,
-        "y": 568,
+        "x": 682,
+        "y": 463,
         "w": 64,
         "h": 64
       },
@@ -26962,7 +26942,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -26972,8 +26952,8 @@
       "category": "estrutura",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 546,
-        "y": 568,
+        "x": 750,
+        "y": 463,
         "w": 64,
         "h": 64
       },
@@ -27019,7 +26999,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -27029,8 +27009,8 @@
       "category": "estrutura",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 614,
-        "y": 568,
+        "x": 818,
+        "y": 463,
         "w": 64,
         "h": 64
       },
@@ -27076,7 +27056,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -27086,8 +27066,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 682,
-        "y": 568,
+        "x": 886,
+        "y": 463,
         "w": 64,
         "h": 64
       },
@@ -27128,7 +27108,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -27138,8 +27118,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 750,
-        "y": 568,
+        "x": 954,
+        "y": 463,
         "w": 64,
         "h": 64
       },
@@ -27180,7 +27160,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -27190,8 +27170,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 818,
-        "y": 568,
+        "x": 2,
+        "y": 531,
         "w": 64,
         "h": 64
       },
@@ -27232,7 +27212,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -27242,8 +27222,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 886,
-        "y": 568,
+        "x": 70,
+        "y": 531,
         "w": 64,
         "h": 64
       },
@@ -27284,7 +27264,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -27294,8 +27274,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 954,
-        "y": 568,
+        "x": 138,
+        "y": 531,
         "w": 64,
         "h": 64
       },
@@ -27336,7 +27316,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -27346,8 +27326,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 2,
-        "y": 636,
+        "x": 206,
+        "y": 531,
         "w": 64,
         "h": 64
       },
@@ -27388,7 +27368,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -27398,8 +27378,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 70,
-        "y": 636,
+        "x": 274,
+        "y": 531,
         "w": 64,
         "h": 64
       },
@@ -27440,7 +27420,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -27450,8 +27430,8 @@
       "category": "piso",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 138,
-        "y": 636,
+        "x": 342,
+        "y": 531,
         "w": 64,
         "h": 64
       },
@@ -27492,7 +27472,7 @@
         "h": 151
       },
       "scaleFactor": 0.4238,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -27502,7 +27482,7 @@
       "category": "coluna",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 648,
+        "x": 300,
         "y": 2,
         "w": 63,
         "h": 128
@@ -27549,7 +27529,7 @@
         "h": 158
       },
       "scaleFactor": 0.8077,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica"
       ]
@@ -27561,7 +27541,7 @@
       "category": "coluna",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 429,
+        "x": 81,
         "y": 2,
         "w": 74,
         "h": 128
@@ -27620,7 +27600,7 @@
       "category": "coluna",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 715,
+        "x": 367,
         "y": 2,
         "w": 62,
         "h": 128
@@ -27667,7 +27647,7 @@
         "h": 158
       },
       "scaleFactor": 0.8052,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica"
       ]
@@ -27679,7 +27659,7 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 781,
+        "x": 433,
         "y": 2,
         "w": 60,
         "h": 128
@@ -27726,7 +27706,7 @@
         "h": 163
       },
       "scaleFactor": 0.7853,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica"
       ]
@@ -27738,7 +27718,7 @@
       "category": "coluna",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 845,
+        "x": 497,
         "y": 2,
         "w": 77,
         "h": 125
@@ -27797,7 +27777,7 @@
       "category": "coluna",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 507,
+        "x": 159,
         "y": 2,
         "w": 68,
         "h": 128
@@ -27844,7 +27824,7 @@
         "h": 157
       },
       "scaleFactor": 0.8153,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica"
       ]
@@ -27856,7 +27836,7 @@
       "category": "coluna",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 350,
+        "x": 2,
         "y": 2,
         "w": 75,
         "h": 128
@@ -27915,7 +27895,7 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 579,
+        "x": 231,
         "y": 2,
         "w": 65,
         "h": 128
@@ -27962,7 +27942,7 @@
         "h": 160
       },
       "scaleFactor": 0.8,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica"
       ]
@@ -27974,8 +27954,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 462,
-        "y": 241,
+        "x": 639,
+        "y": 134,
         "w": 48,
         "h": 90
       },
@@ -28033,8 +28013,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 514,
-        "y": 241,
+        "x": 691,
+        "y": 134,
         "w": 46,
         "h": 90
       },
@@ -28092,8 +28072,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 2,
-        "y": 347,
+        "x": 245,
+        "y": 240,
         "w": 77,
         "h": 81
       },
@@ -28139,7 +28119,7 @@
         "h": 106
       },
       "scaleFactor": 0.7624,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica"
       ]
@@ -28151,8 +28131,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 695,
-        "y": 241,
+        "x": 872,
+        "y": 134,
         "w": 77,
         "h": 84
       },
@@ -28198,7 +28178,7 @@
         "h": 106
       },
       "scaleFactor": 0.7925,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica"
       ]
@@ -28210,8 +28190,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 564,
-        "y": 241,
+        "x": 741,
+        "y": 134,
         "w": 46,
         "h": 90
       },
@@ -28269,8 +28249,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 776,
-        "y": 241,
+        "x": 2,
+        "y": 240,
         "w": 77,
         "h": 83
       },
@@ -28316,7 +28296,7 @@
         "h": 107
       },
       "scaleFactor": 0.7757,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica"
       ]
@@ -28328,8 +28308,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 614,
-        "y": 241,
+        "x": 791,
+        "y": 134,
         "w": 77,
         "h": 89
       },
@@ -28387,8 +28367,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 857,
-        "y": 241,
+        "x": 83,
+        "y": 240,
         "w": 77,
         "h": 83
       },
@@ -28434,7 +28414,7 @@
         "h": 103
       },
       "scaleFactor": 0.8021,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica"
       ]
@@ -28446,8 +28426,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 207,
-        "y": 241,
+        "x": 384,
+        "y": 134,
         "w": 83,
         "h": 94
       },
@@ -28493,7 +28473,7 @@
         "h": 125
       },
       "scaleFactor": 0.752,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica"
       ]
@@ -28505,8 +28485,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 206,
-        "y": 636,
+        "x": 410,
+        "y": 531,
         "w": 83,
         "h": 55
       },
@@ -28552,7 +28532,7 @@
         "h": 94
       },
       "scaleFactor": 0.5851,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica"
       ]
@@ -28564,8 +28544,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 375,
-        "y": 241,
+        "x": 552,
+        "y": 134,
         "w": 83,
         "h": 90
       },
@@ -28623,7 +28603,7 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 830,
+        "x": 85,
         "y": 134,
         "w": 72,
         "h": 102
@@ -28670,7 +28650,7 @@
         "h": 138
       },
       "scaleFactor": 0.7347,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica"
       ]
@@ -28682,8 +28662,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 2,
-        "y": 241,
+        "x": 279,
+        "y": 134,
         "w": 49,
         "h": 102
       },
@@ -28729,7 +28709,7 @@
         "h": 150
       },
       "scaleFactor": 0.68,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica"
       ]
@@ -28741,7 +28721,7 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 906,
+        "x": 161,
         "y": 134,
         "w": 58,
         "h": 102
@@ -28800,7 +28780,7 @@
       "category": "estatua",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 968,
+        "x": 223,
         "y": 134,
         "w": 52,
         "h": 102
@@ -28847,7 +28827,7 @@
         "h": 149
       },
       "scaleFactor": 0.6842,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica"
       ]
@@ -28859,8 +28839,8 @@
       "category": "estrutura",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 496,
-        "y": 134,
+        "x": 854,
+        "y": 2,
         "w": 80,
         "h": 102
       },
@@ -28906,7 +28886,7 @@
         "h": 135
       },
       "scaleFactor": 0.7547,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica"
       ]
@@ -28918,8 +28898,8 @@
       "category": "estrutura",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 322,
-        "y": 134,
+        "x": 766,
+        "y": 2,
         "w": 84,
         "h": 102
       },
@@ -28965,7 +28945,7 @@
         "h": 157
       },
       "scaleFactor": 0.6497,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica"
       ]
@@ -28977,8 +28957,8 @@
       "category": "estrutura",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 230,
-        "y": 134,
+        "x": 674,
+        "y": 2,
         "w": 88,
         "h": 102
       },
@@ -29024,7 +29004,7 @@
         "h": 151
       },
       "scaleFactor": 0.6718,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica",
         "miniatura_mapa_mundi_escala_incompativel"
@@ -29037,8 +29017,8 @@
       "category": "estrutura",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 134,
-        "y": 134,
+        "x": 578,
+        "y": 2,
         "w": 92,
         "h": 102
       },
@@ -29084,127 +29064,7 @@
         "h": 147
       },
       "scaleFactor": 0.6939,
-      "resampleFilter": "lanczos_premult_palette64",
-      "flags": [
-        "base_isometrica",
-        "miniatura_mapa_mundi_escala_incompativel"
-      ]
-    },
-    {
-      "id": "poseidon_vegetacao_001",
-      "mapSlug": "poseidon",
-      "mapId": "poseidon",
-      "category": "vegetacao",
-      "atlas": "assets/remake/atlases/poseidon_atlas.png",
-      "atlasRect": {
-        "x": 580,
-        "y": 134,
-        "w": 80,
-        "h": 102
-      },
-      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_vegetacao_001.png",
-      "size": {
-        "w": 80,
-        "h": 102
-      },
-      "tileSpan": {
-        "cols": 1.25,
-        "rows": 1.59
-      },
-      "anchor": {
-        "x": 40,
-        "y": 102,
-        "normX": 0.5,
-        "normY": 1.0,
-        "type": "foot_center"
-      },
-      "collision": {
-        "solid": true,
-        "passableArch": false,
-        "footprintPx": {
-          "x": 21,
-          "y": 75,
-          "w": 39,
-          "h": 27
-        },
-        "footprintTiles": {
-          "cols": 1,
-          "rows": 1
-        }
-      },
-      "sourceSheet": "1795479514405-objetos_mistos.webp",
-      "sourceBBox": [
-        454,
-        535,
-        125,
-        159
-      ],
-      "sourceSize": {
-        "w": 125,
-        "h": 159
-      },
-      "scaleFactor": 0.64,
-      "resampleFilter": "lanczos_premult_palette64",
-      "flags": [
-        "base_isometrica",
-        "miniatura_mapa_mundi_escala_incompativel"
-      ]
-    },
-    {
-      "id": "poseidon_vegetacao_002",
-      "mapSlug": "poseidon",
-      "mapId": "poseidon",
-      "category": "vegetacao",
-      "atlas": "assets/remake/atlases/poseidon_atlas.png",
-      "atlasRect": {
-        "x": 107,
-        "y": 241,
-        "w": 96,
-        "h": 101
-      },
-      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_vegetacao_002.png",
-      "size": {
-        "w": 96,
-        "h": 101
-      },
-      "tileSpan": {
-        "cols": 1.5,
-        "rows": 1.58
-      },
-      "anchor": {
-        "x": 49,
-        "y": 101,
-        "normX": 0.5104,
-        "normY": 1.0,
-        "type": "foot_center"
-      },
-      "collision": {
-        "solid": true,
-        "passableArch": false,
-        "footprintPx": {
-          "x": 29,
-          "y": 75,
-          "w": 40,
-          "h": 26
-        },
-        "footprintTiles": {
-          "cols": 1,
-          "rows": 1
-        }
-      },
-      "sourceSheet": "1795479514405-objetos_mistos.webp",
-      "sourceBBox": [
-        597,
-        555,
-        131,
-        138
-      ],
-      "sourceSize": {
-        "w": 131,
-        "h": 138
-      },
-      "scaleFactor": 0.7319,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica",
         "miniatura_mapa_mundi_escala_incompativel"
@@ -29217,8 +29077,8 @@
       "category": "estrutura",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 664,
-        "y": 134,
+        "x": 938,
+        "y": 2,
         "w": 79,
         "h": 102
       },
@@ -29264,7 +29124,7 @@
         "h": 160
       },
       "scaleFactor": 0.6371,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica",
         "miniatura_mapa_mundi_escala_incompativel"
@@ -29277,7 +29137,7 @@
       "category": "estrutura",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 747,
+        "x": 2,
         "y": 134,
         "w": 79,
         "h": 102
@@ -29324,67 +29184,7 @@
         "h": 164
       },
       "scaleFactor": 0.622,
-      "resampleFilter": "lanczos_premult_palette64",
-      "flags": [
-        "base_isometrica",
-        "miniatura_mapa_mundi_escala_incompativel"
-      ]
-    },
-    {
-      "id": "poseidon_estrutura_010",
-      "mapSlug": "poseidon",
-      "mapId": "poseidon",
-      "category": "estrutura",
-      "atlas": "assets/remake/atlases/poseidon_atlas.png",
-      "atlasRect": {
-        "x": 410,
-        "y": 134,
-        "w": 82,
-        "h": 102
-      },
-      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_estrutura_010.png",
-      "size": {
-        "w": 82,
-        "h": 102
-      },
-      "tileSpan": {
-        "cols": 1.28,
-        "rows": 1.59
-      },
-      "anchor": {
-        "x": 40,
-        "y": 102,
-        "normX": 0.4878,
-        "normY": 1.0,
-        "type": "foot_center"
-      },
-      "collision": {
-        "solid": true,
-        "passableArch": false,
-        "footprintPx": {
-          "x": 16,
-          "y": 59,
-          "w": 48,
-          "h": 43
-        },
-        "footprintTiles": {
-          "cols": 1,
-          "rows": 1
-        }
-      },
-      "sourceSheet": "1795479514405-objetos_mistos.webp",
-      "sourceBBox": [
-        1043,
-        536,
-        126,
-        157
-      ],
-      "sourceSize": {
-        "w": 126,
-        "h": 157
-      },
-      "scaleFactor": 0.6497,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica",
         "miniatura_mapa_mundi_escala_incompativel"
@@ -29397,8 +29197,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 55,
-        "y": 241,
+        "x": 332,
+        "y": 134,
         "w": 48,
         "h": 102
       },
@@ -29444,7 +29244,7 @@
         "h": 133
       },
       "scaleFactor": 0.7619,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica"
       ]
@@ -29456,8 +29256,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 294,
-        "y": 241,
+        "x": 471,
+        "y": 134,
         "w": 77,
         "h": 91
       },
@@ -29515,8 +29315,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/poseidon_atlas.png",
       "atlasRect": {
-        "x": 938,
-        "y": 241,
+        "x": 164,
+        "y": 240,
         "w": 77,
         "h": 83
       },
@@ -29562,243 +29362,7 @@
         "h": 116
       },
       "scaleFactor": 0.713,
-      "resampleFilter": "lanczos_premult_palette64",
-      "flags": [
-        "base_isometrica"
-      ]
-    },
-    {
-      "id": "poseidon_estrutura_011",
-      "mapSlug": "poseidon",
-      "mapId": "poseidon",
-      "category": "estrutura",
-      "atlas": "assets/remake/atlases/poseidon_atlas.png",
-      "atlasRect": {
-        "x": 239,
-        "y": 2,
-        "w": 107,
-        "h": 128
-      },
-      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_estrutura_011.png",
-      "size": {
-        "w": 107,
-        "h": 128
-      },
-      "tileSpan": {
-        "cols": 1.67,
-        "rows": 2.0
-      },
-      "anchor": {
-        "x": 58,
-        "y": 128,
-        "normX": 0.5421,
-        "normY": 1.0,
-        "type": "foot_center"
-      },
-      "collision": {
-        "solid": true,
-        "passableArch": false,
-        "footprintPx": {
-          "x": 30,
-          "y": 74,
-          "w": 57,
-          "h": 54
-        },
-        "footprintTiles": {
-          "cols": 1,
-          "rows": 1
-        }
-      },
-      "sourceSheet": "1795479514405-objetos_mistos.webp",
-      "sourceBBox": [
-        452,
-        725,
-        119,
-        142
-      ],
-      "sourceSize": {
-        "w": 119,
-        "h": 142
-      },
-      "scaleFactor": 0.8992,
-      "resampleFilter": "nearest",
-      "flags": [
-        "base_isometrica"
-      ]
-    },
-    {
-      "id": "poseidon_estrutura_012",
-      "mapSlug": "poseidon",
-      "mapId": "poseidon",
-      "category": "estrutura",
-      "atlas": "assets/remake/atlases/poseidon_atlas.png",
-      "atlasRect": {
-        "x": 2,
-        "y": 2,
-        "w": 117,
-        "h": 128
-      },
-      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_estrutura_012.png",
-      "size": {
-        "w": 117,
-        "h": 128
-      },
-      "tileSpan": {
-        "cols": 1.83,
-        "rows": 2.0
-      },
-      "anchor": {
-        "x": 54,
-        "y": 128,
-        "normX": 0.4615,
-        "normY": 1.0,
-        "type": "foot_center"
-      },
-      "collision": {
-        "solid": true,
-        "passableArch": false,
-        "footprintPx": {
-          "x": 27,
-          "y": 74,
-          "w": 55,
-          "h": 54
-        },
-        "footprintTiles": {
-          "cols": 1,
-          "rows": 1
-        }
-      },
-      "sourceSheet": "1795479514405-objetos_mistos.webp",
-      "sourceBBox": [
-        602,
-        726,
-        126,
-        138
-      ],
-      "sourceSize": {
-        "w": 126,
-        "h": 138
-      },
-      "scaleFactor": 0.9275,
-      "resampleFilter": "nearest",
-      "flags": [
-        "base_isometrica"
-      ]
-    },
-    {
-      "id": "poseidon_estrutura_013",
-      "mapSlug": "poseidon",
-      "mapId": "poseidon",
-      "category": "estrutura",
-      "atlas": "assets/remake/atlases/poseidon_atlas.png",
-      "atlasRect": {
-        "x": 123,
-        "y": 2,
-        "w": 112,
-        "h": 128
-      },
-      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_estrutura_013.png",
-      "size": {
-        "w": 112,
-        "h": 128
-      },
-      "tileSpan": {
-        "cols": 1.75,
-        "rows": 2.0
-      },
-      "anchor": {
-        "x": 56,
-        "y": 128,
-        "normX": 0.5,
-        "normY": 1.0,
-        "type": "foot_center"
-      },
-      "collision": {
-        "solid": true,
-        "passableArch": false,
-        "footprintPx": {
-          "x": 27,
-          "y": 74,
-          "w": 58,
-          "h": 54
-        },
-        "footprintTiles": {
-          "cols": 1,
-          "rows": 1
-        }
-      },
-      "sourceSheet": "1795479514405-objetos_mistos.webp",
-      "sourceBBox": [
-        745,
-        723,
-        126,
-        144
-      ],
-      "sourceSize": {
-        "w": 126,
-        "h": 144
-      },
-      "scaleFactor": 0.8889,
-      "resampleFilter": "nearest",
-      "flags": [
-        "base_isometrica"
-      ]
-    },
-    {
-      "id": "poseidon_estrutura_014",
-      "mapSlug": "poseidon",
-      "mapId": "poseidon",
-      "category": "estrutura",
-      "atlas": "assets/remake/atlases/poseidon_atlas.png",
-      "atlasRect": {
-        "x": 2,
-        "y": 134,
-        "w": 128,
-        "h": 103
-      },
-      "piecePng": "remake/preprocessado/pecas/poseidon/poseidon_estrutura_014.png",
-      "size": {
-        "w": 128,
-        "h": 103
-      },
-      "tileSpan": {
-        "cols": 2.0,
-        "rows": 1.61
-      },
-      "anchor": {
-        "x": 62,
-        "y": 103,
-        "normX": 0.4844,
-        "normY": 1.0,
-        "type": "foot_center"
-      },
-      "collision": {
-        "solid": true,
-        "passableArch": false,
-        "footprintPx": {
-          "x": 38,
-          "y": 60,
-          "w": 48,
-          "h": 43
-        },
-        "footprintTiles": {
-          "cols": 1,
-          "rows": 1
-        }
-      },
-      "sourceSheet": "1795479514405-objetos_mistos.webp",
-      "sourceBBox": [
-        1045,
-        763,
-        130,
-        105
-      ],
-      "sourceSize": {
-        "w": 130,
-        "h": 105
-      },
-      "scaleFactor": 0.981,
-      "resampleFilter": "nearest",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica"
       ]
@@ -30164,8 +29728,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 2,
-        "y": 626,
+        "x": 200,
+        "y": 494,
         "w": 94,
         "h": 96
       },
@@ -30211,7 +29775,7 @@
         "h": 162
       },
       "scaleFactor": 0.5926,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -30223,8 +29787,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 572,
-        "y": 626,
+        "x": 770,
+        "y": 494,
         "w": 85,
         "h": 96
       },
@@ -30270,7 +29834,7 @@
         "h": 168
       },
       "scaleFactor": 0.5705,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -30282,8 +29846,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 197,
-        "y": 626,
+        "x": 395,
+        "y": 494,
         "w": 92,
         "h": 96
       },
@@ -30329,7 +29893,7 @@
         "h": 143
       },
       "scaleFactor": 0.6713,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -30341,8 +29905,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 388,
-        "y": 626,
+        "x": 586,
+        "y": 494,
         "w": 89,
         "h": 96
       },
@@ -30388,7 +29952,7 @@
         "h": 156
       },
       "scaleFactor": 0.6154,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -30400,8 +29964,8 @@
       "category": "vegetacao",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 380,
-        "y": 494,
+        "x": 554,
+        "y": 330,
         "w": 105,
         "h": 115
       },
@@ -30447,7 +30011,7 @@
         "h": 164
       },
       "scaleFactor": 0.7,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -30459,8 +30023,8 @@
       "category": "vegetacao",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 266,
-        "y": 494,
+        "x": 440,
+        "y": 330,
         "w": 110,
         "h": 115
       },
@@ -30506,119 +30070,9 @@
         "h": 169
       },
       "scaleFactor": 0.6805,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
-      ]
-    },
-    {
-      "id": "rodorio_fundo_001",
-      "mapSlug": "rodorio",
-      "mapId": "rodorio",
-      "category": "fundo",
-      "atlas": "assets/remake/atlases/rodorio_atlas.png",
-      "atlasRect": {
-        "x": 440,
-        "y": 330,
-        "w": 128,
-        "h": 128
-      },
-      "piecePng": "remake/preprocessado/pecas/rodorio/rodorio_fundo_001.png",
-      "size": {
-        "w": 128,
-        "h": 128
-      },
-      "tileSpan": {
-        "cols": 2.0,
-        "rows": 2.0
-      },
-      "anchor": {
-        "x": 64,
-        "y": 128,
-        "normX": 0.5,
-        "normY": 1.0,
-        "type": "tile_center_bottom"
-      },
-      "collision": {
-        "solid": false,
-        "passableArch": false,
-        "footprintPx": null,
-        "footprintTiles": {
-          "cols": 0,
-          "rows": 0
-        }
-      },
-      "sourceSheet": "1795489333250-vila_grega.webp",
-      "sourceBBox": [
-        722,
-        210,
-        174,
-        175
-      ],
-      "sourceSize": {
-        "w": 174,
-        "h": 175
-      },
-      "scaleFactor": 0.7314,
-      "resampleFilter": "lanczos_premult_palette64",
-      "flags": [
-        "perspectiva_isometrica_45",
-        "vinheta_cenario_fechado_com_ceu"
-      ]
-    },
-    {
-      "id": "rodorio_fundo_002",
-      "mapSlug": "rodorio",
-      "mapId": "rodorio",
-      "category": "fundo",
-      "atlas": "assets/remake/atlases/rodorio_atlas.png",
-      "atlasRect": {
-        "x": 572,
-        "y": 330,
-        "w": 128,
-        "h": 128
-      },
-      "piecePng": "remake/preprocessado/pecas/rodorio/rodorio_fundo_002.png",
-      "size": {
-        "w": 128,
-        "h": 128
-      },
-      "tileSpan": {
-        "cols": 2.0,
-        "rows": 2.0
-      },
-      "anchor": {
-        "x": 64,
-        "y": 128,
-        "normX": 0.5,
-        "normY": 1.0,
-        "type": "tile_center_bottom"
-      },
-      "collision": {
-        "solid": false,
-        "passableArch": false,
-        "footprintPx": null,
-        "footprintTiles": {
-          "cols": 0,
-          "rows": 0
-        }
-      },
-      "sourceSheet": "1795489333250-vila_grega.webp",
-      "sourceBBox": [
-        902,
-        210,
-        173,
-        175
-      ],
-      "sourceSize": {
-        "w": 173,
-        "h": 175
-      },
-      "scaleFactor": 0.7314,
-      "resampleFilter": "lanczos_premult_palette64",
-      "flags": [
-        "perspectiva_isometrica_45",
-        "vinheta_cenario_fechado_com_ceu"
       ]
     },
     {
@@ -30628,8 +30082,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 102,
-        "y": 726,
+        "x": 284,
+        "y": 594,
         "w": 96,
         "h": 90
       },
@@ -30675,7 +30129,7 @@
         "h": 153
       },
       "scaleFactor": 0.5882,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -30687,8 +30141,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 502,
-        "y": 726,
+        "x": 684,
+        "y": 594,
         "w": 96,
         "h": 88
       },
@@ -30734,7 +30188,7 @@
         "h": 134
       },
       "scaleFactor": 0.6531,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -30746,8 +30200,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 202,
-        "y": 726,
+        "x": 384,
+        "y": 594,
         "w": 96,
         "h": 90
       },
@@ -30793,7 +30247,7 @@
         "h": 143
       },
       "scaleFactor": 0.6294,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -30805,8 +30259,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 602,
-        "y": 726,
+        "x": 784,
+        "y": 594,
         "w": 96,
         "h": 85
       },
@@ -30852,7 +30306,7 @@
         "h": 129
       },
       "scaleFactor": 0.6589,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -30864,8 +30318,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 702,
-        "y": 726,
+        "x": 884,
+        "y": 594,
         "w": 96,
         "h": 85
       },
@@ -30911,7 +30365,7 @@
         "h": 127
       },
       "scaleFactor": 0.6667,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -30923,8 +30377,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 692,
-        "y": 494,
+        "x": 866,
+        "y": 330,
         "w": 95,
         "h": 96
       },
@@ -30970,7 +30424,7 @@
         "h": 165
       },
       "scaleFactor": 0.5818,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -30982,8 +30436,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 832,
-        "y": 626,
+        "x": 84,
+        "y": 594,
         "w": 96,
         "h": 95
       },
@@ -31029,7 +30483,7 @@
         "h": 173
       },
       "scaleFactor": 0.5491,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -31041,7 +30495,7 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 791,
+        "x": 2,
         "y": 494,
         "w": 95,
         "h": 96
@@ -31088,7 +30542,7 @@
         "h": 152
       },
       "scaleFactor": 0.6291,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -31100,8 +30554,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 100,
-        "y": 626,
+        "x": 298,
+        "y": 494,
         "w": 93,
         "h": 96
       },
@@ -31147,7 +30601,7 @@
         "h": 174
       },
       "scaleFactor": 0.5517,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -31159,8 +30613,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 750,
-        "y": 626,
+        "x": 2,
+        "y": 594,
         "w": 78,
         "h": 96
       },
@@ -31206,7 +30660,7 @@
         "h": 169
       },
       "scaleFactor": 0.5652,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -31330,69 +30784,14 @@
       ]
     },
     {
-      "id": "rodorio_fundo_003",
-      "mapSlug": "rodorio",
-      "mapId": "rodorio",
-      "category": "fundo",
-      "atlas": "assets/remake/atlases/rodorio_atlas.png",
-      "atlasRect": {
-        "x": 704,
-        "y": 330,
-        "w": 128,
-        "h": 128
-      },
-      "piecePng": "remake/preprocessado/pecas/rodorio/rodorio_fundo_003.png",
-      "size": {
-        "w": 128,
-        "h": 128
-      },
-      "tileSpan": {
-        "cols": 2.0,
-        "rows": 2.0
-      },
-      "anchor": {
-        "x": 64,
-        "y": 128,
-        "normX": 0.5,
-        "normY": 1.0,
-        "type": "tile_center_bottom"
-      },
-      "collision": {
-        "solid": false,
-        "passableArch": false,
-        "footprintPx": null,
-        "footprintTiles": {
-          "cols": 0,
-          "rows": 0
-        }
-      },
-      "sourceSheet": "1795489333250-vila_grega.webp",
-      "sourceBBox": [
-        363,
-        571,
-        173,
-        175
-      ],
-      "sourceSize": {
-        "w": 173,
-        "h": 175
-      },
-      "scaleFactor": 0.7314,
-      "resampleFilter": "lanczos_premult_palette64",
-      "flags": [
-        "perspectiva_isometrica_45",
-        "vinheta_cenario_fechado_com_ceu"
-      ]
-    },
-    {
       "id": "rodorio_objeto_015",
       "mapSlug": "rodorio",
       "mapId": "rodorio",
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 293,
-        "y": 626,
+        "x": 491,
+        "y": 494,
         "w": 91,
         "h": 96
       },
@@ -31438,7 +30837,7 @@
         "h": 168
       },
       "scaleFactor": 0.5687,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45",
         "escala_miniatura_4_tendas"
@@ -31451,7 +30850,7 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 890,
+        "x": 101,
         "y": 494,
         "w": 95,
         "h": 96
@@ -31498,64 +30897,9 @@
         "h": 175
       },
       "scaleFactor": 0.546,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
-      ]
-    },
-    {
-      "id": "rodorio_fundo_004",
-      "mapSlug": "rodorio",
-      "mapId": "rodorio",
-      "category": "fundo",
-      "atlas": "assets/remake/atlases/rodorio_atlas.png",
-      "atlasRect": {
-        "x": 836,
-        "y": 330,
-        "w": 128,
-        "h": 128
-      },
-      "piecePng": "remake/preprocessado/pecas/rodorio/rodorio_fundo_004.png",
-      "size": {
-        "w": 128,
-        "h": 128
-      },
-      "tileSpan": {
-        "cols": 2.0,
-        "rows": 2.0
-      },
-      "anchor": {
-        "x": 64,
-        "y": 128,
-        "normX": 0.5,
-        "normY": 1.0,
-        "type": "tile_center_bottom"
-      },
-      "collision": {
-        "solid": false,
-        "passableArch": false,
-        "footprintPx": null,
-        "footprintTiles": {
-          "cols": 0,
-          "rows": 0
-        }
-      },
-      "sourceSheet": "1795489333250-vila_grega.webp",
-      "sourceBBox": [
-        902,
-        571,
-        173,
-        175
-      ],
-      "sourceSize": {
-        "w": 173,
-        "h": 175
-      },
-      "scaleFactor": 0.7314,
-      "resampleFilter": "lanczos_premult_palette64",
-      "flags": [
-        "perspectiva_isometrica_45",
-        "vinheta_cenario_fechado_com_ceu"
       ]
     },
     {
@@ -31742,8 +31086,8 @@
       "category": "vegetacao",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 573,
-        "y": 494,
+        "x": 747,
+        "y": 330,
         "w": 115,
         "h": 113
       },
@@ -31789,7 +31133,7 @@
         "h": 150
       },
       "scaleFactor": 0.7533,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -31801,8 +31145,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 481,
-        "y": 626,
+        "x": 679,
+        "y": 494,
         "w": 87,
         "h": 96
       },
@@ -31848,7 +31192,7 @@
         "h": 160
       },
       "scaleFactor": 0.6,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -31860,8 +31204,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 402,
-        "y": 726,
+        "x": 584,
+        "y": 594,
         "w": 96,
         "h": 89
       },
@@ -31907,7 +31251,7 @@
         "h": 137
       },
       "scaleFactor": 0.6496,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -31919,8 +31263,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 302,
-        "y": 726,
+        "x": 484,
+        "y": 594,
         "w": 96,
         "h": 90
       },
@@ -31966,7 +31310,7 @@
         "h": 152
       },
       "scaleFactor": 0.5921,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -32037,8 +31381,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 802,
-        "y": 726,
+        "x": 2,
+        "y": 694,
         "w": 96,
         "h": 69
       },
@@ -32084,7 +31428,7 @@
         "h": 110
       },
       "scaleFactor": 0.6273,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -32149,69 +31493,14 @@
       ]
     },
     {
-      "id": "rodorio_fundo_005",
-      "mapSlug": "rodorio",
-      "mapId": "rodorio",
-      "category": "fundo",
-      "atlas": "assets/remake/atlases/rodorio_atlas.png",
-      "atlasRect": {
-        "x": 2,
-        "y": 494,
-        "w": 128,
-        "h": 128
-      },
-      "piecePng": "remake/preprocessado/pecas/rodorio/rodorio_fundo_005.png",
-      "size": {
-        "w": 128,
-        "h": 128
-      },
-      "tileSpan": {
-        "cols": 2.0,
-        "rows": 2.0
-      },
-      "anchor": {
-        "x": 64,
-        "y": 128,
-        "normX": 0.5,
-        "normY": 1.0,
-        "type": "tile_center_bottom"
-      },
-      "collision": {
-        "solid": false,
-        "passableArch": false,
-        "footprintPx": null,
-        "footprintTiles": {
-          "cols": 0,
-          "rows": 0
-        }
-      },
-      "sourceSheet": "1795489333250-vila_grega.webp",
-      "sourceBBox": [
-        3,
-        922,
-        174,
-        170
-      ],
-      "sourceSize": {
-        "w": 174,
-        "h": 170
-      },
-      "scaleFactor": 0.7356,
-      "resampleFilter": "lanczos_premult_palette64",
-      "flags": [
-        "perspectiva_isometrica_45",
-        "vinheta_cenario_fechado_com_ceu"
-      ]
-    },
-    {
       "id": "rodorio_objeto_021",
       "mapSlug": "rodorio",
       "mapId": "rodorio",
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 2,
-        "y": 726,
+        "x": 184,
+        "y": 594,
         "w": 96,
         "h": 94
       },
@@ -32257,7 +31546,7 @@
         "h": 155
       },
       "scaleFactor": 0.6038,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -32387,8 +31676,8 @@
       "category": "objeto",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 661,
-        "y": 626,
+        "x": 859,
+        "y": 494,
         "w": 85,
         "h": 96
       },
@@ -32434,7 +31723,7 @@
         "h": 158
       },
       "scaleFactor": 0.6071,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
       ]
@@ -32505,8 +31794,8 @@
       "category": "vegetacao",
       "atlas": "assets/remake/atlases/rodorio_atlas.png",
       "atlasRect": {
-        "x": 489,
-        "y": 494,
+        "x": 663,
+        "y": 330,
         "w": 80,
         "h": 115
       },
@@ -32552,64 +31841,9 @@
         "h": 160
       },
       "scaleFactor": 0.7188,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "perspectiva_isometrica_45"
-      ]
-    },
-    {
-      "id": "rodorio_fundo_006",
-      "mapSlug": "rodorio",
-      "mapId": "rodorio",
-      "category": "fundo",
-      "atlas": "assets/remake/atlases/rodorio_atlas.png",
-      "atlasRect": {
-        "x": 134,
-        "y": 494,
-        "w": 128,
-        "h": 128
-      },
-      "piecePng": "remake/preprocessado/pecas/rodorio/rodorio_fundo_006.png",
-      "size": {
-        "w": 128,
-        "h": 128
-      },
-      "tileSpan": {
-        "cols": 2.0,
-        "rows": 2.0
-      },
-      "anchor": {
-        "x": 64,
-        "y": 128,
-        "normX": 0.5,
-        "normY": 1.0,
-        "type": "tile_center_bottom"
-      },
-      "collision": {
-        "solid": false,
-        "passableArch": false,
-        "footprintPx": null,
-        "footprintTiles": {
-          "cols": 0,
-          "rows": 0
-        }
-      },
-      "sourceSheet": "1795489333250-vila_grega.webp",
-      "sourceBBox": [
-        1261,
-        922,
-        173,
-        170
-      ],
-      "sourceSize": {
-        "w": 173,
-        "h": 170
-      },
-      "scaleFactor": 0.7399,
-      "resampleFilter": "lanczos_premult_palette64",
-      "flags": [
-        "perspectiva_isometrica_45",
-        "vinheta_cenario_fechado_com_ceu"
       ]
     },
     {
@@ -32661,7 +31895,7 @@
         "h": 194
       },
       "scaleFactor": 0.5614,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "vista_horizonte_montanhas"
       ]
@@ -32720,7 +31954,7 @@
         "h": 184
       },
       "scaleFactor": 0.625,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -32772,7 +32006,7 @@
         "h": 199
       },
       "scaleFactor": 0.6332,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -32824,7 +32058,7 @@
         "h": 199
       },
       "scaleFactor": 0.6382,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -32881,7 +32115,7 @@
         "h": 473
       },
       "scaleFactor": 0.6089,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -33166,7 +32400,7 @@
         "h": 96
       },
       "scaleFactor": 0.5938,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -33280,7 +32514,7 @@
         "h": 95
       },
       "scaleFactor": 0.7217,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -33337,7 +32571,7 @@
         "h": 94
       },
       "scaleFactor": 0.7,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -33394,7 +32628,7 @@
         "h": 99
       },
       "scaleFactor": 0.697,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -33451,7 +32685,7 @@
         "h": 261
       },
       "scaleFactor": 0.636,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -33508,7 +32742,7 @@
         "h": 266
       },
       "scaleFactor": 0.477,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -33830,7 +33064,7 @@
         "h": 138
       },
       "scaleFactor": 0.7391,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -33887,7 +33121,7 @@
         "h": 74
       },
       "scaleFactor": 0.6351,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -33944,7 +33178,7 @@
         "h": 71
       },
       "scaleFactor": 0.6338,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -34110,7 +33344,7 @@
         "h": 169
       },
       "scaleFactor": 0.5714,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -34167,7 +33401,7 @@
         "h": 839
       },
       "scaleFactor": 0.381,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -34224,7 +33458,7 @@
         "h": 400
       },
       "scaleFactor": 0.4275,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -34281,7 +33515,7 @@
         "h": 419
       },
       "scaleFactor": 0.4893,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -34338,7 +33572,7 @@
         "h": 419
       },
       "scaleFactor": 0.4773,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -34395,7 +33629,7 @@
         "h": 213
       },
       "scaleFactor": 0.446,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -34452,7 +33686,7 @@
         "h": 191
       },
       "scaleFactor": 0.466,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -34504,7 +33738,7 @@
         "h": 171
       },
       "scaleFactor": 0.2857,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -34561,7 +33795,7 @@
         "h": 209
       },
       "scaleFactor": 0.4569,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -34618,7 +33852,7 @@
         "h": 209
       },
       "scaleFactor": 0.4592,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -34675,7 +33909,7 @@
         "h": 187
       },
       "scaleFactor": 0.5455,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -34732,7 +33966,7 @@
         "h": 146
       },
       "scaleFactor": 0.6932,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -34789,7 +34023,7 @@
         "h": 192
       },
       "scaleFactor": 0.4479,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -34846,7 +34080,7 @@
         "h": 168
       },
       "scaleFactor": 0.4503,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -34903,7 +34137,7 @@
         "h": 195
       },
       "scaleFactor": 0.4908,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -34960,7 +34194,7 @@
         "h": 195
       },
       "scaleFactor": 0.4908,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -35017,7 +34251,7 @@
         "h": 198
       },
       "scaleFactor": 0.4848,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -35074,7 +34308,7 @@
         "h": 197
       },
       "scaleFactor": 0.4854,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -35131,7 +34365,7 @@
         "h": 210
       },
       "scaleFactor": 0.4129,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -35188,7 +34422,7 @@
         "h": 191
       },
       "scaleFactor": 0.6021,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -35245,7 +34479,7 @@
         "h": 180
       },
       "scaleFactor": 0.5333,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -35302,7 +34536,7 @@
         "h": 180
       },
       "scaleFactor": 0.5333,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -35359,7 +34593,7 @@
         "h": 194
       },
       "scaleFactor": 0.4948,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -35416,7 +34650,7 @@
         "h": 191
       },
       "scaleFactor": 0.5026,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -35473,7 +34707,7 @@
         "h": 193
       },
       "scaleFactor": 0.4404,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -35530,7 +34764,7 @@
         "h": 184
       },
       "scaleFactor": 0.2963,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -35587,7 +34821,7 @@
         "h": 186
       },
       "scaleFactor": 0.3168,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -35644,7 +34878,7 @@
         "h": 194
       },
       "scaleFactor": 0.4639,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -35701,7 +34935,7 @@
         "h": 184
       },
       "scaleFactor": 0.4891,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -35758,7 +34992,7 @@
         "h": 184
       },
       "scaleFactor": 0.4891,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -35815,7 +35049,7 @@
         "h": 184
       },
       "scaleFactor": 0.4891,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -35872,7 +35106,7 @@
         "h": 197
       },
       "scaleFactor": 0.4569,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -35929,7 +35163,7 @@
         "h": 193
       },
       "scaleFactor": 0.4663,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -35986,7 +35220,7 @@
         "h": 194
       },
       "scaleFactor": 0.4636,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -36043,7 +35277,7 @@
         "h": 190
       },
       "scaleFactor": 0.4691,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -36100,7 +35334,7 @@
         "h": 196
       },
       "scaleFactor": 0.4592,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -36157,7 +35391,7 @@
         "h": 198
       },
       "scaleFactor": 0.4545,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -36214,7 +35448,7 @@
         "h": 172
       },
       "scaleFactor": 0.3779,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -36271,7 +35505,7 @@
         "h": 129
       },
       "scaleFactor": 0.3953,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -36328,7 +35562,7 @@
         "h": 152
       },
       "scaleFactor": 0.5897,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -36385,7 +35619,7 @@
         "h": 165
       },
       "scaleFactor": 0.5429,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -36442,7 +35676,7 @@
         "h": 151
       },
       "scaleFactor": 0.596,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -36499,7 +35733,7 @@
         "h": 192
       },
       "scaleFactor": 0.4643,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -36556,7 +35790,7 @@
         "h": 187
       },
       "scaleFactor": 0.4808,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -36608,7 +35842,7 @@
         "h": 222
       },
       "scaleFactor": 0.2883,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -36660,7 +35894,7 @@
         "h": 222
       },
       "scaleFactor": 0.2883,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -36712,7 +35946,7 @@
         "h": 222
       },
       "scaleFactor": 0.2883,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -36764,7 +35998,7 @@
         "h": 174
       },
       "scaleFactor": 0.3663,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -36821,7 +36055,7 @@
         "h": 115
       },
       "scaleFactor": 0.287,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -36878,7 +36112,7 @@
         "h": 115
       },
       "scaleFactor": 0.5526,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -36930,7 +36164,7 @@
         "h": 221
       },
       "scaleFactor": 0.2896,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -36982,7 +36216,7 @@
         "h": 221
       },
       "scaleFactor": 0.2896,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -37034,7 +36268,7 @@
         "h": 221
       },
       "scaleFactor": 0.2896,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -37086,7 +36320,7 @@
         "h": 221
       },
       "scaleFactor": 0.2896,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -37138,7 +36372,7 @@
         "h": 221
       },
       "scaleFactor": 0.289,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -37195,7 +36429,7 @@
         "h": 114
       },
       "scaleFactor": 0.5614,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": []
     },
     {
@@ -37252,7 +36486,7 @@
         "h": 753
       },
       "scaleFactor": 0.3818,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica_30deg",
         "estado_relogio_12h"
@@ -37312,7 +36546,7 @@
         "h": 754
       },
       "scaleFactor": 0.382,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica_30deg",
         "estado_relogio_11h"
@@ -37372,7 +36606,7 @@
         "h": 753
       },
       "scaleFactor": 0.3825,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica_30deg",
         "estado_relogio_10h"
@@ -37432,7 +36666,7 @@
         "h": 753
       },
       "scaleFactor": 0.3825,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica_30deg",
         "estado_relogio_9h"
@@ -37492,7 +36726,7 @@
         "h": 753
       },
       "scaleFactor": 0.3825,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica_30deg",
         "estado_relogio_8h"
@@ -37552,7 +36786,7 @@
         "h": 753
       },
       "scaleFactor": 0.3804,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica_30deg",
         "estado_relogio_7h"
@@ -37612,7 +36846,7 @@
         "h": 749
       },
       "scaleFactor": 0.3818,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica_30deg",
         "estado_relogio_6h"
@@ -37672,7 +36906,7 @@
         "h": 750
       },
       "scaleFactor": 0.3827,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica_30deg",
         "estado_relogio_5h"
@@ -37732,7 +36966,7 @@
         "h": 749
       },
       "scaleFactor": 0.3836,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica_30deg",
         "estado_relogio_4h"
@@ -37792,7 +37026,7 @@
         "h": 749
       },
       "scaleFactor": 0.3836,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica_30deg",
         "estado_relogio_3h"
@@ -37852,7 +37086,7 @@
         "h": 749
       },
       "scaleFactor": 0.3845,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica_30deg",
         "estado_relogio_2h"
@@ -37912,7 +37146,7 @@
         "h": 749
       },
       "scaleFactor": 0.3845,
-      "resampleFilter": "lanczos_premult_palette64",
+      "resampleFilter": "lanczos_premult_palette256",
       "flags": [
         "base_isometrica_30deg",
         "estado_relogio_1h"

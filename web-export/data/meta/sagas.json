@@ -1,0 +1,76 @@
+{
+  "version": "1.0.0",
+  "id": "sagas",
+  "name": "Sagas — Campanha",
+  "chapterBonus": { "hpPct": 0.015, "cosmoPct": 0.015, "label": "+1,5% HP e Cosmo máximos" },
+  "sagaBonus": { "hpPct": 0.08, "cosmoPct": 0.08, "label": "+8% HP e Cosmo máximos" },
+  "sagas": [
+    {
+      "id": "galactic",
+      "name": "Torneio Galáctico",
+      "emblem": "arena",
+      "mapRegionId": "sanctuary_athena",
+      "chapters": [
+        { "id": "gal_1", "name": "Estreia no Coliseu", "reqLevel": 1, "type": "kills_region", "regionId": "sanctuary_athena", "targetCount": 40 },
+        { "id": "gal_2", "name": "O Capitão da Guarda", "reqLevel": 10, "type": "miniboss_region", "regionId": "sanctuary_athena" },
+        { "id": "gal_3", "name": "Campeão Invicto", "reqLevel": 12, "type": "kills_region", "regionId": "sanctuary_athena", "targetCount": 120 }
+      ]
+    },
+    {
+      "id": "sanctuary",
+      "name": "Santuário",
+      "emblem": "temple",
+      "mapRegionId": "twelve_houses",
+      "chapters": [
+        { "id": "san_1", "name": "A Escadaria Sagrada (Áries)", "reqLevel": 250, "type": "boss_region", "regionId": "twelve_houses" },
+        { "id": "san_2", "name": "O Jardim de Shaka (Virgem)", "reqLevel": 345, "type": "boss_region", "regionId": "house_virgo" },
+        { "id": "san_3", "name": "O Zero Absoluto (Aquário)", "reqLevel": 425, "type": "boss_region", "regionId": "house_aquarius" },
+        { "id": "san_4", "name": "O Salão do Mestre (Peixes)", "reqLevel": 440, "type": "boss_region", "regionId": "house_pisces" }
+      ]
+    },
+    {
+      "id": "asgard",
+      "name": "Asgard",
+      "emblem": "rune",
+      "mapRegionId": "asgard",
+      "chapters": [
+        { "id": "asg_1", "name": "Guerreiros de Fenrir", "reqLevel": 35, "type": "kills_region", "regionId": "asgard", "targetCount": 150 },
+        { "id": "asg_2", "name": "O Jarl de Fenrir", "reqLevel": 50, "type": "miniboss_region", "regionId": "asgard" },
+        { "id": "asg_3", "name": "O Guardião de Odin", "reqLevel": 58, "type": "boss_region", "regionId": "asgard" }
+      ]
+    },
+    {
+      "id": "poseidon",
+      "name": "Poseidon",
+      "emblem": "trident",
+      "mapRegionId": "queen_island",
+      "chapters": [
+        { "id": "pos_1", "name": "Soldados das Escamas", "reqLevel": 60, "type": "kills_region", "regionId": "queen_island", "targetCount": 180 },
+        { "id": "pos_2", "name": "O Mestre da Ilha Negra", "reqLevel": 90, "type": "boss_region", "regionId": "queen_island" },
+        { "id": "pos_3", "name": "A Sacerdotisa do Abismo", "reqLevel": 235, "type": "boss_region", "regionId": "secret_cavern" }
+      ]
+    },
+    {
+      "id": "hades",
+      "name": "Hades",
+      "emblem": "crown",
+      "mapRegionId": "elysium",
+      "chapters": [
+        { "id": "had_1", "name": "Legiões do Submundo", "reqLevel": 450, "type": "kills_region", "regionId": "elysium", "targetCount": 250 },
+        { "id": "had_2", "name": "O Juiz do Submundo", "reqLevel": 520, "type": "miniboss_region", "regionId": "elysium" },
+        { "id": "had_3", "name": "O Comandante de Hades", "reqLevel": 565, "type": "miniboss_region", "regionId": "elysium" }
+      ]
+    },
+    {
+      "id": "elysium",
+      "name": "Elísio",
+      "emblem": "gate",
+      "mapRegionId": "elysium",
+      "chapters": [
+        { "id": "ely_1", "name": "O Aspecto de Hades", "reqLevel": 585, "type": "boss_region", "regionId": "elysium" },
+        { "id": "ely_2", "name": "Provação dos 500 Abates", "reqLevel": 500, "type": "map500", "targetCount": 1 },
+        { "id": "ely_3", "name": "Guardião Supremo dos Elísios", "reqLevel": 550, "type": "map500", "targetCount": 2 }
+      ]
+    }
+  ]
+}

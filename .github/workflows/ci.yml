@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    name: Suíte de testes + sintaxe
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Sintaxe dos módulos do jogo e do servidor
+        run: |
+          set -e
+          for f in web-export/js/*.js web-export/js/bot/*.js backend/server.js; do
+            node --check "$f"
+          done
+          echo "Sintaxe OK em $(git ls-files 'web-export/js/*.js' 'web-export/js/bot/*.js' 'backend/server.js' | wc -l) arquivos."
+
+      - name: Suíte completa de testes
+        run: |
+          set -e
+          FAIL=0
+          for f in tests/*.test.js; do
+            echo "▶ $f"
+            node "$f" || FAIL=1
+          done
+          if [ "$FAIL" -ne 0 ]; then
+            echo "::error::Falhou em um ou mais testes"
+            exit 1
+          fi
+          echo "✅ Suíte 100% verde"

@@ -9,7 +9,7 @@
 
   const MIN_OFFLINE_SEC = 15;
   const MAX_OFFLINE_SEC = 12 * 3600;
-  const DEFAULT_XP_RATE_MULT = 8.0;
+  const DEFAULT_XP_RATE_MULT = 1.0;
 
   const ARMOR_TIERS = [
     { id: 0, name: "Bronze", atkMult: 1.0, hpMult: 1.0 },
@@ -487,7 +487,20 @@
     const totalMapSpawners = zoneInfo.totalMapSpawners || 90;
     const mapMaxLv = zoneInfo.mapMaxLv || 1;
     const pvpActive = Boolean(opts.inPvpChannel ?? isPvpBonusEligible(state, zoneInfo.regionId));
-    const dropOpts = pvpActive ? { chanceMult: 2.0 } : undefined;
+    // Bônus meta: +% drop (Despertar/Casas/Atlas) e +% ganho offline (Despertar)
+    let metaOfflinePct = 0;
+    let metaDropPct = 0;
+    let metaXpPct = 0;
+    try {
+      if (typeof window !== "undefined" && window.MetaBonus && typeof window.MetaBonus.getBonus === "function") {
+        const mb = window.MetaBonus.getBonus(state) || {};
+        metaOfflinePct = Number(mb.offlinePct || 0);
+        metaDropPct = Number(mb.dropPct || 0);
+        metaXpPct = Number(mb.xpPct || 0);
+      }
+    } catch (_) {}
+    const dropChanceMult = (pvpActive ? 2.0 : 1.0) * (1 + metaDropPct);
+    const dropOpts = { chanceMult: Math.max(0.1, dropChanceMult) };
 
     // Auto-venda de equipamentos dropados (mesma economia do Bot online)
     const autoSellEquip = !(botCfg && botCfg.loot && botCfg.loot.autoSellEnabled === false);
@@ -540,15 +553,17 @@
       const mobGold = Math.max(1, Math.round(Number(mob.gold ?? mob.goldBase ?? 8)));
       const singleKillXp = computeOnlineParityXpPerKill(PS, state.level, mob, mapMaxLv, xpRateMult, pvpActive);
 
-      const batchXp = singleKillXp * stepKills;
-      let batchGold = mobGold * stepKills;
+      // +% XP (bônus global) e +% ganho offline aplicados na paridade online
+      const metaGainMult = (1 + metaOfflinePct) * (1 + metaXpPct);
+      const batchXp = singleKillXp * stepKills * metaGainMult;
+      let batchGold = mobGold * stepKills * (1 + metaOfflinePct);
 
       xpEarnedTotal += batchXp;
       state.xp = Math.max(0, Number(state.xp || 0)) + batchXp;
       state.stats.monstersDefeated = Number(state.stats.monstersDefeated || 0) + stepKills;
 
       for (let k = 0; k < stepKills; k++) {
-        if (mob.isMiniBoss || rng() < (pvpActive ? 0.35 : 0.20)) {
+        if (mob.isMiniBoss || rng() < (pvpActive ? 0.24 : 0.12)) {
           shardsEarnedTotal += 1;
         }
       }
@@ -557,7 +572,7 @@
       while (state.mapKillCounts[zoneInfo.regionId] >= 500) {
         state.mapKillCounts[zoneInfo.regionId] -= 500;
         state.stats.bossesDefeated = Number(state.stats.bossesDefeated || 0) + 1;
-        shardsEarnedTotal += 3;
+        shardsEarnedTotal += 2;
         if (Frag && typeof Frag.rollFragmentDrops === "function") {
           const boss500Mob = Object.assign({}, mob, { isBoss: true, isMap500Boss: true, level: Math.max(mob.level || 1, state.level) });
           const fDrops = Frag.rollFragmentDrops(boss500Mob, zoneInfo.regionId, state, rng, dropOpts);
