@@ -378,6 +378,31 @@
     return Math.max(5, Math.round(base * scale));
   }
 
+  // Preço de venda de itens empilháveis (Mercado): tabela data-driven em drops.json#sellPrices.
+  // kind: "consumable" | "material" | "fragment". Para material, tierIndex calibra por tier.
+  function getStackSellPrice(kind, id, qty = 1, tierIndex = null, dCfg = dropsCfg) {
+    const sp = (dCfg && dCfg.sellPrices) || {};
+    const n = Math.max(1, Math.floor(Number(qty) || 1));
+    let unit = 0;
+    if (kind === "consumable") {
+      unit = Number(sp.consumables && sp.consumables[id]) || 6;
+    } else if (kind === "material") {
+      unit = Number(sp.materialsById && sp.materialsById[id]) || 0;
+      if (!unit) {
+        const tier = Math.max(1, Math.min(5, Math.floor(Number(tierIndex) || 1)));
+        const byTier = sp.materialsByTier || {};
+        unit = Number(byTier[tier]) || Number(byTier[1]) || 8;
+      }
+    } else if (kind === "fragment") {
+      const fragCfg = sp.fragments || {};
+      unit = Number(fragCfg.byId && fragCfg.byId[id]) || Number(fragCfg.default) || 40;
+    } else {
+      unit = 8;
+    }
+    unit = Math.max(1, Math.round(unit));
+    return { unit, qty: n, total: unit * n };
+  }
+
   function rollMonsterDrops(monster, dCfg = dropsCfg, rng = Math.random, slots = null, rarities = null, opts = null) {
     // opts.chanceMult: bônus de chance de drop (ex.: 1.5 nas instâncias PvP).
     const chanceMult = Math.max(1, Number(opts && opts.chanceMult) || 1);
@@ -606,6 +631,7 @@
     getSkillsForSaint,
     rollMonsterDrops,
     getItemSellPrice,
+    getStackSellPrice,
     computeDeathPenalty,
     getMonstersForRegion,
     estimateKillsForNextLevel,

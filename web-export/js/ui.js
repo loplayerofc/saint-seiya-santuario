@@ -2504,6 +2504,105 @@ window.GameUI = (function () {
       }
     });
 
+    // ---- MERCADO: vender sobras + regras de auto-venda ----
+    let marketTab = "sell";
+    function marketEntries() {
+      const fragCfg = window.FragmentSystem && window.FragmentSystem.getConfig ? window.FragmentSystem.getConfig() : null;
+      const fragNames = {};
+      if (fragCfg && Array.isArray(fragCfg.sources)) {
+        for (const s of fragCfg.sources) fragNames[s.fragmentId] = s.fragmentName;
+      }
+      const entries = [];
+      for (const [id, qty] of Object.entries(state.materials || {})) {
+        if (!qty) continue;
+        const def = window.CraftManager && window.CraftManager.getMaterialById ? window.CraftManager.getMaterialById(id) : null;
+        entries.push({ kind: "material", id, qty, name: def ? def.name : id, tierIndex: def ? Number(def.tierIndex) || 1 : 1, protected: Boolean(def && def.autoSellProtected) });
+      }
+      for (const [id, qty] of Object.entries(state.fragments || {})) {
+        if (!qty) continue;
+        entries.push({ kind: "fragment", id, qty, name: fragNames[id] || id, tierIndex: null, protected: false });
+      }
+      for (const [id, qty] of Object.entries(state.consumables || {})) {
+        if (!qty) continue;
+        const def = (C.CONSUMABLES || []).find((c) => c.id === id);
+        entries.push({ kind: "consumable", id, qty, name: def ? def.name : id, tierIndex: null, protected: false });
+      }
+      return entries;
+    }
+    function renderMarket() {
+      const list = el("market-list");
+      if (!list) return;
+      const engine = window.GameEngine || {};
+      el("market-gold").textContent = formatNum(Math.floor(Number(state.gold) || 0));
+      const entries = marketEntries();
+      const unitPrice = (e) => (engine.resolveStackPrice ? engine.resolveStackPrice(e.kind, e.id, 1).unit : 8);
+      if (marketTab === "auto") {
+        el("market-hint").hidden = true;
+        el("market-auto-hint").hidden = false;
+        const rules = engine.getAutoSellRules ? engine.getAutoSellRules() : {};
+        list.innerHTML = entries.length === 0
+          ? `<p class="market-hint">Nenhum item rastreado ainda — colete algo e volte para definir a regra.</p>`
+          : entries.map((e) => {
+            const key = `${e.kind}:${e.id}`;
+            const on = Boolean(rules[key]);
+            return `<label class="market-row market-auto-row">
+              <input type="checkbox" data-market-auto="${escapeHtml(key)}" ${on ? "checked" : ""} />
+              <span class="market-item-name">${escapeHtml(e.name)}</span>
+              <span class="market-item-meta">x${formatNum(e.qty)} · ${unitPrice(e)}💰/un</span>
+            </label>`;
+          }).join("");
+        return;
+      }
+      el("market-hint").hidden = false;
+      el("market-auto-hint").hidden = true;
+      list.innerHTML = entries.length === 0
+        ? `<p class="market-hint">Nada para vender agora — materiais, fragmentos e consumíveis aparecem aqui.</p>`
+        : entries.map((e) => {
+          const unit = unitPrice(e);
+          const warn = e.protected ? ` <span title="Material usado em craft — venda manual é explícita">⚠</span>` : "";
+          return `<div class="market-row">
+            <span class="market-item-name">${escapeHtml(e.name)}${warn}</span>
+            <span class="market-item-meta">x${formatNum(e.qty)} · ${unit}💰/un</span>
+            <input class="market-qty" type="number" min="1" max="${e.qty}" value="${e.qty}" data-market-qty="${escapeHtml(e.kind)}:${escapeHtml(e.id)}" />
+            <button class="mini-btn market-sell-btn" data-market-sell="${escapeHtml(e.kind)}:${escapeHtml(e.id)}">Vender +${formatNum(unit * e.qty)}</button>
+          </div>`;
+        }).join("");
+    }
+    el("btn-market")?.addEventListener("click", () => {
+      marketTab = "sell";
+      document.querySelectorAll("[data-market-tab]").forEach((b) => b.classList.toggle("active", b.dataset.marketTab === "sell"));
+      renderMarket();
+      el("modal-market")?.classList.remove("hidden");
+    });
+    el("modal-market")?.addEventListener("click", (e) => {
+      const tabBtn = e.target.closest("[data-market-tab]");
+      if (tabBtn) {
+        marketTab = tabBtn.dataset.marketTab;
+        document.querySelectorAll("[data-market-tab]").forEach((b) => b.classList.toggle("active", b === tabBtn));
+        renderMarket();
+        return;
+      }
+      const autoCk = e.target.closest("[data-market-auto]");
+      if (autoCk) {
+        const idx = autoCk.dataset.marketAuto.indexOf(":");
+        const kind = autoCk.dataset.marketAuto.slice(0, idx);
+        const id = autoCk.dataset.marketAuto.slice(idx + 1);
+        if (window.GameEngine && window.GameEngine.setAutoSellRule) window.GameEngine.setAutoSellRule(kind, id, autoCk.checked);
+        return;
+      }
+      const sellBtn = e.target.closest("[data-market-sell]");
+      if (sellBtn) {
+        const key = sellBtn.dataset.marketSell;
+        const idx = key.indexOf(":");
+        const kind = key.slice(0, idx);
+        const id = key.slice(idx + 1);
+        const qtyEl = el("modal-market").querySelector(`input[data-market-qty="${key}"]`);
+        const res = window.GameEngine && window.GameEngine.sellStack ? window.GameEngine.sellStack(kind, id, Number(qtyEl ? qtyEl.value : 0)) : { ok: false };
+        if (res.ok && window.GameLog) window.GameLog(`Mercado: +${formatNum(res.gold)} ouro (${res.sold} unidade(s)).`, "loot");
+        renderMarket();
+      }
+    });
+
     // Modais e Auth
     el("btn-account-modal")?.addEventListener("click", () => { updateAccountModal(); el("modal-account").classList.remove("hidden"); });
     el("btn-top-account")?.addEventListener("click", () => { updateAccountModal(); el("modal-account").classList.remove("hidden"); });
