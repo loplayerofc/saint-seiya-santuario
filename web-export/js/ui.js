@@ -2258,7 +2258,7 @@ window.GameUI = (function () {
     if (lbBody) {
       const list = leaderboard && leaderboard.length
         ? leaderboard.slice(0, 20)
-        : [{ name: state.playerName || "Seiya", level: displayLevel(state), value: displayLevel(state) }];
+        : [{ name: state.playerName || "Seiya", level: displayLevel(state), value: displayLevel(state), prestige: Math.max(0, Math.floor(Number(state.awakening && state.awakening.level) || 0)) }];
       lbBody.innerHTML = list.map((p, idx) => {
         const cleanName = String(p.name || "");
         const myAccount = getAccountName();
@@ -2268,8 +2268,10 @@ window.GameUI = (function () {
         const val = p.value !== undefined ? p.value : (p.level || 1);
         // Nunca exibe nível vazio: usa o nível da linha, o valor da categoria Level ou 1.
         const lvl = Math.max(1, Math.floor(Number(p.level || (activeRankCategory === "level" ? val : 1)) || 1));
+        // Prestígio (renascimentos) exibido junto do nível: Nv.100(2)
+        const prestigeTag = Math.max(0, Math.floor(Number(p.prestige) || 0)) > 0 ? `(${Math.floor(Number(p.prestige))})` : "";
         const accTag = p.account ? ` <span class="rank-account">@${escapeHtml(p.account)}</span>` : "";
-        return `<tr class="${isMe ? "is-player" : ""}"><td>#${p.rank || (idx + 1)}</td><td>${escapeHtml(cleanName)}${accTag}</td><td class="rank-level">Nv.${lvl}</td><td><b>${formatNum(val)}</b></td></tr>`;
+        return `<tr class="${isMe ? "is-player" : ""}"><td>#${p.rank || (idx + 1)}</td><td>${escapeHtml(cleanName)}${accTag}</td><td class="rank-level">Nv.${lvl}${prestigeTag}</td><td><b>${formatNum(val)}</b></td></tr>`;
       }).join("");
     }
   }

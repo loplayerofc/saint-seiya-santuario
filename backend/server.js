@@ -138,7 +138,7 @@ const CRAFT_SETS_DATA = loadGameJson("craft_sets.json", { sets: [] });
 const CRAFT_RECIPES_DATA = loadGameJson("craft_recipes.json", { recipes: {} });
 const CRAFT_MATERIALS_DATA = loadGameJson("craft_materials.json", { materials: [] });
 const WorldInstancesModule = require(path.join(__dirname, "worldInstances.js"));
-const { extractRankingMetrics } = require(path.join(__dirname, "ranking.js"));
+const { extractRankingMetrics, compareRows } = require(path.join(__dirname, "ranking.js"));
 const WorldInstances = WorldInstancesModule.WorldInstances;
 const WORLD = new WorldInstances({ ttlMs: WorldInstancesModule.DEFAULT_TTL_MS });
 const BalanceSystem = require(path.join(STATIC_ROOT, "js", "balanceSystem.js"));
@@ -1439,6 +1439,7 @@ const server = http.createServer(async (req, res) => {
           saintId: m.saintId,
           level: m.level,
           stars: m.stars,
+          prestige: m.prestige,
           cosmoLevel: m.cosmoLevel,
           attackSpeedLevel: m.attackSpeedLevel,
           meleeLevel: m.meleeLevel,
@@ -1449,11 +1450,7 @@ const server = http.createServer(async (req, res) => {
         };
       });
 
-      list.sort((a, b) => {
-        if (b[catDef.field] !== a[catDef.field]) return b[catDef.field] - a[catDef.field];
-        if (b.level !== a.level) return b.level - a.level;
-        return b.stars - a.stars;
-      });
+      list.sort(compareRows(catDef.field));
 
       let myRank = null;
       const ranked = list.map((row, idx) => {

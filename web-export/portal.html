@@ -1247,6 +1247,7 @@
             const isMe = curUser && (row.name.toLowerCase() === curUser
               || (row.account && String(row.account).toLowerCase() === curUser));
             const lvl = Math.max(1, Math.floor(Number(row.level || (activeCategory === "level" ? row.value : 1)) || 1));
+            const prestigeTag = Math.max(0, Math.floor(Number(row.prestige) || 0)) > 0 ? `(${Math.floor(Number(row.prestige))})` : "";
             const accTag = row.account ? ` <span class="acc-tag">@${escapeHtml(row.account)}</span>` : "";
             const saintName = SAINT_LABELS[row.saintId] || row.saintId || "Pégaso";
             return `
@@ -1254,7 +1255,7 @@
                 <td><b>#${row.rank}</b></td>
                 <td><span class="online-dot ${row.online ? "on" : ""}" title="${row.online ? "Online" : "Offline"}"></span>${escapeHtml(row.name)}${isMe ? " (Você)" : ""}${accTag}</td>
                 <td><span class="saint-pill">${escapeHtml(saintName)} ★${row.stars || 1}</span></td>
-                <td class="lvl-cell">Nv.${lvl}</td>
+                <td class="lvl-cell">Nv.${lvl}${prestigeTag}</td>
                 <td><b>${row.value}</b></td>
               </tr>
             `;
