@@ -24,14 +24,14 @@ window.MetaUI = (function () {
 
   /* Arte gerada (sheets) — células de ícones */
   const ART = {
-    awakeningIcons: "assets/remake/ui/awakening_icons.png?v=20261125-meta1",   // 64px, 6x2
-    constellationShards: "assets/remake/ui/constellation_shards.png?v=20261125-meta1", // 64px, 12x2
-    campaignIcons: "assets/remake/ui/campaign_icons.png?v=20261125-meta1",     // 96px, 6x3
-    housesIcons: "assets/remake/ui/houses_icons.png?v=20261125-meta1",         // 96px, 6x2
-    materialsIcons: "assets/remake/ui/materials_icons.png?v=20261125-meta1",   // 64px, 6x2
-    atlasNebula: "assets/remake/mapa/atlas_nebula.png?v=20261125-meta1",       // 256px, 3x1
-    ritualGold: "assets/remake/fx/awakening_ritual_gold.png?v=20261125-meta1",
-    ritualRebirth: "assets/remake/fx/awakening_ritual_rebirth.png?v=20261125-meta1"
+    awakeningIcons: "assets/remake/ui/awakening_icons.png?v=20261125-meta2",   // 64px, 6x2
+    constellationShards: "assets/remake/ui/constellation_shards.png?v=20261125-meta2", // 64px, 12x2
+    campaignIcons: "assets/remake/ui/campaign_icons.png?v=20261125-meta2",     // 96px, 6x3
+    housesIcons: "assets/remake/ui/houses_icons.png?v=20261125-meta2",         // 96px, 6x2
+    materialsIcons: "assets/remake/ui/materials_icons.png?v=20261125-meta2",   // 64px, 6x2
+    atlasNebula: "assets/remake/mapa/atlas_nebula.png?v=20261125-meta2",       // 256px, 3x1
+    ritualGold: "assets/remake/fx/awakening_ritual_gold.png?v=20261125-meta2",
+    ritualRebirth: "assets/remake/fx/awakening_ritual_rebirth.png?v=20261125-meta2"
   };
   const TREE_ICON_CELL = { xp: 0, drop: 1, offline: 2, cosmo: 3, talent: 4, aura: 5 };
   const SHARD_ICON_CELL = {
@@ -802,6 +802,17 @@ window.MetaUI = (function () {
     initialized = true;
     injectToolbarButtons();
     bindKeys();
+    // ✕ dos painéis meta (Despertar/Atlas/Sagas/Armaduras): delegação global —
+    // os botões são criados dinamicamente em ensureWindow(), então o listener
+    // tem que ser por delegação no documento (antes só o ESC fechava).
+    document.addEventListener("click", (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest("[data-meta-close]") : null;
+      if (btn) {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleWindow(btn.dataset.metaClose, false);
+      }
+    });
     refreshTimer = setInterval(() => {
       if (isOpen("awakening") && !confirmEl) renderAwakening();
       if (isOpen("atlas")) renderAtlas();
