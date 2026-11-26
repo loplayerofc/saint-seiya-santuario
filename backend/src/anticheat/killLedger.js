@@ -109,6 +109,7 @@ function createKillLedger(opts = {}) {
   const drops = opts.drops || {};
   const xpRateMult = Math.max(0.1, num(opts.xpRateMult, 1));
   const regionMinLevel = typeof opts.regionMinLevel === "function" ? opts.regionMinLevel : () => 1;
+  const riftGuard = opts.riftGuard || null;
   const mobDurability = (PS && PS.getPacingConfig && (PS.getPacingConfig() || {}).mobDurability) || null;
 
   // ---- tabelas de materiais (mesma lógica de rollCraftMaterialDrops) ----
@@ -165,20 +166,22 @@ function createKillLedger(opts = {}) {
   }
 
   /** XP/ouro/drops máximos de um abate (mesmas fórmulas do engine.js). */
-  function rewardFor(m, level, mapMaxLv, pvp, out) {
+  function rewardFor(m, level, mapMaxLv, pvp, out, mults = null) {
+    const xpM = Math.max(1, num(mults && mults.xp, 1));
+    const dropM = Math.max(1, num(mults && mults.drop, 1));
     const lv = Math.max(1, Math.floor(level));
     const mult = PS && PS.computeMonsterXpGain ? num(PS.computeMonsterXpGain(lv, m).multiplier, 1) : 1;
     const effMult = lv <= mapMaxLv + 2 ? Math.max(mult, 0.75) : mult;
     const baseXp = Math.max(1, num(m.xpBase ?? m.xp) || 10);
     const adjusted = Math.max(1, Math.round(baseXp * effMult));
     const challenge = m.isBoss ? 1.5 : (m.isMiniBoss ? 1.15 : 1.0);
-    const xp = Math.max(1, Math.round(adjusted * xpRateMult * challenge * (pvp ? T.pvpXpMult : 1) * (1 + T.metaXpMax)));
+    const xp = Math.max(1, Math.round(adjusted * xpRateMult * challenge * (pvp ? T.pvpXpMult : 1) * (1 + T.metaXpMax) * xpM));
     out.xp += xp;
     out.gold += Math.max(0, num(m.gold));
     out.kills += 1;
     if (m.isTrainer) return;
 
-    const chanceMult = (pvp ? T.pvpDropMult : 1) * (1 + T.metaDropMax);
+    const chanceMult = (pvp ? T.pvpDropMult : 1) * (1 + T.metaDropMax) * dropM;
     let sellE = 0;
     // materiais da forja
     if (CM && matCfg && matCfg.enabled !== false) {
@@ -292,6 +295,14 @@ function createKillLedger(opts = {}) {
       const pvp = Boolean(st.pvpRegion && st.pvpRegion === r && r !== "sanctuary_athena" && now - st.pvpAt <= 120000);
 
       let mob = null;
+      if (k.rf) {
+        // Torre do Abismo: o plano da execução (servidor) é o teto, não o respawn do mapa
+        const rr = riftGuard ? riftGuard.consumeKill(save, k, at) : { reject: "Torre indisponível" };
+        if (rr.reject) { reject(`Torre: ${rr.reject}`); continue; }
+        rewardFor(rr.mob, level, Math.max(info.maxLv, num(rr.mob.level, 1)), pvp, add, { xp: rr.xpMult, drop: rr.dropMult });
+        accepted += 1;
+        continue;
+      }
       if (k.b500) {
         const c = k500Of(r);
         if (c < T.map500Every || !info.bestMob) { reject("Guardião dos 500 sem 500 abates"); continue; }

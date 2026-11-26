@@ -650,7 +650,9 @@ function createSaveGuard(opts = {}) {
       flags: flags.length ? flags.slice(0, 8) : undefined,
       flaggedAt: flags.length ? now : (srvPrev && srvPrev.flaggedAt) || undefined,
       flagCount: num(srvPrev && srvPrev.flagCount) + (flags.length ? 1 : 0),
-      ledger: nextLedger()
+      ledger: nextLedger(),
+      // Torre do Abismo (riftGuard): só o servidor escreve, o save só preserva
+      rift: srvRaw && srvRaw.rift && typeof srvRaw.rift === "object" ? srvRaw.rift : undefined
     };
 
     const corrections = {};

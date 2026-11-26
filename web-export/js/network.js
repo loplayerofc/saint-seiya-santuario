@@ -285,6 +285,8 @@ window.NetworkSync = (function () {
     if (killQueue.length >= KILL_QUEUE_MAX) killQueue.shift();
     const k = { m: String(kill.m), r: String(kill.r), t: Math.round(Number(kill.t) || Date.now()) };
     if (kill.b500) k.b500 = 1;
+    // Torre do Abismo: id da execução + tipo do inimigo (normal/elite/miniBoss/boss)
+    if (kill.rf) { k.rf = String(kill.rf).slice(0, 40); k.rk = String(kill.rk || "normal").slice(0, 12); }
     killQueue.push(k);
   }
   async function flushKills(opts = null) {
@@ -657,6 +659,18 @@ window.NetworkSync = (function () {
     });
   }
 
+  /** Torre do Abismo: o servidor cobra a recarga e libera os abates da execução. */
+  async function riftStartRemote(payload) {
+    if (!onlineMode || !token) return null;
+    return apiFetch("/rift/start", { method: "POST", body: JSON.stringify(payload || {}) });
+  }
+
+  async function riftFinishRemote(payload) {
+    if (!onlineMode || !token) return null;
+    try { await flushKills(); } catch (_) {}
+    return apiFetch("/rift/finish", { method: "POST", body: JSON.stringify(payload || {}) });
+  }
+
   async function craftRemote(payload) {
     if (!onlineMode || !token) return null;
     return apiFetch("/craft/forge", {
@@ -765,6 +779,8 @@ window.NetworkSync = (function () {
     validateFragmentDrop,
     reportKill,
     flushKills,
+    riftStartRemote,
+    riftFinishRemote,
     unlockCharacterRemote,
     evolveCharacterRemote,
     craftRemote,

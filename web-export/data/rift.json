@@ -1,0 +1,77 @@
+{
+  "_doc": "Torre do Abismo (evento raro de waves). TODOS os números são PROPOSTA aguardando aprovação. Lido por js/riftSystem.js no navegador e no servidor (anti-trapaça). Dano das mecânicas = % da vida máxima do jogador.",
+  "version": 1,
+  "spawn": {
+    "_doc": "Chance a cada respawn de GRUPO (cluster inteiro limpo que volta; mapas sem grupos usam chance/4 por respawn). Recarga mínima por conta, também cobrada pelo servidor.",
+    "chancePerGroupRespawn": 0.01,
+    "cooldownMin": 45,
+    "minLevel": 20,
+    "portalLifetimeSec": 180,
+    "excludeZodiacHouses": true
+  },
+  "arena": {
+    "radiusTiles": 8,
+    "outsideGraceSec": 8,
+    "countdownSec": 5
+  },
+  "waves": {
+    "count": 10,
+    "intervalSec": 40,
+    "baseMobs": 5,
+    "mobsPerWave": 1.2,
+    "fieldCap": 14,
+    "overflowFail": 50,
+    "spawnStaggerSec": 0.35,
+    "hpMultBase": 1.0,
+    "hpMultPerWave": 0.12,
+    "atkMultBase": 1.15,
+    "atkMultPerWave": 0.05,
+    "eliteWaves": { "3": 2, "6": 3, "8": 3, "9": 4 },
+    "miniBossWaves": [5, 10],
+    "elite": { "hpMult": 3.5, "atkMult": 1.4, "xpMult": 4, "goldMult": 3, "abilityCdSec": [6, 8] },
+    "miniBoss": { "hpMult": 10, "atkMult": 1.6, "xpMult": 12, "goldMult": 8, "abilityCdSec": [4.5, 6] },
+    "maxSimultaneousAttackers": 5
+  },
+  "boss": {
+    "hpMult": 22,
+    "atkMult": 2.0,
+    "xpMult": 60,
+    "goldMult": 40,
+    "enrageSec": 240,
+    "enrageDmgPct": 0.5,
+    "abilityCdSec": [3.2, 4.4],
+    "minRunSecBeforeBoss": 150
+  },
+  "mechanics": {
+    "_doc": "Dano em % da vida máxima. A redução de dano do jogador vale no máximo maxPlayerMitigation.",
+    "maxPlayerMitigation": 0.5,
+    "elite": { "slam": 0.22, "charge": 0.2, "volley": 0.18, "bomb": 0.24 },
+    "miniBoss": { "slam": 0.3, "charge": 0.28, "volley": 0.24, "bomb": 0.32 },
+    "boss": { "small": 0.3, "big": 0.5, "wipe": 0.85, "mark": 0.6 }
+  },
+  "rewards": {
+    "_doc": "Bônus base de qualquer Torre + o que cada modificador soma. Tetos totais abaixo.",
+    "baseXpPct": 0.5,
+    "baseLootPct": 0.5,
+    "baseDmgPct": 0,
+    "maxXpPct": 2.5,
+    "maxLootPct": 2.0,
+    "maxDmgPct": 0.4
+  },
+  "maxModifiers": 4,
+  "modifiers": [
+    { "id": "titan_flesh", "name": "Carne de Titã", "debuff": "Monstros com +40% de vida", "effects": { "monsterHpPct": 0.4 }, "rewards": { "xpPct": 0.2, "lootPct": 0.1, "relicPts": 1 } },
+    { "id": "cosmic_fury", "name": "Fúria Cósmica", "debuff": "Monstros causam +30% de dano", "effects": { "monsterDmgPct": 0.3 }, "rewards": { "xpPct": 0.25, "dmgPct": 0.1, "relicPts": 1 } },
+    { "id": "swift_horde", "name": "Horda Veloz", "debuff": "Monstros 20% mais rápidos (andar e atacar)", "effects": { "monsterSpeedPct": 0.2 }, "rewards": { "xpPct": 0.15, "lootPct": 0.15, "relicPts": 1 } },
+    { "id": "endless", "name": "Maré Sem Fim", "debuff": "+30% de inimigos em cada wave", "effects": { "hordePct": 0.3 }, "rewards": { "xpPct": 0.3, "lootPct": 0.2, "relicPts": 1 } },
+    { "id": "short_omen", "name": "Presságio Curto", "debuff": "Áreas vermelhas explodem 30% mais rápido", "effects": { "telegraphFastPct": 0.3 }, "rewards": { "lootPct": 0.3, "relicPts": 2 } },
+    { "id": "fragile", "name": "Armadura Rachada", "debuff": "−30% de defesa e sem esquiva", "effects": { "playerDefPct": -0.3, "noDodge": true }, "rewards": { "xpPct": 0.15, "dmgPct": 0.2, "relicPts": 1 } },
+    { "id": "withered", "name": "Vida Murcha", "debuff": "Curas, poções e roubo de vida −50%", "effects": { "healPct": -0.5 }, "rewards": { "lootPct": 0.25, "relicPts": 1 } },
+    { "id": "cosmo_drain", "name": "Cosmo Amaldiçoado", "debuff": "Skills custam +40% de Cosmo", "effects": { "cosmoCostPct": 0.4 }, "rewards": { "xpPct": 0.1, "dmgPct": 0.15, "relicPts": 1 } }
+  ],
+  "bosses": [
+    { "id": "colossus", "name": "Colosso do Abismo", "color": "#ff7043", "abilities": ["quake_rings", "charge", "meteor_on_player"], "phase2At": 0.5, "phase2": ["arena_wipe"], "wipeSafeCount": 2 },
+    { "id": "eclipse", "name": "Feiticeira do Eclipse", "color": "#b388ff", "abilities": ["meteor_rain", "beam_cross", "donut"], "phase2At": 0.4, "phase2": ["eclipse"], "wipeSafeCount": 1 },
+    { "id": "specter", "name": "Cavaleiro Espectral", "color": "#80deea", "abilities": ["cross_slash", "blink_cone", "death_mark"], "phase2At": 0.5, "phase2": ["summon_clones", "arena_wipe"], "wipeSafeCount": 3 }
+  ]
+}

@@ -11,6 +11,7 @@ const { stripUnsafeKeys } = require("../http");
 const { createSaveGuard, validateDisplayName } = require("./saveGuard");
 const { createKillLedger, mergeLedger, emptyLedger } = require("./killLedger");
 const { createPvpKillGuard } = require("./pvpGuard");
+const { createRiftGuard } = require("./riftGuard");
 const {
   ProgressionSystem, CharacterManager, AwakeningSystem, WorldMaps, CraftManager, TalentSystem, StarSystem,
   AWAKENING_DATA, PACING_DATA, MONSTERS_DATA, STARS_DATA, CHARS_DATA, DROPS_DATA, FRAG_DATA, TRAINING_DATA, BROWSER_CFG
@@ -35,8 +36,16 @@ const SAVE_GUARD = createSaveGuard({
   tuning: { xpRateMult: BROWSER_CFG.xpRateMult }
 });
 
+// ===== Torre do Abismo: recarga e abates liberados pelo plano de waves =====
+const RIFT_GUARD = createRiftGuard({
+  RiftSystem: G.RiftSystem,
+  WorldMaps,
+  regionMinLevel: (rid) => SAVE_GUARD.regionMinLevel(rid)
+});
+
 // ===== Registro de abates (anti-trapaça etapa 3b) =====
 const KILL_LEDGER = createKillLedger({
+  riftGuard: RIFT_GUARD,
   WorldMaps,
   ProgressionSystem,
   CraftManager,
@@ -169,6 +178,7 @@ module.exports = {
   SAVE_GUARD,
   KILL_LEDGER,
   PVP_GUARD,
+  RIFT_GUARD,
   mergeLedger,
   emptyLedger,
   validateDisplayName,
