@@ -124,17 +124,24 @@ abates que o servidor aceitou**.
    folga mínima). Os tetos por tempo das etapas 2/3a continuam valendo juntos.
 5. O crédito usado é descontado e o que sobra **decai 30% a cada save**, para
    que a folga das estimativas máximas não vire estoque para trapaça.
+   - **Materiais raros:** o teto por set é *média + 4 desvios* **mais** uma
+     folga de até 2× o maior drop possível naqueles abates (chance baixa e
+     valor alto não seguem a curva normal: dois drops raros na mesma janela
+     cortavam ~2% das sessões honestas de 2 h). A parte usada dessa folga vira
+     dívida em `ledger.matDebt` que se paga com o tempo (τ = 10 min), então
+     salvar a cada 2 s não multiplica a folga; sem abates registrados não há folga.
 6. Contas antigas: o primeiro save depois da atualização liga o registro
    (vale o teto por tempo); a partir do segundo, vale o registro.
 7. Tempo fora do jogo (> 30 min de suspensão) com conta online agora é
    calculado pelo servidor (`/api/offline-progress`), não pelo navegador.
 
-**Testes** (`tests/killLedger.test.js`, 9 testes): 5.000 abates de uma vez →
+**Testes** (`tests/killLedger.test.js`, 10 testes; a simulação honesta usa
+semente fixa e foi conferida com 550 sementes diferentes, zero cortes): 5.000 abates de uma vez →
 só a população do mapa passa; ritmo honesto aceito 100%; monstro de outro
 mapa / mapa acima do nível / Guardião sem 500 abates recusados; **2 h de jogo
 honesto** (1.440 abates/h, drops reais, missões) com save a cada 15 s →
 **zero** cortes; nível/ouro/materiais/poções sem abates → cortados; crédito
-decai; venda de itens salvos rende ouro; HTTP `/api/kills` + `/api/save`;
+decai; sorte com material raro passa sem a folga se multiplicar; venda de itens salvos rende ouro; HTTP `/api/kills` + `/api/save`;
 `network.js` envia os abates antes do save.
 
 Correção junto: o "nível mínimo do mapa" usado pela guarda olhava só o portal

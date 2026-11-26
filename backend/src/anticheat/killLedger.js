@@ -58,7 +58,8 @@ function mergeLedger(into, add) {
   L.kills = num(L.kills) + num(add.kills);
   for (const [sid, ev] of Object.entries(add.mat || {})) {
     const cur = Array.isArray(L.mat[sid]) ? L.mat[sid] : [0, 0];
-    L.mat[sid] = [num(cur[0]) + num(ev[0]), num(cur[1]) + num(ev[1])];
+    // [esperado, variância, maior valor de UM drop possível nesses abates]
+    L.mat[sid] = [num(cur[0]) + num(ev[0]), num(cur[1]) + num(ev[1]), Math.max(num(cur[2]), num(ev && ev[2]))];
   }
   L.pot = [num(L.pot[0]) + num(add.pot && add.pot[0]), num(L.pot[1]) + num(add.pot && add.pot[1])];
   return L;
@@ -69,6 +70,35 @@ function upperBound(ev, flat = 0) {
   const e = Math.max(0, num(ev && ev[0]));
   const v = Math.max(0, num(ev && ev[1]));
   return e + 4 * Math.sqrt(v) + flat;
+}
+
+/*
+ * Materiais raros têm distribuição muito assimétrica (chance baixa, valor
+ * alto): dois drops raros na mesma janela passam de "média + 4 desvios" sem
+ * ninguém trapacear. Folga extra de até MAT_TAIL_TOPS × o maior drop possível;
+ * o que for usado dessa folga vira "dívida" que se paga com o tempo
+ * (meia-vida ~7 min), então salvar a cada 2 s não multiplica a folga.
+ */
+const MAT_TAIL_TOPS = 2;
+const MAT_DEBT_TAU_MS = 10 * 60 * 1000;
+
+function decayedDebt(entry, now) {
+  if (!Array.isArray(entry)) return 0;
+  const d = Math.max(0, num(entry[0]));
+  const dt = Math.max(0, num(now) - num(entry[1], num(now)));
+  return d * Math.exp(-dt / MAT_DEBT_TAU_MS);
+}
+
+/** Teto dos materiais de um conjunto: estatístico + folga de cauda ainda não usada. */
+function matUpperBound(ev, debtEntry, now) {
+  const top = Math.max(0, num(ev && ev[2]));
+  return upperBound(ev, 0) + Math.max(0, MAT_TAIL_TOPS * top - decayedDebt(debtEntry, now));
+}
+
+/** Dívida depois do save: só o que passou do teto estatístico entra. */
+function nextMatDebt(ev, debtEntry, used, now) {
+  const d = decayedDebt(debtEntry, now) + Math.max(0, num(used) - upperBound(ev, 0));
+  return d > 0.01 ? [Math.round(d * 100) / 100, num(now)] : null;
 }
 
 function createKillLedger(opts = {}) {
@@ -161,22 +191,25 @@ function createKillLedger(opts = {}) {
         const mats = CM.getMaterialsForSet(s.id) || [];
         let e = 0;
         let v = 0;
+        let top1 = 0;
         for (const mat of mats) {
           const p = Math.min(1, num(chances[String(mat.tierIndex)]) * mbMult * Math.max(1, chanceMult));
           const val = matValue(mat);
+          if (p > 0) top1 = Math.max(top1, val);
           e += p * val * share;
           v += p * share * val * val;
           sellE += p * share * matSell(mat);
         }
         if (m.isBoss && matCfg.bossGuaranteed && matCfg.bossGuaranteed.enabled !== false) {
           const top = mats.reduce((a, x) => Math.max(a, matValue(x)), 1);
+          top1 = Math.max(top1, top);
           const rolls = m.houseBonus ? 2 : 1; // loot semanal das Casas: + 1 material raro
           e += top * share * rolls;
           v += top * top * share * rolls;
           sellE += share * mats.reduce((a, x) => Math.max(a, matSell(x)), 0);
         }
-        const cur = out.mat[s.id] || [0, 0];
-        out.mat[s.id] = [cur[0] + e, cur[1] + v];
+        const cur = out.mat[s.id] || [0, 0, 0];
+        out.mat[s.id] = [cur[0] + e, cur[1] + v, Math.max(num(cur[2]), top1)];
       }
     }
     // poções (rollMonsterDrops)
@@ -301,4 +334,7 @@ function createKillLedger(opts = {}) {
   return { report, regionInfo, rewardFor, reset, tuning: T };
 }
 
-module.exports = { createKillLedger, emptyLedger, mergeLedger, upperBound, DEFAULT_LEDGER_TUNING };
+module.exports = {
+  createKillLedger, emptyLedger, mergeLedger, upperBound,
+  matUpperBound, nextMatDebt, MAT_TAIL_TOPS, MAT_DEBT_TAU_MS, DEFAULT_LEDGER_TUNING
+};

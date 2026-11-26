@@ -47,7 +47,7 @@ const STARTER_ID_SET = new Set(Object.values(STARTER_IDS));
 const MAX_ENHANCE = 5;
 const ENHANCE_STEP = 0.08;
 const RARITY_MULT_FALLBACK = { common: 1.0, uncommon: 1.22, rare: 1.48, epic: 1.82, gold: 2.25 };
-const { upperBound } = require("./killLedger.js");
+const { upperBound, matUpperBound } = require("./killLedger.js");
 
 const NUM_FIELDS = new Set(["atk", "def", "hp", "hpRegenPct", "cosmoRegenPct", "hpRegen", "cosmoRegen",
   "level", "levelReq", "enhanceLevel", "sellPrice", "armorSheetCol", "armorSheetRow", "iconCol", "iconRow"]);
@@ -534,7 +534,7 @@ function createItemGuard(opts = {}) {
       const rate = s.dropMinLevel !== undefined && reachLv < num(s.dropMinLevel, 1) ? 0 : killsPerSec * num(valuePerKill.get(s.id));
       let allow = bankLeft * rate;
       // Com o registro de abates, o ganho também é limitado pelos abates aceitos.
-      if (ledger) allow = Math.min(allow, upperBound(ledger.mat && ledger.mat[s.id], 0));
+      if (ledger) allow = Math.min(allow, matUpperBound(ledger.mat && ledger.mat[s.id], ledger.matDebt && ledger.matDebt[s.id], num(ctx.now, Date.now())));
       const budget = prevV + allow + questV;
       // forjas que nem com todo o material possível dariam: revertidas
       let spent = num(spentValueBySet().get(s.id));

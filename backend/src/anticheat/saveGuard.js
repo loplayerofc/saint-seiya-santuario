@@ -33,7 +33,7 @@
  */
 
 const { createItemGuard } = require("./itemGuard.js");
-const { emptyLedger } = require("./killLedger.js");
+const { emptyLedger, nextMatDebt } = require("./killLedger.js");
 
 const DEFAULT_TUNING = {
   speedFactor: 20,
@@ -321,6 +321,7 @@ function createSaveGuard(opts = {}) {
       gold: Math.max(0, num(ledgerRaw.gold)),
       kills: Math.max(0, num(ledgerRaw.kills)),
       mat: Object.assign({}, ledgerRaw.mat || {}),
+      matDebt: ledgerRaw.matDebt && typeof ledgerRaw.matDebt === "object" ? Object.assign({}, ledgerRaw.matDebt) : {},
       pot: Array.isArray(ledgerRaw.pot) ? ledgerRaw.pot.slice(0, 2).map((x) => Math.max(0, num(x))) : [0, 0]
     } : null;
 
@@ -527,7 +528,7 @@ function createSaveGuard(opts = {}) {
     bank.frag = Math.max(0, bank.frag - Math.max(0, fragUsedSec - (questFrag + T.flatFrag) / fragPerSec));
 
     // ---- Itens, materiais e consumíveis (backend/src/anticheat/itemGuard.js) ----
-    const itemRes = items ? items.check(sd, ref, { level: sd.level, matBankSec: bank.mat, newQuests: newQuestDefs, flags, ledger }) : null;
+    const itemRes = items ? items.check(sd, ref, { level: sd.level, matBankSec: bank.mat, newQuests: newQuestDefs, flags, ledger, now }) : null;
     if (itemRes) bank.mat = Math.max(0, bank.mat - itemRes.matUsedSec);
 
     // ---- Ouro ----
@@ -620,7 +621,17 @@ function createSaveGuard(opts = {}) {
         const used = itemRes && itemRes.matGrossBySet ? Math.max(0, num(itemRes.matGrossBySet[sid])) : 0;
         const e1 = Math.max(0, e0 - used) * k;
         const v1 = e0 > 0 ? Math.max(0, num(ev[1])) * (e1 / e0) : 0;
-        if (e1 > 0.01) out.mat[sid] = [r2(e1), r2(v1)];
+        if (e1 > 0.01) out.mat[sid] = [r2(e1), r2(v1), Math.max(0, num(ev[2]))];
+      }
+      // Folga de cauda já usada (materiais raros): paga com o tempo, não por save.
+      const debtKeys = new Set([...Object.keys(ledger.mat || {}), ...Object.keys(ledger.matDebt || {})]);
+      for (const sid of debtKeys) {
+        const used = itemRes && itemRes.matGrossBySet ? Math.max(0, num(itemRes.matGrossBySet[sid])) : 0;
+        const nd = nextMatDebt(ledger.mat && ledger.mat[sid], ledger.matDebt && ledger.matDebt[sid], used, now);
+        if (nd) {
+          if (!out.matDebt) out.matDebt = {};
+          out.matDebt[sid] = nd;
+        }
       }
       const p0 = Math.max(0, num(ledger.pot[0]));
       const pUsed = itemRes ? Math.max(0, num(itemRes.potFreeUsed)) : 0;

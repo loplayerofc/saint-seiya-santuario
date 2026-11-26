@@ -22,7 +22,19 @@ const ROOT = path.join(__dirname, "..");
 const W = (p) => require(path.join(ROOT, "web-export", "js", p));
 const D = (p) => require(path.join(ROOT, "web-export", "data", p));
 const { createSaveGuard } = require(path.join(ROOT, "backend", "src", "anticheat", "saveGuard.js"));
-const { createKillLedger, mergeLedger } = require(path.join(ROOT, "backend", "src", "anticheat", "killLedger.js"));
+const { createKillLedger, mergeLedger, upperBound, matUpperBound, nextMatDebt, MAT_TAIL_TOPS, MAT_DEBT_TAU_MS } = require(path.join(ROOT, "backend", "src", "anticheat", "killLedger.js"));
+
+/** Sorteio com semente fixa: a simulação é a mesma em toda execução do CI. */
+function seededRandom(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
 let passed = 0;
 async function test(name, fn) {
@@ -142,6 +154,7 @@ function build() {
 
   await test("Jogador honesto (2 h, abates no ritmo do respawn, drops reais, missões) nunca é cortado", () => {
     const acc = "honesto";
+    const rnd = seededRandom(Number(process.env.KL_SEED) || 20261126);
     let t = T0;
     let st = primed(init(), t);
     t += 1000;
@@ -162,7 +175,7 @@ function build() {
       // entre os pontos do mapa; chefes e mini-chefes só quando já renasceram
       const kills = [];
       while (kills.length < 6) {
-        const sp = sps[Math.floor(Math.random() * sps.length)];
+        const sp = sps[Math.floor(rnd() * sps.length)];
         if (sp.isBoss || sp.isMiniBoss) {
           const resp = Array.isArray(sp.respawnRange) ? sp.respawnRange[1] : Math.max(15, sp.respawnMin || 15) * 1.2;
           const key = region + "|" + sp.id;
@@ -180,8 +193,8 @@ function build() {
         next.xp += xp;
         next.gold += sp.gold || 0;
         while (next.level < 600 && next.xp >= PS.getXpRequired(next.level)) { next.xp -= PS.getXpRequired(next.level); next.level += 1; }
-        for (const md of Craft.rollCraftMaterialDrops(sp, drops, Math.random, null)) Craft.addMaterial(next, md.materialId, md.qty || 1);
-        for (const r of PS.rollMonsterDrops(sp, drops, Math.random)) if (r.kind === "consumable") next.consumables[r.itemId] = (next.consumables[r.itemId] || 0) + r.qty;
+        for (const md of Craft.rollCraftMaterialDrops(sp, drops, rnd, null)) Craft.addMaterial(next, md.materialId, md.qty || 1);
+        for (const r of PS.rollMonsterDrops(sp, drops, rnd)) if (r.kind === "consumable") next.consumables[r.itemId] = (next.consumables[r.itemId] || 0) + r.qty;
         batch.push({ m: sp.id, r: region, t: t - 15000 + Math.round((k + 1) * 15000 / (kills.length + 1)) });
         qProg += 1;
       });
@@ -264,6 +277,34 @@ function build() {
     let s = out.save;
     for (let i = 0; i < 20; i++) { t += 15000; s = G.guard(clone(s), s, { now: t }).save; }
     assert.ok(s._srv.ledger.xp < 100 && s._srv.ledger.gold < 100, JSON.stringify(s._srv.ledger));
+  });
+
+  await test("Sorte com material raro passa; a folga não se multiplica salvando a cada 2 s", () => {
+    // janela típica: esperado 40, variância alta por causa de um tier raro (valor 27)
+    const ev = [40, 1257, 27];
+    const now = T0;
+    const base = upperBound(ev, 0);
+    // 1) dois drops raros acima do estatístico cabem na folga
+    const lucky = base + 2 * 27 - 1;
+    assert.ok(lucky <= matUpperBound(ev, null, now), "sorte honesta deveria caber");
+    // 2) a folga usada vira dívida: logo em seguida não há folga de novo
+    let debt = nextMatDebt(ev, null, lucky, now);
+    assert.ok(debt && debt[0] > 50, JSON.stringify(debt));
+    assert.ok(matUpperBound(ev, debt, now + 2000) < base + 3, "folga não pode ser reutilizada em seguida");
+    // 3) 30 saves seguidos tentando usar a folga inteira: soma limitada a ~1 folga
+    let extra = 0;
+    debt = null;
+    for (let i = 0; i < 30; i++) {
+      const t2 = now + i * 2000;
+      const cap = matUpperBound(ev, debt, t2);
+      extra += cap - base;
+      debt = nextMatDebt(ev, debt, cap, t2);
+    }
+    assert.ok(extra < MAT_TAIL_TOPS * 27 * 1.2, `folga somada em 1 min: ${extra.toFixed(1)}`);
+    // 4) a dívida se paga com o tempo: depois de ~30 min a folga volta quase toda
+    assert.ok(matUpperBound(ev, debt, now + 3 * MAT_DEBT_TAU_MS) > base + 2 * 27 * 0.9);
+    // 5) sem abates no registro (top = 0) não existe folga nenhuma
+    assert.strictEqual(matUpperBound([0, 0, 0], null, now), 0);
   });
 
   await test("Venda de itens que já estavam no servidor rende ouro mesmo sem abates", () => {
