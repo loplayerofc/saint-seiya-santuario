@@ -5422,8 +5422,13 @@ window.GameEngine = (function () {
         maxTimer: 4.5,
         lastSlot: skillComboLastSlot,
         nextSlot,
-        chainMult: 1 + Math.max(0, skillComboCount - 1) * 0.055,
-        unlockedCount
+        chainMult: 1 + Math.max(0, skillComboCount - 1) * 0.04,
+        unlockedCount,
+        cosmicCount: cosmicCombo,
+        cosmicMaxCount: 30,
+        cosmicTimer: cosmicComboTimer,
+        cosmicMaxTimer: 4,
+        cosmicSurgeReady: cosmicCombo > 0 && cosmicCombo % 5 === 0
       };
     },
     findBestTarget,
