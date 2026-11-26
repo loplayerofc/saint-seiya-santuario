@@ -461,6 +461,7 @@ window.GameUI = (function () {
       const awakeningLevel = awakening && awakening.getAwakeningLevel ? awakening.getAwakeningLevel(state) : Number(state.awakening?.level || 0);
       const awakeningMarks = Number(state.awakening?.marks || 0);
       const rebirth = awakening && awakening.getRebirthBonus ? awakening.getRebirthBonus(state, awakeningCfg) : {};
+      const awakeningXpFactor = awakening && awakening.getXpRateFactor ? awakening.getXpRateFactor(state, awakeningCfg) : 1;
       const awakeningGate = awakening && awakening.canAwaken ? awakening.canAwaken(state, awakeningCfg) : { ok: false, reason: "Sistema de Despertar indisponível." };
       const activeBuff = window.GameEngine && window.GameEngine.getCharacterBuffStatus ? window.GameEngine.getCharacterBuffStatus() : null;
       const comboState = window.GameEngine && window.GameEngine.getComboState ? window.GameEngine.getComboState() : null;
@@ -536,15 +537,21 @@ window.GameUI = (function () {
             <div><small>HP permanente</small><b>+${Math.round((rebirth.hpPct || 0) * 100)}%</b></div>
             <div><small>COSMO permanente</small><b>+${Math.round((rebirth.cosmoPct || 0) * 100)}%</b></div>
           </div>
+          <p class="character-awakening-note">Ganho de XP atual: ×${awakeningXpFactor.toFixed(2).replace(".", ",")} · o Despertar aumenta o poder permanente, mas reduz o XP recebido.</p>
           <p class="character-awakening-note">${awakeningGate.ok ? "O ritual está disponível. Confira os itens que serão reiniciados antes de confirmar." : escapeHtml(awakeningGate.reason || "Progrida para liberar o Despertar.")}</p>
           <button type="button" id="btn-char-open-awakening" class="character-primary-action">Abrir ritual e árvore do Despertar <span>↗</span></button>
         </section>
 
         <section class="character-view-panel" data-char-view-panel="combat" role="tabpanel" hidden>
-          <div class="character-section-heading"><b>Buff exclusivo</b><span>${isSelectedActive && activeBuff?.active ? "ATIVO" : "AURA CÓSMICA"}</span></div>
-          ${activeBuffHtml}
+          <div class="character-section-heading"><b>Buff exclusivo</b><span id="char-buff-state">${isSelectedActive && activeBuff?.active ? "ATIVO" : "AURA CÓSMICA"}</span></div>
+          ${isSelectedActive && activeBuff
+            ? `<div class="char-combat-status"><span id="char-buff-orb" class="char-status-orb ${activeBuff.active ? "active" : ""}">✦</span><div><b id="char-buff-name">${escapeHtml(activeBuff.name)}</b><small id="char-buff-desc">${escapeHtml(activeBuff.desc)}</small></div><strong id="char-buff-timer">${activeBuff.active ? Math.ceil(activeBuff.remainingSec) + "s" : activeBuff.cooldownSec > 0 ? "Recarga " + Math.ceil(activeBuff.cooldownSec) + "s" : "Pronto"}</strong></div>`
+            : activeBuffHtml}
           ${isSelectedActive && activeBuff && !activeBuff.active ? `<button type="button" id="btn-char-buff" class="character-secondary-action" ${activeBuff.cooldownSec > 0 ? "disabled" : ""}>Ativar aura cósmica</button>` : ""}
-          ${comboHtml}
+          ${isSelectedActive && comboState
+            ? `<div class="char-combo-card"><div class="char-combo-head"><span>COMBO DE HABILIDADES</span><b>x<span id="char-skill-combo-count">${comboState.count || 0}</span><small>/${comboState.maxCount || 12}</small></b></div><div class="char-combo-track"><i id="char-skill-combo-fill" style="width:${comboPct}%"></i></div><p id="char-skill-combo-note">${comboState.count > 1 ? "Sequência ativa · +" + Math.round(((comboState.chainMult || 1) - 1) * 100) + "% de dano" : "Use habilidades diferentes em até 4,5s."}</p></div>
+              <div class="char-combo-card cosmic"><div class="char-combo-head"><span>COMBO CÓSMICO · ATAQUES</span><b>x<span id="char-cosmic-combo-count">${comboState.cosmicCount || 0}</span><small>/${comboState.cosmicMaxCount || 30}</small></b></div><div class="char-combo-track"><i id="char-cosmic-combo-fill" style="width:${cosmicPct}%"></i></div><p id="char-cosmic-combo-note">${comboState.cosmicSurgeReady ? "Surto cósmico alcançado! +16% no golpe." : "A cada 5 acertos: surto de dano e chance de ativar sua aura."}</p></div>`
+            : comboHtml}
           <div class="character-section-heading"><b>Barra de habilidades</b><span>Atalhos de combate</span></div>
           <div class="char-skills-icon-grid compact-grid">${compactSkillsHtml}</div>
         </section>
@@ -570,7 +577,7 @@ window.GameUI = (function () {
       });
       el("btn-char-open-awakening")?.addEventListener("click", () => window.MetaUI?.toggleWindow?.("awakening", true));
       el("btn-char-buff")?.addEventListener("click", () => {
-        if (window.GameEngine?.triggerCharacterBuff?.()) renderAll();
+        if (window.GameEngine?.triggerCharacterBuff?.()) updateCharacterCombatView();
       });
 
       detailBox.querySelectorAll("[data-toggle-section]").forEach((btn) => {
@@ -1983,6 +1990,48 @@ window.GameUI = (function () {
     }
   }
 
+  function updateCharacterCombatView() {
+    const panel = el("panel-character");
+    const detail = el("character-detail-panel");
+    const combatPanel = detail && detail.querySelector('[data-char-view-panel="combat"]');
+    if (!panel || !panel.classList.contains("active") || !combatPanel || combatPanel.hidden) return;
+    if (!state || state.saintId !== selectedCharId || !window.GameEngine) return;
+
+    const buff = window.GameEngine.getCharacterBuffStatus ? window.GameEngine.getCharacterBuffStatus() : null;
+    const combo = window.GameEngine.getComboState ? window.GameEngine.getComboState() : null;
+    if (buff) {
+      const stateEl = el("char-buff-state");
+      const orb = el("char-buff-orb");
+      const timer = el("char-buff-timer");
+      const activate = el("btn-char-buff");
+      if (stateEl) stateEl.textContent = buff.active ? "ATIVO" : (buff.cooldownSec > 0 ? "RECARGA" : "PRONTO");
+      if (orb) orb.classList.toggle("active", Boolean(buff.active));
+      if (timer) timer.textContent = buff.active ? Math.ceil(buff.remainingSec) + "s" : buff.cooldownSec > 0 ? "Recarga " + Math.ceil(buff.cooldownSec) + "s" : "Pronto";
+      if (activate) {
+        activate.disabled = buff.active || buff.cooldownSec > 0;
+        activate.textContent = buff.active ? "Aura ativa" : buff.cooldownSec > 0 ? "Aura em recarga" : "Ativar aura cósmica";
+      }
+    }
+    if (combo) {
+      const skillCount = el("char-skill-combo-count");
+      const skillFill = el("char-skill-combo-fill");
+      const skillNote = el("char-skill-combo-note");
+      const cosmicCount = el("char-cosmic-combo-count");
+      const cosmicFill = el("char-cosmic-combo-fill");
+      const cosmicNote = el("char-cosmic-combo-note");
+      if (skillCount) skillCount.textContent = String(combo.count || 0);
+      if (skillFill) skillFill.style.width = Math.max(0, Math.min(100, (combo.timer / combo.maxTimer) * 100)) + "%";
+      if (skillNote) skillNote.textContent = combo.count > 1
+        ? "Sequência ativa · +" + Math.round(((combo.chainMult || 1) - 1) * 100) + "% de dano"
+        : "Use habilidades diferentes em até 4,5s.";
+      if (cosmicCount) cosmicCount.textContent = String(combo.cosmicCount || 0);
+      if (cosmicFill) cosmicFill.style.width = Math.max(0, Math.min(100, (combo.cosmicTimer / combo.cosmicMaxTimer) * 100)) + "%";
+      if (cosmicNote) cosmicNote.textContent = combo.cosmicSurgeReady
+        ? "Surto cósmico alcançado! +16% no golpe."
+        : "A cada 5 acertos: surto de dano e chance de ativar sua aura.";
+    }
+  }
+
   function renderAll() {
     renderDrawerChrome();
     renderCharacterPanel();
@@ -2998,6 +3047,7 @@ window.GameUI = (function () {
       if (t?.messages) chatCache.trade = t.messages;
       appendChatMessages(chatCache.general, "general");
     });
+    setInterval(updateCharacterCombatView, 500);
     setInterval(() => {
       refreshMmoPanel();
       if (activeChatChannel !== "log") {
