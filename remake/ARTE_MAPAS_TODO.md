@@ -42,8 +42,8 @@ decisões tomadas para retomar sem re-discutir.
 
 ## Pendências do dia (registro)
 
-- [ ] Rodar `python3 scripts/preprocess_map_sheets.py` (agora 256 cores) → regenera
-      atlas + `preprocessed_atlas.json` + `qa_sheets` (depende numpy/scipy/PIL — já instalados).
+- [x] Rodar `python3 scripts/preprocess_map_sheets.py` (agora 256 cores) → atlas,
+      manifest e qa_sheets regenerados (commit cc8ce48; 674 brutas → 645 únicas).
 - [ ] Montar o Santuário grande 96×64 com as peças e mostrar.
 - [ ] Demais mapas na ordem acima.
 - Arte meta pendente de rodadas anteriores (cap de 10 imgs): emblemas zodiacais
