@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="css/talents.css?v=20261125-tal3" />
   <link rel="stylesheet" href="css/meta.css?v=20261125-meta1" />
   <link rel="stylesheet" href="css/ui-animations.css?v=20261123af" />
-  <link rel="stylesheet" href="css/characters.css?v=20261125-ui1" />
+  <link rel="stylesheet" href="css/characters.css?v=20261126-ui3" />
   <!-- Portão de acesso: só entra quem criou conta (ver js/authGate.js) -->
   <script src="js/authGate.js?v=20261123ag"></script>
 </head>
@@ -562,50 +562,20 @@
       <!-- PERSONAGENS / FRAGMENTOS / EVOLUÇÃO 7★ / TREINAMENTO -->
       <div id="panel-character" class="tab-content active">
         <div class="char-panel-topnote">
-          <span>Troca de Cavaleiro: <b>Fora de combate</b> • Atalhos: <code>[C]</code> Painel, <code>[V]</code> ou <code>[Alt+1..5]</code> Troca Rápida</span>
+          <span>✦ Santuário dos Cavaleiros</span>
           <span id="char-switch-cd-badge" class="char-cd-pill">Pronto para trocar</span>
         </div>
-
-        <div class="character-workspace">
-          <aside class="character-roster-column" aria-label="Lista de cavaleiros">
-            <div class="character-roster-heading">
-              <div>
-                <span class="character-eyebrow">SANTUÁRIO • SELEÇÃO</span>
-                <h2>Meus Cavaleiros</h2>
-              </div>
-              <span id="character-roster-count" class="character-roster-count" aria-live="polite">0 cavaleiros</span>
-            </div>
-            <label class="character-search-wrap" for="character-search">
-              <span aria-hidden="true">⌕</span>
-              <input id="character-search" type="search" placeholder="Buscar cavaleiro..." autocomplete="off" />
-              <kbd>/</kbd>
-            </label>
-            <div class="character-filter-list" role="group" aria-label="Filtrar cavaleiros">
-              <button type="button" class="character-filter-btn" data-char-filter="all" aria-pressed="true">Todos</button>
-              <button type="button" class="character-filter-btn" data-char-filter="active" aria-pressed="false">Ativo</button>
-              <button type="button" class="character-filter-btn" data-char-filter="available" aria-pressed="false">Disponíveis</button>
-              <button type="button" class="character-filter-btn" data-char-filter="unlockable" aria-pressed="false">Desbloqueáveis</button>
-              <button type="button" class="character-filter-btn" data-char-filter="locked" aria-pressed="false">Bloqueados</button>
-            </div>
-            <div id="character-roster-grid" class="character-roster-grid"></div>
-            <p id="character-roster-empty" class="character-roster-empty" hidden>Nenhum cavaleiro encontrado com esse filtro.</p>
-          </aside>
-          <section class="character-detail-column" aria-label="Detalhes do cavaleiro selecionado">
-            <div id="character-confirm-box" class="character-confirm-box hidden" role="alertdialog" aria-label="Confirmar Evolução"></div>
-            <div id="character-detail-panel" class="character-detail-panel"></div>
-          </section>
+        <div class="character-roster-shell">
+          <div class="character-roster-label"><span>CAVALEIROS</span><small>Selecione para ver sua armadura</small></div>
+          <div id="character-roster-grid" class="character-roster-grid" aria-label="Lista de cavaleiros"></div>
         </div>
-
-        <div class="ds-section-box" data-char-section="training">
-          <button type="button" class="ds-section-toggle" data-toggle-section="training">
-            <span>Skills Passivas de Combate &amp; Status</span>
-            <span class="sec-arrow">▾</span>
-          </button>
-          <div class="ds-section-content">
-            <div id="training-skills-list" class="training-skills-list" style="margin-bottom:10px;"></div>
-            <ul class="stats-list" id="character-stats-list"></ul>
-          </div>
-        </div>
+        <div id="character-confirm-box" class="character-confirm-box hidden" role="alertdialog" aria-label="Confirmar Evolução"></div>
+        <div id="character-detail-panel" class="character-detail-panel"></div>
+        <details class="character-more-details">
+          <summary>Treinamento e status avançado</summary>
+          <div id="training-skills-list" class="training-skills-list"></div>
+          <ul class="stats-list" id="character-stats-list"></ul>
+        </details>
       </div>
 
       <!-- MOCHILA UNIFICADA (INVENTÁRIO + EQUIPAMENTOS + PERSONAGEM ATUAL) -->
@@ -1156,15 +1126,15 @@
   <script src="js/skillsWindowUI.js?v=20261122ax"></script>
   <script src="js/autoLootUI.js?v=20261122ax"></script>
   <script src="js/pixelScale.js?v=20261123ai"></script>
-  <script src="js/engine.js?v=20261125-mkt1"></script>
+  <script src="js/engine.js?v=20261126-combo1"></script>
   <script src="js/worldSync.js?v=20261123af"></script>
   <script src="js/ui/drawerComponents.js?v=20261122ax"></script>
   <script src="js/craftUI.js?v=20261125-tal3"></script>
   <script src="js/talentUI.js?v=20261125-tal3"></script>
   <script src="js/tutorialUI.js?v=20261122ax"></script>
-  <script src="js/ui.js?v=20261125-rank1"></script>
+  <script src="js/ui.js?v=20261126-char3"></script>
   <script src="js/ui-animations.js?v=20261122ax"></script>
-  <script src="js/metaUI.js?v=20261125-v4"></script>
+  <script src="js/metaUI.js?v=20261126-awake1"></script>
   <script src="js/versionSync.js?v=20261123af"></script>
   <script src="js/main.js?v=20261125-off2"></script>
 </body>
