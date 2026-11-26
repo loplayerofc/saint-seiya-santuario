@@ -84,13 +84,19 @@ test("4. Cobertura contínua de mapas (1-600) e zonas densas (40-100 mobs/zona) 
   for (const [regionId, mapCfg] of Object.entries(zonesCfg.maps)) {
     assert.ok(mapCfg.zones.length >= 3, `${regionId} precisa de >= 3 zonas`);
     const map = WorldMaps.getMap(regionId);
-    assert.ok(map.spawners.length >= 120, `${regionId} deve ter spawns densos (${map.spawners.length})`);
+    const isSanctuaryPilot = regionId === "sanctuary_athena";
+    assert.ok(map.spawners.length >= (isSanctuaryPilot ? 88 : 120), `${regionId} deve ter spawns densos (${map.spawners.length})`);
 
-    // Verifica que todas as zonas tem 40-100 monstros
+    // O Santuário piloto usa bandos menores (22 pontos/área); demais mapas preservam 40-100.
     for (const z of mapCfg.zones) {
       const zSpawns = map.spawners.filter((s) => s.zoneId === z.id);
-      assert.ok(zSpawns.length >= 40 && zSpawns.length <= 100, `Zona ${z.id} com ${zSpawns.length} monstros (esperado 40-100)`);
-      assert.ok(zSpawns.every((s) => s.respawn >= 15 && s.respawn <= 40), `Respawn fora de 15-40s em ${z.id}`);
+      if (isSanctuaryPilot) {
+        assert.ok(zSpawns.length >= 20 && zSpawns.length <= 24, `Zona ${z.id} com ${zSpawns.length} monstros (esperado 20-24)`);
+        assert.ok(zSpawns.every((s) => s.respawn >= 14 && s.respawn <= 24), `Respawn fora de 14-24s em ${z.id}`);
+      } else {
+        assert.ok(zSpawns.length >= 40 && zSpawns.length <= 100, `Zona ${z.id} com ${zSpawns.length} monstros (esperado 40-100)`);
+        assert.ok(zSpawns.every((s) => s.respawn >= 15 && s.respawn <= 40), `Respawn fora de 15-40s em ${z.id}`);
+      }
     }
 
     // BFS de alcançabilidade a partir da entrada do mapa

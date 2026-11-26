@@ -401,6 +401,48 @@ window.GameEngine = (function () {
     }
   }
 
+  // Efeito de ataque com leitura direcional: brilho curto, arco pixelado e reforço progressivo do combo.
+  // Não altera dano, custo de Cosmo ou duração de buffs.
+  function drawSaintAttackFx(targetCtx, x, y, facing, saintId, attackRemaining, comboCount) {
+    const palette = {
+      pegasus: ["#8be9ff", "#247bff"],
+      dragon: ["#8ef0ad", "#178c58"],
+      cygnus: ["#d7f7ff", "#59b8ff"],
+      andromeda: ["#ff9de2", "#b84dcb"],
+      phoenix: ["#ffd27a", "#ff5a24"]
+    };
+    const colors = palette[saintId] || palette.pegasus;
+    const progress = Math.max(0, Math.min(1, 1 - attackRemaining / 0.35));
+    const envelope = Math.sin(progress * Math.PI);
+    if (envelope < 0.08) return;
+    const directionAngle = [Math.PI / 2, -Math.PI / 2, Math.PI, 0][facing] || 0;
+    const combo = Math.max(1, Math.min(12, comboCount || 1));
+    targetCtx.save();
+    targetCtx.translate(Math.round(x), Math.round(y - 39));
+    targetCtx.rotate(directionAngle);
+    targetCtx.globalCompositeOperation = "lighter";
+    targetCtx.globalAlpha = envelope * (0.58 + Math.min(0.28, combo * 0.025));
+    targetCtx.lineCap = "square";
+    targetCtx.strokeStyle = colors[0];
+    targetCtx.lineWidth = combo >= 5 ? 4 : 3;
+    targetCtx.beginPath();
+    targetCtx.arc(0, 0, 29 + Math.min(7, combo * 0.6), -1.05, 1.05);
+    targetCtx.stroke();
+    targetCtx.globalAlpha *= 0.72;
+    targetCtx.strokeStyle = colors[1];
+    targetCtx.lineWidth = 2;
+    targetCtx.beginPath();
+    targetCtx.arc(0, 0, 36 + Math.min(5, combo * 0.4), -0.82, 0.82);
+    targetCtx.stroke();
+    if (combo >= 4) {
+      targetCtx.globalAlpha *= 0.8;
+      targetCtx.fillStyle = colors[0];
+      targetCtx.fillRect(25, -2, 8 + Math.min(8, combo), 3);
+      targetCtx.fillRect(-33, -1, 7 + Math.min(6, combo), 2);
+    }
+    targetCtx.restore();
+  }
+
   function drawTileTransitionEdges(cctx, lx, ly, edges, worldTx = lx, worldTy = ly) {
     if (!edges || edges.length === 0) return;
     const px = lx * TS;
@@ -1407,7 +1449,8 @@ window.GameEngine = (function () {
       }
       const zid = sp.zoneId || "__default";
       const cur = perZoneCounts[zid] || 0;
-      if (cur < 18 && spawnersList.length < cap) {
+      const perZoneCap = currentMap.id === "sanctuary_athena" ? 20 : 18;
+      if (cur < perZoneCap && spawnersList.length < cap) {
         perZoneCounts[zid] = cur + 1;
         spawnersList.push(sp);
       }
@@ -4563,8 +4606,9 @@ window.GameEngine = (function () {
           ctx.fillRect(m.x - bw / 2 + 1, m.y - 75, (bw - 2) * pct, 3);
           if (plateName) drawWorldLabel(`🎯 ${m.name}`, m.x, m.y - 80, isCosmoDummy ? "#80e8ff" : "#a5f3b4");
         } else if (mSheet) {
-          const col = m.attackAnim > 0 ? 3 : (m.moving ? 1 + (Math.floor(m.animTime) % 2) : 0);
+          const col = m.attackAnim > 0 ? 3 : (m.moving ? 1 + (Math.floor(m.animTime * 1.15) % 2) : 0);
           const sz = m.isBoss ? 108 : 88;
+          const mobStep = m.moving ? Math.round(Math.sin(m.animTime * Math.PI * 1.15) * 1.25) : 0;
           drawSpriteWithOutline(
             ctx,
             mSheet,
@@ -4573,7 +4617,7 @@ window.GameEngine = (function () {
             96,
             96,
             m.x - sz * 0.5,
-            m.y - sz + 8,
+            m.y - sz + 8 + mobStep,
             sz,
             sz,
             `mob_${m.sheetKey}`,
@@ -4655,15 +4699,14 @@ window.GameEngine = (function () {
           if (player.attackAnim > 0) col = 3;
           else if (player.moving) col = 1 + (Math.floor(player.walkTime * 1.25) % 2);
           const spriteFrame = getSaintSpriteFrame(sheet, saint.id, player.facing, col);
-          const walkBob = player.moving ? Math.round(Math.sin(player.walkTime * Math.PI * 2) * (player.sprinting ? 2 : 1)) : 0;
+          const walkBob = player.moving ? Math.round(Math.sin(player.walkTime * Math.PI * 1.1) * (player.sprinting ? 2 : 1)) : 0;
           const attackT = player.attackAnim > 0 ? Math.max(0, Math.min(1, 1 - player.attackAnim / 0.35)) : 0;
           const attackPulse = Math.sin(attackT * Math.PI);
-          const attackLunge = attackPulse * 5;
+          const attackLunge = Math.round(attackPulse * 5);
           const facingVector = [[0, 1], [0, -1], [-1, 0], [1, 0]][player.facing] || [0, 1];
-          const spriteW = 88 + attackPulse * 4;
-          const spriteH = 88 - attackPulse * 2;
-          const spriteX = playerDrawX - (spriteW - 88) / 2 + facingVector[0] * attackLunge;
-          const spriteY = playerDrawY + walkBob + (88 - spriteH) + facingVector[1] * attackLunge;
+          // Mantém o tamanho inteiro do sprite para preservar pixels nítidos; o impacto vem do deslocamento.
+          const spriteX = playerDrawX + facingVector[0] * attackLunge;
+          const spriteY = playerDrawY + walkBob + facingVector[1] * attackLunge;
           drawSpriteWithOutline(
             ctx,
             sheet,
@@ -4673,11 +4716,29 @@ window.GameEngine = (function () {
             spriteFrame.size,
             spriteX,
             spriteY,
-            spriteW,
-            spriteH,
+            88,
+            88,
             `saint_${saint.id}`,
             player.hitFlash > 0 ? 0.7 : 1
           );
+          if (player.attackAnim > 0) {
+            drawSaintAttackFx(ctx, player.x, player.y, player.facing, saint.id, player.attackAnim, skillComboCount);
+          }
+        }
+        if (skillComboCount > 1 && skillComboTimer > 0) {
+          const comboAlpha = Math.min(1, skillComboTimer * 1.8);
+          const comboPct = Math.max(0, Math.min(1, skillComboTimer / 4.5));
+          ctx.save();
+          ctx.globalAlpha = comboAlpha;
+          ctx.fillStyle = "rgba(12, 16, 25, 0.82)";
+          ctx.fillRect(player.x - 23, player.y - 101, 46, 13);
+          ctx.fillStyle = "#e7c36b";
+          ctx.fillRect(player.x - 22, player.y - 90, 44 * comboPct, 2);
+          ctx.font = "bold 10px monospace";
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#ffe29a";
+          ctx.fillText(`COMBO x${skillComboCount}`, player.x, player.y - 92);
+          ctx.restore();
         }
 
         if (spritesheetAuraVisible) {
