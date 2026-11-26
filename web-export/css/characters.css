@@ -164,3 +164,77 @@
   .char-skills-icon-grid.compact-grid { grid-template-columns:repeat(6,minmax(0,1fr)); gap:4px; }
 }
 @media (prefers-reduced-motion:reduce) { .character-roster-grid .char-card { transition:none; } }
+
+
+/* Despertar: janela compacta e hierarquia visual alinhada ao Santuário */
+#meta-window-awakening {
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(213,164,66,.15),transparent 48%),
+    linear-gradient(160deg,#21180f 0%,#120e0a 78%);
+  border-color:rgba(212,164,69,.72);
+  box-shadow:0 26px 80px rgba(0,0,0,.78),inset 0 1px 0 rgba(255,224,156,.16);
+}
+#meta-window-awakening .meta-win-head {
+  background:linear-gradient(90deg,#4a3519,#21170d 72%);
+  border-bottom-color:rgba(212,164,69,.45);
+}
+#meta-window-awakening .meta-win-title { color:#f0d28e; }
+#meta-window-awakening .meta-win-body { padding:12px 14px; color:#e8d8b8; }
+#meta-window-awakening .meta-awaken-top {
+  align-items:center; padding:13px; gap:8px;
+  background:linear-gradient(110deg,rgba(107,77,29,.35),rgba(29,21,13,.75));
+  border-color:rgba(211,163,66,.34); border-radius:10px;
+}
+#meta-window-awakening .meta-awaken-level { color:#f3dfb7; }
+#meta-window-awakening .meta-awaken-level .muted-note,
+#meta-window-awakening .muted-note { color:#ad9b7c; }
+#meta-window-awakening .meta-marks-balance {
+  background:rgba(0,0,0,.24); border-color:rgba(211,163,66,.38);
+}
+#meta-window-awakening .meta-section-title {
+  color:#d6b875; border-bottom-color:rgba(211,163,66,.2);
+}
+#meta-window-awakening .meta-awaken-fold {
+  margin-top:10px; border:1px solid rgba(211,163,66,.22);
+  border-radius:9px; background:rgba(0,0,0,.14); overflow:hidden;
+}
+#meta-window-awakening .meta-awaken-fold > summary {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:11px 12px; color:#e5cf9e; font-size:11px; font-weight:900; cursor:pointer;
+  list-style:none;
+}
+#meta-window-awakening .meta-awaken-fold > summary::-webkit-details-marker { display:none; }
+#meta-window-awakening .meta-awaken-fold > summary::after { content:"＋"; color:#c9a253; font-size:14px; }
+#meta-window-awakening .meta-awaken-fold[open] > summary::after { content:"−"; }
+#meta-window-awakening .meta-awaken-fold > summary span { color:#9d8965; font-size:9px; font-weight:600; }
+#meta-window-awakening .meta-awaken-fold .meta-tree-grid,
+#meta-window-awakening .meta-awaken-fold .meta-aura-list { padding:0 10px 10px; }
+#meta-window-awakening .meta-node {
+  background:linear-gradient(145deg,rgba(63,47,27,.72),rgba(24,18,12,.94));
+  border-color:rgba(211,163,66,.22); border-radius:8px;
+}
+#meta-window-awakening .meta-node.available {
+  border-color:rgba(232,184,77,.62); box-shadow:0 0 12px rgba(232,184,77,.1);
+}
+#meta-window-awakening .meta-node.maxed {
+  background:rgba(31,66,39,.34); border-color:rgba(102,187,106,.42);
+}
+#meta-window-awakening .meta-node-info b { color:#ead8b4; }
+#meta-window-awakening .meta-node-rank { color:#b09a72; }
+#meta-window-awakening .meta-aura-chip {
+  background:rgba(0,0,0,.18); border-color:rgba(211,163,66,.22); color:#aa9878;
+}
+#meta-window-awakening .meta-aura-chip.unlocked { color:#f1dcae; border-color:rgba(232,184,77,.55); }
+#meta-window-awakening .meta-awaken-actions { padding-top:4px; }
+#meta-window-awakening .meta-btn.primary,
+#meta-window-awakening .meta-btn.awaken-big {
+  background:linear-gradient(180deg,#d7ad52,#91631e); border-color:#f1cf7c;
+  color:#241708; text-shadow:none; box-shadow:0 4px 14px rgba(191,137,37,.18);
+}
+.char-combo-card.cosmic { border-color:rgba(77,176,207,.3); background:linear-gradient(110deg,rgba(18,79,105,.18),rgba(0,0,0,.14)); }
+.char-combo-card.cosmic .char-combo-head { color:#8bd7e7; }
+@media (max-width:560px) {
+  #meta-window-awakening .meta-win-body { padding:9px; }
+  #meta-window-awakening .meta-awaken-top { align-items:flex-start; }
+  #meta-window-awakening .meta-tree-grid { grid-template-columns:minmax(0,1fr); }
+}
