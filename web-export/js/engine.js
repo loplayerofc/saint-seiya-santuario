@@ -418,9 +418,16 @@ window.GameEngine = (function () {
     const directionAngle = [Math.PI / 2, -Math.PI / 2, Math.PI, 0][facing] || 0;
     const combo = Math.max(1, Math.min(12, comboCount || 1));
     const reach = 28 + Math.min(12, combo * 1.05);
+    const sweep = -0.72 + progress * 1.44;
+    const impact = Math.max(0, Math.min(1, (progress - 0.42) / 0.58));
+    const bodyAdvance = Math.round(progress * 7);
     targetCtx.save();
-    targetCtx.translate(Math.round(x), Math.round(y - 39));
+    targetCtx.translate(
+      Math.round(x + Math.cos(directionAngle) * bodyAdvance),
+      Math.round(y - 39 + Math.sin(directionAngle) * bodyAdvance)
+    );
     targetCtx.rotate(directionAngle);
+    targetCtx.scale(0.88 + Math.sin(progress * Math.PI) * 0.16, 0.88 + Math.sin(progress * Math.PI) * 0.16);
     targetCtx.globalCompositeOperation = "lighter";
     targetCtx.globalAlpha = envelope * (0.62 + Math.min(0.28, combo * 0.025));
     targetCtx.lineCap = "square";
@@ -469,29 +476,29 @@ window.GameEngine = (function () {
     }
     targetCtx.globalAlpha = envelope * (0.62 + Math.min(0.28, combo * 0.025));
 
-    // Cada Cavaleiro tem uma assinatura visual legível mesmo em escala reduzida.
+    // Assinatura visual de cada Cavaleiro, com trajetória que avança ao longo do golpe.
     if (saintId === "dragon") {
       targetCtx.strokeStyle = colors[0];
       targetCtx.lineWidth = combo >= 5 ? 4 : 3;
       targetCtx.beginPath();
-      targetCtx.moveTo(-8, 30);
-      targetCtx.bezierCurveTo(18, 18, -14, -4, 18, -18);
-      targetCtx.bezierCurveTo(30, -24, 33, -12, 27, -5);
+      targetCtx.moveTo(-8, 30 - progress * 8);
+      targetCtx.bezierCurveTo(18, 18, -14, -4 + progress * 9, 18 + progress * 8, -18);
+      targetCtx.bezierCurveTo(30 + progress * 5, -24, 33, -12, 27, -5);
       targetCtx.stroke();
       targetCtx.strokeStyle = colors[1];
       targetCtx.lineWidth = 2;
       targetCtx.beginPath();
       targetCtx.moveTo(0, 34);
-      targetCtx.quadraticCurveTo(34, 4, 20, -28);
+      targetCtx.quadraticCurveTo(34, 4, 20 + progress * 8, -28);
       targetCtx.stroke();
       targetCtx.fillStyle = colors[0];
-      targetCtx.fillRect(24, -24, 4, 4);
-      targetCtx.fillRect(29, -16, 3, 3);
+      targetCtx.fillRect(24 + progress * 5, -24, 4, 4);
+      targetCtx.fillRect(29 + progress * 4, -16, 3, 3);
     } else if (saintId === "cygnus") {
       targetCtx.strokeStyle = colors[0];
       targetCtx.lineWidth = 2;
       for (let i = 0; i < 3 + Math.floor(combo / 4); i++) {
-        const px = 18 + i * 7;
+        const px = 18 + i * 7 + progress * 8;
         const py = -16 + (i % 2) * 14;
         targetCtx.beginPath();
         targetCtx.moveTo(px, py - 7);
@@ -504,32 +511,32 @@ window.GameEngine = (function () {
       targetCtx.strokeStyle = colors[1];
       targetCtx.lineWidth = 3;
       targetCtx.beginPath();
-      targetCtx.arc(0, 0, reach, -0.95, 0.95);
+      targetCtx.arc(0, 0, reach, sweep - 0.95, sweep + 0.95);
       targetCtx.stroke();
     } else if (saintId === "andromeda") {
       targetCtx.strokeStyle = colors[0];
       targetCtx.lineWidth = 2;
       targetCtx.beginPath();
       targetCtx.moveTo(3, 22);
-      targetCtx.bezierCurveTo(34, 8, 6, -7, 34, -24);
+      targetCtx.bezierCurveTo(34, 8, 6, -7, 34 + progress * 7, -24);
       targetCtx.bezierCurveTo(46, -32, 42, -5, 24, -7);
       targetCtx.stroke();
       targetCtx.strokeStyle = colors[1];
       targetCtx.lineWidth = 1.5;
       for (let i = 0; i < 6 + combo; i++) {
-        const px = 8 + i * 4;
-        const py = Math.sin(i * 0.9 + progress * 5) * 13;
+        const px = 8 + i * 4 + progress * 6;
+        const py = Math.sin(i * 0.9 + progress * 8) * 13;
         targetCtx.strokeRect(px, py, 3, 3);
       }
     } else if (saintId === "phoenix") {
       targetCtx.strokeStyle = colors[0];
       targetCtx.lineWidth = combo >= 5 ? 4 : 3;
       targetCtx.beginPath();
-      targetCtx.arc(3, 0, reach, -1.18, 0.15);
+      targetCtx.arc(3, 0, reach, sweep - 1.18, sweep + 0.15);
       targetCtx.stroke();
       targetCtx.beginPath();
       targetCtx.moveTo(4, 2);
-      targetCtx.quadraticCurveTo(20, -24, 39, -31);
+      targetCtx.quadraticCurveTo(20, -24 - progress * 5, 39, -31);
       targetCtx.moveTo(8, 5);
       targetCtx.quadraticCurveTo(26, 1, 39, 12);
       targetCtx.stroke();
@@ -537,30 +544,53 @@ window.GameEngine = (function () {
       targetCtx.lineWidth = 2;
       targetCtx.beginPath();
       targetCtx.moveTo(8, 1);
-      targetCtx.lineTo(34, -18);
+      targetCtx.lineTo(34 + progress * 5, -18);
       targetCtx.moveTo(12, 5);
       targetCtx.lineTo(38, 3);
       targetCtx.stroke();
     } else {
-      // Pégaso: meteoro em arco com rastro duplo.
+      // Pégaso: meteoro em arco, com a frente do rastro acompanhando a varredura.
       targetCtx.strokeStyle = colors[0];
       targetCtx.lineWidth = combo >= 5 ? 4 : 3;
       targetCtx.beginPath();
-      targetCtx.arc(0, 0, reach, -1.05, 1.05);
+      targetCtx.arc(0, 0, reach, sweep - 1.05, sweep + 1.05);
       targetCtx.stroke();
       targetCtx.globalAlpha *= 0.72;
       targetCtx.strokeStyle = colors[1];
       targetCtx.lineWidth = 2;
       targetCtx.beginPath();
-      targetCtx.arc(0, 0, reach + 7, -0.82, 0.82);
+      targetCtx.arc(0, 0, reach + 7, sweep - 0.82, sweep + 0.82);
       targetCtx.stroke();
+    }
+
+    // Pequeno clarão no contato, seguido de fragmentos; cresce com a sequência de golpes.
+    if (impact > 0) {
+      targetCtx.save();
+      targetCtx.translate(reach * 0.68, 0);
+      targetCtx.globalAlpha = envelope * (1 - impact * 0.38);
+      targetCtx.strokeStyle = colors[0];
+      targetCtx.lineWidth = combo >= 6 ? 2 : 1;
+      targetCtx.beginPath();
+      targetCtx.arc(0, 0, 3 + impact * (5 + Math.min(combo, 8)), 0, Math.PI * 2);
+      targetCtx.stroke();
+      const rays = combo >= 8 ? 8 : combo >= 4 ? 6 : 4;
+      for (let i = 0; i < rays; i++) {
+        const angle = (Math.PI * 2 * i) / rays + progress * 0.7;
+        const inner = 4 + impact * 2;
+        const outer = inner + 4 + combo * 0.45;
+        targetCtx.beginPath();
+        targetCtx.moveTo(Math.cos(angle) * inner, Math.sin(angle) * inner);
+        targetCtx.lineTo(Math.cos(angle) * outer, Math.sin(angle) * outer);
+        targetCtx.stroke();
+      }
+      targetCtx.restore();
     }
 
     if (combo >= 4) {
       targetCtx.globalAlpha = envelope * Math.min(0.9, 0.35 + combo * 0.035);
       targetCtx.fillStyle = colors[0];
       for (let i = 0; i < Math.min(5, combo - 2); i++) {
-        targetCtx.fillRect(22 + i * 4, -3 + (i % 2) * 6, 3, 3);
+        targetCtx.fillRect(22 + i * 4 + progress * 5, -3 + (i % 2) * 6, 3, 3);
       }
     }
     if (combo >= 8) {
@@ -568,7 +598,7 @@ window.GameEngine = (function () {
       targetCtx.strokeStyle = colors[0];
       targetCtx.lineWidth = 1;
       targetCtx.beginPath();
-      targetCtx.arc(0, 0, reach + 13, -0.9, 0.9);
+      targetCtx.arc(0, 0, reach + 13 + impact * 4, sweep - 0.9, sweep + 0.9);
       targetCtx.stroke();
     }
     targetCtx.restore();

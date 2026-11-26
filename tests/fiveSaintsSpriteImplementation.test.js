@@ -19,4 +19,8 @@ assert.match(engine, /b ezierCurveTo|bezierCurveTo/);
 assert.match(engine, /strokeRect\(px, py, 3, 3\)/, "corrente de Andrômeda precisa de elos");
 assert.match(engine, /reach \+ 13/, "combos altos precisam de anel de impacto");
 assert.match(engine, /drawSaintAttackFx\(ctx, player\.x, player\.y, player\.facing, saint\.id/);
+assert.match(engine, /const sweep = -0\.72 \+ progress \* 1\.44/, "o arco de ataque precisa avançar ao longo da animação");
+assert.match(engine, /const impact = Math\.max\(0, Math\.min\(1, \(progress - 0\.42\) \/ 0\.58\)\)/, "o golpe precisa ter fase de impacto");
+assert.match(engine, /const bodyAdvance = Math\.round\(progress \* 7\)/, "o personagem precisa avançar visualmente durante o golpe");
+assert.match(engine, /const rays = combo >= 8 \? 8 : combo >= 4 \? 6 : 4/, "combos altos precisam de impacto reforçado");
 console.log("PASS: cinco spritesheets carregadas e cinco assinaturas visuais de combate presentes");
