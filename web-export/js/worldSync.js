@@ -96,7 +96,10 @@ window.WorldSync = (function () {
   }
 
   function getCharacterName() {
-    return (state && state.playerName) || "Cavaleiro";
+    const saint = state && window.CharacterManager && window.CharacterManager.getCharacterDef
+      ? window.CharacterManager.getCharacterDef(state.saintId)
+      : null;
+    return (saint && saint.name) || (state && state.playerName) || "Cavaleiro";
   }
 
   function getMapId() {

@@ -75,6 +75,18 @@ window.GameEngine = (function () {
   let skillComboTimer = 0;
   let skillComboLastSlot = -1;
 
+  // Atlas unificado: cinco cavaleiros, cada um com 4 direções × 4 poses.
+  // A folha usa células 48×48; as folhas antigas continuam suportadas como fallback.
+  const SAINT_SPRITE_ROWS = Object.freeze({ pegasus: 0, dragon: 1, cygnus: 2, andromeda: 3, phoenix: 4 });
+  function getSaintSpriteFrame(sheet, saintId, direction, column) {
+    const isUnifiedAtlas = Boolean(sheet && sheet.width === 128 && sheet.height >= 640);
+    const cellSize = isUnifiedAtlas ? 32 : 96;
+    const dir = Math.max(0, Math.min(3, Math.floor(Number(direction) || 0)));
+    const col = Math.max(0, Math.min(3, Math.floor(Number(column) || 0)));
+    const row = isUnifiedAtlas ? ((SAINT_SPRITE_ROWS[saintId] || 0) * 4 + dir) : dir;
+    return { sx: col * cellSize, sy: row * cellSize, size: cellSize };
+  }
+
   let mapThemesConfig = null;
   let activeTheme = null;
   let envTime = 0;
@@ -4410,8 +4422,10 @@ window.GameEngine = (function () {
         }
         if (sheet) {
           const peerRow = Math.max(0, Math.min(3, Math.floor(peer.dir || 0)));
-          const peerCol = peer.moving ? 1 + (Math.floor(envTime * 6) % 2) : 0;
-          drawSpriteWithOutline(ctx, sheet, peerCol * 96, peerRow * 96, 96, 96, peerDrawX, peerDrawY, 88, 88, `saint_${peerCharId}`);
+          const peerCol = peer.moving ? 1 + (Math.floor(envTime * 8) % 2) : 0;
+          const peerFrame = getSaintSpriteFrame(sheet, peerCharId, peerRow, peerCol);
+          const peerBob = peer.moving ? Math.round(Math.sin(envTime * 15) * 1.5) : 0;
+          drawSpriteWithOutline(ctx, sheet, peerFrame.sx, peerFrame.sy, peerFrame.size, peerFrame.size, peerDrawX, peerDrawY + peerBob, 88, 88, `saint_${peerCharId}`);
         }
         if (peerAuraOn) {
           drawCosmoAuraPass("front", peerCharId, peerBodyCx, peerBodyCy, 88, envTime, peer.charBuffRemaining || 30, 0);
@@ -4639,18 +4653,28 @@ window.GameEngine = (function () {
         if (sheet) {
           let col = 0;
           if (player.attackAnim > 0) col = 3;
-          else if (player.moving) col = 1 + (Math.floor(player.walkTime) % 2);
+          else if (player.moving) col = 1 + (Math.floor(player.walkTime * 1.25) % 2);
+          const spriteFrame = getSaintSpriteFrame(sheet, saint.id, player.facing, col);
+          const walkBob = player.moving ? Math.round(Math.sin(player.walkTime * Math.PI * 2) * (player.sprinting ? 2 : 1)) : 0;
+          const attackT = player.attackAnim > 0 ? Math.max(0, Math.min(1, 1 - player.attackAnim / 0.35)) : 0;
+          const attackPulse = Math.sin(attackT * Math.PI);
+          const attackLunge = attackPulse * 5;
+          const facingVector = [[0, 1], [0, -1], [-1, 0], [1, 0]][player.facing] || [0, 1];
+          const spriteW = 88 + attackPulse * 4;
+          const spriteH = 88 - attackPulse * 2;
+          const spriteX = playerDrawX - (spriteW - 88) / 2 + facingVector[0] * attackLunge;
+          const spriteY = playerDrawY + walkBob + (88 - spriteH) + facingVector[1] * attackLunge;
           drawSpriteWithOutline(
             ctx,
             sheet,
-            col * 96,
-            player.facing * 96,
-            96,
-            96,
-            playerDrawX,
-            playerDrawY,
-            88,
-            88,
+            spriteFrame.sx,
+            spriteFrame.sy,
+            spriteFrame.size,
+            spriteFrame.size,
+            spriteX,
+            spriteY,
+            spriteW,
+            spriteH,
             `saint_${saint.id}`,
             player.hitFlash > 0 ? 0.7 : 1
           );
@@ -4677,7 +4701,7 @@ window.GameEngine = (function () {
         if (accountLabel) {
           drawWorldLabel(accountLabel, player.x, player.y - 109, "#ffd54f", { fontSize: 9, weight: 800 });
         }
-        drawWorldLabel(`${state.playerName} [${state.level}]`, player.x, player.y - 92, "#b9f6ca");
+        drawWorldLabel(`${saint.name || state.playerName || "Cavaleiro"} [${state.level}]`, player.x, player.y - 92, "#b9f6ca");
         const bw = 48;
         ctx.fillStyle = "rgba(0,0,0,0.85)";
         ctx.fillRect(player.x - bw / 2, player.y - 89, bw, 4);
