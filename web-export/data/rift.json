@@ -1,5 +1,5 @@
 {
-  "_doc": "Torre do Abismo (evento raro de waves). TODOS os números são PROPOSTA aguardando aprovação. Lido por js/riftSystem.js no navegador e no servidor (anti-trapaça). Dano das mecânicas = % da vida máxima do jogador.",
+  "_doc": "Torre do Abismo (evento raro de waves). Números aprovados em 2026-11-26 (versão \"mais difícil\": 12 waves, fúria em 3 min, limite de 40). Lido por js/riftSystem.js no navegador e no servidor (anti-trapaça). Dano das mecânicas = % da vida máxima do jogador.",
   "version": 1,
   "spawn": {
     "_doc": "Chance a cada respawn de GRUPO (cluster inteiro limpo que volta; mapas sem grupos usam chance/4 por respawn). Recarga mínima por conta, também cobrada pelo servidor.",
@@ -15,19 +15,19 @@
     "countdownSec": 5
   },
   "waves": {
-    "count": 10,
+    "count": 12,
     "intervalSec": 40,
     "baseMobs": 5,
     "mobsPerWave": 1.2,
     "fieldCap": 14,
-    "overflowFail": 50,
+    "overflowFail": 40,
     "spawnStaggerSec": 0.35,
     "hpMultBase": 1.0,
     "hpMultPerWave": 0.12,
     "atkMultBase": 1.15,
     "atkMultPerWave": 0.05,
-    "eliteWaves": { "3": 2, "6": 3, "8": 3, "9": 4 },
-    "miniBossWaves": [5, 10],
+    "eliteWaves": { "3": 2, "6": 3, "8": 3, "9": 4, "11": 4 },
+    "miniBossWaves": [5, 10, 12],
     "elite": { "hpMult": 3.5, "atkMult": 1.4, "xpMult": 4, "goldMult": 3, "abilityCdSec": [6, 8] },
     "miniBoss": { "hpMult": 10, "atkMult": 1.6, "xpMult": 12, "goldMult": 8, "abilityCdSec": [4.5, 6] },
     "maxSimultaneousAttackers": 5
@@ -37,7 +37,7 @@
     "atkMult": 2.0,
     "xpMult": 60,
     "goldMult": 40,
-    "enrageSec": 240,
+    "enrageSec": 180,
     "enrageDmgPct": 0.5,
     "abilityCdSec": [3.2, 4.4],
     "minRunSecBeforeBoss": 150
@@ -73,5 +73,24 @@
     { "id": "colossus", "name": "Colosso do Abismo", "color": "#ff7043", "abilities": ["quake_rings", "charge", "meteor_on_player"], "phase2At": 0.5, "phase2": ["arena_wipe"], "wipeSafeCount": 2 },
     { "id": "eclipse", "name": "Feiticeira do Eclipse", "color": "#b388ff", "abilities": ["meteor_rain", "beam_cross", "donut"], "phase2At": 0.4, "phase2": ["eclipse"], "wipeSafeCount": 1 },
     { "id": "specter", "name": "Cavaleiro Espectral", "color": "#80deea", "abilities": ["cross_slash", "blink_cone", "death_mark"], "phase2At": 0.5, "phase2": ["summon_clones", "arena_wipe"], "wipeSafeCount": 3 }
-  ]
+  ],
+  "relics": {
+    "_doc": "Relíquias únicas (slot Talismã do Abismo, separado das armaduras). Só o chefe derruba; o SERVIDOR sorteia em /api/rift/finish. Chance = dropBase + dropPerPoint × pontos dos modificadores (teto dropMax). Repetida vira Essência; nível sobe com Essência (upgradeCost[nível atual − 1]). Cada nível acima do 1 soma levelBonusPct nos valores marcados em 'scale' (sempre dentro dos limites de js/skillEffects.js). Só funcionam no PvE.",
+    "dropBase": 0.08,
+    "dropPerPoint": 0.04,
+    "dropMax": 0.5,
+    "maxLevel": 5,
+    "levelBonusPct": 0.15,
+    "essencePerDuplicate": 1,
+    "upgradeCost": [1, 2, 3, 4],
+    "pvp": false,
+    "list": [
+      { "id": "colossus_heart", "boss": "colossus", "name": "Coração do Colosso", "icon": "❤", "color": "#ff7043", "trigger": "big_hit", "threshold": 0.2, "cooldownSec": 20, "effects": [{ "type": "shield", "pct": 0.2, "duration": 3 }], "scale": ["pct"], "text": "Ao levar um golpe de mais de 20% da vida: escudo de {pct} por 3 s (recarga 20 s)." },
+      { "id": "seismic_step", "boss": "colossus", "name": "Passo Sísmico", "icon": "⛰", "color": "#ffab40", "trigger": "skill_cast", "cooldownSec": 12, "dashPx": 80, "stunHits": 2, "effects": [{ "type": "stun", "duration": 0.4 }], "scale": ["duration"], "text": "A cada 12 s, a próxima skill avança 80 px até o alvo e os 2 golpes seguintes atordoam por {duration}." },
+      { "id": "eclipse_eye", "boss": "eclipse", "name": "Olho do Eclipse", "icon": "◉", "color": "#b388ff", "trigger": "skill_hit", "effects": [{ "type": "mark", "stacks": 1, "max": 5, "duration": 6 }, { "type": "consume_marks", "perStackPct": 0.08 }], "scale": ["perStackPct"], "text": "Skills marcam o alvo (até 5). A 5ª marca consome todas: +{perStackPct} de dano por marca." },
+      { "id": "lunar_veil", "boss": "eclipse", "name": "Véu Lunar", "icon": "☾", "color": "#82b1ff", "trigger": "skill_full_cosmo", "cooldownSec": 15, "effects": [{ "type": "cosmo_restore", "pct": 0.06 }, { "type": "crit_window", "pct": 0.15, "duration": 3 }], "scale": ["pct"], "text": "Skill usada com Cosmo cheio: devolve {pct} do Cosmo e +{pct2} de crítico por 3 s (recarga 15 s)." },
+      { "id": "spectral_blade", "boss": "specter", "name": "Lâmina Espectral", "icon": "⚔", "color": "#80deea", "trigger": "basic_hit", "chance": 0.12, "maxChance": 0.25, "effects": [{ "type": "multi_hit", "count": 3 }], "scale": ["chance"], "text": "{chance} de chance de o ataque básico bater 3 vezes." },
+      { "id": "hungry_shroud", "boss": "specter", "name": "Sudário Faminto", "icon": "☠", "color": "#69f0ae", "trigger": "kill", "cooldownSec": 1, "effects": [{ "type": "heal", "pct": 0.02 }], "scale": ["pct"], "text": "Ao derrotar um inimigo: cura {pct} da vida (no máximo 1 vez por segundo)." }
+    ]
+  }
 }

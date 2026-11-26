@@ -19,6 +19,7 @@ const {
 
 const SAVE_GUARD = createSaveGuard({
   ProgressionSystem,
+  AbyssRelics: G.AbyssRelics,
   CharacterManager,
   AwakeningSystem,
   WorldMaps,
@@ -39,6 +40,7 @@ const SAVE_GUARD = createSaveGuard({
 // ===== Torre do Abismo: recarga e abates liberados pelo plano de waves =====
 const RIFT_GUARD = createRiftGuard({
   RiftSystem: G.RiftSystem,
+  AbyssRelics: G.AbyssRelics,
   WorldMaps,
   regionMinLevel: (rid) => SAVE_GUARD.regionMinLevel(rid)
 });

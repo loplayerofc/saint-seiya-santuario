@@ -261,8 +261,9 @@
       }
       // Torre do Abismo: regras em data/rift.json (o servidor lê o mesmo arquivo)
       if (window.RiftSystem) {
-        const riftRes = await fetch("data/rift.json?v=20261126-r1").then((r) => r.ok ? r.json() : null).catch(() => null);
+        const riftRes = await fetch("data/rift.json?v=20261126-r2").then((r) => r.ok ? r.json() : null).catch(() => null);
         window.RiftSystem.init(riftRes, mobRes);
+        if (window.AbyssRelics) window.AbyssRelics.init(riftRes && riftRes.relics);
       }
       if (window.CraftManager) {
         window.CraftManager.init(craftSetsRes, craftRecipesRes, craftMatsRes, dropRes);

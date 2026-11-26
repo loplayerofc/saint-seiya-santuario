@@ -839,6 +839,8 @@ window.GameUI = (function () {
     if (byKey.gauntlets) rightCol.appendChild(makeGearSlotEl(byKey.gauntlets));
     if (byKey.greaves) rightCol.appendChild(makeGearSlotEl(byKey.greaves));
     if (byKey.relic) bottomRow.appendChild(makeGearSlotEl(byKey.relic));
+    // Talismã do Abismo: 6º espaço, separado da armadura (Relíquias da Torre)
+    if (window.RelicUI) bottomRow.appendChild(window.RelicUI.makeSlotEl(state, () => renderAll()));
 
     drawMochilaSaintPreview();
   }

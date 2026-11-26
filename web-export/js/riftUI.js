@@ -179,7 +179,7 @@
     const totalsEl = modal.querySelector(".rift-totals");
     function refresh() {
       const t = opts.totalsFor(Array.from(chosen));
-      totalsEl.innerHTML = `<b>Recompensas:</b> <span class="good">+${pct(t.rewards.xpPct)} XP</span> · <span class="good">+${pct(t.rewards.lootPct)} loot</span> · <span class="good">+${pct(t.rewards.dmgPct)} dano</span> · <span class="good">${t.rewards.relicPts} pts de Relíquia</span> <small>(${chosen.size}/${cfg.maxModifiers})</small>`;
+      totalsEl.innerHTML = `<b>Recompensas:</b> <span class="good">+${pct(t.rewards.xpPct)} XP</span> · <span class="good">+${pct(t.rewards.lootPct)} loot</span> · <span class="good">+${pct(t.rewards.dmgPct)} dano</span> · <span class="good">${t.rewards.relicPts} pts de Relíquia${root.AbyssRelics ? ` (${Math.round(root.AbyssRelics.dropChance(t.rewards.relicPts) * 100)}% de chance)` : ""}</span> <small>(${chosen.size}/${cfg.maxModifiers})</small>`;
       list.querySelectorAll(".rift-mod").forEach((b) => {
         const on = chosen.has(b.dataset.id);
         b.classList.toggle("on", on);
@@ -232,7 +232,7 @@
           <li><span>Inimigos derrotados</span><b>${r.kills}</b></li>
           <li><span>Tempo</span><b>${min}min ${sec}s</b></li>
         </ul>
-        ${r.won ? `<p class="rift-note">As Relíquias únicas entram na próxima etapa, depois da sua aprovação da lista.</p>` : ""}
+        ${r.won ? `<div class="rift-relic-drop pending" data-r="relic">🔮 Consultando o servidor sobre a Relíquia…</div>` : ""}
         <div class="rift-actions"><button type="button" class="rift-btn go" data-a="ok">Fechar</button></div>
       </div>`;
     document.body.appendChild(el);
@@ -240,6 +240,31 @@
     el.querySelector("[data-a=ok]").addEventListener("click", close);
     el.addEventListener("keydown", (e) => { if (e.key === "Escape" || e.key === "Enter") { e.preventDefault(); e.stopPropagation(); close(); } });
     setTimeout(() => { const b = el.querySelector("[data-a=ok]"); if (b) b.focus(); }, 30);
+    return {
+      /** Resposta de /api/rift/finish: { relic:{id,duplicate,level}, relics } | { offline:true } | null */
+      setRelic(res) {
+        const box = el.querySelector("[data-r=relic]");
+        if (!box) return;
+        box.classList.remove("pending");
+        const AR = root.AbyssRelics;
+        const rel = res && res.relic;
+        const def = rel && AR ? AR.get(rel.id) : null;
+        if (res && res.offline) {
+          box.innerHTML = "Relíquias só caem com o servidor online.";
+        } else if (!res) {
+          box.innerHTML = "Não foi possível falar com o servidor agora. Se a Relíquia caiu, ela aparece no Talismã do Abismo quando a conexão voltar.";
+        } else if (def) {
+          box.classList.add("got");
+          box.style.setProperty("--relic-color", def.color || "#ffd54f");
+          box.innerHTML = rel.duplicate
+            ? `<span class="relic-ico">${esc(def.icon || "✦")}</span><div><b>${esc(def.name)}</b> (repetida)<br/><small>Virou <b>+${rel.essence || 1} Essência do Abismo</b>. Use no Talismã para subir o nível.</small></div>`
+            : `<span class="relic-ico">${esc(def.icon || "✦")}</span><div><b>NOVA RELÍQUIA: ${esc(def.name)}</b><br/><small>${esc(AR.describe(def.id, 1))}</small><br/><small>Equipe na Mochila → Talismã do Abismo.</small></div>`;
+        } else {
+          const pct = AR && res.chance ? ` (${Math.round(res.chance * 100)}%)` : "";
+          box.innerHTML = `Nenhuma Relíquia desta vez${pct}. Modificadores aumentam a chance.`;
+        }
+      }
+    };
   }
 
   function isModalOpen() {

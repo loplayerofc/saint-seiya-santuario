@@ -57,7 +57,26 @@ module.exports = [
         return r;
       });
       if (!out.ok) return sendJson(res, out.status || 400, { error: out.error });
-      return sendJson(res, 200, { ok: true, cleared: out.cleared });
+      return sendJson(res, 200, { ok: true, cleared: out.cleared, relic: out.relic || null, chance: out.chance || 0, relics: out.relics || null });
+    }
+  },
+  {
+    method: "POST",
+    path: "/api/rift/relic/upgrade",
+    async handler(req, res) {
+      if (!checkIpRateLimit(req, "rift", 20, 60000)) return sendJson(res, 429, { error: "Muitas tentativas." });
+      const username = getAuthUser(req);
+      if (!username) return sendJson(res, 401, { error: "Não autenticado." });
+      const body = await readBody(req);
+      const out = await withSaveLock(username, async () => {
+        const entry = db.saves[username];
+        if (!entry || !entry.saveData) return { ok: false, status: 400, error: "Sem save no servidor." };
+        const r = RIFT_GUARD.upgradeRelic(entry.saveData, body);
+        if (r.ok) persistDb();
+        return r;
+      });
+      if (!out.ok) return sendJson(res, out.status || 400, { error: out.error });
+      return sendJson(res, 200, { ok: true, id: out.id, level: out.level, relics: out.relics });
     }
   }
 ];

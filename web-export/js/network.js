@@ -226,15 +226,15 @@ window.NetworkSync = (function () {
   // Campos que o servidor pode corrigir (progresso impossível, nome reservado,
   // abates de PvP). Mapa/posição ficam com o motor do jogo.
   const CORRECTABLE = ["level", "xp", "xpToNext", "gold", "fragments", "characters", "stars", "saintId", "awakening", "playerName", "pvpKills",
-    "equipment", "inventory", "materials", "consumables", "craftStats"];
-  const CORRECTION_LABELS = { equipment: "equipamentos", inventory: "mochila", materials: "materiais", consumables: "poções", craftStats: "forja" };
+    "equipment", "inventory", "materials", "consumables", "craftStats", "abyssRelics"];
+  const CORRECTION_LABELS = { equipment: "equipamentos", inventory: "mochila", materials: "materiais", consumables: "poções", craftStats: "forja", abyssRelics: "Relíquias da Torre" };
   function applyServerCorrections(state, corrections) {
     if (!state || !corrections || typeof corrections !== "object") return [];
     const changed = [];
     for (const k of CORRECTABLE) {
       if (!Object.prototype.hasOwnProperty.call(corrections, k)) continue;
       state[k] = corrections[k];
-      if (k !== "pvpKills" && k !== "xpToNext" && k !== "craftStats") changed.push(CORRECTION_LABELS[k] || k);
+      if (k !== "pvpKills" && k !== "xpToNext" && k !== "craftStats" && k !== "abyssRelics") changed.push(CORRECTION_LABELS[k] || k);
     }
     if (changed.length) {
       saveLocal(state);
@@ -671,6 +671,11 @@ window.NetworkSync = (function () {
     return apiFetch("/rift/finish", { method: "POST", body: JSON.stringify(payload || {}) });
   }
 
+  async function riftRelicUpgradeRemote(id) {
+    if (!onlineMode || !token) return null;
+    return apiFetch("/rift/relic/upgrade", { method: "POST", body: JSON.stringify({ id }) });
+  }
+
   async function craftRemote(payload) {
     if (!onlineMode || !token) return null;
     return apiFetch("/craft/forge", {
@@ -781,6 +786,7 @@ window.NetworkSync = (function () {
     flushKills,
     riftStartRemote,
     riftFinishRemote,
+    riftRelicUpgradeRemote,
     unlockCharacterRemote,
     evolveCharacterRemote,
     craftRemote,

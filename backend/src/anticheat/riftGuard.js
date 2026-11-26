@@ -13,7 +13,10 @@
  *    função js/riftSystem.js → planCounts) e o chefe só depois do tempo
  *    mínimo de corrida. XP/ouro/loot de cada abate = mesmas fórmulas do jogo
  *    (mobStats + bônus dos modificadores).
- *  - finish: encerra; vitória conta só se o abate do chefe foi aceito.
+ *  - finish: encerra; vitória conta só se o abate do chefe foi aceito. Na
+ *    vitória o SERVIDOR sorteia a Relíquia do chefe (js/abyssRelics.js) e a
+ *    guarda em _srv.rift.relics (repetida vira Essência).
+ *  - upgradeRelic: sobe o nível de uma Relíquia gastando Essência.
  *
  * O estado fica em saveData._srv.rift (só o servidor escreve; saveGuard
  * preserva entre um save e outro).
@@ -39,6 +42,8 @@ function createRiftGuard(opts = {}) {
   const T = Object.assign({}, DEFAULT_RIFT_TUNING, opts.tuning || {});
   const randomId = typeof opts.randomId === "function" ? opts.randomId : () => crypto.randomBytes(8).toString("hex");
   const randomSeed = typeof opts.randomSeed === "function" ? opts.randomSeed : () => crypto.randomBytes(4).readUInt32BE(0);
+  const AR = opts.AbyssRelics || null;
+  const random = typeof opts.random === "function" ? opts.random : () => crypto.randomBytes(4).readUInt32BE(0) / 4294967296;
 
   function srvOf(save) {
     if (!save._srv || typeof save._srv !== "object") save._srv = {};
@@ -119,15 +124,53 @@ function createRiftGuard(opts = {}) {
     const srv = save && save._srv && save._srv.rift;
     const run = srv && srv.active;
     if (!run || run.id !== String((body && body.runId) || "")) return { ok: false, status: 404, error: "Torre não encontrada." };
-    if (run.done) return { ok: true, cleared: run.bossKilledAt > 0, already: true };
+    if (run.done) return { ok: true, cleared: run.bossKilledAt > 0, already: true, relic: run.relic ? { id: run.relic, repeat: true } : null, relics: relicsOf(save) };
     run.done = true;
     run.endedAt = now;
     const cleared = run.bossKilledAt > 0;
-    if (cleared) srv.cleared = num(srv.cleared) + 1;
-    return { ok: true, cleared };
+    let relic = null;
+    let chance = 0;
+    if (cleared) {
+      srv.cleared = num(srv.cleared) + 1;
+      if (AR) {
+        const boss = RS.pickBoss(run.seed);
+        const pts = num((RS.modifierTotals(run.mods || []).rewards || {}).relicPts);
+        chance = AR.dropChance(pts);
+        const id = boss ? AR.rollDrop(boss.id, pts, random) : null;
+        if (!srv.relics || typeof srv.relics !== "object") srv.relics = { owned: {}, essence: 0 };
+        if (id) {
+          relic = AR.grant(srv.relics, id);
+          srv.relics.drops = num(srv.relics.drops) + 1;
+        }
+        run.relic = relic ? relic.id : null;
+        syncSaveRelics(save);
+      }
+    }
+    return { ok: true, cleared, relic, chance, relics: relicsOf(save) };
   }
 
-  return { start, consumeKill, finish, tuning: T };
+  /** Estado das Relíquias que o jogador vê (posse do servidor + a equipada no save). */
+  function relicsOf(save) {
+    if (!AR) return null;
+    const srv = save && save._srv && save._srv.rift;
+    return AR.publicState(srv && srv.relics, save && save.abyssRelics && save.abyssRelics.equipped);
+  }
+
+  function syncSaveRelics(save) {
+    if (AR && save) save.abyssRelics = relicsOf(save);
+  }
+
+  function upgradeRelic(save, body) {
+    if (!AR) return { ok: false, status: 501, error: "Relíquias indisponíveis." };
+    const srv = save && save._srv && save._srv.rift;
+    if (!srv || !srv.relics) return { ok: false, status: 404, error: "Você ainda não tem Relíquias." };
+    const r = AR.upgrade(srv.relics, String((body && body.id) || ""));
+    if (!r.ok) return r;
+    syncSaveRelics(save);
+    return { ok: true, id: r.id, level: r.level, relics: relicsOf(save) };
+  }
+
+  return { start, consumeKill, finish, upgradeRelic, relicsOf, tuning: T };
 }
 
 module.exports = { createRiftGuard, DEFAULT_RIFT_TUNING };

@@ -377,10 +377,23 @@
       const result = Object.assign({}, run.result);
       const runId = run.id;
       const NS = root.NetworkSync;
+      let resUi = null;
+      if (ui()) { ui().hidePanel(); resUi = ui().showResult(result); }
       if (NS && NS.riftFinishRemote && !String(runId).startsWith("local-")) {
-        NS.riftFinishRemote({ runId, won }).catch(() => {});
+        NS.riftFinishRemote({ runId, won }).then((res) => {
+          if (res && res.relics) {
+            api.getState().abyssRelics = res.relics;
+            if (res.relic && root.AbyssRelics) {
+              const def = root.AbyssRelics.get(res.relic.id);
+              if (def) log(res.relic.duplicate ? `🔮 ${def.name} repetida: +${res.relic.essence || 1} Essência do Abismo.` : `🔮 NOVA RELÍQUIA: ${def.name}! Equipe na Mochila → Talismã do Abismo.`, "loot");
+            }
+            if (root.GameUI && typeof root.GameUI.renderAll === "function") root.GameUI.renderAll();
+          }
+          if (won && resUi && resUi.setRelic) resUi.setRelic(res || null);
+        }).catch(() => { if (won && resUi && resUi.setRelic) resUi.setRelic(null); });
+      } else if (won && resUi && resUi.setRelic) {
+        resUi.setRelic({ offline: true });
       }
-      if (ui()) { ui().hidePanel(); ui().showResult(result); }
       log(won
         ? `🏆 Torre do Abismo conquistada! ${result.kills} inimigos e ${result.boss} derrotados em ${Math.floor(result.sec / 60)}min${result.sec % 60}s.`
         : `💀 A Torre do Abismo venceu: ${reason}. Você chegou à wave ${result.wave}.`, won ? "loot" : "warn");

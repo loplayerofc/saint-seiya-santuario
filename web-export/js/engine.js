@@ -765,6 +765,7 @@ window.GameEngine = (function () {
   let uiSyncCb = null;
   // Torre do Abismo (js/riftRuntime.js): criada no init()
   let rift = null;
+  let relicFx = null; // Relíquia da Torre equipada (relicEffects.js), só PvE
   let riftLabelFn = null;
   let promptCb = null;
   let npcInteractCb = null;
@@ -2719,9 +2720,11 @@ window.GameEngine = (function () {
     // Finalizador: consome as marcas do alvo antes do golpe
     const markHit = hitEffects ? SE.preHit(m, hitEffects) : { mult: 1, consumed: 0 };
     if (markHit.consumed > 0) spawnFloatingText(m.x, m.y - 76, `FINALIZADOR x${markHit.consumed}!`, "#ff5252", 1.1);
-    const effectiveRawDmg = Math.round((shatterBonus > 0 ? rawDmg * (1 + shatterBonus) : rawDmg) * markHit.mult * (rift ? rift.playerDmgMult(m) : 1));
+    const relicHit = relicFx ? relicFx.preHit(m, isSkill) : null;
+    if (relicHit && relicHit.text) spawnFloatingText(m.x, m.y - 90, relicHit.text, "#e1bee7", 1.05);
+    const effectiveRawDmg = Math.round((shatterBonus > 0 ? rawDmg * (1 + shatterBonus) : rawDmg) * markHit.mult * (rift ? rift.playerDmgMult(m) : 1) * (relicHit ? relicHit.mult : 1));
 
-    const critChance = stats.critChance || 0.14;
+    const critChance = Math.min(0.85, (stats.critChance || 0.14) + (relicFx ? relicFx.critBonus() : 0));
     const crit = Math.random() < critChance;
     let dmg = 0;
     let outColor = color;
@@ -2771,6 +2774,9 @@ window.GameEngine = (function () {
     if (isSkill && stats.aoeDmgPct > 0) {
       dmg = Math.round(dmg * (1 + stats.aoeDmgPct));
     }
+    // Lâmina Espectral: o ataque básico bate 3 vezes (3 números na tela)
+    const shownEffects = relicHit && relicHit.multiHit > 1 ? [{ type: "multi_hit", count: relicHit.multiHit }] : hitEffects;
+    if (relicHit && relicHit.finalMult > 1) dmg = Math.round(dmg * relicHit.finalMult);
 
     if (m.isTrainer) {
       m.hp = Math.max(Math.round(m.maxHp * 0.12), m.hp - dmg);
@@ -2781,7 +2787,7 @@ window.GameEngine = (function () {
       state.stats.totalDamage += dmg;
       const prefix = (shatterBonus > 0 ? "ESTILHAÇAR! " : "") + (crit ? "CRÍTICO " : "");
       if (hitEffects) SE.applyOnHit(m, hitEffects).forEach((t, i) => spawnFloatingText(m.x, m.y - 60 - i * 13, t.text, t.color, 0.88));
-      showDamageNumbers(m, dmg, prefix, crit ? "#ffd54f" : (isSkill ? (outColor || "#72e6ff") : "#ffffff"), crit ? 1.18 : 0.96, hitEffects);
+      showDamageNumbers(m, dmg, prefix, crit ? "#ffd54f" : (isSkill ? (outColor || "#72e6ff") : "#ffffff"), crit ? 1.18 : 0.96, shownEffects);
       emitParticles(m.x, m.y - 18, isSkill ? (outColor || "#72e6ff") : "#ffd54f", isSkill ? 14 : 7);
       if (isSkill && !suppressGenericFx) spawnFxBurst(m.x, m.y - 16, 0);
       return;
@@ -2828,7 +2834,8 @@ window.GameEngine = (function () {
 
     const prefix = (shatterBonus > 0 ? "ESTILHAÇAR! " : "") + (crit ? "CRÍTICO " : "");
     if (hitEffects && m.hp > 0) SE.applyOnHit(m, hitEffects).forEach((t, i) => spawnFloatingText(m.x, m.y - 60 - i * 13, t.text, t.color, 0.88));
-    showDamageNumbers(m, dmg, prefix, shatterBonus > 0 ? "#84ffff" : (crit ? "#ffd54f" : outColor), (crit || shatterBonus > 0) ? 1.18 : 0.96, hitEffects);
+    if (relicFx && m.hp > 0) relicFx.postHit(m, isSkill, relicHit).forEach((t, i) => spawnFloatingText(m.x, m.y - 74 - i * 13, t.text, t.color, 0.88));
+    showDamageNumbers(m, dmg, prefix, shatterBonus > 0 ? "#84ffff" : (crit ? "#ffd54f" : outColor), (crit || shatterBonus > 0) ? 1.18 : 0.96, shownEffects);
     emitParticles(m.x, m.y - 16, isSkill ? (outColor || "#52c4ff") : "#ffd54f", isSkill ? 16 : 7);
     if (isSkill && !suppressGenericFx) spawnFxBurst(m.x, m.y - 16, 0);
     if (!fastForwardActive && window.GameLog && (crit || isSkill)) {
@@ -2927,6 +2934,7 @@ window.GameEngine = (function () {
       }
       applyXpGain(xpEarned);
       if (m.isRift && rift) rift.onKill(m);
+      if (relicFx) relicFx.onKill(m);
       if (uiSyncCb) uiSyncCb();
     }
   }
@@ -3111,6 +3119,7 @@ window.GameEngine = (function () {
       }
     }
 
+    const cosmoBeforeCast = player.cosmo;
     player.cosmo -= Math.ceil(skill.cost * (rift ? rift.cosmoCostMult() : 1));
     if (SkSys) SkSys.markSkillCast(idx, skill);
     skillCooldowns[idx] = skill.cooldown;
@@ -3132,6 +3141,23 @@ window.GameEngine = (function () {
         const fromY = player.y;
         for (let i = 0; i < steps; i++) movePlayerStep(dv.dx / steps, dv.dy / steps);
         emitParticles((fromX + player.x) / 2, (fromY + player.y) / 2 - 20, saint.color || "#ffffff", 10);
+        moveTarget = null;
+        state.posX = Math.round(player.x);
+        state.posY = Math.round(player.y);
+      }
+    }
+
+    // Relíquia da Torre (só PvE): Passo Sísmico avança; Véu Lunar devolve Cosmo
+    const relicCast = relicFx ? relicFx.onSkillCast({ cosmoBefore: cosmoBeforeCast, maxCosmo: stats.maxCosmo || player.maxCosmo, peerTargeted: Boolean(selectedPeerKey) }) : null;
+    if (relicCast && relicCast.dashPx > 0 && SE) {
+      const rTo = selTarget || findBestTarget((skill.range || 240) + 32);
+      const rdv = rTo && !isInSafeZone(rTo.x, rTo.y)
+        ? SE.dashVector(player.x, player.y, rTo.x, rTo.y, [{ type: "dash", px: relicCast.dashPx }])
+        : null;
+      if (rdv) {
+        const steps = Math.max(1, Math.ceil(Math.hypot(rdv.dx, rdv.dy) / 10));
+        for (let i = 0; i < steps; i++) movePlayerStep(rdv.dx / steps, rdv.dy / steps);
+        emitParticles(player.x, player.y - 20, "#ffab40", 12);
         moveTarget = null;
         state.posX = Math.round(player.x);
         state.posY = Math.round(player.y);
@@ -3915,6 +3941,7 @@ window.GameEngine = (function () {
 
           player.hp -= dmg;
           player.hitFlash = 0.16;
+          if (relicFx) relicFx.onPlayerHurt(dmg, playerStats.maxHp);
           awardTrainingSkill("shielding", 2.6, m.level);
           awardTrainingSkill("dodge", 1.2, m.level);
           spawnFloatingText(player.x, player.y - 42, (heavy ? "GOLPE CÓSMICO -" : "-") + dmg, heavy ? "#ff9800" : "#ff6b6b", heavy ? 1.08 : 0.92);
@@ -3977,6 +4004,7 @@ window.GameEngine = (function () {
     const dmg = Math.max(1, Math.round(stats.maxHp * pct * (1 - mit)));
     player.hp -= dmg;
     player.hitFlash = 0.2;
+    if (relicFx) relicFx.onPlayerHurt(dmg, stats.maxHp);
     triggerCameraShake(5, 0.25);
     spawnFloatingText(player.x, player.y - 48, `${label ? label + " " : ""}-${dmg}`, "#ff1744", 1.08);
     if (window.GameLog) window.GameLog(`${label || "Golpe"} causou ${dmg} de dano em você.`, "warn");
@@ -4115,6 +4143,7 @@ window.GameEngine = (function () {
       if (player.shieldTimer <= 0) { player.shieldMitigation = 0.45; player.shieldFx = null; }
     }
     if (SE) SE.tickPlayer(player, dt);
+    if (relicFx) relicFx.tick(dt);
     if (player.seventhSenseTimer > 0) player.seventhSenseTimer -= dt;
     if (player.charBuffTimer > 0) {
       player.charBuffElapsed += dt;
@@ -6164,6 +6193,14 @@ window.GameEngine = (function () {
       hurtPlayerPct,
       drawWorldLabel: (...a) => { if (riftLabelFn) riftLabelFn(...a); },
       uiSync: () => { if (uiSyncCb) uiSyncCb(); }
+    }) : null;
+    relicFx = window.RelicEffects ? window.RelicEffects.create({
+      getState: () => state,
+      getPlayer: () => player,
+      getStats: () => getComputedStats(),
+      spawnFloatingText,
+      emitParticles,
+      healMult: () => (rift ? rift.healMult() : 1)
     }) : null;
     npcInteractCb = callbacks.onNpcInteract;
 

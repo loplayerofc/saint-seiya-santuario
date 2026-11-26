@@ -16,6 +16,7 @@ const W = (p) => require(path.join(ROOT, "web-export", "js", p));
 const D = (p) => require(path.join(ROOT, "web-export", "data", p));
 const RS = W("riftSystem.js");
 const RM = W("riftMechanics.js");
+const AR = W("abyssRelics.js");
 const { createRiftGuard } = require(path.join(ROOT, "backend", "src", "anticheat", "riftGuard.js"));
 const { createKillLedger } = require(path.join(ROOT, "backend", "src", "anticheat", "killLedger.js"));
 const { createSaveGuard } = require(path.join(ROOT, "backend", "src", "anticheat", "saveGuard.js"));
@@ -30,7 +31,10 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 const riftJson = D("rift.json");
 const monstersJson = D("monsters.json");
 RS.init(riftJson, monstersJson);
+AR.init(riftJson.relics);
 const cfg = RS.getConfig();
+let nextRand = [];
+const fakeRandom = () => (nextRand.length ? nextRand.shift() : 0.99);
 
 function buildServer() {
   const PS = W("progression.js");
@@ -49,6 +53,7 @@ function buildServer() {
   Craft.init(D("craft_sets.json"), D("craft_recipes.json"), D("craft_materials.json"), D("drops.json"));
   const init = JSON.parse(JSON.stringify(C.createInitialState()));
   const G = createSaveGuard({
+    AbyssRelics: AR,
     CraftManager: Craft, consumables: C.CONSUMABLES, rarities: C.RARITIES,
     ProgressionSystem: PS, CharacterManager: CM, AwakeningSystem: W("awakeningSystem.js"), WorldMaps: maps,
     awakening: D("meta/awakening.json"), pacing: D("pacing.json"), monsters: monstersJson,
@@ -56,7 +61,7 @@ function buildServer() {
     killLedger: true, tuning: { xpRateMult: Number(C.XP_RATE_MULT) || 1 }
   });
   let idn = 0;
-  const RG = createRiftGuard({ RiftSystem: RS, WorldMaps: maps, regionMinLevel: (r) => G.regionMinLevel(r), randomId: () => `run${++idn}`, randomSeed: () => 12345 });
+  const RG = createRiftGuard({ RiftSystem: RS, WorldMaps: maps, regionMinLevel: (r) => G.regionMinLevel(r), randomId: () => `run${++idn}`, randomSeed: () => 12345, AbyssRelics: AR, random: fakeRandom });
   const L = createKillLedger({
     riftGuard: RG, WorldMaps: maps, ProgressionSystem: PS, CraftManager: Craft, drops: D("drops.json"),
     xpRateMult: Number(C.XP_RATE_MULT) || 1, regionMinLevel: (r) => G.regionMinLevel(r)
@@ -66,8 +71,10 @@ function buildServer() {
 
 (async () => {
   // ---------------- regras ----------------
-  await test("rift.json carregado: 10 waves, 8 modificadores, 3 chefes, chance 1% e recarga de 45 min", () => {
-    assert.strictEqual(cfg.waves.count, 10);
+  await test("rift.json carregado (versão aprovada \"mais difícil\"): 12 waves, fúria 3 min, limite 40, 8 modificadores, 3 chefes, 1%, 45 min", () => {
+    assert.strictEqual(cfg.waves.count, 12);
+    assert.strictEqual(cfg.boss.enrageSec, 180);
+    assert.strictEqual(cfg.waves.overflowFail, 40);
     assert.strictEqual(cfg.modifiers.length, 8);
     assert.strictEqual(cfg.bosses.length, 3);
     assert.strictEqual(cfg.spawn.chancePerGroupRespawn, 0.01);
@@ -117,7 +124,9 @@ function buildServer() {
 
   await test("Plano de waves determinístico; Maré Sem Fim aumenta; chefe escolhido pela semente", () => {
     const plan = RS.wavePlan(RS.modifierTotals([]));
-    assert.strictEqual(plan.length, 10);
+    assert.strictEqual(plan.length, 12);
+    assert.strictEqual(plan[11].miniBoss, 1, "wave 12 tem mini-chefe");
+    assert.strictEqual(plan[10].elite, 4, "wave 11 tem 4 elites");
     assert.ok(plan[9].total > plan[0].total);
     assert.strictEqual(plan[2].elite, 2);
     assert.strictEqual(plan[4].miniBoss, 1);
@@ -275,6 +284,156 @@ function buildServer() {
     assert.strictEqual(b.save._srv.rift.cleared, 0);
   });
 
+  // ---------------- Relíquias ----------------
+  await test("Relíquias: 6 (2 por chefe), nível escala dentro dos limites, chance 8% + 4%/ponto (teto 50%)", () => {
+    assert.strictEqual(AR.list().length, 6);
+    for (const b of cfg.bosses) assert.strictEqual(AR.forBoss(b.id).length, 2, b.id);
+    assert.strictEqual(AR.dropChance(0), 0.08);
+    assert.ok(Math.abs(AR.dropChance(5) - 0.28) < 1e-9);
+    assert.strictEqual(AR.dropChance(99), 0.5);
+    const h1 = AR.scaled("colossus_heart", 1).effects[0];
+    const h5 = AR.scaled("colossus_heart", 5).effects[0];
+    assert.ok(Math.abs(h1.pct - 0.2) < 1e-9 && Math.abs(h5.pct - 0.32) < 1e-9);
+    assert.ok(AR.scaled("spectral_blade", 9).chance <= 0.25, "nível acima do máximo não passa do teto");
+    // JSON exagerado continua preso aos limites do skillEffects.js
+    AR.init(Object.assign({}, riftJson.relics, { list: [{ id: "x", boss: "colossus", trigger: "kill", effects: [{ type: "heal", pct: 5 }], scale: ["pct"] }] }));
+    assert.ok(AR.scaled("x", 5).effects[0].pct <= 0.2);
+    AR.init(riftJson.relics);
+    assert.ok(/32%/.test(AR.describe("colossus_heart", 5)));
+    assert.strictEqual(AR.upgradeCost(1), 1);
+    assert.strictEqual(AR.upgradeCost(5), null);
+  });
+
+  await test("Servidor sorteia a Relíquia só na vitória, uma vez por Torre; repetida vira Essência; nível custa Essência", () => {
+    const sd = saveAt(25);
+    const begin = (t) => { const r = S.RG.start(sd, { region: "death_forest", mods: ["short_omen", "endless"] }, t); assert.ok(r.ok, JSON.stringify(r)); return r.run; };
+    // derrota: nada
+    let run = begin(T0);
+    nextRand = [0.0, 0.0];
+    let f = S.RG.finish(sd, { runId: run.id }, T0 + 60000);
+    assert.ok(f.ok && !f.cleared && !f.relic);
+    assert.strictEqual(nextRand.length, 2, "derrota não sorteia");
+    // vitória com sorteio favorável → Relíquia do chefe da semente
+    run = begin(T0 + 46 * 60000);
+    sd._srv.rift.active.bossKilledAt = T0 + 50 * 60000;
+    nextRand = [0.0, 0.0];
+    f = S.RG.finish(sd, { runId: run.id }, T0 + 51 * 60000);
+    const boss = RS.pickBoss(12345);
+    assert.ok(f.cleared && f.relic && !f.relic.duplicate, JSON.stringify(f));
+    assert.strictEqual(AR.get(f.relic.id).boss, boss.id);
+    assert.ok(Math.abs(f.chance - 0.2) < 1e-9, "3 pontos (2+1) = 20%");
+    assert.deepStrictEqual(sd.abyssRelics, { owned: { [f.relic.id]: 1 }, essence: 0, equipped: null });
+    // repetir o finish não sorteia de novo
+    nextRand = [0.0, 0.0];
+    const again = S.RG.finish(sd, { runId: run.id }, T0 + 52 * 60000);
+    assert.ok(again.already && nextRand.length === 2);
+    assert.strictEqual(sd._srv.rift.relics.owned[f.relic.id], 1);
+    // sorteio desfavorável → nada
+    run = begin(T0 + 100 * 60000);
+    sd._srv.rift.active.bossKilledAt = T0 + 104 * 60000;
+    nextRand = [0.25];
+    assert.strictEqual(S.RG.finish(sd, { runId: run.id }, T0 + 105 * 60000).relic, null);
+    // repetida → Essência; depois melhora
+    run = begin(T0 + 150 * 60000);
+    sd._srv.rift.active.bossKilledAt = T0 + 154 * 60000;
+    const idx = AR.forBoss(boss.id).findIndex((r) => r.id === f.relic.id);
+    nextRand = [0.0, idx / 2 + 0.01];
+    const dup = S.RG.finish(sd, { runId: run.id }, T0 + 155 * 60000);
+    assert.ok(dup.relic && dup.relic.duplicate && dup.relic.id === f.relic.id, JSON.stringify(dup));
+    assert.strictEqual(sd._srv.rift.relics.essence, 1);
+    assert.strictEqual(S.RG.upgradeRelic(sd, { id: "inventada" }).status, 404);
+    const up = S.RG.upgradeRelic(sd, { id: f.relic.id });
+    assert.ok(up.ok && up.level === 2 && up.relics.essence === 0, JSON.stringify(up));
+    assert.strictEqual(S.RG.upgradeRelic(sd, { id: f.relic.id }).status, 400, "sem Essência para o nível 3");
+    assert.strictEqual(sd.abyssRelics.owned[f.relic.id], 2);
+  });
+
+  await test("Save: navegador não inventa Relíquia/Essência/nível; só equipa uma que possui", () => {
+    const sd = saveAt(25);
+    const a = S.G.guard(clone(sd), null, { now: T0, accountCreatedAt: T0 - 1000 });
+    const prev = a.save;
+    assert.strictEqual(prev.abyssRelics, undefined, "conta sem Relíquias não ganha campo novo");
+    // trapaça sem nada no servidor
+    const cheat = clone(prev);
+    cheat.abyssRelics = { owned: { lunar_veil: 5 }, essence: 99, equipped: "lunar_veil" };
+    const b = S.G.guard(cheat, prev, { now: T0 + 5000 });
+    assert.deepStrictEqual(b.save.abyssRelics, { owned: {}, essence: 0, equipped: null });
+    assert.ok(b.corrections.abyssRelics, "o navegador recebe a correção");
+    // servidor deu uma Relíquia
+    const p2 = b.save;
+    p2._srv.rift = { lastStartAt: 0, runs: 1, cleared: 1, active: null, relics: { owned: { eclipse_eye: 2 }, essence: 3 } };
+    const ok = clone(p2);
+    ok.abyssRelics = { owned: { eclipse_eye: 5, lunar_veil: 1 }, essence: 50, equipped: "eclipse_eye" };
+    const c = S.G.guard(ok, p2, { now: T0 + 10000 });
+    assert.deepStrictEqual(c.save.abyssRelics, { owned: { eclipse_eye: 2 }, essence: 3, equipped: "eclipse_eye" });
+    const bad = clone(c.save);
+    bad.abyssRelics.equipped = "lunar_veil";
+    assert.strictEqual(S.G.guard(bad, c.save, { now: T0 + 15000 }).save.abyssRelics.equipped, null);
+    const none = clone(c.save);
+    delete none.abyssRelics; // save parcial não apaga a posse
+    assert.deepStrictEqual(S.G.guard(none, c.save, { now: T0 + 20000 }).save.abyssRelics.owned, { eclipse_eye: 2 });
+  });
+
+  await test("Efeitos no navegador: escudo no golpe grande, Eclipse na 5ª marca, Lâmina x3, cura no abate, Véu Lunar, Passo Sísmico", () => {
+    const sb = { window: {}, Math };
+    sb.window.SkillEffects = W("skillEffects.js");
+    sb.window.AbyssRelics = AR;
+    vm.runInNewContext(fs.readFileSync(path.join(ROOT, "web-export", "js", "relicEffects.js"), "utf8"), sb);
+    const state = { abyssRelics: { owned: { colossus_heart: 1, eclipse_eye: 1, spectral_blade: 5, hungry_shroud: 1, lunar_veil: 1, seismic_step: 1 }, essence: 0, equipped: "colossus_heart" } };
+    const player = { x: 0, y: 0, hp: 1000, maxHp: 1000, cosmo: 100, maxCosmo: 100, shieldTimer: 0 };
+    const fx = sb.window.RelicEffects.create({ getState: () => state, getPlayer: () => player, getStats: () => ({ maxHp: 1000, maxCosmo: 100 }), spawnFloatingText: () => {}, emitParticles: () => {}, healMult: () => 1 });
+    fx.onPlayerHurt(150, 1000);
+    assert.strictEqual(player.shieldTimer, 0, "15% não ativa");
+    fx.onPlayerHurt(250, 1000);
+    assert.ok(player.shieldTimer === 3 && Math.abs(player.shieldMitigation - 0.2) < 1e-9);
+    player.shieldTimer = 0;
+    fx.onPlayerHurt(250, 1000);
+    assert.strictEqual(player.shieldTimer, 0, "recarga de 20 s");
+    fx.tick(20);
+    fx.onPlayerHurt(250, 1000);
+    assert.strictEqual(player.shieldTimer, 3);
+    state.abyssRelics.equipped = "eclipse_eye";
+    const m = { hp: 100, markStacks: 0 };
+    for (let i = 0; i < 4; i++) { const pre = fx.preHit(m, true); assert.strictEqual(pre.mult, 1); fx.postHit(m, true, pre); }
+    assert.strictEqual(m.markStacks, 4);
+    const fifth = fx.preHit(m, true);
+    assert.ok(Math.abs(fifth.mult - 1.4) < 1e-9 && m.markStacks === 0, JSON.stringify(fifth));
+    assert.strictEqual(fx.preHit({ hp: 1, markStacks: 4 }, false).mult, 1, "ataque básico não conta");
+    state.abyssRelics.equipped = "spectral_blade";
+    let triples = 0;
+    for (let i = 0; i < 4000; i++) if (fx.preHit({ hp: 1 }, false).finalMult === 3) triples++;
+    assert.ok(triples > 4000 * 0.15 && triples < 4000 * 0.24, `nível 5 ≈ 19,2% (${triples / 40}%)`);
+    assert.strictEqual(fx.preHit({ hp: 1 }, true).finalMult, 1, "skills não");
+    state.abyssRelics.equipped = "hungry_shroud";
+    player.hp = 500;
+    fx.onKill({ hp: 0 });
+    fx.onKill({ hp: 0 });
+    assert.strictEqual(player.hp, 520, "2% e no máximo 1 vez por segundo");
+    fx.onKill({ hp: 0, isTrainer: true });
+    state.abyssRelics.equipped = "lunar_veil";
+    player.cosmo = 70;
+    fx.onSkillCast({ cosmoBefore: 100, maxCosmo: 100 });
+    assert.strictEqual(player.cosmo, 76);
+    assert.ok(Math.abs(fx.critBonus() - 0.15) < 1e-9);
+    fx.tick(3.1);
+    assert.strictEqual(fx.critBonus(), 0);
+    assert.strictEqual(fx.onSkillCast({ cosmoBefore: 100, maxCosmo: 100, peerTargeted: true }), null, "alvo jogador: nada (só PvE)");
+    state.abyssRelics.equipped = "seismic_step";
+    assert.strictEqual(fx.onSkillCast({ cosmoBefore: 10, maxCosmo: 100 }).dashPx, 80);
+    assert.strictEqual(fx.onSkillCast({ cosmoBefore: 10, maxCosmo: 100 }), null, "recarga 12 s");
+    const mob = { hp: 50 };
+    assert.strictEqual(fx.postHit(mob, false).length, 1);
+    assert.ok(mob.stunTimer > 0.39);
+    const mob2 = { hp: 50 };
+    fx.postHit(mob2, false);
+    const mob3 = { hp: 50 };
+    fx.postHit(mob3, false);
+    assert.ok(mob2.stunTimer > 0 && !(mob3.stunTimer > 0), "só 2 golpes atordoam");
+    state.abyssRelics.equipped = "lunar_veil";
+    state.abyssRelics.owned = {};
+    assert.strictEqual(fx.active(), null, "sem posse, sem efeito");
+  });
+
   // ---------------- HTTP ----------------
   const port = await new Promise((resolve) => { const s = net.createServer(); s.listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => resolve(p)); }); });
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ss-rift-"));
@@ -310,6 +469,8 @@ function buildServer() {
       assert.strictEqual(r.status, 403, JSON.stringify(r.body));
       assert.ok(/nível/.test(r.body.error));
       assert.strictEqual((await call("POST", "/api/rift/finish", { runId: "x" }, tok)).status, 404);
+      assert.strictEqual((await call("POST", "/api/rift/relic/upgrade", { id: "eclipse_eye" })).status, 401);
+      assert.strictEqual((await call("POST", "/api/rift/relic/upgrade", { id: "eclipse_eye" }, tok)).status, 404);
       const k = await call("POST", "/api/kills", { kills: [{ m: "x", r: "sanctuary_athena", rf: "inventada", rk: "boss" }] }, tok);
       assert.strictEqual(k.status, 200);
       assert.strictEqual(k.body.accepted, 0);

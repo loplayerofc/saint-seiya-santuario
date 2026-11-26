@@ -123,6 +123,7 @@ function createSaveGuard(opts = {}) {
   const PS = opts.ProgressionSystem;
   const CM = opts.CharacterManager || null;
   const AW = opts.AwakeningSystem || null;
+  const AR = opts.AbyssRelics || null; // Relíquias da Torre: posse vem só de _srv.rift.relics
   const awCfg = opts.awakening || {};
   const maps = opts.WorldMaps || null;
   const windows = ((opts.pacing && opts.pacing.targets && opts.pacing.targets.windows) || [])
@@ -641,6 +642,15 @@ function createSaveGuard(opts = {}) {
       return out;
     }
 
+    // ---- Relíquias da Torre: o save só escolhe a equipada entre as do servidor ----
+    if (AR) {
+      const srvRel = srvRaw && srvRaw.rift && srvRaw.rift.relics;
+      if (srvRel || sd.abyssRelics !== undefined) {
+        const want = sd.abyssRelics && typeof sd.abyssRelics === "object" ? sd.abyssRelics.equipped : null;
+        sd.abyssRelics = AR.publicState(srvRel, want);
+      }
+    }
+
     sd._srv = {
       v: 1,
       at: now,
@@ -657,7 +667,7 @@ function createSaveGuard(opts = {}) {
 
     const corrections = {};
     for (const k of ["level", "xp", "xpToNext", "gold", "fragments", "characters", "stars", "saintId", "awakening", "playerName", "regionId", "posX", "posY", "pvpKills",
-      "equipment", "inventory", "materials", "consumables", "craftStats"]) {
+      "equipment", "inventory", "materials", "consumables", "craftStats", "abyssRelics"]) {
       if (stableJson(original[k]) !== stableJson(sd[k])) corrections[k] = clone(sd[k]);
     }
     return { save: sd, corrections, flags };
