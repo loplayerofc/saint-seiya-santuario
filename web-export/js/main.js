@@ -227,7 +227,7 @@
         fetch("data/skills.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/training.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/balance.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
-        fetch("data/pacing.json?v=20261125-mkt1").then((r) => r.ok ? r.json() : null).catch(() => null),
+        fetch("data/pacing.json?v=20261126-compact1").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/zones.json?v=20261126-compact1").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/maps/theme.json?v=20261123aj").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/craft_sets.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
