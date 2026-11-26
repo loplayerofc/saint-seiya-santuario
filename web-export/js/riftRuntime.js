@@ -344,7 +344,12 @@
     }
 
     function spawnBoss() {
-      const m = spawnMob("boss", cfg().waves.count, { pos: spawnPoint(200) });
+      // arte própria do chefe (assets/sprites/monsters/rift_<id>.png); sem ela, usa um monstro do mapa
+      const sheetKey = run.boss ? `rift_${run.boss.id}` : null;
+      const visual = sheetKey && root.GameEngine && root.GameEngine.hasMonsterSheet && root.GameEngine.hasMonsterSheet(sheetKey)
+        ? { id: run.ref.id, name: run.boss.name, enemyRow: 0, sheetKey }
+        : undefined;
+      const m = spawnMob("boss", cfg().waves.count, { pos: spawnPoint(200), visual });
       m.riftBossId = run.boss ? run.boss.id : null;
       run.bossMob = m;
       run.phase = "boss";

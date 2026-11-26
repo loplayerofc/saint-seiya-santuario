@@ -5363,7 +5363,7 @@ window.GameEngine = (function () {
           if (plateName) drawWorldLabel(`🎯 ${m.name}`, m.x, m.y - 80, isCosmoDummy ? "#80e8ff" : "#a5f3b4");
         } else if (mSheet) {
           const col = m.attackAnim > 0 ? 3 : (m.moving ? 1 + (Math.floor(m.animTime) % 2) : 0);
-          const sz = m.isBoss ? 108 : 88;
+          const sz = m.riftKind === "boss" ? 120 : (m.isBoss ? 108 : 88);
           drawSpriteWithOutline(
             ctx,
             mSheet,
@@ -6330,6 +6330,7 @@ window.GameEngine = (function () {
       return true;
     },
     getGameState: () => state, // depuração / testes no navegador
+    hasMonsterSheet: (key) => Boolean(assets && assets.monsterSheets && assets.monsterSheets[key]),
     getComboState: () => {
       const skills = getActiveSkills();
       const unlockedCount = skills.filter((s) => s && s.unlocked).length;
