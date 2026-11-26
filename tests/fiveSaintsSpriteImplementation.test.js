@@ -9,7 +9,7 @@ const ids = ["pegasus", "dragon", "cygnus", "andromeda", "phoenix"];
 
 for (const id of ids) {
   assert.match(main, new RegExp('key: "saint_' + id + '"'), id + " precisa estar no manifesto");
-  assert.match(main, new RegExp('saint_' + id + ': "' + id + '\\.png"'), id + " precisa carregar a arte remake");
+  assert.match(main, new RegExp('saint_' + id + ': "personagens/' + id + '\\.png"'), id + " precisa carregar a arte remake");
   assert.match(engine, new RegExp(id + ': \\["#[0-9a-fA-F]{6}", "#[0-9a-fA-F]{6}"\\]'),
     id + " precisa ter paleta de combate própria");
 }
