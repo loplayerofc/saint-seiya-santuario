@@ -763,6 +763,10 @@ window.GameEngine = (function () {
   let currentMap = null;
   let regionFade = 0;
   let uiSyncCb = null;
+  // Torre do Abismo (js/riftRuntime.js): criada no init()
+  let rift = null;
+  let relicFx = null; // Relíquia da Torre equipada (relicEffects.js), só PvE
+  let riftLabelFn = null;
   let promptCb = null;
   let npcInteractCb = null;
 
@@ -880,6 +884,7 @@ window.GameEngine = (function () {
   const seenPeerFxIds = new Set();
   let peerPlayers = [];
   const SA = window.SaintAnim || null;
+  const SE = window.SkillEffects || null;
   const peerTracks = new Map(); // key -> trilha de posições (horário do servidor)
   const serverClock = SA ? SA.createClock() : { observe() {}, now: () => Date.now() };
 
@@ -893,8 +898,53 @@ window.GameEngine = (function () {
     if (player.invulnTimer > 0 && player.invulnFx) {
       return { id: player.invulnFx, alpha: Math.min(1, player.invulnTimer / 0.35) };
     }
-    if (player.shieldTimer > 0) return { id: "crystal", alpha: Math.min(1, player.shieldTimer / 0.35) };
+    if (player.shieldTimer > 0) return { id: player.shieldFx || "crystal", alpha: Math.min(1, player.shieldTimer / 0.35) };
     return null;
+  }
+
+  /** Estados dos efeitos de skill sobre o monstro: atordoado, enfraquecido, marcas. */
+  function drawMonsterEffectMarks(m) {
+    if (!(m.stunTimer > 0 || m.weakenTimer > 0 || m.markStacks > 0)) return;
+    const headY = m.y - (m.isBoss ? 100 : 82);
+    ctx.save();
+    if (m.stunTimer > 0) {
+      const t = envTime * 5;
+      for (let i = 0; i < 3; i++) {
+        const a = t + i * (Math.PI * 2 / 3);
+        ctx.fillStyle = i % 2 ? "#fff59d" : "#ffeb3b";
+        ctx.beginPath();
+        ctx.arc(m.x + Math.cos(a) * 13, headY + 8 + Math.sin(a) * 4, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    if (m.weakenTimer > 0) {
+      ctx.globalAlpha = 0.55 + 0.25 * Math.sin(envTime * 6);
+      ctx.strokeStyle = "#ba68c8";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(m.x, m.y + 4, 20, 8, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    if (m.markStacks > 0) {
+      const n = m.markStacks;
+      const max = Math.max(n, m.markMax || 5);
+      for (let i = 0; i < max; i++) {
+        const x = m.x + (i - (max - 1) / 2) * 7;
+        ctx.fillStyle = i < n ? "#ff1744" : "rgba(0,0,0,0.45)";
+        ctx.strokeStyle = "rgba(255,255,255,0.75)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x, headY - 3);
+        ctx.lineTo(x + 3, headY + 1);
+        ctx.lineTo(x, headY + 5);
+        ctx.lineTo(x - 3, headY + 1);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
   }
 
   /** Inicia a animação de golpe: dura no máximo 85% do intervalo, então o combo "respira". */
@@ -1343,7 +1393,7 @@ window.GameEngine = (function () {
     const metaSig = (window.MetaBonus && typeof window.MetaBonus.signature === "function")
       ? window.MetaBonus.signature(state)
       : "";
-    const sig = `${saintId}|${state.level || 1}|${state.tier || 0}|${state.stars || 1}|${upg.atkLevel || 0}:${upg.defLevel || 0}:${upg.hpLevel || 0}:${upg.cosmoLevel || 0}|${trSig}|${talSig}|${player.charBuffTimer > 0 ? 1 : 0}|${equipSig}|${metaSig}`;
+    const sig = `${saintId}|${state.level || 1}|${state.tier || 0}|${state.stars || 1}|${upg.atkLevel || 0}:${upg.defLevel || 0}:${upg.hpLevel || 0}:${upg.cosmoLevel || 0}|${trSig}|${talSig}|${player.charBuffTimer > 0 ? 1 : 0}|${equipSig}|${metaSig}|${SE ? SE.signature(player) : ""}`;
     if (computedStatsCache.val && computedStatsCache.sig === sig && (nowMs - computedStatsCache.at) < 200) {
       return computedStatsCache.val;
     }
@@ -1388,34 +1438,75 @@ window.GameEngine = (function () {
       });
     }
 
-    // Bônus permanentes dos sistemas meta (Despertar, Atlas, Casas, Sagas, Armadura
-    // Renascida): sempre ADITIVOS ao resultado do pipeline existente.
+    // Etapa 2 (StatPipeline): Despertar, Constelações, Casas, Sagas, Armadura Renascida.
+    // Guardamos o resultado ANTES dela para recalcular no PvP com pesos por fonte.
+    computedStatsCache.preMeta = res;
     if (window.MetaBonus && typeof window.MetaBonus.getBonus === "function") {
-      const meta = window.MetaBonus.getBonus(state);
-      if (meta) {
-        const bAtk = 1 + (meta.atkPct || 0);
-        const bHp = 1 + (meta.hpPct || 0);
-        const bDef = 1 + (meta.defPct || 0) * 0.6; // defesa acompanha 60% do bônus físico
-        const brokenPenalty = 1 - Math.min(0.6, brokenGearPenaltyPct(state));
-        res = Object.assign({}, res, {
-          atk: Math.round((res.atk || 10) * bAtk * brokenPenalty),
-          def: Math.round((res.def || 5) * bDef * brokenPenalty),
-          maxHp: Math.round((res.maxHp || 100) * bHp * brokenPenalty),
-          maxCosmo: Math.round((res.maxCosmo || 100) * (1 + (meta.cosmoPct || 0))),
-          critChance: Math.min(0.85, (res.critChance || 0.08) + (meta.critChancePct || 0)),
-          critDmgBonus: (res.critDmgBonus || 0) + (meta.critDmgPct || 0),
-          dodgeBonus: (res.dodgeBonus || 0) + (meta.dodgePct || 0),
-          attackSpeedMult: Math.max(0.5, (res.attackSpeedMult || 1) * (1 + (meta.attackSpeedPct || 0))),
-          lifeStealPct: (res.lifeStealPct || 0) + (meta.lifeDrainPct || 0),
-          freezeChancePct: (res.freezeChancePct || 0) + (meta.freezeChancePct || 0),
-          cosmoRegenPerSec: Number((((res.cosmoRegenPerSec || 5) * (1 + (meta.cosmoRegenPct || 0)))).toFixed(2))
-        });
-      }
+      res = applyMetaBonus(res, window.MetaBonus.getBonus(state));
     }
+    res = applySkillTempBuffs(res);
     computedStatsCache.sig = sig;
     computedStatsCache.at = nowMs;
     computedStatsCache.val = res;
+    computedStatsCache.pvp = null;
     return res;
+  }
+
+  /** Etapa 2 sobre o resultado das etapas 1+3+4 (sempre multiplicativa, como antes). */
+  function applyMetaBonus(res, meta) {
+    if (!meta) return res;
+    const bAtk = 1 + (meta.atkPct || 0);
+    const bHp = 1 + (meta.hpPct || 0);
+    const bDef = 1 + (meta.defPct || 0) * 0.6; // defesa acompanha 60% do bônus físico
+    const brokenPenalty = 1 - Math.min(0.6, brokenGearPenaltyPct(state));
+    return Object.assign({}, res, {
+      atk: Math.round((res.atk || 10) * bAtk * brokenPenalty),
+      def: Math.round((res.def || 5) * bDef * brokenPenalty),
+      maxHp: Math.round((res.maxHp || 100) * bHp * brokenPenalty),
+      maxCosmo: Math.round((res.maxCosmo || 100) * (1 + (meta.cosmoPct || 0))),
+      critChance: Math.min(0.85, (res.critChance || 0.08) + (meta.critChancePct || 0)),
+      critDmgBonus: (res.critDmgBonus || 0) + (meta.critDmgPct || 0),
+      dodgeBonus: (res.dodgeBonus || 0) + (meta.dodgePct || 0),
+      attackSpeedMult: Math.max(0.5, (res.attackSpeedMult || 1) * (1 + (meta.attackSpeedPct || 0))),
+      lifeStealPct: (res.lifeStealPct || 0) + (meta.lifeDrainPct || 0),
+      freezeChancePct: (res.freezeChancePct || 0) + (meta.freezeChancePct || 0),
+      cosmoRegenPerSec: Number((((res.cosmoRegenPerSec || 5) * (1 + (meta.cosmoRegenPct || 0)))).toFixed(2))
+    });
+  }
+
+  /** Buffs temporários de skill (velocidade de ataque, janela de crítico). */
+  function applySkillTempBuffs(res) {
+    if (!SE) return res;
+    const tm = SE.statMods(player);
+    if (!(tm.atkSpeedPct > 0 || tm.critPct > 0)) return res;
+    return Object.assign({}, res, {
+      critChance: Math.min(0.85, (res.critChance || 0.08) + tm.critPct),
+      attackSpeedMult: Math.max(0.5, (res.attackSpeedMult || 1) * (1 + tm.atkSpeedPct))
+    });
+  }
+
+  /**
+   * Atributos para golpes PvP (etapa 5): a etapa 2 entra com os pesos de
+   * balance.json → pvp.metaSourceWeights (ex.: Saga = 0, Despertar = 50%).
+   */
+  function getPvpStats() {
+    const pve = getComputedStats();
+    const SP = window.StatPipeline;
+    const MB = window.MetaBonus;
+    if (!SP || !MB || typeof MB.getBonus !== "function" || !computedStatsCache.preMeta) return pve;
+    if (computedStatsCache.pvp) return computedStatsCache.pvp;
+    const pvp = applySkillTempBuffs(applyMetaBonus(computedStatsCache.preMeta, MB.getBonus(state, SP.metaWeights("pvp"))));
+    computedStatsCache.pvp = pvp;
+    return pvp;
+  }
+
+  /** Dano enviado num golpe PvP: ATQ de PvP + fatores da etapa 5. */
+  function pvpOutgoingDamage(pveDmg, isAoe) {
+    const SP = window.StatPipeline;
+    if (!SP) return Math.max(1, Math.round(pveDmg));
+    const pveAtk = Math.max(1, getComputedStats().atk || 1);
+    const ratio = Math.max(0, (getPvpStats().atk || pveAtk) / pveAtk);
+    return SP.outgoingPvp(pveDmg * ratio, { isAoe: Boolean(isAoe) });
   }
 
   function getActiveSkills() {
@@ -1464,6 +1555,9 @@ window.GameEngine = (function () {
     for (let i = 0; i < skillCooldowns.length; i++) skillCooldowns[i] = 0;
     if (window.SkillSystem) window.SkillSystem.resetCooldowns();
     player.shieldTimer = 0;
+    player.shieldMitigation = 0.45;
+    player.shieldFx = null;
+    player.tempBuffs = null;
     player.seventhSenseTimer = 0;
     player.charBuffTimer = 0;
     player.charBuffElapsed = 0;
@@ -1732,6 +1826,7 @@ window.GameEngine = (function () {
   }
 
   function loadRegion(regionId, spawnTileX, spawnTileY, opts = null) {
+    if (rift && currentMap && currentMap.id !== regionId) rift.onRegionChange();
     const reqLv = getRegionReqLevel(regionId);
     const curLv = Number((state && state.level) || 1);
     if (!(opts && opts.forceBypass) && curLv < reqLv) {
@@ -2128,9 +2223,11 @@ window.GameEngine = (function () {
    * Bônus de instância: caçar nas instâncias PvP concede +100% de XP e
    * +100% de chance de drop (aplicado sobre a XP/drop base de cada monstro).
    */
-  function getInstanceBonuses() {
+  function getInstanceBonuses(monster = null) {
     const pvp = Boolean(window.WorldSync && window.WorldSync.isPvp && window.WorldSync.isPvp());
-    return { pvp, xpMult: pvp ? 2.0 : 1, dropMult: pvp ? 2.0 : 1 };
+    const rx = rift && monster && monster.isRift ? rift.xpMult(monster) : 1;
+    const rl = rift && monster && monster.isRift ? rift.lootMult(monster) : 1;
+    return { pvp, xpMult: (pvp ? 2.0 : 1) * rx, dropMult: (pvp ? 2.0 : 1) * rl };
   }
 
   function maybeDropLoot(monster) {
@@ -2147,7 +2244,7 @@ window.GameEngine = (function () {
       return true;
     };
 
-    const instanceBonus = getInstanceBonuses();
+    const instanceBonus = getInstanceBonuses(monster);
     const metaDropMult = 1 + (window.MetaBonus ? Number(window.MetaBonus.getBonus(state).dropPct || 0) : 0);
     const dropOpts = instanceBonus.dropMult > 1 || metaDropMult > 1
       ? { chanceMult: Math.max(0.1, instanceBonus.dropMult * metaDropMult) }
@@ -2423,7 +2520,7 @@ window.GameEngine = (function () {
     const stats = getComputedStats();
     if (def.type === "hp") {
       if (player.hp >= stats.maxHp) return false;
-      const heal = Math.max(def.amount, Math.round(stats.maxHp * def.pct));
+      const heal = Math.max(1, Math.round(Math.max(def.amount, Math.round(stats.maxHp * def.pct)) * (rift ? rift.healMult() : 1)));
       player.hp = Math.min(stats.maxHp, player.hp + heal);
       hpPotionCd = potCd;
       spawnFloatingText(player.x, player.y - 50, `+${heal} HP`, "#66bb6a", 1.0);
@@ -2578,6 +2675,18 @@ window.GameEngine = (function () {
     }
   }
 
+  /** Número de dano; com "multi_hit" o mesmo total aparece em vários golpes. */
+  function showDamageNumbers(m, dmg, prefix, color, scale, effects) {
+    const n = SE && effects ? SE.multiHitCount(effects) : 1;
+    if (n <= 1 || dmg < n) {
+      spawnFloatingText(m.x, m.y - 44, prefix + dmg, color, scale);
+      return;
+    }
+    SE.splitDamage(dmg, n).forEach((part, i) => {
+      spawnFloatingText(m.x + (i - (n - 1) / 2) * 12, m.y - 44 - i * 9, (i === 0 ? prefix : "") + part, color, scale * (i === n - 1 ? 1.06 : 0.9));
+    });
+  }
+
   function damageMonster(m, rawDmg, isSkill = false, color = "#fff", slowInfo = null, damageType = "physical", suppressGenericFx = false, extraOpts = null) {
     if (!m || m.state === "dead") return;
     if (!m.isTrainer) markCombat();
@@ -2607,9 +2716,15 @@ window.GameEngine = (function () {
     const shatterBonus = (isSkill && wasSlowed && damageType === "ice")
       ? Math.max(extraOpts?.shatterBonus || 0, stats.shatterBonus || saint.passive?.shatterBonus || 0)
       : 0;
-    const effectiveRawDmg = shatterBonus > 0 ? Math.round(rawDmg * (1 + shatterBonus)) : rawDmg;
+    const hitEffects = (SE && extraOpts && Array.isArray(extraOpts.effects) && extraOpts.effects.length) ? extraOpts.effects : null;
+    // Finalizador: consome as marcas do alvo antes do golpe
+    const markHit = hitEffects ? SE.preHit(m, hitEffects) : { mult: 1, consumed: 0 };
+    if (markHit.consumed > 0) spawnFloatingText(m.x, m.y - 76, `FINALIZADOR x${markHit.consumed}!`, "#ff5252", 1.1);
+    const relicHit = relicFx ? relicFx.preHit(m, isSkill) : null;
+    if (relicHit && relicHit.text) spawnFloatingText(m.x, m.y - 90, relicHit.text, "#e1bee7", 1.05);
+    const effectiveRawDmg = Math.round((shatterBonus > 0 ? rawDmg * (1 + shatterBonus) : rawDmg) * markHit.mult * (rift ? rift.playerDmgMult(m) : 1) * (relicHit ? relicHit.mult : 1));
 
-    const critChance = stats.critChance || 0.14;
+    const critChance = Math.min(0.85, (stats.critChance || 0.14) + (relicFx ? relicFx.critBonus() : 0));
     const crit = Math.random() < critChance;
     let dmg = 0;
     let outColor = color;
@@ -2659,6 +2774,9 @@ window.GameEngine = (function () {
     if (isSkill && stats.aoeDmgPct > 0) {
       dmg = Math.round(dmg * (1 + stats.aoeDmgPct));
     }
+    // Lâmina Espectral: o ataque básico bate 3 vezes (3 números na tela)
+    const shownEffects = relicHit && relicHit.multiHit > 1 ? [{ type: "multi_hit", count: relicHit.multiHit }] : hitEffects;
+    if (relicHit && relicHit.finalMult > 1) dmg = Math.round(dmg * relicHit.finalMult);
 
     if (m.isTrainer) {
       m.hp = Math.max(Math.round(m.maxHp * 0.12), m.hp - dmg);
@@ -2668,7 +2786,8 @@ window.GameEngine = (function () {
       m.state = "trainer";
       state.stats.totalDamage += dmg;
       const prefix = (shatterBonus > 0 ? "ESTILHAÇAR! " : "") + (crit ? "CRÍTICO " : "");
-      spawnFloatingText(m.x, m.y - 44, prefix + dmg, crit ? "#ffd54f" : (isSkill ? (outColor || "#72e6ff") : "#ffffff"), crit ? 1.18 : 0.96);
+      if (hitEffects) SE.applyOnHit(m, hitEffects).forEach((t, i) => spawnFloatingText(m.x, m.y - 60 - i * 13, t.text, t.color, 0.88));
+      showDamageNumbers(m, dmg, prefix, crit ? "#ffd54f" : (isSkill ? (outColor || "#72e6ff") : "#ffffff"), crit ? 1.18 : 0.96, shownEffects);
       emitParticles(m.x, m.y - 18, isSkill ? (outColor || "#72e6ff") : "#ffd54f", isSkill ? 14 : 7);
       if (isSkill && !suppressGenericFx) spawnFxBurst(m.x, m.y - 16, 0);
       return;
@@ -2690,7 +2809,7 @@ window.GameEngine = (function () {
     m.hp = Math.max(0, m.hp - dmg);
     m.hitFlash = 0.14;
     if (stats.lifeStealPct > 0 && dmg > 0) {
-      const leech = Math.max(1, Math.round(dmg * stats.lifeStealPct));
+      const leech = Math.max(1, Math.round(dmg * stats.lifeStealPct * (rift ? rift.healMult() : 1)));
       player.hp = Math.min(player.maxHp, player.hp + leech);
     }
     if (stats.frostSlowPct > 0) {
@@ -2714,7 +2833,9 @@ window.GameEngine = (function () {
     state.stats.totalDamage += dmg;
 
     const prefix = (shatterBonus > 0 ? "ESTILHAÇAR! " : "") + (crit ? "CRÍTICO " : "");
-    spawnFloatingText(m.x, m.y - 44, prefix + dmg, shatterBonus > 0 ? "#84ffff" : (crit ? "#ffd54f" : outColor), (crit || shatterBonus > 0) ? 1.18 : 0.96);
+    if (hitEffects && m.hp > 0) SE.applyOnHit(m, hitEffects).forEach((t, i) => spawnFloatingText(m.x, m.y - 60 - i * 13, t.text, t.color, 0.88));
+    if (relicFx && m.hp > 0) relicFx.postHit(m, isSkill, relicHit).forEach((t, i) => spawnFloatingText(m.x, m.y - 74 - i * 13, t.text, t.color, 0.88));
+    showDamageNumbers(m, dmg, prefix, shatterBonus > 0 ? "#84ffff" : (crit ? "#ffd54f" : outColor), (crit || shatterBonus > 0) ? 1.18 : 0.96, shownEffects);
     emitParticles(m.x, m.y - 16, isSkill ? (outColor || "#52c4ff") : "#ffd54f", isSkill ? 16 : 7);
     if (isSkill && !suppressGenericFx) spawnFxBurst(m.x, m.y - 16, 0);
     if (!fastForwardActive && window.GameLog && (crit || isSkill)) {
@@ -2736,6 +2857,7 @@ window.GameEngine = (function () {
       }
       m.slowTimer = 0;
       m.slowFactor = 0;
+      if (SE) SE.clearMonster(m);
       if (selectedMonsterId === m.id) selectedMonsterId = null;
 
       const xpRes = window.ProgressionSystem
@@ -2750,7 +2872,7 @@ window.GameEngine = (function () {
       const adjustedXp = Math.max(1, Math.round(baseXp * effMult));
       const xpRateMult = Number((window.SSConfig && window.SSConfig.XP_RATE_MULT) || 1.0);
       const challengeBonus = m.isBoss ? 1.50 : (m.isMiniBoss ? 1.15 : 1.0);
-      const instanceBonus = getInstanceBonuses();
+      const instanceBonus = getInstanceBonuses(m);
       const metaXpMult = 1 + (window.MetaBonus ? Number(window.MetaBonus.getBonus(state).xpPct || 0) : 0);
       const xpEarned = Math.max(1, Math.round(adjustedXp * xpRateMult * challengeBonus * instanceBonus.xpMult * metaXpMult));
 
@@ -2761,7 +2883,9 @@ window.GameEngine = (function () {
           m: m.templateId || m.id,
           r: currentMap.id,
           t: fastForwardActive && fastForwardClockMs ? Math.round(fastForwardClockMs) : Date.now(),
-          b500: Boolean(m.isMap500Boss)
+          b500: Boolean(m.isMap500Boss),
+          rf: m.isRift ? m.riftRunId : undefined,
+          rk: m.isRift ? (m.riftClone ? "clone" : m.riftKind) : undefined
         });
       }
       recordLiveKillTelemetry();
@@ -2786,7 +2910,7 @@ window.GameEngine = (function () {
         if (rmIdx !== -1) monsters.splice(rmIdx, 1);
       }
 
-      if (currentMap && currentMap.id && !m.isTrainer && !m.isMap500Boss) {
+      if (currentMap && currentMap.id && !m.isTrainer && !m.isMap500Boss && !m.isRift) {
         if (!state.mapKillCounts || typeof state.mapKillCounts !== "object") state.mapKillCounts = {};
         state.mapKillCounts[currentMap.id] = (Number(state.mapKillCounts[currentMap.id]) || 0) + 1;
         if (state.mapKillCounts[currentMap.id] >= 500 && !monsters.some((x) => x.isMap500Boss && x.state !== "dead")) {
@@ -2809,6 +2933,8 @@ window.GameEngine = (function () {
         }
       }
       applyXpGain(xpEarned);
+      if (m.isRift && rift) rift.onKill(m);
+      if (relicFx) relicFx.onKill(m);
       if (uiSyncCb) uiSyncCb();
     }
   }
@@ -2863,7 +2989,7 @@ window.GameEngine = (function () {
         faceTarget(peerTarget.x, peerTarget.y);
         if (window.WorldSync.markPvpCombat) window.WorldSync.markPvpCombat(10000);
         if (window.NetworkSync && window.NetworkSync.attackPeer) {
-          window.NetworkSync.attackPeer({ targetKey: peerTarget.key, damage: Math.round(stats.atk), isSkill: false }).then((res) => {
+          window.NetworkSync.attackPeer({ targetKey: peerTarget.key, damage: pvpOutgoingDamage(stats.atk, false), isSkill: false }).then((res) => {
             if (res && res.ok) {
               spawnFloatingText(peerTarget.x, peerTarget.y - 44, `-${res.damage}`, "#ff7043", 0.96);
               if (res.killed && window.GameLog) {
@@ -2962,7 +3088,7 @@ window.GameEngine = (function () {
         return false;
       }
       if (skillCooldowns[idx] > 0) return false;
-      if (player.cosmo < skill.cost) {
+      if (player.cosmo < Math.ceil(skill.cost * (rift ? rift.cosmoCostMult() : 1))) {
         spawnFloatingText(player.x, player.y - 46, "Cosmo insuficiente", "#ff8a80", 0.9);
         return false;
       }
@@ -2993,10 +3119,50 @@ window.GameEngine = (function () {
       }
     }
 
-    player.cosmo -= skill.cost;
+    const cosmoBeforeCast = player.cosmo;
+    player.cosmo -= Math.ceil(skill.cost * (rift ? rift.cosmoCostMult() : 1));
     if (SkSys) SkSys.markSkillCast(idx, skill);
     skillCooldowns[idx] = skill.cooldown;
     startAttackAnim(0.35, null);
+
+    // Efeitos configuráveis da skill (skillEffects.js)
+    const skEffects = SE ? SE.list(skill) : [];
+    if (skEffects.length) {
+      const castTexts = SE.applyOnCast(player, skEffects, stats);
+      castTexts.forEach((t, i) => spawnFloatingText(player.x, player.y - 86 - i * 14, t.text, t.color, 0.92));
+      const dashTo = selTarget || findBestTarget((skill.range || 240) + 32);
+      const dv = dashTo && !isInSafeZone(dashTo.x, dashTo.y)
+        ? SE.dashVector(player.x, player.y, dashTo.x, dashTo.y, skEffects)
+        : null;
+      if (dv) {
+        // Avanço em passos curtos: respeita paredes e quinas como o andar normal.
+        const steps = Math.max(1, Math.ceil(Math.hypot(dv.dx, dv.dy) / 10));
+        const fromX = player.x;
+        const fromY = player.y;
+        for (let i = 0; i < steps; i++) movePlayerStep(dv.dx / steps, dv.dy / steps);
+        emitParticles((fromX + player.x) / 2, (fromY + player.y) / 2 - 20, saint.color || "#ffffff", 10);
+        moveTarget = null;
+        state.posX = Math.round(player.x);
+        state.posY = Math.round(player.y);
+      }
+    }
+
+    // Relíquia da Torre (só PvE): Passo Sísmico avança; Véu Lunar devolve Cosmo
+    const relicCast = relicFx ? relicFx.onSkillCast({ cosmoBefore: cosmoBeforeCast, maxCosmo: stats.maxCosmo || player.maxCosmo, peerTargeted: Boolean(selectedPeerKey) }) : null;
+    if (relicCast && relicCast.dashPx > 0 && SE) {
+      const rTo = selTarget || findBestTarget((skill.range || 240) + 32);
+      const rdv = rTo && !isInSafeZone(rTo.x, rTo.y)
+        ? SE.dashVector(player.x, player.y, rTo.x, rTo.y, [{ type: "dash", px: relicCast.dashPx }])
+        : null;
+      if (rdv) {
+        const steps = Math.max(1, Math.ceil(Math.hypot(rdv.dx, rdv.dy) / 10));
+        for (let i = 0; i < steps; i++) movePlayerStep(rdv.dx / steps, rdv.dy / steps);
+        emitParticles(player.x, player.y - 20, "#ffab40", 12);
+        moveTarget = null;
+        state.posX = Math.round(player.x);
+        state.posY = Math.round(player.y);
+      }
+    }
 
     // Sequência de Combo por Magias Subsequentes (encadeia todas as 12 magias em sequência!)
     if (skillComboTimer > 0 && skillComboLastSlot !== idx) {
@@ -3056,7 +3222,8 @@ window.GameEngine = (function () {
         const dPeer = Math.hypot(peerTgt.x - player.x, peerTgt.y - player.y);
         if (dPeer <= (skill.range || 240) + 60) {
           if (window.WorldSync.markPvpCombat) window.WorldSync.markPvpCombat(10000);
-          const skDmg = Math.round(stats.atk * effMult * chainMult * skillMapScale);
+          // Etapa 5: skill em área (círculo/linha) tem eficácia reduzida no PvP
+          const skDmg = pvpOutgoingDamage(stats.atk * effMult * chainMult * skillMapScale, effShape !== "single");
           if (window.NetworkSync.attackPeer) {
             window.NetworkSync.attackPeer({
               targetKey: peerTgt.key, damage: skDmg, isSkill: true, skillName: skill.name
@@ -3112,6 +3279,7 @@ window.GameEngine = (function () {
           shatterBonus: skill.shatterBonus || 0,
           healOnHitPct: skill.healOnHitPct || 0,
           healPct: skill.healPct || 0,
+          effects: skEffects,
           skillIdx: idx,
           fxMode,
           fxSheet: hasCharFx ? skill.fxSheet : "fx",
@@ -3125,7 +3293,8 @@ window.GameEngine = (function () {
           if (m.state === "dead") continue;
           if (m.id === guidedTarget.id || (aoeRad > 0 && Math.hypot(m.x - guidedTarget.x, m.y - guidedTarget.y) <= aoeRad)) {
             damageMonster(m, projDmg, true, fxCol, slowInfo, dType, hasCharFx, {
-              shatterBonus: skill.shatterBonus || 0
+              shatterBonus: skill.shatterBonus || 0,
+              effects: skEffects
             });
             hitList.push(m);
           }
@@ -3195,7 +3364,8 @@ window.GameEngine = (function () {
     const maxTargetFx = perTargetFx ? 6 : 3;
     for (const m of targets) {
       damageMonster(m, Math.round(stats.atk * effMult * chainMult * skillMapScale), true, fxCol, slowInfo, dType, hasCharFx, {
-        shatterBonus: skill.shatterBonus || 0
+        shatterBonus: skill.shatterBonus || 0,
+        effects: skEffects
       });
       if (hasCharFx && hits < maxTargetFx) {
         const maxF = (assets.fxSheets[skill.fxSheet] && Math.floor((assets.fxSheets[skill.fxSheet].width || 896) / 128)) || 8;
@@ -3283,6 +3453,7 @@ window.GameEngine = (function () {
   }
 
   function interactNearby() {
+    if (rift && rift.tryInteract()) return true;
     if (nearbyNpc && npcInteractCb) {
       npcInteractCb(nearbyNpc);
       return true;
@@ -3479,7 +3650,8 @@ window.GameEngine = (function () {
     const safe = isInSafeZone(player.x, player.y);
     const safePlayerDistPx = Math.min(3.5, Math.max(2.2, Number(zonesGlobalCfg.safePlayerRadiusTiles || 3.2))) * TS;
     const cullUpdatePx = Math.max(14, Number(zonesGlobalCfg.cullUpdateRadiusTiles || 24)) * TS;
-    const maxAttackers = Math.max(2, Math.min(3, Number(zonesGlobalCfg.maxSimultaneousAttackers || 3)));
+    const baseMaxAttackers = Math.max(2, Math.min(3, Number(zonesGlobalCfg.maxSimultaneousAttackers || 3)));
+    const maxAttackers = rift ? rift.maxAttackers(baseMaxAttackers) : baseMaxAttackers;
     if (trainerSparGlobalCd > 0) trainerSparGlobalCd = Math.max(0, trainerSparGlobalCd - dt);
 
     let regTotal = 0;
@@ -3569,6 +3741,7 @@ window.GameEngine = (function () {
           m.patrolWait = 0.8 + Math.random() * 1.8;
           m.attackCooldown = 0.9;
           m.spawnFade = 0.65;
+          if (rift) rift.onMonsterRespawn(m, monsters);
           if (Math.hypot(m.x - player.x, m.y - player.y) < cullUpdatePx) {
             spawnFxBurst(m.x, m.y - 16, 1, "fx", 82);
             emitParticles(m.x, m.y - 16, (m.isBoss || m.isMiniBoss) ? "#ffd54f" : "#72e6ff", m.isBoss ? 18 : 8);
@@ -3589,6 +3762,9 @@ window.GameEngine = (function () {
         if (m.slowTimer === 0) m.slowFactor = 0;
       }
       m.moving = false;
+      // Atordoado: não anda nem ataca (o tempo de recarga do ataque segue correndo)
+      if (SE && SE.tickMonster(m, dt)) continue;
+      if (m.isRift && rift && rift.tickMonster(m, dt, Math.hypot(player.x - m.x, player.y - m.y))) continue;
       const slowMult = m.slowTimer > 0 ? Math.max(0.3, 1 - (m.slowFactor || 0)) : 1;
 
       const distPlayer = Math.hypot(player.x - m.x, player.y - m.y);
@@ -3670,7 +3846,7 @@ window.GameEngine = (function () {
         const dx = player.x - m.x;
         const dy = player.y - m.y;
         const ang = Math.atan2(dy, dx);
-        const spd = (m.isBoss || m.isMiniBoss ? 136 : 118) * slowMult * dt;
+        const spd = (m.isBoss || m.isMiniBoss ? 136 : 118) * slowMult * (m.speedMult || 1) * dt;
         setEntityFacing(m, dx, dy);
         m.moving = true;
         moveWithSlide(m, Math.cos(ang) * spd, Math.sin(ang) * spd, !m.isTrainer);
@@ -3695,7 +3871,7 @@ window.GameEngine = (function () {
 
           const CM = window.CombatManager;
           const stance = CM ? CM.getStance() : { defMult: 1.0, dodgeBonus: 0 };
-          if (CM) {
+          if (CM && (!rift || rift.dodgeAllowed(m))) {
             const evadeRes = CM.computeHitAndDodge({
               attackerLv: m.level || 1,
               defenderLv: state.level || 1,
@@ -3718,9 +3894,9 @@ window.GameEngine = (function () {
               (playerStats.blockMitigationBonus || 0) +
               (playerStats.dmgReductionPct || 0)
           );
-          const effectiveDef = Math.round(playerStats.def * Number(stance.defMult || 1.0));
+          const effectiveDef = Math.round(playerStats.def * Number(stance.defMult || 1.0) * (rift ? rift.playerDefMult(m) : 1));
           const heavy = (m.isBoss && Math.random() < 0.25) || (m.isMiniBoss && Math.random() < 0.16);
-          const skillMult = heavy ? (m.isBoss ? 1.45 : 1.25) : 1.0;
+          const skillMult = (heavy ? (m.isBoss ? 1.45 : 1.25) : 1.0) * (SE ? SE.monsterDamageMult(m) : 1);
 
           let dmg = 1;
           let dmgInfo = null;
@@ -3765,6 +3941,7 @@ window.GameEngine = (function () {
 
           player.hp -= dmg;
           player.hitFlash = 0.16;
+          if (relicFx) relicFx.onPlayerHurt(dmg, playerStats.maxHp);
           awardTrainingSkill("shielding", 2.6, m.level);
           awardTrainingSkill("dodge", 1.2, m.level);
           spawnFloatingText(player.x, player.y - 42, (heavy ? "GOLPE CÓSMICO -" : "-") + dmg, heavy ? "#ff9800" : "#ff6b6b", heavy ? 1.08 : 0.92);
@@ -3772,41 +3949,72 @@ window.GameEngine = (function () {
             window.GameLog(`${m.name} causou ${dmg} de dano em você.`, "warn");
           }
 
-          if (player.hp <= 0) {
-            if ((playerStats.phoenixRevivePct || 0) > 0 && !player.phoenixReviveUsed) {
-              player.phoenixReviveUsed = true;
-              player.hp = Math.max(1, Math.round(playerStats.maxHp * playerStats.phoenixRevivePct));
-              player.cosmo = Math.max(player.cosmo, Math.round(playerStats.maxCosmo * playerStats.phoenixRevivePct));
-              player.invulnTimer = Math.max(player.invulnTimer, 2.0);
-              player.invulnFx = "flame"; // Renascer da Fênix
-              emitParticles(player.x, player.y - 20, "#ff7043", 32);
-              spawnFxBurst(player.x, player.y - 20, 0);
-              spawnFloatingText(player.x, player.y - 68, "RENASCER DA FÊNIX!", "#ff9800", 1.25);
-              if (window.GameLog) window.GameLog("Chama Imortal da Fênix ativada! Você renasceu das cinzas!", "loot");
-              if (uiSyncCb) uiSyncCb();
-              continue;
-            }
-            // Revive por combate (bônus da Casa de Sagitário)
-            if (window.MetaBonus && window.MetaBonus.tryRevive(state)) {
-              player.hp = Math.max(1, Math.round(playerStats.maxHp * 0.40));
-              player.cosmo = Math.max(player.cosmo, Math.round(playerStats.maxCosmo * 0.4));
-              player.invulnTimer = Math.max(player.invulnTimer, 1.8);
-              player.invulnFx = "lightning"; // revive de Sagitário
-              emitParticles(player.x, player.y - 20, "#ffd54f", 28);
-              spawnFxBurst(player.x, player.y - 20, 0);
-              spawnFloatingText(player.x, player.y - 68, "🏹 OITAVO SENTIDO: REVIVEU!", "#ffd54f", 1.25);
-              if (window.GameLog) window.GameLog("A bênção de Sagitário reviveu você no meio do combate!", "loot");
-              if (uiSyncCb) uiSyncCb();
-              continue;
-            }
-            applyDeathPenalty(false);
-          }
+          if (player.hp <= 0 && resolvePlayerLethal(playerStats)) continue;
         }
       }
     }
   }
 
+  /** Vida zerada: Renascer da Fênix, revive de Sagitário ou morte. true = sobreviveu. */
+  function resolvePlayerLethal(playerStats) {
+    if ((playerStats.phoenixRevivePct || 0) > 0 && !player.phoenixReviveUsed) {
+      player.phoenixReviveUsed = true;
+      player.hp = Math.max(1, Math.round(playerStats.maxHp * playerStats.phoenixRevivePct));
+      player.cosmo = Math.max(player.cosmo, Math.round(playerStats.maxCosmo * playerStats.phoenixRevivePct));
+      player.invulnTimer = Math.max(player.invulnTimer, 2.0);
+      player.invulnFx = "flame"; // Renascer da Fênix
+      emitParticles(player.x, player.y - 20, "#ff7043", 32);
+      spawnFxBurst(player.x, player.y - 20, 0);
+      spawnFloatingText(player.x, player.y - 68, "RENASCER DA FÊNIX!", "#ff9800", 1.25);
+      if (window.GameLog) window.GameLog("Chama Imortal da Fênix ativada! Você renasceu das cinzas!", "loot");
+      if (uiSyncCb) uiSyncCb();
+      return true;
+    }
+    // Revive por combate (bônus da Casa de Sagitário)
+    if (window.MetaBonus && window.MetaBonus.tryRevive(state)) {
+      player.hp = Math.max(1, Math.round(playerStats.maxHp * 0.40));
+      player.cosmo = Math.max(player.cosmo, Math.round(playerStats.maxCosmo * 0.4));
+      player.invulnTimer = Math.max(player.invulnTimer, 1.8);
+      player.invulnFx = "lightning"; // revive de Sagitário
+      emitParticles(player.x, player.y - 20, "#ffd54f", 28);
+      spawnFxBurst(player.x, player.y - 20, 0);
+      spawnFloatingText(player.x, player.y - 68, "🏹 OITAVO SENTIDO: REVIVEU!", "#ffd54f", 1.25);
+      if (window.GameLog) window.GameLog("A bênção de Sagitário reviveu você no meio do combate!", "loot");
+      if (uiSyncCb) uiSyncCb();
+      return true;
+    }
+    applyDeathPenalty(false);
+    return false;
+  }
+
+  /**
+   * Dano de mecânica telegrafada (Torre do Abismo): % da vida máxima, só
+   * reduzido por escudo/redução de dano até maxMit. Respeita invulnerabilidade.
+   */
+  function hurtPlayerPct(pct, label, maxMit = 0.5) {
+    const stats = getComputedStats();
+    if (!(pct > 0) || player.hp <= 0) return 0;
+    markCombat();
+    if (player.invulnTimer > 0) {
+      spawnFloatingText(player.x, player.y - 46, "BLOQUEADO!", "#80deea", 0.95);
+      return 0;
+    }
+    const mit = Math.min(Math.max(0, Number(maxMit) || 0),
+      (player.shieldTimer > 0 ? (player.shieldMitigation || 0.45) : 0) + (stats.blockMitigationBonus || 0) + (stats.dmgReductionPct || 0));
+    const dmg = Math.max(1, Math.round(stats.maxHp * pct * (1 - mit)));
+    player.hp -= dmg;
+    player.hitFlash = 0.2;
+    if (relicFx) relicFx.onPlayerHurt(dmg, stats.maxHp);
+    triggerCameraShake(5, 0.25);
+    spawnFloatingText(player.x, player.y - 48, `${label ? label + " " : ""}-${dmg}`, "#ff1744", 1.08);
+    if (window.GameLog) window.GameLog(`${label || "Golpe"} causou ${dmg} de dano em você.`, "warn");
+    if (player.hp <= 0) resolvePlayerLethal(stats);
+    if (uiSyncCb) uiSyncCb();
+    return dmg;
+  }
+
   function applyDeathPenalty(isPvpDeath = false, killerName = "") {
+    if (rift) rift.onPlayerDeath();
     selectedMonsterId = null;
     selectedPeerKey = null;
     combatChaseTarget = null;
@@ -3930,7 +4138,12 @@ window.GameEngine = (function () {
       player.invulnTimer = Math.max(0, player.invulnTimer - dt);
       if (player.invulnTimer === 0) player.invulnFx = null;
     }
-    if (player.shieldTimer > 0) player.shieldTimer -= dt;
+    if (player.shieldTimer > 0) {
+      player.shieldTimer -= dt;
+      if (player.shieldTimer <= 0) { player.shieldMitigation = 0.45; player.shieldFx = null; }
+    }
+    if (SE) SE.tickPlayer(player, dt);
+    if (relicFx) relicFx.tick(dt);
     if (player.seventhSenseTimer > 0) player.seventhSenseTimer -= dt;
     if (player.charBuffTimer > 0) {
       player.charBuffElapsed += dt;
@@ -4132,6 +4345,7 @@ window.GameEngine = (function () {
 
     // Atualiza monstros e projéteis
     updateMonsters(dt, stats);
+    if (rift) rift.update(dt);
 
     // Dano leve contínuo de props de perigo configuráveis (rosas venenosas, chamas espectrais, espinhos)
     if (currentMap && Array.isArray(currentMap.hazards) && currentMap.hazards.length > 0 && !isInSafeZone(player.x, player.y)) {
@@ -4176,7 +4390,8 @@ window.GameEngine = (function () {
             if (m.state === "dead") continue;
             if (m.id === target.id || Math.hypot(m.x - target.x, m.y - target.y) <= pr.aoeRadiusPx) {
               damageMonster(m, pr.dmg, pr.isSkill, pr.color, pr.slowInfo || null, pr.damageType || "cosmic", useProjFx, {
-                shatterBonus: pr.shatterBonus || 0
+                shatterBonus: pr.shatterBonus || 0,
+                effects: pr.effects
               });
               hitCount++;
             }
@@ -4194,7 +4409,8 @@ window.GameEngine = (function () {
           }
         } else {
           damageMonster(target, pr.dmg, pr.isSkill, pr.color, pr.slowInfo || null, pr.damageType || "cosmic", useProjFx, {
-            shatterBonus: pr.shatterBonus || 0
+            shatterBonus: pr.shatterBonus || 0,
+            effects: pr.effects
           });
         }
         emitParticles(target.x, target.y - 16, pr.color, pr.aoeRadiusPx > 0 ? 12 : 7);
@@ -4280,6 +4496,7 @@ window.GameEngine = (function () {
         npc: nearbyNpc,
         portal: nearbyPortal,
         signpost: nearbySignpost,
+        riftPortal: rift ? rift.nearPortal() : null,
         inSafeZone: isInSafeZone(player.x, player.y)
       });
     }
@@ -4842,6 +5059,12 @@ window.GameEngine = (function () {
       }
     }
 
+    // Torre do Abismo: arena, auras e áreas vermelhas/verdes ficam no chão
+    if (rift) {
+      riftLabelFn = drawWorldLabel;
+      rift.drawGround(ctx);
+    }
+
     // 3. Y-sorted Entidades visíveis (Props altos 2.5D, NPCs, Jogadores MMO, Monstros, Jogador)
     const drawList = [];
 
@@ -4883,10 +5106,15 @@ window.GameEngine = (function () {
       drawList.push({ y: m.y, kind: "monster", data: m });
     }
     drawList.push({ y: player.y, kind: "player" });
+    if (rift) rift.addDrawables(drawList);
 
     drawList.sort((a, b) => a.y - b.y);
 
     for (const entry of drawList) {
+      if (entry.kind === "rift") {
+        entry.draw(ctx);
+        continue;
+      }
       if (entry.kind === "remake_obj") {
         const o = entry.data;
         if (o.shadow) {
@@ -5038,6 +5266,8 @@ window.GameEngine = (function () {
           ctx.restore();
         }
 
+        drawMonsterEffectMarks(m);
+
         const boxSz = m.isBoss ? 104 : 86;
         if (isAttacking) {
           ctx.save();
@@ -5133,7 +5363,7 @@ window.GameEngine = (function () {
           if (plateName) drawWorldLabel(`🎯 ${m.name}`, m.x, m.y - 80, isCosmoDummy ? "#80e8ff" : "#a5f3b4");
         } else if (mSheet) {
           const col = m.attackAnim > 0 ? 3 : (m.moving ? 1 + (Math.floor(m.animTime) % 2) : 0);
-          const sz = m.isBoss ? 108 : 88;
+          const sz = m.riftKind === "boss" ? 120 : (m.isBoss ? 108 : 88);
           drawSpriteWithOutline(
             ctx,
             mSheet,
@@ -5286,6 +5516,8 @@ window.GameEngine = (function () {
         ctx.fillRect(playerPx - bw / 2 + 1, playerPy - 88, (bw - 2) * (player.hp / Math.max(1, player.maxHp)), 2);
       }
     }
+
+    if (rift) rift.drawOverlay(ctx);
 
     // 4. Feixes Cósmicos, Projéteis & Efeitos & Partículas & Textos (sem shadowBlur por frame para manter FPS estável)
     for (const arc of beamArcs) {
@@ -5667,6 +5899,21 @@ window.GameEngine = (function () {
       minimapCtx.arc(mx, my, 2.5 * k, 0, Math.PI * 2);
       minimapCtx.fill();
     }
+    // Torre do Abismo (losango vermelho pulsando)
+    const riftMark = rift ? rift.minimapMarker() : null;
+    if (riftMark) {
+      const mx = toMiniX(riftMark.x);
+      const my = toMiniY(riftMark.y);
+      const s = (4 + Math.sin(Date.now() * 0.008) * 1.5) * k;
+      minimapCtx.fillStyle = riftMark.color;
+      minimapCtx.strokeStyle = "#fff";
+      minimapCtx.lineWidth = k;
+      minimapCtx.beginPath();
+      minimapCtx.moveTo(mx, my - s); minimapCtx.lineTo(mx + s, my); minimapCtx.lineTo(mx, my + s); minimapCtx.lineTo(mx - s, my);
+      minimapCtx.closePath();
+      minimapCtx.fill();
+      minimapCtx.stroke();
+    }
     // Monstros vivos (vermelho)
     for (const m of monsters) {
       if (m.state === "dead") continue;
@@ -5732,6 +5979,12 @@ window.GameEngine = (function () {
           return;
         }
       }
+    }
+    // Torre do Abismo: tocar no portal (perto = desafiar; longe = andar até ele)
+    const riftPortal = rift ? rift.minimapMarker() : null;
+    if (riftPortal && Math.hypot(worldX - riftPortal.x * TS, worldY - (riftPortal.y * TS - 60)) <= 60) {
+      if (!rift.tryInteract()) moveTarget = { x: riftPortal.x * TS, y: riftPortal.y * TS + 40 };
+      return;
     }
     // 2. Verifica clique em NPC, Baú de Quest ou Placa próxima
     for (const n of currentMap.npcs || []) {
@@ -5925,6 +6178,30 @@ window.GameEngine = (function () {
 
     uiSyncCb = callbacks.onSync;
     promptCb = callbacks.onPrompt;
+    rift = window.RiftRuntime ? window.RiftRuntime.create({
+      TS,
+      getState: () => state,
+      getPlayer: () => player,
+      getMap: () => currentMap,
+      getMonsters: () => monsters,
+      canOccupy,
+      isInSafeZone,
+      spawnFloatingText,
+      emitParticles,
+      spawnFxBurst,
+      triggerCameraShake,
+      hurtPlayerPct,
+      drawWorldLabel: (...a) => { if (riftLabelFn) riftLabelFn(...a); },
+      uiSync: () => { if (uiSyncCb) uiSyncCb(); }
+    }) : null;
+    relicFx = window.RelicEffects ? window.RelicEffects.create({
+      getState: () => state,
+      getPlayer: () => player,
+      getStats: () => getComputedStats(),
+      spawnFloatingText,
+      emitParticles,
+      healMult: () => (rift ? rift.healMult() : 1)
+    }) : null;
     npcInteractCb = callbacks.onNpcInteract;
 
     player.x = state.posX || 19 * TS + 32;
@@ -6052,6 +6329,8 @@ window.GameEngine = (function () {
       ensureFreePosition();
       return true;
     },
+    getGameState: () => state, // depuração / testes no navegador
+    hasMonsterSheet: (key) => Boolean(assets && assets.monsterSheets && assets.monsterSheets[key]),
     getComboState: () => {
       const skills = getActiveSkills();
       const unlockedCount = skills.filter((s) => s && s.unlocked).length;
@@ -6252,6 +6531,7 @@ window.GameEngine = (function () {
     getSkillCooldowns: () => (window.SkillSystem ? window.SkillSystem.getCooldowns() : skillCooldowns),
     getPotionCooldowns: () => ({ hp: hpPotionCd, cosmo: cosmoPotionCd }),
     getRegionReqLevel,
+    getRift: () => rift,
     getSelectedMonster: () => monsters.find((m) => m.id === selectedMonsterId && m.state !== "dead") || null,
     toggleCombatDebug,
     isCombatDebugEnabled: () => combatDebug,

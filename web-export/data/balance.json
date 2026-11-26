@@ -136,5 +136,31 @@
         "cosmoPerLevel": 5.5
       }
     }
+  },
+  "pvp": {
+    "_doc": "Etapa 5 (StatPipeline): só vale em canais PvP. damageMult = multiplicador do dano final; aoeEffectiveness = eficácia de skills em área; mitigação do alvo = DEF/(DEF + defMitigationK × ATQ do atacante) até maxDefMitigationPct, + redução de dano até maxDmgReductionPct, teto total maxTotalMitigationPct; nenhum golpe passa de maxHitPctOfTargetHp do HP máximo do alvo. metaSourceWeights = quanto cada bônus permanente vale no PvP (1 = 100%). cc = retorno decrescente de controle (fatores por aplicação dentro da janela; depois imune).",
+    "damageMult": 1.0,
+    "aoeEffectiveness": 0.6,
+    "defMitigationK": 1.0,
+    "maxDefMitigationPct": 0.4,
+    "maxDmgReductionPct": 0.3,
+    "maxTotalMitigationPct": 0.6,
+    "maxHitPctOfTargetHp": 0.25,
+    "metaSourceWeights": {
+      "awakening": 0.5,
+      "constellations": 1,
+      "houses": 1,
+      "sagas": 0,
+      "armorReborn": 1
+    },
+    "cc": {
+      "windowSec": 15,
+      "factors": [
+        1,
+        0.5,
+        0.25
+      ],
+      "immuneSec": 6
+    }
   }
 }

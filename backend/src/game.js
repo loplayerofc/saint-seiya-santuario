@@ -25,6 +25,7 @@ const PROGRESSION_DATA = loadGameJson("progression.json", null);
 const PACING_DATA = loadGameJson("pacing.json", null);
 const ZONES_DATA = loadGameJson("zones.json", null);
 const AREAS_INDEX_DATA = loadGameJson("areas/index.json", { areas: [] });
+const RIFT_DATA = loadGameJson("rift.json", {});
 const MONSTERS_DATA = loadGameJson("monsters.json", { monsters: [] });
 const DROPS_DATA = loadGameJson("drops.json", {});
 const CRAFT_SETS_DATA = loadGameJson("craft_sets.json", { sets: [] });
@@ -66,6 +67,16 @@ OfflineSystem.init({
   TalentSystem,
   BalanceSystem
 });
+
+// Etapa 5 do cálculo de atributos: regras de PvP (balance.json → "pvp")
+const StatPipeline = require(path.join(STATIC_ROOT, "js", "statPipeline.js"));
+// Torre do Abismo: mesmas regras do navegador (plano de waves e recompensas)
+const RiftSystem = require(path.join(STATIC_ROOT, "js", "riftSystem.js"));
+RiftSystem.init(RIFT_DATA, MONSTERS_DATA);
+// Relíquias da Torre: sorteio, Essência e nível (mesmo arquivo do navegador)
+const AbyssRelics = require(path.join(STATIC_ROOT, "js", "abyssRelics.js"));
+AbyssRelics.init(RIFT_DATA.relics);
+StatPipeline.init(BALANCE_DATA);
 
 const AwakeningSystem = require(path.join(STATIC_ROOT, "js", "awakeningSystem.js"));
 const AWAKENING_DATA = loadGameJson("meta/awakening.json", { reqLevel: 600, maxAwakeningLevel: 20 });
@@ -142,5 +153,9 @@ module.exports = {
   WorldMaps,
   OfflineSystem,
   AwakeningSystem,
+  StatPipeline,
+  RiftSystem,
+  AbyssRelics,
+  RIFT_DATA,
   loadAllTalentsFromDisk
 };

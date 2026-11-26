@@ -226,15 +226,15 @@ window.NetworkSync = (function () {
   // Campos que o servidor pode corrigir (progresso impossível, nome reservado,
   // abates de PvP). Mapa/posição ficam com o motor do jogo.
   const CORRECTABLE = ["level", "xp", "xpToNext", "gold", "fragments", "characters", "stars", "saintId", "awakening", "playerName", "pvpKills",
-    "equipment", "inventory", "materials", "consumables", "craftStats"];
-  const CORRECTION_LABELS = { equipment: "equipamentos", inventory: "mochila", materials: "materiais", consumables: "poções", craftStats: "forja" };
+    "equipment", "inventory", "materials", "consumables", "craftStats", "abyssRelics"];
+  const CORRECTION_LABELS = { equipment: "equipamentos", inventory: "mochila", materials: "materiais", consumables: "poções", craftStats: "forja", abyssRelics: "Relíquias da Torre" };
   function applyServerCorrections(state, corrections) {
     if (!state || !corrections || typeof corrections !== "object") return [];
     const changed = [];
     for (const k of CORRECTABLE) {
       if (!Object.prototype.hasOwnProperty.call(corrections, k)) continue;
       state[k] = corrections[k];
-      if (k !== "pvpKills" && k !== "xpToNext" && k !== "craftStats") changed.push(CORRECTION_LABELS[k] || k);
+      if (k !== "pvpKills" && k !== "xpToNext" && k !== "craftStats" && k !== "abyssRelics") changed.push(CORRECTION_LABELS[k] || k);
     }
     if (changed.length) {
       saveLocal(state);
@@ -285,6 +285,8 @@ window.NetworkSync = (function () {
     if (killQueue.length >= KILL_QUEUE_MAX) killQueue.shift();
     const k = { m: String(kill.m), r: String(kill.r), t: Math.round(Number(kill.t) || Date.now()) };
     if (kill.b500) k.b500 = 1;
+    // Torre do Abismo: id da execução + tipo do inimigo (normal/elite/miniBoss/boss)
+    if (kill.rf) { k.rf = String(kill.rf).slice(0, 40); k.rk = String(kill.rk || "normal").slice(0, 12); }
     killQueue.push(k);
   }
   async function flushKills(opts = null) {
@@ -657,6 +659,23 @@ window.NetworkSync = (function () {
     });
   }
 
+  /** Torre do Abismo: o servidor cobra a recarga e libera os abates da execução. */
+  async function riftStartRemote(payload) {
+    if (!onlineMode || !token) return null;
+    return apiFetch("/rift/start", { method: "POST", body: JSON.stringify(payload || {}) });
+  }
+
+  async function riftFinishRemote(payload) {
+    if (!onlineMode || !token) return null;
+    try { await flushKills(); } catch (_) {}
+    return apiFetch("/rift/finish", { method: "POST", body: JSON.stringify(payload || {}) });
+  }
+
+  async function riftRelicUpgradeRemote(id) {
+    if (!onlineMode || !token) return null;
+    return apiFetch("/rift/relic/upgrade", { method: "POST", body: JSON.stringify({ id }) });
+  }
+
   async function craftRemote(payload) {
     if (!onlineMode || !token) return null;
     return apiFetch("/craft/forge", {
@@ -765,6 +784,9 @@ window.NetworkSync = (function () {
     validateFragmentDrop,
     reportKill,
     flushKills,
+    riftStartRemote,
+    riftFinishRemote,
+    riftRelicUpgradeRemote,
     unlockCharacterRemote,
     evolveCharacterRemote,
     craftRemote,

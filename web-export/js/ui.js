@@ -839,6 +839,8 @@ window.GameUI = (function () {
     if (byKey.gauntlets) rightCol.appendChild(makeGearSlotEl(byKey.gauntlets));
     if (byKey.greaves) rightCol.appendChild(makeGearSlotEl(byKey.greaves));
     if (byKey.relic) bottomRow.appendChild(makeGearSlotEl(byKey.relic));
+    // Talismã do Abismo: 6º espaço, separado da armadura (Relíquias da Torre)
+    if (window.RelicUI) bottomRow.appendChild(window.RelicUI.makeSlotEl(state, () => renderAll()));
 
     drawMochilaSaintPreview();
   }
@@ -1937,9 +1939,12 @@ window.GameUI = (function () {
     }
   }
 
-  function updatePrompt({ npc, portal, signpost }) {
+  function updatePrompt({ npc, portal, signpost, riftPortal }) {
     const prompt = el("interact-prompt");
-    if (npc) {
+    if (riftPortal) {
+      prompt.classList.remove("hidden");
+      prompt.textContent = "🗼 [F / Toque] Desafiar a Torre do Abismo";
+    } else if (npc) {
       prompt.classList.remove("hidden");
       prompt.textContent = `💬 [F / Toque] Conversar com ${npc.name}`;
     } else if (signpost) {

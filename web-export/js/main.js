@@ -13,6 +13,9 @@
     { key: "saint_phoenix", url: "assets/sprites/saints/phoenix.png?v=20261126-b1", label: "Spritesheet Fênix (4 direções)" },
     { key: "enemies", url: "assets/sprites/enemies_sheet.png", label: "Spritesheet de Monstros e Chefes" },
     { key: "mob_black_knight", url: "assets/sprites/monsters/black_knight.png", label: "Cavaleiro Negro (4 direções)" },
+    { key: "mob_rift_colossus", url: "assets/sprites/monsters/rift_colossus.png?v=20261126-r2", label: "Colosso do Abismo (Torre)" },
+    { key: "mob_rift_eclipse", url: "assets/sprites/monsters/rift_eclipse.png?v=20261126-r2", label: "Feiticeira do Eclipse (Torre)" },
+    { key: "mob_rift_specter", url: "assets/sprites/monsters/rift_specter.png?v=20261126-r2", label: "Cavaleiro Espectral (Torre)" },
     { key: "npcs", url: "assets/sprites/npcs_sheet.png", label: "Spritesheet de NPCs do Santuário" },
     { key: "npc_mu", url: "assets/sprites/npcs/mu_aries.png", label: "Mu de Áries (4 direções)" },
     { key: "npc_kiki", url: "assets/sprites/npcs/kiki.png?v=20261122ax", label: "Kiki (4 direções)" },
@@ -135,7 +138,10 @@
       propTiles: raw.propTiles,
       enemies: raw.enemies,
       monsterSheets: {
-        black_knight: raw.mob_black_knight
+        black_knight: raw.mob_black_knight,
+        rift_colossus: raw.mob_rift_colossus,
+        rift_eclipse: raw.mob_rift_eclipse,
+        rift_specter: raw.mob_rift_specter
       },
       npcs: raw.npcs,
       npcSheets: {
@@ -211,7 +217,7 @@
         fetch("data/combat.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/skills.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/training.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
-        fetch("data/balance.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
+        fetch("data/balance.json?v=20261126-p1").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/pacing.json?v=20261126-mob1").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/zones.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/maps/theme.json?v=20261123aj").then((r) => r.ok ? r.json() : null).catch(() => null),
@@ -254,9 +260,16 @@
       }
       if (window.BalanceSystem && balanceRes) {
         window.BalanceSystem.init(balanceRes);
+        if (window.StatPipeline) window.StatPipeline.init(balanceRes);
       }
       if (window.ProgressionSystem) {
         window.ProgressionSystem.init(progRes, mobRes, dropRes, pacingRes);
+      }
+      // Torre do Abismo: regras em data/rift.json (o servidor lê o mesmo arquivo)
+      if (window.RiftSystem) {
+        const riftRes = await fetch("data/rift.json?v=20261126-r2").then((r) => r.ok ? r.json() : null).catch(() => null);
+        window.RiftSystem.init(riftRes, mobRes);
+        if (window.AbyssRelics) window.AbyssRelics.init(riftRes && riftRes.relics);
       }
       if (window.CraftManager) {
         window.CraftManager.init(craftSetsRes, craftRecipesRes, craftMatsRes, dropRes);

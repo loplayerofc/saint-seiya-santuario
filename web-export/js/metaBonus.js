@@ -91,26 +91,32 @@
    * Casas (1ª vitória + Grande Mestre), Sagas (capítulos + saga completa),
    * Armadura Renascida (bônus por reparo, com teto).
    */
-  function getBonus(state) {
+  function getBonus(state, weights = null) {
     const out = emptyBonus();
     if (!state || !hasCfg()) return out;
+    // Pesos por fonte (StatPipeline, etapa 5): ex. PvP com Saga = 0. Sem pesos = 1.
+    const w = (key) => {
+      if (!weights) return 1;
+      const v = Number(weights[key]);
+      return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 1;
+    };
 
     const AW = sys("AwakeningSystem");
-    if (AW && AW.getTreeBonus) addBonus(out, AW.getTreeBonus(state, cfg.awakening));
+    if (AW && AW.getTreeBonus) addBonus(out, AW.getTreeBonus(state, cfg.awakening), w("awakening"));
     // Bônus permanente por renascimento (+ATK/+HP/+Cosmo por Despertar)
-    if (AW && AW.getRebirthBonus) addBonus(out, AW.getRebirthBonus(state, cfg.awakening));
+    if (AW && AW.getRebirthBonus) addBonus(out, AW.getRebirthBonus(state, cfg.awakening), w("awakening"));
 
     const CS = sys("ConstellationSystem");
-    if (CS && CS.getCompletedBonus) addBonus(out, CS.getCompletedBonus(state, cfg.constellations));
+    if (CS && CS.getCompletedBonus) addBonus(out, CS.getCompletedBonus(state, cfg.constellations), w("constellations"));
 
     const HS = sys("HousesSystem");
-    if (HS && HS.getBonus) addBonus(out, HS.getBonus(state, cfg.houses));
+    if (HS && HS.getBonus) addBonus(out, HS.getBonus(state, cfg.houses), w("houses"));
 
     const SG = sys("SagasSystem");
-    if (SG && SG.getBonus) addBonus(out, SG.getBonus(state, cfg.sagas));
+    if (SG && SG.getBonus) addBonus(out, SG.getBonus(state, cfg.sagas), w("sagas"));
 
     const AS = sys("ArmorSystem");
-    if (AS && AS.getRebornBonus) addBonus(out, AS.getRebornBonus(state, cfg.armorRepair));
+    if (AS && AS.getRebornBonus) addBonus(out, AS.getRebornBonus(state, cfg.armorRepair), w("armorReborn"));
 
     return out;
   }
