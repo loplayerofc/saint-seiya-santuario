@@ -52,9 +52,9 @@
   const REMAKE_ASSETS = {
     biomeTiles: "mapa/biomas.png", terrainTiles: "mapa/terreno.png", propTiles: "mapa/objetos.png",
     lm_fire_clock: "mapa/relogio.png", lm_zodiac_temple: "mapa/templos.png", lm_rodorio_market: "mapa/mercado.png",
-    saint_pegasus: "personagens/saints_animated_v2.png", saint_dragon: "personagens/saints_animated_v2.png",
-    saint_cygnus: "personagens/saints_animated_v2.png", saint_andromeda: "personagens/saints_animated_v2.png",
-    saint_phoenix: "personagens/saints_animated_v2.png",
+    saint_pegasus: "personagens/saints_animated_v2.webp", saint_dragon: "personagens/saints_animated_v2.webp",
+    saint_cygnus: "personagens/saints_animated_v2.webp", saint_andromeda: "personagens/saints_animated_v2.webp",
+    saint_phoenix: "personagens/saints_animated_v2.webp",
     seiyaFx: "habilidades/seiya.png", dragonFx: "habilidades/dragon.png",
     cygnusFx: "habilidades/cygnus.png", andromedaFx: "habilidades/andromeda.png",
     phoenixFx: "habilidades/phoenix.png",
