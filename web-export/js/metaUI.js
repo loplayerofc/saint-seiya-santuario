@@ -240,10 +240,14 @@ window.MetaUI = (function () {
         ${rebirthHtml}
       </div>
       <div class="meta-bonus-strip">${bonusSummary.length ? bonusSummary.join("") : "<div class='muted-note'>Nenhum bônus da árvore ainda — gaste Marcas abaixo.</div>"}</div>
-      <h4 class="meta-section-title">Árvore do Oitavo Sentido</h4>
-      <div class="meta-tree-grid">${treeHtml}</div>
-      <h4 class="meta-section-title">Auras do Despertar (${auraLevel}/${awCfg.auraMaxLevel})</h4>
-      <div class="meta-aura-list">${auraHtml}</div>
+      <details class="meta-awaken-fold" open>
+        <summary>Árvore do Oitavo Sentido <span>${Object.keys(awCfg.tree || {}).length} caminhos</span></summary>
+        <div class="meta-tree-grid">${treeHtml}</div>
+      </details>
+      <details class="meta-awaken-fold">
+        <summary>Auras do Despertar <span>${auraLevel}/${awCfg.auraMaxLevel} liberadas</span></summary>
+        <div class="meta-aura-list">${auraHtml}</div>
+      </details>
       <div class="meta-awaken-actions">
         <button class="meta-btn awaken-big ${gate.ok && !gate.maxed ? "primary" : ""}" id="btn-awaken-now" ${gate.ok && !gate.maxed ? "" : "disabled"}>
           ✦ DESPERTAR ✦
