@@ -2955,7 +2955,7 @@
             }, respawnMult));
           }
         }
-        map.spawners = houseSpawns.slice(0, 120);
+        map.spawners = houseSpawns.slice(0, globalCap);
         continue;
       }
 
