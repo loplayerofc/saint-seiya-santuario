@@ -16,10 +16,7 @@ function pngSize(p) {
     assert.deepStrictEqual(pngSize(`web-export/assets/remake/personagens/${n}.png`), [384, 384]);
     assert.deepStrictEqual(pngSize(`web-export/assets/remake/auras/${n}.png`), [1024, 1024]);
   }
-  const saintAtlas = read("web-export/assets/remake/personagens/saints_animated_v2.webp");
-  assert.strictEqual(saintAtlas.subarray(0, 4).toString(), "RIFF");
-  assert.strictEqual(saintAtlas.subarray(8, 12).toString(), "WEBP");
-  assert.ok(saintAtlas.length > 10000, "atlas de cinco cavaleiros deve conter os frames redesenhados");
+  assert.deepStrictEqual(pngSize("web-export/assets/remake/personagens/saints_animated_v2.png"), [128, 640]);
   for (const n of ["seiya", "dragon", "cygnus", "andromeda", "phoenix"]) {
     assert.deepStrictEqual(pngSize(`web-export/assets/remake/habilidades/${n}.png`), pngSize(`web-export/assets/sprites/${n}_fx_sheet.png`));
   }
@@ -62,7 +59,7 @@ function pngSize(p) {
   const modern = await run(false);
   assert.ok(modern.loaded.saints.pegasus);
   assert.ok(modern.loaded.fxSheets.dragon);
-  assert.ok(modern.urls.includes("assets/remake/personagens/saints_animated_v2.webp?v=20261126-sprites2"));
+  assert.ok(modern.urls.includes("assets/remake/personagens/saints_animated_v2.png?v=20261126-sprites2"));
   assert.ok(!modern.urls.includes("assets/sprites/saints/pegasus.png"));
   const fallback = await run(true);
   assert.ok(fallback.loaded.saints.pegasus);
