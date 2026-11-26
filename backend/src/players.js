@@ -27,7 +27,9 @@ function worldPayload(username, body) {
     moving: body.moving,
     // Contador de golpes: os outros clientes tocam a animação de ataque uma vez por golpe.
     atkSeq: body.atkSeq,
-    atkDur: body.atkDur
+    atkDur: body.atkDur,
+    // Buff do cavaleiro (só visual para os outros: segundos restantes)
+    buff: body.buff
   };
 }
 

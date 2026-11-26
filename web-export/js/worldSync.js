@@ -37,7 +37,7 @@ window.WorldSync = (function () {
   let lastSuccessAt = 0;
   let lastSentAt = 0;
   let lastPos = { x: null, y: null };
-  let lastSent = { moving: false, dir: -1, atkSeq: 0 };
+  let lastSent = { moving: false, dir: -1, atkSeq: 0, buff: 0 };
   let lastMapId = null;
   let inFlight = false;
   let lastError = "";
@@ -190,7 +190,8 @@ window.WorldSync = (function () {
       maxHp: Math.round(p.maxHp || 1),
       moving: Boolean(p.moving),
       atkSeq: Math.max(0, Math.floor(Number(p.atkSeq) || 0)),
-      atkDur: Math.round(Math.max(0.08, Math.min(0.6, Number(p.attackAnimDur) || 0.28)) * 1000)
+      atkDur: Math.round(Math.max(0.08, Math.min(0.6, Number(p.attackAnimDur) || 0.28)) * 1000),
+      buff: p.charBuffTimer > 0 ? Math.ceil(p.charBuffTimer) : 0
     };
   }
 
@@ -234,6 +235,8 @@ window.WorldSync = (function () {
       moving: Boolean(p.moving),
       atkSeq: Number(p.atkSeq) || 0,
       atkDur: Number(p.atkDur) || 280,
+      charBuffActive: Number(p.buff) > 0,
+      charBuffRemaining: Number(p.buff) || 0,
       // Horário do servidor da última posição: base da interpolação.
       updatedAt: Number(p.updatedAt) || 0
     }));
@@ -302,7 +305,8 @@ window.WorldSync = (function () {
     const moved = lastPos.x == null || Math.abs(payload.x - lastPos.x) > 1 || Math.abs(payload.y - lastPos.y) > 1;
     // Parar, virar ou golpear sai na hora: os outros veem o personagem parar no
     // ponto certo (sem "deslizar") e cada golpe do combo aparece uma vez.
-    const urgent = payload.moving !== lastSent.moving || payload.dir !== lastSent.dir || payload.atkSeq !== lastSent.atkSeq;
+    const urgent = payload.moving !== lastSent.moving || payload.dir !== lastSent.dir || payload.atkSeq !== lastSent.atkSeq ||
+      (payload.buff > 0) !== (lastSent.buff > 0);
     if (inFlight) return;
     const watching = peers.length > 0;
     const interval = moved || urgent ? SYNC_INTERVAL_MS : (watching ? PEER_WATCH_MS : HEARTBEAT_MS);
@@ -311,7 +315,7 @@ window.WorldSync = (function () {
     inFlight = true;
     lastSentAt = now;
     lastPos = { x: payload.x, y: payload.y };
-    lastSent = { moving: payload.moving, dir: payload.dir, atkSeq: payload.atkSeq };
+    lastSent = { moving: payload.moving, dir: payload.dir, atkSeq: payload.atkSeq, buff: payload.buff };
     try {
       const res = await window.NetworkSync.syncWorld(payload);
       applyResult(res, payload.mapId, payload.channel);

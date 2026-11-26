@@ -10,6 +10,7 @@ window.GameEngine = (function () {
     npcSheets: {},
     fx: null,
     auras: {},
+    buffAuras: null,
     seiyaFx: null,
     fxSheets: {},
     items: null,
@@ -579,7 +580,7 @@ window.GameEngine = (function () {
       remakeAtlasImgs[slug] = { img, ready: false };
       img.onload = () => { remakeAtlasImgs[slug].ready = true; clearMapChunks(); scheduleMinimapRebuild(); };
       img.onerror = () => console.warn(`[Remake] Falha ao carregar ${meta.image}`);
-      img.src = `${meta.image}?v=20261126-s1`;
+      img.src = `${meta.image}?v=20261126-b1`;
     }
   }
   function remakeImg(slug) {
@@ -882,6 +883,20 @@ window.GameEngine = (function () {
   const peerTracks = new Map(); // key -> trilha de posições (horário do servidor)
   const serverClock = SA ? SA.createClock() : { observe() {}, now: () => Date.now() };
 
+  // Auras de buff (atlas único buff_auras.png). Só visual.
+  const BAF = window.BuffAuraFx || null;
+  function buffAtlas() {
+    return BAF && assets && assets.buffAuras ? assets.buffAuras : null;
+  }
+  /** Efeito de estado do jogador (revive/invulnerável/escudo), sem mexer na lógica. */
+  function playerStatusFx() {
+    if (player.invulnTimer > 0 && player.invulnFx) {
+      return { id: player.invulnFx, alpha: Math.min(1, player.invulnTimer / 0.35) };
+    }
+    if (player.shieldTimer > 0) return { id: "crystal", alpha: Math.min(1, player.shieldTimer / 0.35) };
+    return null;
+  }
+
   /** Inicia a animação de golpe: dura no máximo 85% do intervalo, então o combo "respira". */
   function startAttackAnim(base, interval) {
     const dur = SA ? SA.attackDuration(interval, base) : base;
@@ -1175,7 +1190,7 @@ window.GameEngine = (function () {
     player.charBuffId = def.id;
     const bodyCx = Math.round(player.x);
     const bodyCy = Math.round(player.y - 37);
-    if (!COSMO_AURA_SPECS[def.id]?.noDetachedParticles) emitParticles(bodyCx, bodyCy, def.color, 20);
+    if (!buffAtlas() && !COSMO_AURA_SPECS[def.id]?.noDetachedParticles) emitParticles(bodyCx, bodyCy, def.color, 20);
     if (!COSMO_AURA_SPECS[def.id]) {
       spawnFxBurst(player.x, player.y - 20, 1, "fx", 96, {
         followPlayer: true,
@@ -1503,6 +1518,27 @@ window.GameEngine = (function () {
       if (!blockSafeZone || !isInSafeZone(entity.x, entity.y + dy)) {
         entity.y += dy;
       }
+    }
+  }
+
+  /**
+   * Passo do jogador: desliza na parede, encosta até o contato quando o passo
+   * inteiro bateria (sem ficar parado a alguns px da parede) e contorna quinas
+   * de bloco andando quase reto (não trava na entrada de portas/corredores).
+   */
+  function movePlayerStep(dx, dy) {
+    const x0 = player.x;
+    const y0 = player.y;
+    moveWithSlide(player, dx, dy);
+    for (let k = 0.5; dx !== 0 && player.x === x0 && k >= 0.125; k *= 0.5) {
+      if (canOccupy(player.x + dx * k, player.y, player.radius)) { player.x += dx * k; break; }
+    }
+    for (let k = 0.5; dy !== 0 && player.y === y0 && k >= 0.125; k *= 0.5) {
+      if (canOccupy(player.x, player.y + dy * k, player.radius)) { player.y += dy * k; break; }
+    }
+    if (SA && SA.cornerAssist && Math.hypot(player.x - x0, player.y - y0) < Math.hypot(dx, dy) * 0.5) {
+      const n = SA.cornerAssist((x, y) => canOccupy(x, y, player.radius), player.x, player.y, dx, dy, SA.CORNER_PX);
+      if (n) moveWithSlide(player, n.dx, n.dy);
     }
   }
 
@@ -2800,6 +2836,9 @@ window.GameEngine = (function () {
   }
 
   function faceTarget(tx, ty) {
+    // Andando, o boneco olha para onde anda; o golpe sai na direção do alvo
+    // mesmo assim (projéteis/feixes usam a posição do alvo).
+    if (player.moving) return;
     const dx = tx - player.x;
     const dy = ty - player.y;
     if (Math.abs(dx) > Math.abs(dy)) player.facing = dx >= 0 ? 3 : 2;
@@ -3702,6 +3741,7 @@ window.GameEngine = (function () {
             const invCheck = window.BalanceSystem.isHeavyHitForInvuln(dmg, playerStats.maxHp);
             if (invCheck.trigger) {
               player.invulnTimer = Math.max(player.invulnTimer, invCheck.durationSec);
+              if (player.invulnFx !== "flame" && player.invulnFx !== "lightning") player.invulnFx = "runes";
             }
           } else {
             dmg = window.ProgressionSystem
@@ -3738,6 +3778,7 @@ window.GameEngine = (function () {
               player.hp = Math.max(1, Math.round(playerStats.maxHp * playerStats.phoenixRevivePct));
               player.cosmo = Math.max(player.cosmo, Math.round(playerStats.maxCosmo * playerStats.phoenixRevivePct));
               player.invulnTimer = Math.max(player.invulnTimer, 2.0);
+              player.invulnFx = "flame"; // Renascer da Fênix
               emitParticles(player.x, player.y - 20, "#ff7043", 32);
               spawnFxBurst(player.x, player.y - 20, 0);
               spawnFloatingText(player.x, player.y - 68, "RENASCER DA FÊNIX!", "#ff9800", 1.25);
@@ -3750,6 +3791,7 @@ window.GameEngine = (function () {
               player.hp = Math.max(1, Math.round(playerStats.maxHp * 0.40));
               player.cosmo = Math.max(player.cosmo, Math.round(playerStats.maxCosmo * 0.4));
               player.invulnTimer = Math.max(player.invulnTimer, 1.8);
+              player.invulnFx = "lightning"; // revive de Sagitário
               emitParticles(player.x, player.y - 20, "#ffd54f", 28);
               spawnFxBurst(player.x, player.y - 20, 0);
               spawnFloatingText(player.x, player.y - 68, "🏹 OITAVO SENTIDO: REVIVEU!", "#ffd54f", 1.25);
@@ -3884,14 +3926,17 @@ window.GameEngine = (function () {
     if (player.attackTimer > 0) player.attackTimer -= dt;
     if (player.attackAnim > 0) player.attackAnim -= dt;
     if (player.hitFlash > 0) player.hitFlash -= dt;
-    if (player.invulnTimer > 0) player.invulnTimer = Math.max(0, player.invulnTimer - dt);
+    if (player.invulnTimer > 0) {
+      player.invulnTimer = Math.max(0, player.invulnTimer - dt);
+      if (player.invulnTimer === 0) player.invulnFx = null;
+    }
     if (player.shieldTimer > 0) player.shieldTimer -= dt;
     if (player.seventhSenseTimer > 0) player.seventhSenseTimer -= dt;
     if (player.charBuffTimer > 0) {
       player.charBuffElapsed += dt;
       player.charBuffTimer = Math.max(0, player.charBuffTimer - dt);
       const activeAuraSpec = COSMO_AURA_SPECS[player.charBuffId || (state && state.saintId)];
-      if (activeAuraSpec && !activeAuraSpec.noDetachedParticles) {
+      if (activeAuraSpec && !activeAuraSpec.noDetachedParticles && !buffAtlas()) {
         player.charBuffParticleAcc += dt;
         const bodyCx = Math.round(player.x);
         const bodyCy = Math.round(player.y - 37);
@@ -3907,7 +3952,7 @@ window.GameEngine = (function () {
       if (player.charBuffTimer === 0) {
         player.charBuffFadeTimer = 0.5;
         player.charBuffCooldown = 60.0; // Recarga de 60s a partir do fim do buff
-        if (activeAuraSpec && !activeAuraSpec.noDetachedParticles) {
+        if (activeAuraSpec && !activeAuraSpec.noDetachedParticles && !buffAtlas()) {
           emitParticles(Math.round(player.x), Math.round(player.y - 37), activeAuraSpec.particleColors[0], 22);
         }
       }
@@ -3992,7 +4037,7 @@ window.GameEngine = (function () {
       const prevX = player.x;
       const prevY = player.y;
       const spd = stats.speed * (sprint ? 1.38 : 1.0) * dt;
-      moveWithSlide(player, nx * spd, ny * spd);
+      movePlayerStep(nx * spd, ny * spd);
       // Anti-encroachment deslizante: se o Bot travou em uma quina de 1 tile, desliza perpendicular ao centro do tile livre
       if (botMoveTarget && Math.hypot(player.x - prevX, player.y - prevY) < 0.25) {
         const curTileCx = Math.floor(player.x / TS) * TS + 32;
@@ -4010,13 +4055,24 @@ window.GameEngine = (function () {
       state.posX = Math.round(player.x);
       state.posY = Math.round(player.y);
 
-      if (Math.abs(nx) > Math.abs(ny)) player.facing = nx >= 0 ? 3 : 2;
-      else player.facing = ny >= 0 ? 0 : 1;
+      // Direção: segue a entrada, mas na diagonal contra a parede vale o eixo
+      // em que o boneco de fato anda (sem "andar de costas" deslizando).
+      const mvx = player.x - prevX;
+      const mvy = player.y - prevY;
+      let fx = nx;
+      let fy = ny;
+      if (Math.abs(nx) > 0.2 && Math.abs(ny) > 0.2) {
+        if (Math.abs(mvx) < 0.01 && Math.abs(mvy) > 0.01) fx = 0;
+        else if (Math.abs(mvy) < 0.01 && Math.abs(mvx) > 0.01) fy = 0;
+      }
+      if (SA && SA.facingFor) player.facing = SA.facingFor(fx, fy, player.facing);
+      else if (Math.abs(fx) > Math.abs(fy)) player.facing = fx >= 0 ? 3 : 2;
+      else player.facing = fy >= 0 ? 0 : 1;
 
       // Só anima passos quando o personagem realmente se desloca.
-      const distanceMoved = Math.hypot(player.x - prevX, player.y - prevY);
+      const distanceMoved = Math.hypot(mvx, mvy);
       player.moving = distanceMoved > 0.01;
-      if (player.moving) player.walkTime += distanceMoved / 12;
+      if (player.moving) player.walkTime += distanceMoved / ((SA && SA.STEP_PX) || 22);
     } else {
       player.moving = false;
       player.sprinting = false;
@@ -4357,6 +4413,10 @@ window.GameEngine = (function () {
     // Snap inteiro quando câmera parada/lenta reduz subpixel seam bleeding
     const camSnapX = Math.round(camera.x + shakeX);
     const camSnapY = Math.round(camera.y + shakeY);
+    // Posição do jogador arredondada RELATIVA à câmera: com a câmera seguindo
+    // suave, arredondar os dois separados fazia o boneco tremer 1 px andando.
+    const playerPx = camSnapX + Math.round(player.x - (camera.x + shakeX));
+    const playerPy = camSnapY + Math.round(player.y - (camera.y + shakeY));
     ctx.translate(-camSnapX, -camSnapY);
 
     const halfW = (vw * 0.5) / camera.zoom;
@@ -4686,6 +4746,13 @@ window.GameEngine = (function () {
     function drawGoldKnightTitleAura(bodyCx, bodyCy, entDrawSize) {
       const HS = window.HousesSystem;
       if (!HS || !HS.hasTitle || !HS.hasTitle(state, "gold_knight")) return;
+      const atlasT = buffAtlas();
+      if (atlasT) {
+        // halo dourado discreto (some quando o buff do cavaleiro está ativo)
+        if (player.charBuffTimer > 0 || player.charBuffFadeTimer > 0) return;
+        BAF.draw(ctx, atlasT, "back", "gold_halo", { cx: bodyCx, feetY: bodyCy + entDrawSize * 0.42, size: entDrawSize, t: envTime, alpha: 0.34, particles: false });
+        return;
+      }
       const gSpr = getGlowSprite("title_gold_knight", "rgba(245,200,76,0.55)");
       const feetY = bodyCy + entDrawSize * 0.46;
       const gSz = entDrawSize * 1.9;
@@ -4901,7 +4968,12 @@ window.GameEngine = (function () {
         const peerBody = spriteBodyAnchor(peerDrawX, peerDrawY, 88);
         const peerBodyCx = peerBody.x;
         const peerBodyCy = peerBody.y;
-        const peerAuraOn = Boolean(peer.charBuffActive && COSMO_AURA_SPECS[peerCharId]);
+        const atlasPeer = buffAtlas();
+        const peerNewBuff = Boolean(peer.charBuffActive && atlasPeer && BAF.EFFECTS[peerCharId] != null);
+        const peerAuraOn = !peerNewBuff && Boolean(peer.charBuffActive && COSMO_AURA_SPECS[peerCharId]);
+        const peerBuffOpts = peerNewBuff
+          ? Object.assign({ cx: peer.x, feetY: peer.y, size: 88, t: envTime }, BAF.envelope(envTime + 1, peer.charBuffRemaining || 30, 0))
+          : null;
         if (selectedPeerKey === peer.key) {
           ctx.save();
           ctx.strokeStyle = "#ff3b3b";
@@ -4913,6 +4985,7 @@ window.GameEngine = (function () {
         ctx.ellipse(peer.x, peer.y + 4, 16, 7, 0, 0, Math.PI * 2);
         ctx.fillStyle = "rgba(0,0,0,0.38)";
         ctx.fill();
+        if (peerNewBuff) BAF.draw(ctx, atlasPeer, "back", peerCharId, peerBuffOpts);
         if (peerAuraOn) {
           drawCosmoAuraPass("back", peerCharId, peerBodyCx, peerBodyCy, 88, envTime, peer.charBuffRemaining || 30, 0);
         }
@@ -4922,6 +4995,7 @@ window.GameEngine = (function () {
             : { col: peer.moving ? 1 + (Math.floor(envTime * 6) % 2) : 0, row: Math.max(0, Math.min(3, Math.floor(peer.dir || 0))), dx: 0, dy: 0 };
           drawSpriteWithOutline(ctx, sheet, pf.col * 96, pf.row * 96, 96, 96, peerDrawX + Math.round(pf.dx), peerDrawY + Math.round(pf.dy), 88, 88, `saint_${peerCharId}`);
         }
+        if (peerNewBuff) BAF.draw(ctx, atlasPeer, "front", peerCharId, peerBuffOpts);
         if (peerAuraOn) {
           drawCosmoAuraPass("front", peerCharId, peerBodyCx, peerBodyCy, 88, envTime, peer.charBuffRemaining || 30, 0);
         }
@@ -5125,19 +5199,28 @@ window.GameEngine = (function () {
         const spritesheetAuraVisible = hasSpritesheetAura && (player.charBuffTimer > 0 || player.charBuffFadeTimer > 0);
 
         ctx.beginPath();
-        ctx.ellipse(player.x, player.y + 4, 16, 7, 0, 0, Math.PI * 2);
+        ctx.ellipse(playerPx, playerPy + 4, 16, 7, 0, 0, Math.PI * 2);
         ctx.fillStyle = "rgba(0,0,0,0.38)";
         ctx.fill();
 
-        const playerDrawX = Math.round(player.x - 44);
-        const playerDrawY = Math.round(player.y - 81);
+        const playerDrawX = playerPx - 44;
+        const playerDrawY = playerPy - 81;
         const playerBody = spriteBodyAnchor(playerDrawX, playerDrawY, 88);
         const playerBodyCx = playerBody.x;
         const playerBodyCy = playerBody.y;
 
-        if (spritesheetAuraVisible) {
+        const atlasP = buffAtlas();
+        const buffOnP = player.charBuffTimer > 0 || player.charBuffFadeTimer > 0;
+        const buffFxId = player.charBuffId || saint.id;
+        const newBuffP = Boolean(atlasP && buffOnP && BAF.EFFECTS[buffFxId] != null);
+        const envP = newBuffP ? BAF.envelope(player.charBuffElapsed, player.charBuffTimer, player.charBuffFadeTimer) : null;
+        const statusP = atlasP ? playerStatusFx() : null;
+        const buffOptsP = newBuffP ? { cx: playerPx, feetY: playerPy, size: 88, t: player.charBuffElapsed, alpha: envP.alpha, scale: envP.scale } : null;
+        if (newBuffP) BAF.draw(ctx, atlasP, "back", buffFxId, buffOptsP);
+        else if (spritesheetAuraVisible) {
           drawCosmoAuraPass("back", saint.id, playerBodyCx, playerBodyCy, 88, player.charBuffElapsed, player.charBuffTimer, player.charBuffFadeTimer);
         }
+        if (statusP) BAF.draw(ctx, atlasP, "back", statusP.id, { cx: playerPx, feetY: playerPy, size: 80, t: envTime, alpha: statusP.alpha * 0.9 });
         const awakenAuraLevel = (window.AwakeningSystem && typeof window.AwakeningSystem.getAuraLevel === "function")
           ? window.AwakeningSystem.getAuraLevel(state) : 0;
         if (awakenAuraLevel > 0) {
@@ -5172,9 +5255,11 @@ window.GameEngine = (function () {
           );
         }
 
-        if (spritesheetAuraVisible) {
+        if (newBuffP) BAF.draw(ctx, atlasP, "front", buffFxId, buffOptsP);
+        else if (spritesheetAuraVisible) {
           drawCosmoAuraPass("front", saint.id, playerBodyCx, playerBodyCy, 88, player.charBuffElapsed, player.charBuffTimer, player.charBuffFadeTimer);
         }
+        if (statusP) BAF.draw(ctx, atlasP, "front", statusP.id, { cx: playerPx, feetY: playerPy, size: 80, t: envTime, alpha: statusP.alpha * 0.9 });
         if (awakenAuraLevel > 0) {
           drawAwakeningAuraPass("front", awakenAuraLevel, playerBodyCx, playerBodyCy, 88, envTime);
         }
@@ -5191,14 +5276,14 @@ window.GameEngine = (function () {
 
         const accountLabel = getInvokerLabel(state);
         if (accountLabel) {
-          drawWorldLabel(accountLabel, player.x, player.y - 109, "#ffd54f", { fontSize: 9, weight: 800 });
+          drawWorldLabel(accountLabel, playerPx, playerPy - 109, "#ffd54f", { fontSize: 9, weight: 800 });
         }
-        drawWorldLabel(`${state.playerName} [${state.level}]`, player.x, player.y - 92, "#b9f6ca");
+        drawWorldLabel(`${state.playerName} [${state.level}]`, playerPx, playerPy - 92, "#b9f6ca");
         const bw = 48;
         ctx.fillStyle = "rgba(0,0,0,0.85)";
-        ctx.fillRect(player.x - bw / 2, player.y - 89, bw, 4);
+        ctx.fillRect(playerPx - bw / 2, playerPy - 89, bw, 4);
         ctx.fillStyle = "#66bb6a";
-        ctx.fillRect(player.x - bw / 2 + 1, player.y - 88, (bw - 2) * (player.hp / Math.max(1, player.maxHp)), 2);
+        ctx.fillRect(playerPx - bw / 2 + 1, playerPy - 88, (bw - 2) * (player.hp / Math.max(1, player.maxHp)), 2);
       }
     }
 
@@ -5819,6 +5904,7 @@ window.GameEngine = (function () {
     assets.npcSheets = loadedAssets.npcSheets || {};
     assets.fx = loadedAssets.fx;
     assets.auras = loadedAssets.auras || {};
+    assets.buffAuras = loadedAssets.buffAuras || null;
     assets.seiyaFx = loadedAssets.seiyaFx || null;
     assets.fxSheets = Object.assign(
       { seiya: loadedAssets.seiyaFx || null, dragon: loadedAssets.dragonFx || null },

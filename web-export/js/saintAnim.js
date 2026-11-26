@@ -21,7 +21,12 @@
 
   const CELL = 96;
   const WALK_CYCLE = [1, 0, 2, 0];
-  const STEP_PX = 12; // um tempo da caminhada a cada 12 px andados
+  // Um tempo da caminhada a cada 22 px andados: ~7 quadros/s andando e ~9,5
+  // correndo. Com 12 px eram 17 quadros/s: em 30-40 fps as pernas "pulavam"
+  // quadros e o boneco parecia deslizar.
+  const STEP_PX = 22;
+  const DIAGONAL_RATIO = 0.6; // eixo menor ≥ 60% do maior = diagonal
+  const CORNER_PX = 22; // até quanto o boneco é empurrado para contornar uma quina
   const INTERP_DELAY_MS = 160;
   const MAX_EXTRAP_MS = 140;
   const SNAP_DIST = 260; // salto maior que isso = teleporte/portal: não interpola
@@ -62,10 +67,14 @@
     return { x: v[0] * lunge, y: v[1] * lunge * 0.5 };
   }
 
-  /** Coluna/ofsete do quadro atual de um Cavaleiro. */
+  /**
+   * Coluna/ofsete do quadro atual de um Cavaleiro. Andando, as pernas seguem o
+   * passo mesmo durante o golpe (o golpe aparece pelos efeitos): a pose de
+   * ataque parada com o corpo andando era o "deslize" em combate.
+   */
   function frameFor(ent) {
     const atk = attackPhase(ent.attackAnim, ent.attackAnimDur);
-    if (atk.active) {
+    if (atk.active && !ent.moving) {
       const off = lungeOffset(ent.facing != null ? ent.facing : ent.dir, atk.lunge);
       return { col: atk.col, row: rowOf(ent), dx: off.x, dy: off.y };
     }
@@ -73,6 +82,50 @@
   }
   function rowOf(ent) {
     return Math.max(0, Math.min(3, Math.floor(Number(ent.facing != null ? ent.facing : ent.dir) || 0)));
+  }
+
+  /**
+   * Direção (linha da folha) para um deslocamento dx/dy. Na diagonal mantém a
+   * direção anterior se ela for um dos dois lados (sem piscar entre perfil e
+   * costas); diagonal nova vira perfil.
+   */
+  function facingFor(dx, dy, prev) {
+    const ax = Math.abs(Number(dx) || 0);
+    const ay = Math.abs(Number(dy) || 0);
+    const p = Math.floor(Number(prev));
+    if (ax < 1e-6 && ay < 1e-6) return p >= 0 && p <= 3 ? p : 0;
+    const h = dx >= 0 ? 3 : 2;
+    const v = dy >= 0 ? 0 : 1;
+    if (Math.min(ax, ay) / Math.max(ax, ay) >= DIAGONAL_RATIO) {
+      return p === h || p === v ? p : h;
+    }
+    return ax > ay ? h : v;
+  }
+
+  /**
+   * Contorno de quina: andando quase reto contra a ponta de um bloco, empurra
+   * o boneco de lado (até CORNER_PX) para o lado livre mais próximo, em vez de
+   * travar. `canOcc(x, y)` diz se a posição é livre. Retorna {dx, dy} ou null.
+   */
+  function cornerAssist(canOcc, x, y, dx, dy, maxPx) {
+    const lim = Number(maxPx) || CORNER_PX;
+    const ax = Math.abs(dx), ay = Math.abs(dy);
+    const horiz = ax > 0 && ay <= ax * 0.35;
+    const vert = ay > 0 && ax <= ay * 0.35;
+    if (!horiz && !vert) return null;
+    const step = horiz ? ax : ay;
+    const mx = horiz ? dx : 0, my = horiz ? 0 : dy;
+    if (canOcc(x + mx, y + my)) return null; // não está bloqueado
+    for (let off = 2; off <= lim; off += 2) {
+      for (const sgn of [-1, 1]) {
+        const ox = horiz ? 0 : sgn * off, oy = horiz ? sgn * off : 0;
+        if (canOcc(x + ox, y + oy) && canOcc(x + ox + mx, y + oy + my)) {
+          const push = Math.min(step, off);
+          return horiz ? { dx: 0, dy: sgn * push } : { dx: sgn * push, dy: 0 };
+        }
+      }
+    }
+    return null;
   }
 
   // ---------------- Interpolação dos outros jogadores ----------------
@@ -219,7 +272,10 @@
     INTERP_DELAY_MS,
     MAX_EXTRAP_MS,
     MAX_DELAY_MS,
+    CORNER_PX,
     walkColumn,
+    facingFor,
+    cornerAssist,
     attackPhase,
     attackDuration,
     lungeOffset,
