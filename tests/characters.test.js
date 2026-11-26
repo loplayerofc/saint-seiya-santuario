@@ -138,13 +138,13 @@ test("4. FragmentSystem boss/region/highHunt drops + pity guarantee & 500-kill B
   assert.ok(highRes.some((d) => d.characterId === "phoenix"));
 
   // Named mini-boss & all 5 saints drop check
-  const capRes = FS.rollFragmentDrops({ name: "Capitão da Guarda", level: 15, isBoss: false }, "sanctuary_athena", st, () => 0.1);
+  const capRes = FS.rollFragmentDrops({ name: "Capitão da Guarda", level: 15, isBoss: false }, "sanctuary_athena", st, () => 0.09);
   assert.ok(capRes.some((d) => d.characterId === "pegasus"), "Capitão da Guarda should drop pegasus via regra de boss");
-  const jarlRes = FS.rollFragmentDrops({ name: "Jarl de Fenrir", level: 56, isBoss: false }, "asgard", st, () => 0.1);
+  const jarlRes = FS.rollFragmentDrops({ name: "Jarl de Fenrir", level: 56, isBoss: false }, "asgard", st, () => 0.09);
   assert.ok(jarlRes.some((d) => d.characterId === "cygnus"), "Jarl de Fenrir should drop cygnus via regra de boss");
-  const abyssRes = FS.rollFragmentDrops({ name: "Guardião do Abismo", level: 175, isBoss: false }, "secret_cavern", st, () => 0.1);
+  const abyssRes = FS.rollFragmentDrops({ name: "Guardião do Abismo", level: 175, isBoss: false }, "secret_cavern", st, () => 0.09);
   assert.ok(abyssRes.some((d) => d.characterId === "andromeda"), "Guardião do Abismo should drop andromeda via regra de boss");
-  const seaRes = FS.rollFragmentDrops({ name: "Comandante do Mar", level: 88, isBoss: false }, "queen_island", st, () => 0.1);
+  const seaRes = FS.rollFragmentDrops({ name: "Comandante do Mar", level: 88, isBoss: false }, "queen_island", st, () => 0.09);
   assert.ok(seaRes.some((d) => d.characterId === "phoenix"), "Comandante do Mar should drop phoenix via regra de boss");
 });
 

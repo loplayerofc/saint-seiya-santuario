@@ -138,7 +138,7 @@ const CRAFT_SETS_DATA = loadGameJson("craft_sets.json", { sets: [] });
 const CRAFT_RECIPES_DATA = loadGameJson("craft_recipes.json", { recipes: {} });
 const CRAFT_MATERIALS_DATA = loadGameJson("craft_materials.json", { materials: [] });
 const WorldInstancesModule = require(path.join(__dirname, "worldInstances.js"));
-const { extractRankingMetrics } = require(path.join(__dirname, "ranking.js"));
+const { extractRankingMetrics, compareRows } = require(path.join(__dirname, "ranking.js"));
 const WorldInstances = WorldInstancesModule.WorldInstances;
 const WORLD = new WorldInstances({ ttlMs: WorldInstancesModule.DEFAULT_TTL_MS });
 const BalanceSystem = require(path.join(STATIC_ROOT, "js", "balanceSystem.js"));
@@ -585,11 +585,13 @@ function serveStaticFile(reqPath, res, req, bypassGate = false) {
     // simples reload (ou o reload automático) baixa os arquivos da build nova.
     const content = rel === "/index.html" ? withBuildCacheBusting(rawContent) : rawContent;
     const ext = path.extname(fullPath).toLowerCase();
+    // Imagens: revalidação (no-cache + ETag/Last-Modified). Nunca "max-age longo":
+    // sheets corrigidas ficavam presas 24h no cache do navegador (xadrez no sprite).
     res.writeHead(200, {
       "Content-Type": MIME[ext] || "application/octet-stream",
       "X-Content-Type-Options": "nosniff",
       "Referrer-Policy": "strict-origin-when-cross-origin",
-      "Cache-Control": ext === ".png" ? "public, max-age=86400" : "no-store, no-cache, must-revalidate"
+      "Cache-Control": ext === ".png" ? "no-cache" : "no-store, no-cache, must-revalidate"
     });
     res.end(content);
   });
@@ -1439,6 +1441,7 @@ const server = http.createServer(async (req, res) => {
           saintId: m.saintId,
           level: m.level,
           stars: m.stars,
+          prestige: m.prestige,
           cosmoLevel: m.cosmoLevel,
           attackSpeedLevel: m.attackSpeedLevel,
           meleeLevel: m.meleeLevel,
@@ -1449,11 +1452,7 @@ const server = http.createServer(async (req, res) => {
         };
       });
 
-      list.sort((a, b) => {
-        if (b[catDef.field] !== a[catDef.field]) return b[catDef.field] - a[catDef.field];
-        if (b.level !== a.level) return b.level - a.level;
-        return b.stars - a.stars;
-      });
+      list.sort(compareRows(catDef.field));
 
       let myRank = null;
       const ranked = list.map((row, idx) => {

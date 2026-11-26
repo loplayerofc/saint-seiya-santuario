@@ -5,7 +5,7 @@
  * `characters[id].level` divergem precisam rankear pelo MAIOR nível válido.
  */
 const assert = require("assert");
-const { extractRankingMetrics, MAX_LEVEL, MAX_STARS } = require("../backend/ranking.js");
+const { extractRankingMetrics, compareRows, MAX_LEVEL, MAX_STARS } = require("../backend/ranking.js");
 
 let passed = 0;
 function test(name, fn) {
@@ -90,3 +90,44 @@ test("saintId padrão e limite de tamanho", () => {
 });
 
 console.log(`\n${passed} testes de ranking aprovados.`);
+
+test("prestígio: nível de Despertar vira métrica do ranking", () => {
+  const m = extractRankingMetrics({ level: 100, awakening: { level: 2 } });
+  assert.strictEqual(m.prestige, 2);
+  assert.strictEqual(m.effectiveLevel, 2 * MAX_LEVEL + 100);
+  const m0 = extractRankingMetrics({ level: 100 });
+  assert.strictEqual(m0.prestige, 0, "sem renascimento: prestígio 0");
+});
+
+test("prestígio: clampado em 50 e ignora valores inválidos", () => {
+  assert.strictEqual(extractRankingMetrics({ level: 1, awakening: { level: 99 } }).prestige, 50);
+  assert.strictEqual(extractRankingMetrics({ level: 1, awakening: { level: -3 } }).prestige, 0);
+  assert.strictEqual(extractRankingMetrics({ level: 1, awakening: { level: "lixo" } }).prestige, 0);
+});
+
+test("compareRows(level): maior prestígio rankeia acima (renasceu mais = nível maior)", () => {
+  const cmp = compareRows("level");
+  const novo = { level: 600, stars: 1, prestige: 0 };
+  const renascido = { level: 100, stars: 1, prestige: 2 };
+  assert.ok(cmp(renascido, novo) < 0, "Nv.100(2) vem ANTES de Nv.600(0)");
+  const tres = { level: 5, stars: 1, prestige: 3 };
+  assert.ok(cmp(tres, renascido) < 0, "Nv.5(3) vem antes de Nv.100(2)");
+});
+
+test("compareRows(level): mesmo prestígio → nível, depois estrelas", () => {
+  const cmp = compareRows("level");
+  const a = { level: 300, stars: 3, prestige: 1 };
+  const b = { level: 400, stars: 1, prestige: 1 };
+  assert.ok(cmp(b, a) < 0, "nível maior primeiro");
+  const c = { level: 400, stars: 5, prestige: 1 };
+  assert.ok(cmp(c, b) < 0, "estrelas desempatam");
+});
+
+test("compareRows(outras categorias): campo é primário, prestígio desempata", () => {
+  const cmp = compareRows("meleeLevel");
+  const a = { meleeLevel: 50, prestige: 3, level: 100, stars: 1 };
+  const b = { meleeLevel: 120, prestige: 0, level: 600, stars: 7 };
+  assert.ok(cmp(b, a) < 0, "melee maior primeiro mesmo com menos prestígio");
+  const c = { meleeLevel: 120, prestige: 2, level: 300, stars: 1 };
+  assert.ok(cmp(c, b) < 0, "melee igual: prestígio desempata");
+});

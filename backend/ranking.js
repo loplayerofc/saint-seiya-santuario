@@ -36,10 +36,17 @@ function extractRankingMetrics(saveData, opts = {}) {
   const tr = (sd.trainingByChar && sd.trainingByChar[saintId]) || sd.trainingShared || {};
   const getSk = (id) => Math.max(1, Math.min(maxSkill, toInt(tr[id] && tr[id].level, 1)));
 
+  // Prestígio = nível de Despertar (renascimentos). Quem renasceu mais é
+  // considerado de nível maior no ranking de Level (exibe "Nv.100(2)").
+  const aw = sd.awakening && typeof sd.awakening === "object" ? sd.awakening : null;
+  const prestige = Math.max(0, Math.min(50, Math.floor(Number(aw && aw.level) || 0)));
+
   return {
     saintId,
     level,
     stars,
+    prestige,
+    effectiveLevel: prestige * MAX_LEVEL + level,
     cosmoLevel: getSk("cosmo"),
     attackSpeedLevel: getSk("attackSpeed"),
     meleeLevel: getSk("melee"),
@@ -49,4 +56,27 @@ function extractRankingMetrics(saveData, opts = {}) {
   };
 }
 
-module.exports = { extractRankingMetrics, MAX_LEVEL, MAX_STARS };
+/**
+ * Comparador de linhas do ranking. Na categoria "level" o prestígio manda:
+ * maior renascimento = maior nível (depois nível, depois estrelas). Nas outras
+ * categorias o campo da categoria é primário e o prestígio desempata.
+ */
+function compareRows(field) {
+  return (a, b) => {
+    const pv = (x) => Math.max(0, Math.floor(Number(x && x.prestige) || 0));
+    const lv = (x) => Math.max(0, Math.floor(Number(x && x.level) || 0));
+    const st = (x) => Math.max(0, Math.floor(Number(x && x.stars) || 0));
+    if (field === "level") {
+      if (pv(b) !== pv(a)) return pv(b) - pv(a);
+      if (lv(b) !== lv(a)) return lv(b) - lv(a);
+      return st(b) - st(a);
+    }
+    const f = (x) => Math.max(0, Math.floor(Number(x && x[field]) || 0));
+    if (f(b) !== f(a)) return f(b) - f(a);
+    if (pv(b) !== pv(a)) return pv(b) - pv(a);
+    if (lv(b) !== lv(a)) return lv(b) - lv(a);
+    return st(b) - st(a);
+  };
+}
+
+module.exports = { extractRankingMetrics, compareRows, MAX_LEVEL, MAX_STARS };

@@ -42,7 +42,15 @@
       reset: Object.assign({}, DEFAULT_CFG.reset, c.reset || {}),
       tree: c.tree || DEFAULT_CFG.tree,
       aura: c.aura || null,
-      ritualFx: c.ritualFx || null
+      ritualFx: c.ritualFx || null,
+      progression: Object.assign({
+        xpPenaltyPerAwakening: 0.15,
+        xpPenaltyFloorFactor: 0.5,
+        atkPctPerAwakening: 0.08,
+        hpPctPerAwakening: 0.08,
+        cosmoPctPerAwakening: 0.06,
+        firstAwakenRequiresGrandMaster: true
+      }, c.progression || {})
     };
   }
 
@@ -73,6 +81,17 @@
     const c = normalizeCfg(cfg);
     const level = Math.max(1, Math.floor(Number(state && state.level) || 1));
     const aw = getAwakening(state);
+    // 1º Despertar exige o Grande Mestre derrotado (barreira dos 12 Casas).
+    if (aw.level === 0 && c.progression.firstAwakenRequiresGrandMaster
+      && !(state && state.houses && state.houses.grandMaster && state.houses.grandMaster.defeated)) {
+      return {
+        ok: false,
+        level,
+        reqLevel: c.reqLevel,
+        maxed: false,
+        reason: "1º Despertar exige derrotar o Grande Mestre nos Elísios (vença as 12 Casas para enfrentá-lo)."
+      };
+    }
     return {
       ok: level >= c.reqLevel,
       level,
@@ -81,6 +100,34 @@
       reason: aw.level >= c.maxAwakeningLevel
         ? "Nível máximo de Despertar alcançado."
         : (level >= c.reqLevel ? null : `Requer nível ${c.reqLevel} (você está no nível ${level}).`)
+    };
+  }
+
+  /* ------- Progressão por renascimento: XP cai, poder sobe ------- */
+
+  // Fator multiplicador de GANHO de XP conforme o número de renascimentos:
+  // 1/(1 + 0.15×N) com piso (default 0.5). N=0 → 1.0 (jogo normal).
+  function getXpRateFactor(state, cfg) {
+    const c = normalizeCfg(cfg);
+    const aw = getAwakening(state);
+    const n = Math.max(0, Math.floor(Number(aw.level) || 0));
+    if (n <= 0) return 1;
+    const p = Math.max(0, Number(c.progression.xpPenaltyPerAwakening) || 0);
+    const floor = Math.min(1, Math.max(0, Number(c.progression.xpPenaltyFloorFactor) || 0.5));
+    return Math.max(floor, 1 / (1 + p * n));
+  }
+
+  // Bônus permanente por renascimento: +ATK/+HP/+Cosmo (não quebra o jogo:
+  // compensa o XP reduzido sem afetar drops nem economia).
+  function getRebirthBonus(state, cfg) {
+    const c = normalizeCfg(cfg);
+    const aw = getAwakening(state);
+    const n = Math.max(0, Math.floor(Number(aw.level) || 0));
+    if (n <= 0) return {};
+    return {
+      atkPct: Number(c.progression.atkPctPerAwakening || 0) * n,
+      hpPct: Number(c.progression.hpPctPerAwakening || 0) * n,
+      cosmoPct: Number(c.progression.cosmoPctPerAwakening || 0) * n
     };
   }
 
@@ -293,6 +340,8 @@
     nodeCost,
     getNodeRank,
     getTreeBonus,
+    getXpRateFactor,
+    getRebirthBonus,
     getAuraLevel,
     getAwakeningLevel,
     getTotalMarksSpent,

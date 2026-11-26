@@ -1799,6 +1799,66 @@ window.GameEngine = (function () {
     };
   }
 
+  function ensureAutoSellRules() {
+    if (!state.autoSellRules || typeof state.autoSellRules !== "object") state.autoSellRules = {};
+    return state.autoSellRules;
+  }
+
+  function autoSellKey(kind, id) {
+    return `${kind}:${id}`;
+  }
+
+  function getAutoSellRule(kind, id) {
+    const rules = state.autoSellRules;
+    return Boolean(rules && rules[autoSellKey(kind, id)]);
+  }
+
+  function setAutoSellRule(kind, id, on) {
+    const rules = ensureAutoSellRules();
+    const key = autoSellKey(kind, id);
+    if (on) rules[key] = true;
+    else delete rules[key];
+    if (uiSyncCb) uiSyncCb();
+    return getAutoSellRule(kind, id);
+  }
+
+  function getAutoSellRules() {
+    return Object.assign({}, ensureAutoSellRules());
+  }
+
+  // Preço de venda de pilha (Mercado / auto-venda), com tier do material resolvido via CraftManager.
+  function resolveStackPrice(kind, id, qty) {
+    const PS = window.ProgressionSystem;
+    let tierIndex = null;
+    if (kind === "material" && window.CraftManager && typeof window.CraftManager.getMaterial === "function") {
+      const mat = window.CraftManager.getMaterial(id);
+      tierIndex = mat ? Number(mat.tierIndex) || 1 : 1;
+    }
+    if (PS && typeof PS.getStackSellPrice === "function") {
+      return PS.getStackSellPrice(kind, id, qty, tierIndex);
+    }
+    return { unit: 8, qty: Math.max(1, qty | 0), total: 8 * Math.max(1, qty | 0) };
+  }
+
+  // Venda manual de pilha (Mercado). Ignora proteções de craft — é ação explícita do jogador,
+  // mas mantém a trava de itens bloqueados no inventário de equipamentos.
+  function sellStack(kind, id, qty) {
+    if (!state) return { ok: false, error: "sem estado" };
+    const kind2 = kind === "fragment" ? "fragments" : kind === "material" ? "materials" : "consumables";
+    const store = state[kind2];
+    if (!store || typeof store[id] !== "number" || store[id] <= 0) return { ok: false, error: "Sem esse item." };
+    const have = Math.floor(store[id]);
+    const n = Math.max(1, Math.min(have, Math.floor(Number(qty) || have)));
+    const price = resolveStackPrice(kind, id, n);
+    store[id] = have - n;
+    if (store[id] <= 0) delete store[id];
+    state.gold = Math.max(0, Number(state.gold) || 0) + price.total;
+    spawnFloatingText(player.x, player.y - 56, `+${price.total} Ouro (venda)`, "#f5c84c", 1.0);
+    if (window.GameLog) window.GameLog(`Mercado: vendeu ${n}x ${id} por ${price.total} ouro (${price.unit}/un).`, "loot");
+    if (uiSyncCb) uiSyncCb();
+    return { ok: true, sold: n, gold: price.total, unit: price.unit, remaining: store[id] || 0 };
+  }
+
   function pickupDrop(dropId) {
     const idx = groundDrops.findIndex((d) => d.id === dropId);
     if (idx === -1) return null;
@@ -1806,6 +1866,17 @@ window.GameEngine = (function () {
 
     if (d.kind === "material") {
       const addQty = Math.max(1, Number(d.qty || 1));
+      // Auto-venda: regra por item definida no Mercado — converte o drop em ouro na coleta.
+      if (getAutoSellRule("material", d.materialId)) {
+        const price = resolveStackPrice("material", d.materialId, addQty);
+        state.gold = Math.max(0, Number(state.gold) || 0) + price.total;
+        groundDrops.splice(idx, 1);
+        spawnFloatingText(player.x, player.y - 54, `+${price.total} Ouro (auto)`, "#ffd54f", 0.95);
+        emitParticles(player.x, player.y - 16, "#ffd54f", 8);
+        if (window.GameLog) window.GameLog(`Auto-venda: ${addQty}x ${d.name} → +${price.total} ouro.`, "loot");
+        if (uiSyncCb) uiSyncCb();
+        return d;
+      }
       if (window.CraftManager) {
         window.CraftManager.addMaterial(state, d.materialId, addQty);
       } else {
@@ -1823,6 +1894,17 @@ window.GameEngine = (function () {
 
     if (d.kind === "fragment") {
       const addQty = Math.max(1, Number(d.qty || 1));
+      // Auto-venda de fragmentos: obs. pity só avança quando o fragmento é coletado de verdade.
+      if (getAutoSellRule("fragment", d.fragmentId)) {
+        const price = resolveStackPrice("fragment", d.fragmentId, addQty);
+        state.gold = Math.max(0, Number(state.gold) || 0) + price.total;
+        groundDrops.splice(idx, 1);
+        spawnFloatingText(player.x, player.y - 56, `+${price.total} Ouro (auto)`, "#ffd54f", 0.95);
+        emitParticles(player.x, player.y - 16, "#ffd54f", 8);
+        if (window.GameLog) window.GameLog(`Auto-venda: ${addQty}x ${d.name} → +${price.total} ouro.`, "loot");
+        if (uiSyncCb) uiSyncCb();
+        return d;
+      }
       if (window.FragmentSystem) {
         window.FragmentSystem.addFragments(state, d.fragmentId, addQty);
       } else {
@@ -1843,6 +1925,16 @@ window.GameEngine = (function () {
     if (d.kind === "consumable") {
       if (!state.consumables) state.consumables = {};
       const addQty = Math.max(1, Number(d.qty || 1));
+      if (getAutoSellRule("consumable", d.consumableId)) {
+        const price = resolveStackPrice("consumable", d.consumableId, addQty);
+        state.gold = Math.max(0, Number(state.gold) || 0) + price.total;
+        groundDrops.splice(idx, 1);
+        spawnFloatingText(player.x, player.y - 52, `+${price.total} Ouro (auto)`, "#ffd54f", 0.95);
+        emitParticles(player.x, player.y - 16, "#ffd54f", 8);
+        if (window.GameLog) window.GameLog(`Auto-venda: ${addQty}x ${d.name} → +${price.total} ouro.`, "loot");
+        if (uiSyncCb) uiSyncCb();
+        return d;
+      }
       state.consumables[d.consumableId] = (state.consumables[d.consumableId] || 0) + addQty;
       groundDrops.splice(idx, 1);
       spawnFloatingText(player.x, player.y - 52, `+${addQty} ${d.name}`, "#81c784", 0.92);
@@ -1962,7 +2054,11 @@ window.GameEngine = (function () {
 
   function applyXpGain(rawXp) {
     const maxLv = window.ProgressionSystem ? window.ProgressionSystem.getMaxLevel() : 600;
-    const gain = Math.max(0, Math.round(rawXp || 0));
+    // Renascimentos reduzem o ganho de XP (1/(1+0.15×N), piso 0.5) — o Despertar
+    // paga com progressão mais lenta em troca de poder permanente.
+    const awXpFactor = (window.AwakeningSystem && typeof window.AwakeningSystem.getXpRateFactor === "function")
+      ? window.AwakeningSystem.getXpRateFactor(state) : 1;
+    const gain = Math.max(0, Math.round((rawXp || 0) * awXpFactor));
     if (gain <= 0) return;
 
     const indMode = window.CharacterManager && window.CharacterManager.getProgressionMode() === "independent";
@@ -5254,6 +5350,11 @@ window.GameEngine = (function () {
     },
     pickupDrop,
     sellItemsByFilter,
+    sellStack,
+    setAutoSellRule,
+    getAutoSellRule,
+    getAutoSellRules,
+    resolveStackPrice,
     selectMonster: (id) => {
       selectedMonsterId = id;
       if (id) selectedPeerKey = null;

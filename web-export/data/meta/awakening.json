@@ -1,98 +1,127 @@
 {
-  "version": "1.0.0",
-  "id": "awakening",
-  "name": "Despertar do Oitavo Sentido",
-  "reqLevel": 600,
-  "maxAwakeningLevel": 20,
-  "auraMaxLevel": 5,
-  "marksFormula": {
-    "perLevelDivisor": 10,
-    "perHouseCleared": 12,
-    "perSagaCompleted": 20,
-    "minMarks": 10
+ "version": "1.0.0",
+ "id": "awakening",
+ "name": "Despertar do Oitavo Sentido",
+ "reqLevel": 600,
+ "maxAwakeningLevel": 20,
+ "auraMaxLevel": 5,
+ "marksFormula": {
+  "perLevelDivisor": 10,
+  "perHouseCleared": 12,
+  "perSagaCompleted": 20,
+  "minMarks": 10
+ },
+ "reset": {
+  "resetLevel": true,
+  "resetGold": true,
+  "resetItems": true,
+  "resetHouses": true,
+  "resetSagas": true,
+  "keepConstellations": true,
+  "keepCharacters": true,
+  "keepTalents": true,
+  "keepTitles": true,
+  "keepStats": true,
+  "starterGold": 80,
+  "starterShards": 6
+ },
+ "tree": {
+  "xp_boost": {
+   "name": "Chama Ascendente",
+   "icon": "xp",
+   "desc": "+{v}% de XP ganho em todas as fontes, por rank.",
+   "maxRanks": 10,
+   "baseCost": 4,
+   "costStep": 3,
+   "valuePerRank": 0.05,
+   "format": "pct"
   },
-  "reset": {
-    "resetLevel": true,
-    "resetGold": true,
-    "resetItems": true,
-    "resetHouses": true,
-    "resetSagas": true,
-    "keepConstellations": true,
-    "keepCharacters": true,
-    "keepTalents": true,
-    "keepTitles": true,
-    "keepStats": true,
-    "starterGold": 80,
-    "starterShards": 6
+  "drop_boost": {
+   "name": "Dom da Sorte Estelar",
+   "icon": "drop",
+   "desc": "+{v}% de chance em todos os drops, por rank.",
+   "maxRanks": 10,
+   "baseCost": 5,
+   "costStep": 3,
+   "valuePerRank": 0.04,
+   "format": "pct"
   },
-  "tree": {
-    "xp_boost": {
-      "name": "Chama Ascendente",
-      "icon": "xp",
-      "desc": "+{v}% de XP ganho em todas as fontes, por rank.",
-      "maxRanks": 10,
-      "baseCost": 4,
-      "costStep": 3,
-      "valuePerRank": 0.05,
-      "format": "pct"
-    },
-    "drop_boost": {
-      "name": "Dom da Sorte Estelar",
-      "icon": "drop",
-      "desc": "+{v}% de chance em todos os drops, por rank.",
-      "maxRanks": 10,
-      "baseCost": 5,
-      "costStep": 3,
-      "valuePerRank": 0.04,
-      "format": "pct"
-    },
-    "offline_boost": {
-      "name": "Sonho do Cosmo",
-      "icon": "offline",
-      "desc": "+{v}% de ganhos offline (XP, ouro e fragmentos), por rank.",
-      "maxRanks": 10,
-      "baseCost": 4,
-      "costStep": 2,
-      "valuePerRank": 0.06,
-      "format": "pct"
-    },
-    "cosmo_regen": {
-      "name": "Ressurgir do Cosmo",
-      "icon": "cosmo",
-      "desc": "+{v}% de regeneração de Cosmo (do Cosmo máximo), por rank.",
-      "maxRanks": 8,
-      "baseCost": 3,
-      "costStep": 2,
-      "valuePerRank": 0.03,
-      "format": "pct"
-    },
-    "talent_point": {
-      "name": "Dádiva do Oitavo Sentido",
-      "icon": "talent",
-      "desc": "+{v} ponto de talento para cada Cavaleiro, por rank.",
-      "maxRanks": 5,
-      "baseCost": 25,
-      "costStep": 15,
-      "valuePerRank": 1,
-      "format": "int"
-    }
+  "offline_boost": {
+   "name": "Sonho do Cosmo",
+   "icon": "offline",
+   "desc": "+{v}% de ganhos offline (XP, ouro e fragmentos), por rank.",
+   "maxRanks": 10,
+   "baseCost": 4,
+   "costStep": 2,
+   "valuePerRank": 0.06,
+   "format": "pct"
   },
-  "aura": {
-    "sheet": "assets/meta/auras/awakening_auras.png",
-    "frameSize": 96,
-    "frames": 8,
-    "levels": [
-      { "level": 1, "name": "Chama Dourada", "row": 0 },
-      { "level": 2, "name": "Fagulhas Estelares", "row": 1 },
-      { "level": 3, "name": "Anel Rotativo", "row": 2 },
-      { "level": 4, "name": "Asas de Luz", "row": 3 },
-      { "level": 5, "name": "Estrela Radiante", "row": 4 }
-    ]
+  "cosmo_regen": {
+   "name": "Ressurgir do Cosmo",
+   "icon": "cosmo",
+   "desc": "+{v}% de regeneração de Cosmo (do Cosmo máximo), por rank.",
+   "maxRanks": 8,
+   "baseCost": 3,
+   "costStep": 2,
+   "valuePerRank": 0.03,
+   "format": "pct"
   },
-  "ritualFx": {
-    "golden": "assets/meta/fx/awakening_ritual_gold.png",
-    "rebirth": "assets/meta/fx/awakening_ritual_rebirth.png",
-    "frames": 12,
-    "frameSize": 128
+  "talent_point": {
+   "name": "Dádiva do Oitavo Sentido",
+   "icon": "talent",
+   "desc": "+{v} ponto de talento para cada Cavaleiro, por rank.",
+   "maxRanks": 5,
+   "baseCost": 25,
+   "costStep": 15,
+   "valuePerRank": 1,
+   "format": "int"
   }
+ },
+ "aura": {
+  "sheet": "assets/meta/auras/awakening_auras.png",
+  "frameSize": 96,
+  "frames": 8,
+  "levels": [
+   {
+    "level": 1,
+    "name": "Chama Dourada",
+    "row": 0
+   },
+   {
+    "level": 2,
+    "name": "Fagulhas Estelares",
+    "row": 1
+   },
+   {
+    "level": 3,
+    "name": "Anel Rotativo",
+    "row": 2
+   },
+   {
+    "level": 4,
+    "name": "Asas de Luz",
+    "row": 3
+   },
+   {
+    "level": 5,
+    "name": "Estrela Radiante",
+    "row": 4
+   }
+  ]
+ },
+ "ritualFx": {
+  "golden": "assets/meta/fx/awakening_ritual_gold.png",
+  "rebirth": "assets/meta/fx/awakening_ritual_rebirth.png",
+  "frames": 12,
+  "frameSize": 128
+ },
+ "progression": {
+  "xpPenaltyPerAwakening": 0.15,
+  "xpPenaltyFloorFactor": 0.5,
+  "atkPctPerAwakening": 0.08,
+  "hpPctPerAwakening": 0.08,
+  "cosmoPctPerAwakening": 0.06,
+  "firstAwakenRequiresGrandMaster": true,
+  "_doc": "Renascimento: XP necessário efetivo cresce 15% por Despertar (fator 1/(1+0.15*N), piso 0.5) aplicado ao GANHO; em troca o Cavaleiro fica permanentemente mais forte (+8% ATK, +8% HP, +6% Cosmo por Despertar). O 1º Despertar exige o Grande Mestre derrotado (12 Casas)."
+ }
 }

@@ -97,6 +97,8 @@
 
     const AW = sys("AwakeningSystem");
     if (AW && AW.getTreeBonus) addBonus(out, AW.getTreeBonus(state, cfg.awakening));
+    // Bônus permanente por renascimento (+ATK/+HP/+Cosmo por Despertar)
+    if (AW && AW.getRebirthBonus) addBonus(out, AW.getRebirthBonus(state, cfg.awakening));
 
     const CS = sys("ConstellationSystem");
     if (CS && CS.getCompletedBonus) addBonus(out, CS.getCompletedBonus(state, cfg.constellations));

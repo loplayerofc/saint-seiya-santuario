@@ -61,7 +61,7 @@
     aura_pegasus: "auras/pegasus.png", aura_dragon: "auras/dragon.png",
     aura_cygnus: "auras/cygnus.png", aura_andromeda: "auras/andromeda.png",
     aura_phoenix: "auras/phoenix.png",
-    aura_awakening: "auras/awakening_auras.png"
+    aura_awakening: "auras/awakening_auras_v3.png"
   };
 
   function updateLoaderUI(percent, text) {
@@ -126,7 +126,7 @@
         const remake = REMAKE_ASSETS[item.key];
         if (remake) {
           try {
-            raw[item.key] = await fetchImageWithProgress(`assets/remake/${remake}?v=20261123-remake6`, progress);
+            raw[item.key] = await fetchImageWithProgress(`assets/remake/${remake}?v=20261125-v4`, progress);
             if (item.key.startsWith("aura_")) raw[item.key].remakeAura = true;
           } catch (err) {
             console.warn(`Remake indisponível para ${item.key}; usando o original.`, err);
@@ -217,17 +217,17 @@
 
       const [loadedAssets, progRes, mobRes, dropRes, charRes, starRes, fragRes, combatRes, skillRes, trainRes, balanceRes, pacingRes, zonesRes, mapThemesRes, craftSetsRes, craftRecipesRes, craftMatsRes, areasIndexRes, talentCfgRes] = await Promise.all([
         loadAllAssetsProgressively(),
-        fetch("data/progression.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
+        fetch("data/progression.json?v=20261125-mkt1").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/monsters.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
-        fetch("data/drops.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
+        fetch("data/drops.json?v=20261125-mkt1").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/characters.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/stars.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
-        fetch("data/fragment_drops.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
+        fetch("data/fragment_drops.json?v=20261125-mkt1").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/combat.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/skills.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/training.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/balance.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
-        fetch("data/pacing.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
+        fetch("data/pacing.json?v=20261125-mkt1").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/zones.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/maps/theme.json?v=20261123aj").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/craft_sets.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),

@@ -3068,3 +3068,95 @@ body.is-updating { overflow: hidden; }
   cursor: pointer;
 }
 .update-btn:hover { filter: brightness(1.06); }
+
+/* ---------- MERCADO (venda de sobras + auto-venda) ---------- */
+.market-card {
+  width: min(560px, 100%);
+}
+.market-balance-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--text-soft, #d6e4ff);
+  background: rgba(8, 14, 34, 0.6);
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+}
+.market-balance-row b {
+  font-size: 15px;
+}
+.market-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.market-hint {
+  font-size: 11.5px;
+  color: #9fb7e4;
+  margin: 6px 0;
+  line-height: 1.45;
+}
+.market-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 46dvh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.market-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  align-items: center;
+  gap: 8px;
+  background: rgba(10, 18, 42, 0.72);
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  padding: 7px 10px;
+}
+.market-auto-row {
+  grid-template-columns: auto 1fr auto;
+  cursor: pointer;
+}
+.market-auto-row input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #f5c84c;
+}
+.market-item-name {
+  font-size: 12.5px;
+  color: #eef3ff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.market-item-meta {
+  font-size: 11px;
+  color: #9fb7e4;
+  white-space: nowrap;
+}
+.market-qty {
+  width: 76px;
+  padding: 4px 6px;
+  font-size: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-soft);
+  background: rgba(6, 10, 26, 0.8);
+  color: var(--text, #eef3ff);
+}
+.market-sell-btn {
+  white-space: nowrap;
+}
+body.layout-mobile .market-list {
+  max-height: 44dvh;
+}
+body.layout-mobile .market-row {
+  grid-template-columns: 1fr auto;
+  grid-auto-flow: row;
+}
+body.layout-mobile .market-qty {
+  width: 100%;
+}

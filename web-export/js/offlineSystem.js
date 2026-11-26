@@ -553,8 +553,11 @@
       const mobGold = Math.max(1, Math.round(Number(mob.gold ?? mob.goldBase ?? 8)));
       const singleKillXp = computeOnlineParityXpPerKill(PS, state.level, mob, mapMaxLv, xpRateMult, pvpActive);
 
-      // +% XP (bônus global) e +% ganho offline aplicados na paridade online
-      const metaGainMult = (1 + metaOfflinePct) * (1 + metaXpPct);
+      // +% XP (bônus global) e +% ganho offline aplicados na paridade online;
+      // renascimentos reduzem o ganho (mesmo fator do jogo online)
+      const awXpFactor = (typeof window !== "undefined" && window.AwakeningSystem && typeof window.AwakeningSystem.getXpRateFactor === "function")
+        ? window.AwakeningSystem.getXpRateFactor(state) : 1;
+      const metaGainMult = (1 + metaOfflinePct) * (1 + metaXpPct) * awXpFactor;
       const batchXp = singleKillXp * stepKills * metaGainMult;
       let batchGold = mobGold * stepKills * (1 + metaOfflinePct);
 

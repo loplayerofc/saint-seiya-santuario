@@ -54,14 +54,14 @@ test("3. Ritmo de horas por faixa e sub-janelas do pacing.json (0 alertas)", () 
   const rep = generateBalanceReport(false);
   const byId = Object.fromEntries(rep.winResults.map((w) => [w.id, w]));
 
-  assert.ok(byId.lv_1_10.h700 >= 0.16 && byId.lv_1_10.h700 <= 0.25, `1->10 fora: ${byId.lv_1_10.h700}h`);
-  assert.ok(byId.lv_10_20.h700 >= 0.35 && byId.lv_10_20.h700 <= 0.65, `10->20 fora: ${byId.lv_10_20.h700}h`);
-  assert.ok(byId.lv_20_40.h700 >= 2.0 && byId.lv_20_40.h700 <= 3.0, `20->40 fora: ${byId.lv_20_40.h700}h`);
-  assert.ok(byId.lv_40_70.h700 >= 6.0 && byId.lv_40_70.h700 <= 8.0, `40->70 fora: ${byId.lv_40_70.h700}h`);
-  assert.ok(byId.lv_70_100.h700 >= 12.0 && byId.lv_70_100.h700 <= 16.0, `70->100 fora: ${byId.lv_70_100.h700}h`);
-  assert.ok(byId.lv_101_400.h700 >= 150.0 && byId.lv_101_400.h700 <= 250.0, `101->400 fora: ${byId.lv_101_400.h700}h`);
-  assert.ok(byId.lv_401_500.h700 >= 150.0 && byId.lv_401_500.h700 <= 250.0, `401->500 fora: ${byId.lv_401_500.h700}h`);
-  assert.ok(byId.lv_501_600.h700 >= 300.0, `501->600 fora: ${byId.lv_501_600.h700}h`);
+  assert.ok(byId.lv_1_10.h700 >= 0.21 && byId.lv_1_10.h700 <= 0.34, `1->10 fora: ${byId.lv_1_10.h700}h`);
+  assert.ok(byId.lv_10_20.h700 >= 0.47 && byId.lv_10_20.h700 <= 0.87, `10->20 fora: ${byId.lv_10_20.h700}h`);
+  assert.ok(byId.lv_20_40.h700 >= 2.67 && byId.lv_20_40.h700 <= 4.0, `20->40 fora: ${byId.lv_20_40.h700}h`);
+  assert.ok(byId.lv_40_70.h700 >= 8.0 && byId.lv_40_70.h700 <= 10.7, `40->70 fora: ${byId.lv_40_70.h700}h`);
+  assert.ok(byId.lv_70_100.h700 >= 16.0 && byId.lv_70_100.h700 <= 21.4, `70->100 fora: ${byId.lv_70_100.h700}h`);
+  assert.ok(byId.lv_101_400.h700 >= 200.0 && byId.lv_101_400.h700 <= 334.0, `101->400 fora: ${byId.lv_101_400.h700}h`);
+  assert.ok(byId.lv_401_500.h700 >= 200.0 && byId.lv_401_500.h700 <= 334.0, `401->500 fora: ${byId.lv_401_500.h700}h`);
+  assert.ok(byId.lv_501_600.h700 >= 400.0, `501->600 fora: ${byId.lv_501_600.h700}h`);
   assert.strictEqual(rep.warnings.length, 0, `Alertas inesperados: ${rep.warnings.join("; ")}`);
 });
 
