@@ -2731,9 +2731,10 @@
   function makeSpawnerEntry(m, tx, ty, zoneMeta, respawnMult) {
     const isBoss = Boolean(m.isBoss);
     const isMini = Boolean(m.isMiniBoss);
-    const rRange = zoneMeta && Array.isArray(zoneMeta.respawnSec) ? zoneMeta.respawnSec : [15, 40];
-    const rMin = Math.max(15, Number(rRange[0] || 15));
-    const rMax = Math.max(rMin, Number(rRange[1] || 40));
+    const rRange = zoneMeta && Array.isArray(zoneMeta.respawnSec) ? zoneMeta.respawnSec : [14, 24];
+    const special = isBoss || isMini;
+    const rMin = special ? Math.max(30, Number(rRange[0] || 30)) : Math.max(14, Number(rRange[0] || 14));
+    const rMax = special ? Math.max(rMin, Number(rRange[1] || 45), 45) : Math.min(24, Math.max(rMin, Number(rRange[1] || 24)));
     const baseRespawn = Number(m.respawnSec || rMin);
     const clampedResp = Math.max(rMin, Math.min(rMax, Math.round(baseRespawn * respawnMult)));
 
@@ -2860,10 +2861,19 @@
         const nextSpawners = [];
 
         for (const z of zMap.zones) {
-          const avail = collectZoneTiles(map, z.bounds, usedTiles);
+          const sourceSize = (map.areaConfig && map.areaConfig.sourceSize) || { width: map.width, height: map.height };
+          const sx = (map.width - 1) / Math.max(1, Number(sourceSize.width || map.width) - 1);
+          const sy = (map.height - 1) / Math.max(1, Number(sourceSize.height || map.height) - 1);
+          const scaledBounds = (z.bounds || []).map((b) => ({
+            x0: Math.max(1, Math.floor(Number(b.x0 || 0) * sx)),
+            y0: Math.max(1, Math.floor(Number(b.y0 || 0) * sy)),
+            x1: Math.min(map.width - 2, Math.ceil(Number(b.x1 || 0) * sx)),
+            y1: Math.min(map.height - 2, Math.ceil(Number(b.y1 || 0) * sy))
+          }));
+          const avail = collectZoneTiles(map, scaledBounds, usedTiles);
           if (avail.length === 0) continue;
 
-          const targetCount = Math.max(1, Number(z.targetCount || 45));
+          const targetCount = Math.min(22, Math.max(18, Number(z.targetCount || 20)));
           const fixedList = [];
           for (const fx of z.fixedSpawns || []) {
             const tmpl = mobById.get(fx.monsterId);
@@ -2914,7 +2924,43 @@
         }
       }
 
-      let regMonsters = monstersCfg.monsters.filter((m) => m.regionId === regionId).sort((a, b) => a.level - b.level);
+      // As Doze Casas compartilham o catálogo de monstros map6, mas cada casa
+      // usa seu próprio intervalo de níveis e seus próprios círculos de caça.
+      if (regionId.startsWith("house_") && Array.isArray(map.areaZones) && map.areaZones.length) {
+        const levelRange = (map.areaConfig && map.areaConfig.levelRange) || [250, 495];
+        const housePool = monstersCfg.monsters
+          .filter((m) => m.regionId === "twelve_houses" && Number(m.level || 1) >= levelRange[0] - 8 && Number(m.level || 1) <= levelRange[1] + 8)
+          .sort((a, b) => a.level - b.level);
+        const houseSpawns = [];
+        for (const z of map.areaZones) {
+          if (!z.center) continue;
+          const rad = Math.max(4, Number(z.radius || 8));
+          const avail = [];
+          for (let y = Math.max(2, z.center.y - rad); y <= Math.min(map.height - 3, z.center.y + rad); y++) {
+            for (let x = Math.max(2, z.center.x - rad); x <= Math.min(map.width - 3, z.center.x + rad); x++) {
+              if (Math.hypot(x - z.center.x, y - z.center.y) <= rad && isWalkableTile(map, x, y) && !isInMapSafeZone(map, x, y)) avail.push([x, y]);
+            }
+          }
+          const count = Math.min(20, Math.max(18, Number(z.maxAlive || 20)), avail.length);
+          const picks = pickClusteredIndices(avail, count, 4);
+          const zoneRange = z.levelRange || levelRange;
+          const pool = housePool.filter((m) => Number(m.level || 1) >= zoneRange[0] - 5 && Number(m.level || 1) <= zoneRange[1] + 5);
+          const usable = pool.length ? pool : housePool;
+          for (let i = 0; i < picks.length; i++) {
+            const [tx, ty] = avail[picks[i]];
+            const tmpl = usable[(i * 5 + tx + ty) % usable.length];
+            houseSpawns.push(makeSpawnerEntry(tmpl, tx, ty, {
+              id: z.id, name: z.name, respawnSec: [18, 24],
+              patrolRadiusTiles: 2, aggroRadiusTiles: 4.5
+            }, respawnMult));
+          }
+        }
+        map.spawners = houseSpawns.slice(0, 120);
+        continue;
+      }
+
+      const mobRegionId = regionId.startsWith("house_") ? "twelve_houses" : regionId;
+      let regMonsters = monstersCfg.monsters.filter((m) => m.regionId === mobRegionId).sort((a, b) => a.level - b.level);
       if (regionId === starterCfg.regionId) {
         regMonsters = regMonsters.filter((m) => Number(m.level || 1) <= Number(starterCfg.maxLevel || 15) && !m.isBoss);
       }
@@ -2945,9 +2991,15 @@
     const w = Math.max(32, Number(cfg.size?.width || 88));
     const h = Math.max(32, Number(cfg.size?.height || 68));
     const seed = Number(cfg.seed || 999);
-    const baseT = (cfg.terrains && cfg.terrains.base && TERRAIN_DEFS[cfg.terrains.base]) ? cfg.terrains.base : "greece_ochre";
-    const secT = (cfg.terrains && cfg.terrains.secondary && TERRAIN_DEFS[cfg.terrains.secondary]) ? cfg.terrains.secondary : "greece_dry_grass";
-    const roadT = (cfg.terrains && cfg.terrains.road && TERRAIN_DEFS[cfg.terrains.road]) ? cfg.terrains.road : "stone_path";
+    const terrainCfg = cfg.terrains || {};
+    const pickTerrain = (...keys) => {
+      for (const key of keys) if (terrainCfg[key] && TERRAIN_DEFS[terrainCfg[key]]) return terrainCfg[key];
+      return null;
+    };
+    const baseT = pickTerrain("base", "baseWest", "baseEast", "wing") || "greece_ochre";
+    const eastT = pickTerrain("baseEast") || baseT;
+    const secT = pickTerrain("secondary", "secondaryWest", "secondaryEast", "wing", "cracked", "giudecca") || baseT;
+    const roadT = pickTerrain("road", "aisle") || "stone_path";
 
     const terrain = makeGrid(w, h, baseT);
     const prot = makeGrid(w, h, false);
@@ -2955,7 +3007,14 @@
 
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
-        terrain[y][x] = fbm2D(x, y, seed, 3, 0.08) > 0.60 ? secT : baseT;
+        const n = fbm2D(x, y, seed, 3, 0.075);
+        const regionalBase = terrainCfg.baseWest && terrainCfg.baseEast
+          ? (x < w * 0.52 ? terrainCfg.baseWest : terrainCfg.baseEast)
+          : (terrainCfg.wing && x < w * 0.24 ? terrainCfg.wing : baseT);
+        const regionalSecondary = terrainCfg.secondaryWest && terrainCfg.secondaryEast
+          ? (x < w * 0.52 ? terrainCfg.secondaryWest : terrainCfg.secondaryEast)
+          : secT;
+        terrain[y][x] = n > 0.62 ? regionalSecondary : regionalBase;
       }
     }
     smoothRegionsCA(terrain, prot, 4, 12);
@@ -3029,31 +3088,67 @@
     });
   }
 
+  function compactAreaConfig(source, areaConfigMap) {
+    const cfg = JSON.parse(JSON.stringify(source));
+    const sourceW = Math.max(32, Number(source.size && source.size.width || 88));
+    const sourceH = Math.max(32, Number(source.size && source.size.height || 68));
+    const zodiac = source.layoutType === "zodiac_house";
+    const targetW = zodiac ? 52 : 64;
+    const targetH = zodiac ? 64 : 48;
+    const sx = (targetW - 1) / Math.max(1, sourceW - 1);
+    const sy = (targetH - 1) / Math.max(1, sourceH - 1);
+    const sr = Math.min(sx, sy);
+    const scaleTree = (node, parentKey = "") => {
+      if (Array.isArray(node)) return node.map((v) => scaleTree(v, parentKey));
+      if (!node || typeof node !== "object") return node;
+      const out = {};
+      for (const [key, value] of Object.entries(node)) {
+        if (typeof value === "number") {
+          if (["x", "x0", "x1"].includes(key)) out[key] = Math.round(value * sx);
+          else if (["y", "y0", "y1"].includes(key)) out[key] = Math.round(value * sy);
+          else if (["radius", "patrolRadiusTiles", "aggroRadiusTiles"].includes(key)) out[key] = Math.max(2, Math.round(value * sr));
+          else out[key] = value;
+        } else if (key === "sizeTiles") out[key] = value;
+        else out[key] = scaleTree(value, key);
+      }
+      return out;
+    };
+    const scaled = scaleTree(cfg);
+    scaled.sourceSize = { width: sourceW, height: sourceH };
+    scaled.size = { width: targetW, height: targetH };
+    scaled.startTile = scaled.startTile || { x: Math.floor(targetW / 2), y: Math.floor(targetH / 2) };
+    scaled.props = scaled.props || {};
+    scaled.props.maxProps = Math.min(180, Math.max(90, Math.round(Number(source.props && source.props.maxProps || 220) * targetW * targetH / (sourceW * sourceH))));
+    scaled.zones = (scaled.zones || []).map((z) => ({
+      ...z,
+      maxAlive: Math.min(24, Math.max(18, Number(z.maxAlive || 20))),
+      respawnSec: [14, 24]
+    }));
+    scaled.portals = (scaled.portals || []).map((portal) => {
+      const dest = areaConfigMap && areaConfigMap[portal.targetRegion];
+      if (!dest || !portal.targetRegion) return portal;
+      const dw = Number(dest.size && dest.size.width || 88);
+      const dh = Number(dest.size && dest.size.height || 68);
+      const dz = dest.layoutType === "zodiac_house";
+      const tw = dz ? 52 : 64, th = dz ? 64 : 48;
+      return {
+        ...portal,
+        targetX: Math.round(Number(portal.targetX || 0) * (tw - 1) / Math.max(1, dw - 1)),
+        targetY: Math.round(Number(portal.targetY || 0) * (th - 1) / Math.max(1, dh - 1))
+      };
+    });
+    return scaled;
+  }
+
   function applyAreaConfigs(areaConfigMap) {
     if (!areaConfigMap || typeof areaConfigMap !== "object") return;
-    for (const [id, cfg] of Object.entries(areaConfigMap)) {
-      if (!cfg || !cfg.id) continue;
+    for (const [id, sourceCfg] of Object.entries(areaConfigMap)) {
+      if (!sourceCfg || !sourceCfg.id) continue;
+      const cfg = compactAreaConfig(sourceCfg, areaConfigMap);
       AREA_CONFIGS[id] = cfg;
-      if (MAPS[id]) {
-        MAPS[id].areaConfig = cfg;
-        MAPS[id].areaZones = Array.isArray(cfg.zones) ? cfg.zones : [];
-        if (Array.isArray(cfg.portals)) {
-          for (let i = 0; i < Math.min(MAPS[id].portals.length, cfg.portals.length); i++) {
-            if (typeof cfg.portals[i].requiresBossDefeated === "boolean") {
-              MAPS[id].portals[i].requiresBossDefeated = cfg.portals[i].requiresBossDefeated;
-            }
-            if (typeof cfg.portals[i].reqLevel === "number") {
-              MAPS[id].portals[i].reqLevel = cfg.portals[i].reqLevel;
-            }
-          }
-        }
-        if (MAPS[id].validation) {
-          MAPS[id].validation.zonesCount = MAPS[id].areaZones.length;
-          MAPS[id].validation.maxMobsTotal = MAPS[id].areaZones.reduce((a, z) => a + Number(z.maxAlive || 0), 0);
-        }
-      } else {
-        MAPS[id] = buildGenericAreaFromConfig(cfg);
-      }
+      // Reconstrói todas as regiões a partir do mesmo gerador compacto:
+      // nenhum mapa antigo fica misturado com o novo conjunto visual.
+      MAPS[id] = buildGenericAreaFromConfig(cfg);
     }
   }
 
