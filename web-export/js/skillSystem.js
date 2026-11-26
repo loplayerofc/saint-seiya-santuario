@@ -98,6 +98,8 @@
         fxColor: cMeta.fxColor || "#52c4ff",
         requireLoS,
         reqStars,
+        // Efeitos por personagem/slot em skills.json têm prioridade sobre os do skill base
+        effects: Array.isArray(cMeta.effects) ? cMeta.effects : (Array.isArray(sk.effects) ? sk.effects : []),
         unlocked: Boolean(sk.unlocked) && charStars >= reqStars
       });
     });

@@ -880,6 +880,7 @@ window.GameEngine = (function () {
   const seenPeerFxIds = new Set();
   let peerPlayers = [];
   const SA = window.SaintAnim || null;
+  const SE = window.SkillEffects || null;
   const peerTracks = new Map(); // key -> trilha de posições (horário do servidor)
   const serverClock = SA ? SA.createClock() : { observe() {}, now: () => Date.now() };
 
@@ -893,8 +894,53 @@ window.GameEngine = (function () {
     if (player.invulnTimer > 0 && player.invulnFx) {
       return { id: player.invulnFx, alpha: Math.min(1, player.invulnTimer / 0.35) };
     }
-    if (player.shieldTimer > 0) return { id: "crystal", alpha: Math.min(1, player.shieldTimer / 0.35) };
+    if (player.shieldTimer > 0) return { id: player.shieldFx || "crystal", alpha: Math.min(1, player.shieldTimer / 0.35) };
     return null;
+  }
+
+  /** Estados dos efeitos de skill sobre o monstro: atordoado, enfraquecido, marcas. */
+  function drawMonsterEffectMarks(m) {
+    if (!(m.stunTimer > 0 || m.weakenTimer > 0 || m.markStacks > 0)) return;
+    const headY = m.y - (m.isBoss ? 100 : 82);
+    ctx.save();
+    if (m.stunTimer > 0) {
+      const t = envTime * 5;
+      for (let i = 0; i < 3; i++) {
+        const a = t + i * (Math.PI * 2 / 3);
+        ctx.fillStyle = i % 2 ? "#fff59d" : "#ffeb3b";
+        ctx.beginPath();
+        ctx.arc(m.x + Math.cos(a) * 13, headY + 8 + Math.sin(a) * 4, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    if (m.weakenTimer > 0) {
+      ctx.globalAlpha = 0.55 + 0.25 * Math.sin(envTime * 6);
+      ctx.strokeStyle = "#ba68c8";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(m.x, m.y + 4, 20, 8, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    if (m.markStacks > 0) {
+      const n = m.markStacks;
+      const max = Math.max(n, m.markMax || 5);
+      for (let i = 0; i < max; i++) {
+        const x = m.x + (i - (max - 1) / 2) * 7;
+        ctx.fillStyle = i < n ? "#ff1744" : "rgba(0,0,0,0.45)";
+        ctx.strokeStyle = "rgba(255,255,255,0.75)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x, headY - 3);
+        ctx.lineTo(x + 3, headY + 1);
+        ctx.lineTo(x, headY + 5);
+        ctx.lineTo(x - 3, headY + 1);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
   }
 
   /** Inicia a animação de golpe: dura no máximo 85% do intervalo, então o combo "respira". */
@@ -1343,7 +1389,7 @@ window.GameEngine = (function () {
     const metaSig = (window.MetaBonus && typeof window.MetaBonus.signature === "function")
       ? window.MetaBonus.signature(state)
       : "";
-    const sig = `${saintId}|${state.level || 1}|${state.tier || 0}|${state.stars || 1}|${upg.atkLevel || 0}:${upg.defLevel || 0}:${upg.hpLevel || 0}:${upg.cosmoLevel || 0}|${trSig}|${talSig}|${player.charBuffTimer > 0 ? 1 : 0}|${equipSig}|${metaSig}`;
+    const sig = `${saintId}|${state.level || 1}|${state.tier || 0}|${state.stars || 1}|${upg.atkLevel || 0}:${upg.defLevel || 0}:${upg.hpLevel || 0}:${upg.cosmoLevel || 0}|${trSig}|${talSig}|${player.charBuffTimer > 0 ? 1 : 0}|${equipSig}|${metaSig}|${SE ? SE.signature(player) : ""}`;
     if (computedStatsCache.val && computedStatsCache.sig === sig && (nowMs - computedStatsCache.at) < 200) {
       return computedStatsCache.val;
     }
@@ -1412,6 +1458,16 @@ window.GameEngine = (function () {
         });
       }
     }
+    // Buffs temporários de skill (velocidade de ataque, janela de crítico)
+    if (SE) {
+      const tm = SE.statMods(player);
+      if (tm.atkSpeedPct > 0 || tm.critPct > 0) {
+        res = Object.assign({}, res, {
+          critChance: Math.min(0.85, (res.critChance || 0.08) + tm.critPct),
+          attackSpeedMult: Math.max(0.5, (res.attackSpeedMult || 1) * (1 + tm.atkSpeedPct))
+        });
+      }
+    }
     computedStatsCache.sig = sig;
     computedStatsCache.at = nowMs;
     computedStatsCache.val = res;
@@ -1464,6 +1520,9 @@ window.GameEngine = (function () {
     for (let i = 0; i < skillCooldowns.length; i++) skillCooldowns[i] = 0;
     if (window.SkillSystem) window.SkillSystem.resetCooldowns();
     player.shieldTimer = 0;
+    player.shieldMitigation = 0.45;
+    player.shieldFx = null;
+    player.tempBuffs = null;
     player.seventhSenseTimer = 0;
     player.charBuffTimer = 0;
     player.charBuffElapsed = 0;
@@ -2578,6 +2637,18 @@ window.GameEngine = (function () {
     }
   }
 
+  /** Número de dano; com "multi_hit" o mesmo total aparece em vários golpes. */
+  function showDamageNumbers(m, dmg, prefix, color, scale, effects) {
+    const n = SE && effects ? SE.multiHitCount(effects) : 1;
+    if (n <= 1 || dmg < n) {
+      spawnFloatingText(m.x, m.y - 44, prefix + dmg, color, scale);
+      return;
+    }
+    SE.splitDamage(dmg, n).forEach((part, i) => {
+      spawnFloatingText(m.x + (i - (n - 1) / 2) * 12, m.y - 44 - i * 9, (i === 0 ? prefix : "") + part, color, scale * (i === n - 1 ? 1.06 : 0.9));
+    });
+  }
+
   function damageMonster(m, rawDmg, isSkill = false, color = "#fff", slowInfo = null, damageType = "physical", suppressGenericFx = false, extraOpts = null) {
     if (!m || m.state === "dead") return;
     if (!m.isTrainer) markCombat();
@@ -2607,7 +2678,11 @@ window.GameEngine = (function () {
     const shatterBonus = (isSkill && wasSlowed && damageType === "ice")
       ? Math.max(extraOpts?.shatterBonus || 0, stats.shatterBonus || saint.passive?.shatterBonus || 0)
       : 0;
-    const effectiveRawDmg = shatterBonus > 0 ? Math.round(rawDmg * (1 + shatterBonus)) : rawDmg;
+    const hitEffects = (SE && extraOpts && Array.isArray(extraOpts.effects) && extraOpts.effects.length) ? extraOpts.effects : null;
+    // Finalizador: consome as marcas do alvo antes do golpe
+    const markHit = hitEffects ? SE.preHit(m, hitEffects) : { mult: 1, consumed: 0 };
+    if (markHit.consumed > 0) spawnFloatingText(m.x, m.y - 76, `FINALIZADOR x${markHit.consumed}!`, "#ff5252", 1.1);
+    const effectiveRawDmg = Math.round((shatterBonus > 0 ? rawDmg * (1 + shatterBonus) : rawDmg) * markHit.mult);
 
     const critChance = stats.critChance || 0.14;
     const crit = Math.random() < critChance;
@@ -2668,7 +2743,8 @@ window.GameEngine = (function () {
       m.state = "trainer";
       state.stats.totalDamage += dmg;
       const prefix = (shatterBonus > 0 ? "ESTILHAÇAR! " : "") + (crit ? "CRÍTICO " : "");
-      spawnFloatingText(m.x, m.y - 44, prefix + dmg, crit ? "#ffd54f" : (isSkill ? (outColor || "#72e6ff") : "#ffffff"), crit ? 1.18 : 0.96);
+      if (hitEffects) SE.applyOnHit(m, hitEffects).forEach((t, i) => spawnFloatingText(m.x, m.y - 60 - i * 13, t.text, t.color, 0.88));
+      showDamageNumbers(m, dmg, prefix, crit ? "#ffd54f" : (isSkill ? (outColor || "#72e6ff") : "#ffffff"), crit ? 1.18 : 0.96, hitEffects);
       emitParticles(m.x, m.y - 18, isSkill ? (outColor || "#72e6ff") : "#ffd54f", isSkill ? 14 : 7);
       if (isSkill && !suppressGenericFx) spawnFxBurst(m.x, m.y - 16, 0);
       return;
@@ -2714,7 +2790,8 @@ window.GameEngine = (function () {
     state.stats.totalDamage += dmg;
 
     const prefix = (shatterBonus > 0 ? "ESTILHAÇAR! " : "") + (crit ? "CRÍTICO " : "");
-    spawnFloatingText(m.x, m.y - 44, prefix + dmg, shatterBonus > 0 ? "#84ffff" : (crit ? "#ffd54f" : outColor), (crit || shatterBonus > 0) ? 1.18 : 0.96);
+    if (hitEffects && m.hp > 0) SE.applyOnHit(m, hitEffects).forEach((t, i) => spawnFloatingText(m.x, m.y - 60 - i * 13, t.text, t.color, 0.88));
+    showDamageNumbers(m, dmg, prefix, shatterBonus > 0 ? "#84ffff" : (crit ? "#ffd54f" : outColor), (crit || shatterBonus > 0) ? 1.18 : 0.96, hitEffects);
     emitParticles(m.x, m.y - 16, isSkill ? (outColor || "#52c4ff") : "#ffd54f", isSkill ? 16 : 7);
     if (isSkill && !suppressGenericFx) spawnFxBurst(m.x, m.y - 16, 0);
     if (!fastForwardActive && window.GameLog && (crit || isSkill)) {
@@ -2736,6 +2813,7 @@ window.GameEngine = (function () {
       }
       m.slowTimer = 0;
       m.slowFactor = 0;
+      if (SE) SE.clearMonster(m);
       if (selectedMonsterId === m.id) selectedMonsterId = null;
 
       const xpRes = window.ProgressionSystem
@@ -2998,6 +3076,28 @@ window.GameEngine = (function () {
     skillCooldowns[idx] = skill.cooldown;
     startAttackAnim(0.35, null);
 
+    // Efeitos configuráveis da skill (skillEffects.js)
+    const skEffects = SE ? SE.list(skill) : [];
+    if (skEffects.length) {
+      const castTexts = SE.applyOnCast(player, skEffects, stats);
+      castTexts.forEach((t, i) => spawnFloatingText(player.x, player.y - 86 - i * 14, t.text, t.color, 0.92));
+      const dashTo = selTarget || findBestTarget((skill.range || 240) + 32);
+      const dv = dashTo && !isInSafeZone(dashTo.x, dashTo.y)
+        ? SE.dashVector(player.x, player.y, dashTo.x, dashTo.y, skEffects)
+        : null;
+      if (dv) {
+        // Avanço em passos curtos: respeita paredes e quinas como o andar normal.
+        const steps = Math.max(1, Math.ceil(Math.hypot(dv.dx, dv.dy) / 10));
+        const fromX = player.x;
+        const fromY = player.y;
+        for (let i = 0; i < steps; i++) movePlayerStep(dv.dx / steps, dv.dy / steps);
+        emitParticles((fromX + player.x) / 2, (fromY + player.y) / 2 - 20, saint.color || "#ffffff", 10);
+        moveTarget = null;
+        state.posX = Math.round(player.x);
+        state.posY = Math.round(player.y);
+      }
+    }
+
     // Sequência de Combo por Magias Subsequentes (encadeia todas as 12 magias em sequência!)
     if (skillComboTimer > 0 && skillComboLastSlot !== idx) {
       skillComboCount = Math.min(12, skillComboCount + 1);
@@ -3112,6 +3212,7 @@ window.GameEngine = (function () {
           shatterBonus: skill.shatterBonus || 0,
           healOnHitPct: skill.healOnHitPct || 0,
           healPct: skill.healPct || 0,
+          effects: skEffects,
           skillIdx: idx,
           fxMode,
           fxSheet: hasCharFx ? skill.fxSheet : "fx",
@@ -3125,7 +3226,8 @@ window.GameEngine = (function () {
           if (m.state === "dead") continue;
           if (m.id === guidedTarget.id || (aoeRad > 0 && Math.hypot(m.x - guidedTarget.x, m.y - guidedTarget.y) <= aoeRad)) {
             damageMonster(m, projDmg, true, fxCol, slowInfo, dType, hasCharFx, {
-              shatterBonus: skill.shatterBonus || 0
+              shatterBonus: skill.shatterBonus || 0,
+              effects: skEffects
             });
             hitList.push(m);
           }
@@ -3195,7 +3297,8 @@ window.GameEngine = (function () {
     const maxTargetFx = perTargetFx ? 6 : 3;
     for (const m of targets) {
       damageMonster(m, Math.round(stats.atk * effMult * chainMult * skillMapScale), true, fxCol, slowInfo, dType, hasCharFx, {
-        shatterBonus: skill.shatterBonus || 0
+        shatterBonus: skill.shatterBonus || 0,
+        effects: skEffects
       });
       if (hasCharFx && hits < maxTargetFx) {
         const maxF = (assets.fxSheets[skill.fxSheet] && Math.floor((assets.fxSheets[skill.fxSheet].width || 896) / 128)) || 8;
@@ -3589,6 +3692,8 @@ window.GameEngine = (function () {
         if (m.slowTimer === 0) m.slowFactor = 0;
       }
       m.moving = false;
+      // Atordoado: não anda nem ataca (o tempo de recarga do ataque segue correndo)
+      if (SE && SE.tickMonster(m, dt)) continue;
       const slowMult = m.slowTimer > 0 ? Math.max(0.3, 1 - (m.slowFactor || 0)) : 1;
 
       const distPlayer = Math.hypot(player.x - m.x, player.y - m.y);
@@ -3720,7 +3825,7 @@ window.GameEngine = (function () {
           );
           const effectiveDef = Math.round(playerStats.def * Number(stance.defMult || 1.0));
           const heavy = (m.isBoss && Math.random() < 0.25) || (m.isMiniBoss && Math.random() < 0.16);
-          const skillMult = heavy ? (m.isBoss ? 1.45 : 1.25) : 1.0;
+          const skillMult = (heavy ? (m.isBoss ? 1.45 : 1.25) : 1.0) * (SE ? SE.monsterDamageMult(m) : 1);
 
           let dmg = 1;
           let dmgInfo = null;
@@ -3930,7 +4035,11 @@ window.GameEngine = (function () {
       player.invulnTimer = Math.max(0, player.invulnTimer - dt);
       if (player.invulnTimer === 0) player.invulnFx = null;
     }
-    if (player.shieldTimer > 0) player.shieldTimer -= dt;
+    if (player.shieldTimer > 0) {
+      player.shieldTimer -= dt;
+      if (player.shieldTimer <= 0) { player.shieldMitigation = 0.45; player.shieldFx = null; }
+    }
+    if (SE) SE.tickPlayer(player, dt);
     if (player.seventhSenseTimer > 0) player.seventhSenseTimer -= dt;
     if (player.charBuffTimer > 0) {
       player.charBuffElapsed += dt;
@@ -4176,7 +4285,8 @@ window.GameEngine = (function () {
             if (m.state === "dead") continue;
             if (m.id === target.id || Math.hypot(m.x - target.x, m.y - target.y) <= pr.aoeRadiusPx) {
               damageMonster(m, pr.dmg, pr.isSkill, pr.color, pr.slowInfo || null, pr.damageType || "cosmic", useProjFx, {
-                shatterBonus: pr.shatterBonus || 0
+                shatterBonus: pr.shatterBonus || 0,
+                effects: pr.effects
               });
               hitCount++;
             }
@@ -4194,7 +4304,8 @@ window.GameEngine = (function () {
           }
         } else {
           damageMonster(target, pr.dmg, pr.isSkill, pr.color, pr.slowInfo || null, pr.damageType || "cosmic", useProjFx, {
-            shatterBonus: pr.shatterBonus || 0
+            shatterBonus: pr.shatterBonus || 0,
+            effects: pr.effects
           });
         }
         emitParticles(target.x, target.y - 16, pr.color, pr.aoeRadiusPx > 0 ? 12 : 7);
@@ -5037,6 +5148,8 @@ window.GameEngine = (function () {
           ctx.stroke();
           ctx.restore();
         }
+
+        drawMonsterEffectMarks(m);
 
         const boxSz = m.isBoss ? 104 : 86;
         if (isAttacking) {
