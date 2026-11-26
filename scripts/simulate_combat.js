@@ -100,13 +100,148 @@ function buildBenchmarkState(level, stars = 1, charId = "pegasus") {
   };
 }
 
-function getEffectiveSkillComboMult(state, charId, maxCosmo) {
-  if ((state.level || 1) <= 15) return 1.0;
-  const sks = SkS.getMergedSkills(state, charId, maxCosmo, TS).filter((s) => s.unlocked && (s.mult || 0) > 0);
-  if (sks.length === 0) return 1.0;
-  const avgSkill = sks.reduce((a, s) => a + (s.mult || 1), 0) / sks.length;
-  // Blend basic attacks + skill rotation cadence (1.25x at Lv20 scaling up to ~2.7x with full 12-skill combo)
-  return Math.min(2.9, Math.max(1.15, 0.85 + avgSkill * 0.68 + sks.length * 0.06));
+// ---------------------------------------------------------------------------
+// Modelo de dano FIEL AO ENGINE (engine.js performBasicAttack/triggerSkill/
+// damageMonster + BotSkillRotation). Antes o simulador usava 1 golpe a cada
+// attackIntervalSec com um multiplicador médio de skills, o que subestimava o
+// dano real em ~3x (no jogo o ataque básico sai a cada ~0.9s e as magias são
+// encadeadas sem parar). Este modelo reproduz:
+//  - ataque básico: timer = clamp(0.22..0.90, interval*0.65/attackSpeedMult)
+//  - rotação contínua das magias desbloqueadas (cooldown + custo de Cosmo,
+//    tick do bot de 0.08s), Combo em cadeia (+4%/magia) e skillMapScale
+//  - Cosmo: regen/s + reembolso por golpe básico + reembolso por crítico
+//  - Combo Cósmico (+16% a cada 5 acertos) e buff do personagem (30s ativo,
+//    60s de recarga, disparado automaticamente)
+// ---------------------------------------------------------------------------
+const CHAR_BUFFS = {
+  pegasus: { atkMult: 1.18, critBonus: 0.08 },
+  dragon: { atkMult: 1.10, critBonus: 0 },
+  cygnus: { atkMult: 1.16, critBonus: 0.05, skillDmgBonus: 0.16 },
+  andromeda: { atkMult: 1.12, critBonus: 0 },
+  phoenix: { atkMult: 1.24, critBonus: 0.10, critDmgBonus: 0.25 }
+};
+
+function makeRng(seed) {
+  let a = (seed >>> 0) || 1;
+  return function () {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function getSkillMapScale(regionId) {
+  if (regionId === "sanctuary_athena" || regionId === "death_forest") return 0.68;
+  if (regionId === "asgard" || regionId === "queen_island") return 0.56;
+  return 0.46;
+}
+
+/** Cria o "atacante" com estado próprio; step(dt) devolve o dano causado no passo. */
+function createEnginePlayerAttacker({ state, pStats, charId, mob, rng = Math.random, metaAtkPct = 0 }) {
+  const skills = SkS.getMergedSkills(state, charId, pStats.maxCosmo, 64).filter((s) => s.unlocked && (s.mult || 0) > 0);
+  const interval = CM.getAttackIntervalSec(charId);
+  const buffDef = CHAR_BUFFS[charId] || CHAR_BUFFS.pegasus;
+  const mapScale = getSkillMapScale(mob.regionId);
+  const resists = CM.getMonsterResistances ? CM.getMonsterResistances(mob, mob.regionId) : null;
+  const stance = CM.getStance("balanced");
+  const basicTimer = Math.min(0.90, Math.max(0.22, (interval * 0.65) / Math.max(0.8, Number(pStats.attackSpeedMult || 1))));
+  const cds = skills.map(() => 0);
+  const phase = rng() * 90; // fase do ciclo do buff (30s ativo + 60s recarga)
+  const rt = {
+    cosmo: pStats.maxCosmo,
+    atkT: 0,
+    botT: 0,
+    cursor: -1,
+    chain: 0,
+    chainT: 0,
+    cosmic: 0,
+    buff: phase < 30 ? 30 - phase : 0,
+    buffCd: phase < 30 ? 0 : 90 - phase
+  };
+
+  function hit(raw, isSkill, dmgType) {
+    if (!CM.computeHitAndDodge({ attackerLv: state.level, defenderLv: mob.level, hitBonus: pStats.hitBonus || 0, stance, isPlayerAttacking: true, rng }).hit) return 0;
+    const buffOn = rt.buff > 0;
+    const critChance = Math.min(0.85, (pStats.critChance || 0.1) + (buffOn ? (buffDef.critBonus || 0) : 0));
+    const isCrit = rng() < critChance;
+    const skillMult = isSkill ? (Number(pStats.skillDmgMult || 1) + (buffOn ? (buffDef.skillDmgBonus || 0) : 0)) : 1;
+    let d = CM.computeDamageRoll({ attackerAtk: raw, defenderDef: mob.def || 0, skillMult, damageType: dmgType, monsterResists: resists, stance, isCrit, rng }).damage;
+    if (isCrit) {
+      rt.cosmo = Math.min(pStats.maxCosmo, rt.cosmo + 4 + (pStats.critCosmoBonus || 0));
+      const cdb = Number(pStats.critDmgBonus || 0) + (buffOn ? (buffDef.critDmgBonus || 0) : 0);
+      if (cdb > 0) d = Math.round(d * (1 + cdb));
+    }
+    if (isSkill && pStats.aoeDmgPct > 0) d = Math.round(d * (1 + pStats.aoeDmgPct));
+    rt.cosmic = Math.min(30, rt.cosmic + 1);
+    if (rt.cosmic >= 5 && rt.cosmic % 5 === 0) d += Math.max(1, Math.round(d * 0.16));
+    return d;
+  }
+
+  function step(dt) {
+    rt.atkT -= dt;
+    rt.botT -= dt;
+    rt.chainT -= dt;
+    for (let i = 0; i < cds.length; i++) cds[i] -= dt;
+    if (rt.buff > 0) {
+      rt.buff -= dt;
+      if (rt.buff <= 0) rt.buffCd = 60;
+    } else if (rt.buffCd > 0) {
+      rt.buffCd -= dt;
+    } else {
+      rt.buff = 30; // Auto-Combo do bot dispara o buff assim que a recarga termina
+    }
+    rt.cosmo = Math.min(pStats.maxCosmo, rt.cosmo + Number(pStats.cosmoRegenPerSec || 5) * dt);
+    if (rt.botT > 0) return 0;
+    rt.botT = 0.08;
+    const atk = Number(pStats.atk) * (1 + metaAtkPct) * (rt.buff > 0 ? buffDef.atkMult : 1);
+
+    for (let o = 0; o < skills.length; o++) {
+      const i = (rt.cursor + 1 + o) % skills.length;
+      const sk = skills[i];
+      if (cds[i] > 0 || rt.cosmo < sk.cost || (rt.cosmo / pStats.maxCosmo) * 100 < 2) continue;
+      rt.cosmo -= sk.cost;
+      cds[i] = Math.max(0.5, Number(sk.cooldown || 3));
+      rt.cursor = i;
+      rt.chain = rt.chainT > 0 ? Math.min(12, rt.chain + 1) : 1;
+      rt.chainT = 4.5;
+      const chainMult = 1 + (rt.chain - 1) * 0.04;
+      const raw = Math.round(atk * Math.max(0.70, Number(sk.mult || 0.85)) * chainMult * mapScale);
+      return hit(raw, true, sk.damageType || "cosmic");
+    }
+    if (rt.atkT <= 0) {
+      rt.atkT = basicTimer;
+      rt.cosmo = Math.min(pStats.maxCosmo, rt.cosmo + 2 + Math.round(pStats.maxCosmo * 0.012));
+      return hit(atk, false, "physical");
+    }
+    return 0;
+  }
+
+  return { step, skillsUnlocked: skills.length, basicTimer };
+}
+
+/** TTK real (alvo único, sem viagem) usando o modelo fiel ao engine. */
+function simulateRealisticTtk({ level, charId = "pegasus", mob, hpOverride = null, runs = 200, seed = 12345, metaAtkPct = 0, stars = null }) {
+  const state = buildBenchmarkState(level, stars, charId);
+  const armorTierMults = progCfg.combatBalance.armorTierMultipliers || [1, 1.12, 1.26, 1.42];
+  const armorMult = armorTierMults[state.tier] || 1.0;
+  const pStats = CM_Char.computeCharacterStats(state, charId, { atkMult: armorMult, hpMult: armorMult }, SLOTS);
+  const rng = makeRng(seed);
+  const hp0 = hpOverride != null ? hpOverride : mob.hp;
+  let total = 0;
+  for (let r = 0; r < runs; r++) {
+    const atk = createEnginePlayerAttacker({ state, pStats, charId, mob, rng, metaAtkPct });
+    let hp = hp0;
+    let t = 0;
+    const dt = 0.02;
+    while (hp > 0 && t < 600) {
+      t += dt;
+      hp -= atk.step(dt);
+    }
+    total += t;
+  }
+  return { ttk: total / runs, playerAtk: pStats.atk, playerHp: pStats.maxHp, skills: SkS.getMergedSkills(state, charId, pStats.maxCosmo, 64).filter((s) => s.unlocked && (s.mult || 0) > 0).length };
 }
 
 function simulateScenario({ level = 1, stars = null, charId = "pegasus", monsterId = null, combats = 1000 }) {
@@ -115,7 +250,6 @@ function simulateScenario({ level = 1, stars = null, charId = "pegasus", monster
   const armorTierMults = progCfg.combatBalance.armorTierMultipliers || [1, 1.12, 1.26, 1.42];
   const armorMult = armorTierMults[state.tier] || 1.0;
   const pStats = CM_Char.computeCharacterStats(state, charId, { atkMult: armorMult, hpMult: armorMult }, SLOTS);
-  const comboSkillMult = getEffectiveSkillComboMult(state, charId, pStats.maxCosmo);
 
   const mob = monsterId
     ? mobCfg.monsters.find((m) => m.id === monsterId)
@@ -125,7 +259,6 @@ function simulateScenario({ level = 1, stars = null, charId = "pegasus", monster
 
   if (!mob) throw new Error(`Monstro não encontrado: ${monsterId}`);
 
-  const pInterval = CM.getAttackIntervalSec(charId);
   const mInterval = BS.getMonsterAttackInterval(mob, mob.regionId);
   const maxPct = BS.getMaxHitPctForContext(level, { isBoss: mob.isBoss || mob.isMiniBoss, regionId: mob.regionId });
   const stance = CM.getStance("balanced");
@@ -143,38 +276,17 @@ function simulateScenario({ level = 1, stars = null, charId = "pegasus", monster
     let pHp = pStats.maxHp;
     let mHp = mob.hp;
     let t = 0;
-    let pCd = 0;
+    const attacker = createEnginePlayerAttacker({ state, pStats, charId, mob });
     let mCd = mInterval * 0.5;
     let invuln = 0;
-    const dt = 0.05;
+    const dt = 0.02;
 
     while (pHp > 0 && mHp > 0 && t < 300) {
       t += dt;
-      pCd -= dt;
       mCd -= dt;
       if (invuln > 0) invuln = Math.max(0, invuln - dt);
 
-      if (pCd <= 0) {
-        pCd += pInterval;
-        const hitOk = CM.computeHitAndDodge({
-          attackerLv: level,
-          defenderLv: mob.level,
-          hitBonus: pStats.hitBonus || 0,
-          stance,
-          isPlayerAttacking: true
-        }).hit;
-        if (hitOk) {
-          const crit = Math.random() < (pStats.critChance || 0.10);
-          const roll = BS.computeDamage({
-            attackerAtk: pStats.atk,
-            defenderDef: mob.def,
-            skillMult: comboSkillMult,
-            stanceMult: stance.dmgMult,
-            isCrit: crit
-          });
-          mHp -= roll.damage;
-        }
-      }
+      mHp -= attacker.step(dt);
 
       if (mHp > 0 && mCd <= 0) {
         mCd += mInterval;
@@ -269,21 +381,25 @@ function analyticRowForLevel(lv) {
   const pStats = CM_Char.computeCharacterStats(state, "pegasus", { atkMult: armorMult, hpMult: armorMult }, SLOTS);
   const regulars = mobCfg.monsters.filter((m) => !m.isBoss && !m.isMiniBoss);
   const mob = regulars.reduce((a, b) => Math.abs(b.level - lv) < Math.abs(a.level - lv) ? b : a);
-  const pInt = CM.getAttackIntervalSec("pegasus");
   const mInt = BS.getMonsterAttackInterval(mob, mob.regionId);
   const maxPct = BS.getMaxHitPctForContext(lv, { isBoss: false, regionId: mob.regionId });
   const defConst = Number(balanceCfg.damageFormula.defConstant || 100);
 
-  const playerHit = Math.max(1, pStats.atk * (defConst / (defConst + mob.def)));
   const expectedDmg = Math.min(
     Math.floor(pStats.maxHp * maxPct),
     Math.max(1, mob.atk * (defConst / (defConst + pStats.def)))
   );
-  const ttk = Number(((mob.hp / playerHit) * pInt).toFixed(2));
+  // TTK real (modelo fiel ao engine) — a fórmula analítica antiga (hp/golpe*intervalo) ignorava magias e ritmo real
+  const ttk = Number(simulateRealisticTtk({ level: lv, charId: "pegasus", mob, runs: 16, seed: 900 + lv }).ttk.toFixed(2));
   const ttd = Number(((pStats.maxHp / Math.max(1, expectedDmg)) * mInt).toFixed(2));
   const xpReq = PS.getXpRequired(lv);
   const xpGain = PS.computeMonsterXpGain(lv, mob).xp;
   const kills = xpReq > 0 ? Number((xpReq / Math.max(1, xpGain)).toFixed(1)) : 0;
+  // Os cenários 500/700/900 kills/h de pacing.json foram calibrados com o HP ORIGINAL.
+  // Com o rebalanceamento de resistência (monsters.json > durabilityRebalance) cada kill
+  // leva mais tempo: divide os kills/h pela queda prevista pelo modelo do jogo.
+  const durFactors = (mobCfg.durabilityRebalance && mobCfg.durabilityRebalance.factors) || {};
+  const killFactor = Math.max(1, Number((durFactors[mob.id] && durFactors[mob.id].killFactor) || 1));
 
   return {
     level: lv,
@@ -299,10 +415,11 @@ function analyticRowForLevel(lv) {
     xpReq,
     xpPerKill: xpGain,
     killsPerLevel: kills,
-    h500: Number((kills / 500).toFixed(4)),
-    h700: Number((kills / 700).toFixed(4)),
-    h900: Number((kills / 900).toFixed(4)),
-    xpPerHour700: Math.round(xpGain * 700),
+    killFactor,
+    h500: Number((kills / (500 / killFactor)).toFixed(4)),
+    h700: Number((kills / (700 / killFactor)).toFixed(4)),
+    h900: Number((kills / (900 / killFactor)).toFixed(4)),
+    xpPerHour700: Math.round(xpGain * (700 / killFactor)),
     avgDmgIn: Number(expectedDmg.toFixed(1)),
     maxDmgPctHp: Number(((Math.min(Math.floor(pStats.maxHp * maxPct), expectedDmg * 1.15) / pStats.maxHp) * 100).toFixed(1)),
     ttk,
@@ -385,6 +502,8 @@ function generateBalanceReport(writeFile = true) {
     "Gerado automaticamente por `scripts/simulate_combat.js` a partir de `pacing.json`, `balance.json`, `progression.json`, `monsters.json` e `zones.json`.",
     "",
     "## 1. Resumo das Janelas de Progressão (500 / 700 / 900 kills/h)",
+    "",
+    "Os kills/h de referência são divididos pela queda de ritmo causada pelo HP maior dos monstros (`monsters.json > durabilityRebalance.factors[].killFactor`, gerado por `scripts/rebalance_mob_durability.js`).",
     "",
     "| Janela | Meta (700/h) | Kills Est. | 500 kills/h | 700 kills/h | 900 kills/h | Status |",
     "|---|---:|---:|---:|---:|---:|---|"
@@ -491,4 +610,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { simulateScenario, buildBenchmarkState, generateBalanceReport, evaluatePacingWindows };
+module.exports = { simulateScenario, simulateRealisticTtk, createEnginePlayerAttacker, buildBenchmarkState, generateBalanceReport, evaluatePacingWindows, makeRng };

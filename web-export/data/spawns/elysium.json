@@ -1,0 +1,431 @@
+{
+  "version": 1,
+  "mapId": "elysium",
+  "layout": "compact-v2",
+  "notes": "Campos Elísios & Castelo de Hades 56×40. Gerado por scripts/build_compact_spawns.js a partir de compactRegions.js (seed fixa). Anel de caça: Jardins Celestiais → Templo de Hypnos & Thanatos → Bosque das Sombras Divinas → Mausoléu de Hades. Respawn: defaults → zones[].respawnSec → points[].respawnSec.",
+  "defaults": {
+    "commonRespawnSec": [
+      11,
+      15
+    ],
+    "clusterStaggerSec": 5,
+    "retrySec": 2,
+    "eliteRespawnSec": 90,
+    "miniBossRespawnSec": 300,
+    "minPlayerDistTiles": 4,
+    "mapMaxAlive": 60,
+    "rules": {
+      "minPointSpacingTiles": 3,
+      "minDistSafeZoneTiles": 8,
+      "minDistExitTiles": 8,
+      "maxSecBetweenClusters": 6.5
+    }
+  },
+  "zones": [
+    {
+      "id": "ely_outer_gardens",
+      "name": "Jardins Celestiais",
+      "order": 1,
+      "levelRange": [
+        462,
+        485
+      ],
+      "maxAlive": null,
+      "respawnSec": [
+        10,
+        14
+      ],
+      "mobs": [
+        {
+          "monsterId": "m_map7_01",
+          "weight": 52
+        },
+        {
+          "monsterId": "m_map7_02",
+          "weight": 48
+        }
+      ],
+      "clusters": [
+        {
+          "id": "ely_outer_gardens_a",
+          "points": [
+            {
+              "x": 15,
+              "y": 15
+            },
+            {
+              "x": 19,
+              "y": 15
+            },
+            {
+              "x": 15,
+              "y": 19
+            },
+            {
+              "x": 19,
+              "y": 19
+            }
+          ]
+        },
+        {
+          "id": "ely_outer_gardens_b",
+          "points": [
+            {
+              "x": 13,
+              "y": 7
+            },
+            {
+              "x": 10,
+              "y": 9
+            },
+            {
+              "x": 13,
+              "y": 11,
+              "type": "elite"
+            }
+          ]
+        },
+        {
+          "id": "ely_outer_gardens_c",
+          "points": [
+            {
+              "x": 18,
+              "y": 8
+            },
+            {
+              "x": 21,
+              "y": 10
+            },
+            {
+              "x": 18,
+              "y": 12
+            }
+          ]
+        },
+        {
+          "id": "ely_outer_gardens_d",
+          "points": [
+            {
+              "x": 26,
+              "y": 3
+            },
+            {
+              "x": 29,
+              "y": 5
+            },
+            {
+              "x": 26,
+              "y": 7
+            },
+            {
+              "x": 23,
+              "y": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ely_sleep_temple",
+      "name": "Templo de Hypnos & Thanatos",
+      "order": 2,
+      "levelRange": [
+        485,
+        510
+      ],
+      "maxAlive": null,
+      "respawnSec": [
+        11,
+        15
+      ],
+      "mobs": [
+        {
+          "monsterId": "m_map7_02",
+          "weight": 35
+        },
+        {
+          "monsterId": "m_map7_03",
+          "weight": 65
+        }
+      ],
+      "clusters": [
+        {
+          "id": "ely_sleep_temple_a",
+          "points": [
+            {
+              "x": 32,
+              "y": 9
+            },
+            {
+              "x": 36,
+              "y": 9
+            },
+            {
+              "x": 34,
+              "y": 12
+            }
+          ]
+        },
+        {
+          "id": "ely_sleep_temple_b",
+          "points": [
+            {
+              "x": 39,
+              "y": 11
+            },
+            {
+              "x": 43,
+              "y": 11
+            },
+            {
+              "x": 41,
+              "y": 8,
+              "type": "elite"
+            }
+          ]
+        },
+        {
+          "id": "ely_sleep_temple_c",
+          "points": [
+            {
+              "x": 46,
+              "y": 10
+            },
+            {
+              "x": 49,
+              "y": 12
+            },
+            {
+              "x": 46,
+              "y": 14
+            }
+          ]
+        },
+        {
+          "id": "ely_sleep_temple_mini1",
+          "points": [
+            {
+              "x": 46,
+              "y": 19,
+              "type": "miniboss",
+              "monsterId": "m_map7_04"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ely_divine_shadow",
+      "name": "Bosque das Sombras Divinas",
+      "order": 3,
+      "levelRange": [
+        554,
+        572
+      ],
+      "maxAlive": null,
+      "respawnSec": [
+        12,
+        16
+      ],
+      "mobs": [
+        {
+          "monsterId": "m_map7_05",
+          "weight": 55
+        },
+        {
+          "monsterId": "m_map7_06",
+          "weight": 45
+        }
+      ],
+      "clusters": [
+        {
+          "id": "ely_divine_shadow_a",
+          "points": [
+            {
+              "x": 39,
+              "y": 25
+            },
+            {
+              "x": 43,
+              "y": 25
+            },
+            {
+              "x": 41,
+              "y": 28
+            }
+          ]
+        },
+        {
+          "id": "ely_divine_shadow_b",
+          "points": [
+            {
+              "x": 42,
+              "y": 33
+            },
+            {
+              "x": 45,
+              "y": 35
+            },
+            {
+              "x": 42,
+              "y": 37
+            },
+            {
+              "x": 39,
+              "y": 35,
+              "type": "elite"
+            }
+          ]
+        },
+        {
+          "id": "ely_divine_shadow_c",
+          "points": [
+            {
+              "x": 34,
+              "y": 28
+            },
+            {
+              "x": 37,
+              "y": 30
+            },
+            {
+              "x": 34,
+              "y": 32
+            }
+          ]
+        },
+        {
+          "id": "ely_divine_shadow_mini1",
+          "points": [
+            {
+              "x": 26,
+              "y": 35,
+              "type": "miniboss",
+              "monsterId": "m_map7_07"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ely_hades_mausoleum",
+      "name": "Mausoléu de Hades",
+      "order": 4,
+      "levelRange": [
+        572,
+        590
+      ],
+      "maxAlive": null,
+      "respawnSec": [
+        12,
+        17
+      ],
+      "mobs": [
+        {
+          "monsterId": "m_map7_06",
+          "weight": 35
+        },
+        {
+          "monsterId": "m_map7_08",
+          "weight": 65
+        }
+      ],
+      "clusters": [
+        {
+          "id": "ely_hades_mausoleum_a",
+          "points": [
+            {
+              "x": 18,
+              "y": 28
+            },
+            {
+              "x": 22,
+              "y": 28
+            },
+            {
+              "x": 18,
+              "y": 32
+            },
+            {
+              "x": 22,
+              "y": 32
+            }
+          ]
+        },
+        {
+          "id": "ely_hades_mausoleum_b",
+          "points": [
+            {
+              "x": 14,
+              "y": 27
+            },
+            {
+              "x": 14,
+              "y": 31,
+              "type": "elite"
+            }
+          ]
+        },
+        {
+          "id": "ely_hades_mausoleum_c",
+          "points": [
+            {
+              "x": 17,
+              "y": 22
+            },
+            {
+              "x": 21,
+              "y": 22
+            },
+            {
+              "x": 19,
+              "y": 25
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "botRoute": {
+    "loop": true,
+    "clusterOrder": [
+      "ely_outer_gardens_a",
+      "ely_outer_gardens_b",
+      "ely_outer_gardens_c",
+      "ely_outer_gardens_d",
+      "ely_sleep_temple_a",
+      "ely_sleep_temple_b",
+      "ely_sleep_temple_c",
+      "ely_sleep_temple_mini1",
+      "ely_divine_shadow_a",
+      "ely_divine_shadow_b",
+      "ely_divine_shadow_c",
+      "ely_divine_shadow_mini1",
+      "ely_hades_mausoleum_a",
+      "ely_hades_mausoleum_b",
+      "ely_hades_mausoleum_c"
+    ],
+    "points": [
+      [
+        14,
+        7
+      ],
+      [
+        43,
+        7
+      ],
+      [
+        43,
+        32
+      ],
+      [
+        14,
+        32
+      ],
+      [
+        14,
+        7
+      ]
+    ]
+  }
+}

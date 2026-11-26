@@ -1,0 +1,427 @@
+{
+  "version": 1,
+  "mapId": "death_forest",
+  "layout": "compact-v2",
+  "notes": "Vila de Rodório & Jamiel (Tibete) 56×40. Gerado por scripts/build_compact_spawns.js a partir de compactRegions.js (seed fixa). Anel de caça: Entrada de Rodório → Trilhas da Montanha → Ruínas de Jamiel → Santuário Oculto de Jamiel. Respawn: defaults → zones[].respawnSec → points[].respawnSec.",
+  "defaults": {
+    "commonRespawnSec": [
+      11,
+      15
+    ],
+    "clusterStaggerSec": 5,
+    "retrySec": 2,
+    "eliteRespawnSec": 90,
+    "miniBossRespawnSec": 300,
+    "minPlayerDistTiles": 4,
+    "mapMaxAlive": 60,
+    "rules": {
+      "minPointSpacingTiles": 3,
+      "minDistSafeZoneTiles": 8,
+      "minDistExitTiles": 8,
+      "maxSecBetweenClusters": 6.5
+    }
+  },
+  "zones": [
+    {
+      "id": "df_rodorio_gate",
+      "name": "Entrada de Rodório",
+      "order": 1,
+      "levelRange": [
+        16,
+        20
+      ],
+      "maxAlive": null,
+      "respawnSec": [
+        10,
+        14
+      ],
+      "mobs": [
+        {
+          "monsterId": "m_map2_01",
+          "weight": 55
+        },
+        {
+          "monsterId": "m_map2_02",
+          "weight": 45
+        }
+      ],
+      "clusters": [
+        {
+          "id": "df_rodorio_gate_a",
+          "points": [
+            {
+              "x": 15,
+              "y": 21
+            },
+            {
+              "x": 19,
+              "y": 21
+            },
+            {
+              "x": 17,
+              "y": 24
+            }
+          ]
+        },
+        {
+          "id": "df_rodorio_gate_b",
+          "points": [
+            {
+              "x": 10,
+              "y": 33
+            },
+            {
+              "x": 14,
+              "y": 33
+            },
+            {
+              "x": 12,
+              "y": 30,
+              "type": "elite"
+            }
+          ]
+        },
+        {
+          "id": "df_rodorio_gate_c",
+          "points": [
+            {
+              "x": 20,
+              "y": 29
+            },
+            {
+              "x": 24,
+              "y": 29
+            },
+            {
+              "x": 22,
+              "y": 32
+            }
+          ]
+        },
+        {
+          "id": "df_rodorio_gate_d",
+          "points": [
+            {
+              "x": 29,
+              "y": 33
+            },
+            {
+              "x": 32,
+              "y": 35
+            },
+            {
+              "x": 29,
+              "y": 37
+            },
+            {
+              "x": 26,
+              "y": 35
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "df_mountain_trails",
+      "name": "Trilhas da Montanha",
+      "order": 2,
+      "levelRange": [
+        20,
+        28
+      ],
+      "maxAlive": null,
+      "respawnSec": [
+        11,
+        15
+      ],
+      "mobs": [
+        {
+          "monsterId": "m_map2_02",
+          "weight": 25
+        },
+        {
+          "monsterId": "m_map2_03",
+          "weight": 45
+        },
+        {
+          "monsterId": "m_map2_04",
+          "weight": 30
+        }
+      ],
+      "clusters": [
+        {
+          "id": "df_mountain_trails_a",
+          "points": [
+            {
+              "x": 35,
+              "y": 29
+            },
+            {
+              "x": 39,
+              "y": 29
+            },
+            {
+              "x": 37,
+              "y": 32
+            }
+          ]
+        },
+        {
+          "id": "df_mountain_trails_b",
+          "points": [
+            {
+              "x": 46,
+              "y": 29
+            },
+            {
+              "x": 49,
+              "y": 31
+            },
+            {
+              "x": 46,
+              "y": 33
+            },
+            {
+              "x": 43,
+              "y": 31,
+              "type": "elite"
+            }
+          ]
+        },
+        {
+          "id": "df_mountain_trails_c",
+          "points": [
+            {
+              "x": 40,
+              "y": 21
+            },
+            {
+              "x": 43,
+              "y": 23
+            },
+            {
+              "x": 40,
+              "y": 25
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "df_jamiel_ruins",
+      "name": "Ruínas de Jamiel",
+      "order": 3,
+      "levelRange": [
+        28,
+        31
+      ],
+      "maxAlive": null,
+      "respawnSec": [
+        12,
+        16
+      ],
+      "mobs": [
+        {
+          "monsterId": "m_map2_04",
+          "weight": 45
+        },
+        {
+          "monsterId": "m_map2_05",
+          "weight": 55
+        }
+      ],
+      "clusters": [
+        {
+          "id": "df_jamiel_ruins_a",
+          "points": [
+            {
+              "x": 44,
+              "y": 14
+            },
+            {
+              "x": 48,
+              "y": 14
+            },
+            {
+              "x": 46,
+              "y": 17
+            }
+          ]
+        },
+        {
+          "id": "df_jamiel_ruins_b",
+          "points": [
+            {
+              "x": 39,
+              "y": 6
+            },
+            {
+              "x": 43,
+              "y": 6
+            },
+            {
+              "x": 39,
+              "y": 10
+            },
+            {
+              "x": 43,
+              "y": 10,
+              "type": "elite"
+            }
+          ]
+        },
+        {
+          "id": "df_jamiel_ruins_c",
+          "points": [
+            {
+              "x": 34,
+              "y": 2
+            },
+            {
+              "x": 38,
+              "y": 2
+            },
+            {
+              "x": 36,
+              "y": 5
+            }
+          ]
+        },
+        {
+          "id": "df_jamiel_ruins_mini1",
+          "points": [
+            {
+              "x": 28,
+              "y": 4,
+              "type": "miniboss",
+              "monsterId": "m_map2_06"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "df_jamiel_sanctum",
+      "name": "Santuário Oculto de Jamiel",
+      "order": 4,
+      "levelRange": [
+        31,
+        34
+      ],
+      "maxAlive": null,
+      "respawnSec": [
+        12,
+        17
+      ],
+      "mobs": [
+        {
+          "monsterId": "m_map2_05",
+          "weight": 45
+        },
+        {
+          "monsterId": "m_map2_07",
+          "weight": 55
+        }
+      ],
+      "clusters": [
+        {
+          "id": "df_jamiel_sanctum_a",
+          "points": [
+            {
+              "x": 21,
+              "y": 3
+            },
+            {
+              "x": 24,
+              "y": 5
+            },
+            {
+              "x": 21,
+              "y": 7
+            },
+            {
+              "x": 18,
+              "y": 5
+            }
+          ]
+        },
+        {
+          "id": "df_jamiel_sanctum_b",
+          "points": [
+            {
+              "x": 13,
+              "y": 7
+            },
+            {
+              "x": 10,
+              "y": 9
+            },
+            {
+              "x": 13,
+              "y": 11,
+              "type": "elite"
+            }
+          ]
+        },
+        {
+          "id": "df_jamiel_sanctum_c",
+          "points": [
+            {
+              "x": 15,
+              "y": 17
+            },
+            {
+              "x": 19,
+              "y": 17
+            },
+            {
+              "x": 17,
+              "y": 14
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "botRoute": {
+    "loop": true,
+    "clusterOrder": [
+      "df_rodorio_gate_a",
+      "df_rodorio_gate_b",
+      "df_rodorio_gate_c",
+      "df_rodorio_gate_d",
+      "df_mountain_trails_a",
+      "df_mountain_trails_b",
+      "df_mountain_trails_c",
+      "df_jamiel_ruins_a",
+      "df_jamiel_ruins_b",
+      "df_jamiel_ruins_c",
+      "df_jamiel_ruins_mini1",
+      "df_jamiel_sanctum_a",
+      "df_jamiel_sanctum_b",
+      "df_jamiel_sanctum_c"
+    ],
+    "points": [
+      [
+        14,
+        32
+      ],
+      [
+        43,
+        32
+      ],
+      [
+        43,
+        7
+      ],
+      [
+        14,
+        7
+      ],
+      [
+        14,
+        32
+      ]
+    ]
+  }
+}

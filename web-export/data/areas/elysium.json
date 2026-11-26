@@ -3,8 +3,8 @@
   "name": "Campos Elísios & Castelo de Hades",
   "layoutType": "open_field",
   "size": {
-    "width": 90,
-    "height": 68
+    "width": 56,
+    "height": 40
   },
   "seed": 701,
   "lockSeed": true,
@@ -19,7 +19,7 @@
   ],
   "startTile": {
     "x": 4,
-    "y": 19
+    "y": 20
   },
   "terrains": {
     "base": "grass",
@@ -51,9 +51,9 @@
     {
       "id": "pz_elysium_entry",
       "name": "Margem do Aqueronte",
-      "x0": 2,
-      "y0": 15,
-      "x1": 8,
+      "x0": 1,
+      "y0": 17,
+      "x1": 6,
       "y1": 23
     }
   ],
@@ -176,48 +176,50 @@
   ],
   "landmarks": [
     {
-      "id": "hades_castle_giant",
-      "name": "Castelo de Hades (Giudecca)",
-      "x": 73,
-      "y": 8,
-      "sizeTiles": [
-        6,
-        5
-      ]
+      "id": "elysium_lm_1",
+      "name": "Jardins Celestiais",
+      "x": 20,
+      "y": 20
     },
     {
-      "id": "acheron_river",
+      "id": "elysium_lm_2",
       "name": "Rio Aqueronte",
-      "x": 24,
-      "y": 19
+      "x": 27,
+      "y": 14
     },
     {
-      "id": "sala_gardens",
-      "name": "Jardins & Árvores Sala",
-      "x": 66,
-      "y": 46
+      "id": "elysium_lm_3",
+      "name": "Castelo de Hades",
+      "x": 41,
+      "y": 3
+    },
+    {
+      "id": "elysium_lm_4",
+      "name": "Mausoléu de Hades",
+      "x": 36,
+      "y": 25
     }
   ],
   "portals": [
     {
-      "x": 2,
-      "y": 19,
+      "x": 0,
+      "y": 20,
       "targetRegion": "house_pisces",
-      "targetX": 28,
-      "targetY": 8,
+      "targetX": 16,
+      "targetY": 7,
       "reqLevel": 1,
-      "recommendedLevel": 465,
+      "recommendedLevel": 1,
       "label": "Voltar à 12ª Casa: Peixes",
       "requiresBossDefeated": false
     },
     {
-      "x": 2,
-      "y": 34,
+      "x": 10,
+      "y": 39,
       "targetRegion": "twelve_houses",
-      "targetX": 44,
-      "targetY": 7,
+      "targetX": 52,
+      "targetY": 22,
       "reqLevel": 1,
-      "recommendedLevel": 250,
+      "recommendedLevel": 1,
       "label": "Atalho: 1ª Casa (Áries)",
       "requiresBossDefeated": false
     }
@@ -254,12 +256,13 @@
     },
     "lightPoints": [
       {
-        "x": 73,
-        "y": 8,
+        "x": 45,
+        "y": 5,
         "color": "#B86CFF",
         "radius": 260,
         "label": "Castelo de Hades"
       }
     ]
-  }
+  },
+  "layoutVersion": "compact-v2"
 }

@@ -54,6 +54,96 @@ window.GameEngine = (function () {
     354, 355, 357, 362, 363, 364, 365, 366, 367, 369, 373, 374, 407, 411, 418, 420, 423
   ]);
   let showGridDebug = false;
+  // Modo debug de mapa (padrão F9; tecla editável em SSConfig.MAP_DEBUG_KEY / localStorage "ss_map_debug_key")
+  let mapDebugOverlay = false;
+  function getMapDebugKey() {
+    try {
+      const k = typeof localStorage !== "undefined" && localStorage.getItem("ss_map_debug_key");
+      if (k) return k;
+    } catch (_) {}
+    return (window.SSConfig && window.SSConfig.MAP_DEBUG_KEY) || "F9";
+  }
+  function hexToRgba(hex, a) {
+    const h = String(hex || "#ffffff").replace("#", "");
+    const n = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h.slice(0, 6), 16) || 0;
+    return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
+  }
+  const SPAWN_DEBUG_COLORS = { common: "#4CAF50", elite: "#FF9800", miniboss: "#E040FB", boss: "#F44336" };
+  const ZONE_DEBUG_COLORS = ["#42A5F5", "#FFCA28", "#EF5350", "#AB47BC", "#26A69A", "#8D6E63"];
+  function drawMapDebugOverlay(viewLeft, viewTop, viewRight, viewBottom, label) {
+    if (!currentMap) return;
+    const tx0 = Math.max(0, Math.floor(viewLeft / TS)), tx1 = Math.min(currentMap.width - 1, Math.ceil(viewRight / TS));
+    const ty0 = Math.max(0, Math.floor(viewTop / TS)), ty1 = Math.min(currentMap.height - 1, Math.ceil(viewBottom / TS));
+    ctx.save();
+    // Colisão
+    ctx.fillStyle = "rgba(255, 40, 40, 0.30)";
+    for (let y = ty0; y <= ty1; y++) for (let x = tx0; x <= tx1; x++) {
+      if (currentMap.collision[y][x] === 1) ctx.fillRect(x * TS, y * TS, TS, TS);
+    }
+    // Zona segura
+    for (const z of currentMap.safeZones || []) {
+      ctx.fillStyle = "rgba(80, 200, 255, 0.16)";
+      ctx.fillRect(z.x0 * TS, z.y0 * TS, (z.x1 - z.x0 + 1) * TS, (z.y1 - z.y0 + 1) * TS);
+      ctx.strokeStyle = "#4FC3F7"; ctx.lineWidth = 4; ctx.setLineDash([14, 8]);
+      ctx.strokeRect(z.x0 * TS, z.y0 * TS, (z.x1 - z.x0 + 1) * TS, (z.y1 - z.y0 + 1) * TS);
+      ctx.setLineDash([]);
+      label("ZONA SEGURA (PZ)", (z.x0 + z.x1 + 1) * TS / 2, z.y0 * TS + 18, "#4FC3F7");
+    }
+    // Zonas de spawn (envoltória dos pontos) + pontos por cor
+    const sf = currentMap.spawnFile;
+    if (sf && Array.isArray(sf.zones)) {
+      sf.zones.forEach((z, zi) => {
+        const col = ZONE_DEBUG_COLORS[zi % ZONE_DEBUG_COLORS.length];
+        (z.clusters || []).forEach((cl, ci) => {
+          const pts = cl.points || [];
+          if (!pts.length) return;
+          const cx = pts.reduce((a, p) => a + p.x, 0) / pts.length;
+          const cy = pts.reduce((a, p) => a + p.y, 0) / pts.length;
+          const r = Math.max(...pts.map((p) => Math.hypot(p.x - cx, p.y - cy))) + 1.3;
+          ctx.beginPath();
+          ctx.arc((cx + 0.5) * TS, (cy + 0.5) * TS, r * TS, 0, Math.PI * 2);
+          ctx.fillStyle = hexToRgba(col, 0.14);
+          ctx.fill();
+          ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.stroke();
+          if (ci === 0) {
+            const lr = z.levelRange ? ` Nv.${z.levelRange[0]}–${z.levelRange[1]}` : "";
+            label(`${z.order || zi + 1}. ${z.name}${lr}`, (cx + 0.5) * TS, (cy + 0.5 - r) * TS - 6, col);
+          }
+        });
+      });
+    }
+    for (const sp of currentMap.spawners || []) {
+      if (sp.isTrainer) continue;
+      const cx = sp.x * TS + 32, cy = sp.y * TS + 32;
+      const type = sp.pointType || (sp.isBoss ? "boss" : (sp.isMiniBoss ? "miniboss" : "common"));
+      ctx.beginPath();
+      ctx.arc(cx, cy, type === "common" ? 12 : 16, 0, Math.PI * 2);
+      ctx.fillStyle = hexToRgba(SPAWN_DEBUG_COLORS[type] || "#fff", 0.85);
+      ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = "#000"; ctx.stroke();
+      const mob = monsters.find((m) => m.homeX === cx && m.homeY === cy && m.templateId === sp.id);
+      if (mob && mob.state === "dead" && mob.respawnTimer > 0) {
+        label(`${Math.ceil(mob.respawnTimer)}s`, cx, cy - 18, "#ffffff");
+      }
+    }
+    // Rota do Bot
+    const route = sf && sf.botRoute && Array.isArray(sf.botRoute.points) ? sf.botRoute.points : null;
+    if (route && route.length > 1) {
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.85)"; ctx.lineWidth = 4; ctx.setLineDash([18, 10]);
+      ctx.beginPath();
+      route.forEach(([x, y], i) => (i ? ctx.lineTo(x * TS + 32, y * TS + 32) : ctx.moveTo(x * TS + 32, y * TS + 32)));
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    // Saídas
+    for (const p of currentMap.portals || []) {
+      ctx.fillStyle = "rgba(0, 230, 255, 0.45)";
+      ctx.fillRect(p.x * TS, p.y * TS, TS, TS);
+      ctx.strokeStyle = "#00E5FF"; ctx.lineWidth = 3; ctx.strokeRect(p.x * TS, p.y * TS, TS, TS);
+      label(`SAÍDA → ${p.targetRegion}`, p.x * TS + 32, p.y * TS - 6, "#00E5FF");
+    }
+    ctx.restore();
+  }
   let hazardTickTimer = 0;
   let hpPotionCd = 0;
   let cosmoPotionCd = 0;
@@ -74,18 +164,6 @@ window.GameEngine = (function () {
   let skillComboCount = 0;
   let skillComboTimer = 0;
   let skillComboLastSlot = -1;
-
-  // Atlas unificado: cinco cavaleiros, cada um com 4 direções × 4 poses.
-  // A folha usa células 48×48; as folhas antigas continuam suportadas como fallback.
-  const SAINT_SPRITE_ROWS = Object.freeze({ pegasus: 0, dragon: 1, cygnus: 2, andromeda: 3, phoenix: 4 });
-  function getSaintSpriteFrame(sheet, saintId, direction, column) {
-    const isUnifiedAtlas = Boolean(sheet && sheet.width === 128 && sheet.height >= 640);
-    const cellSize = isUnifiedAtlas ? 32 : 96;
-    const dir = Math.max(0, Math.min(3, Math.floor(Number(direction) || 0)));
-    const col = Math.max(0, Math.min(3, Math.floor(Number(column) || 0)));
-    const row = isUnifiedAtlas ? ((SAINT_SPRITE_ROWS[saintId] || 0) * 4 + dir) : dir;
-    return { sx: col * cellSize, sy: row * cellSize, size: cellSize };
-  }
 
   let mapThemesConfig = null;
   let activeTheme = null;
@@ -217,15 +295,15 @@ window.GameEngine = (function () {
   }
 
   // Somente muda a imagem dos marcos; a geometria e as colisões do mapa não mudam.
-  function drawLandmarkImage(img, lm, dx, dy, dw, dh) {
+  function drawLandmarkImage(img, lm, dx, dy, dw, dh, c = ctx) {
     if (lm.key === "zodiac_temple_facade" && img.width === 1536 && img.height === 768) {
       const signs = ["twelve_houses", "house_taurus", "house_gemini", "house_cancer",
         "house_leo", "house_virgo", "house_libra", "house_scorpio", "house_sagittarius",
         "house_capricorn", "house_aquarius", "house_pisces"];
       const index = Math.max(0, signs.indexOf(currentMap && currentMap.id));
-      ctx.drawImage(img, (index % 4) * 384, Math.floor(index / 4) * 256, 384, 256, dx, dy, dw, dh);
+      c.drawImage(img, (index % 4) * 384, Math.floor(index / 4) * 256, 384, 256, dx, dy, dw, dh);
     } else {
-      ctx.drawImage(img, dx, dy, dw, dh);
+      c.drawImage(img, dx, dy, dw, dh);
     }
   }
 
@@ -401,209 +479,6 @@ window.GameEngine = (function () {
     }
   }
 
-  // Efeito de ataque com leitura direcional: brilho curto, arco pixelado e reforço progressivo do combo.
-  // Não altera dano, custo de Cosmo ou duração de buffs.
-  function drawSaintAttackFx(targetCtx, x, y, facing, saintId, attackRemaining, comboCount) {
-    const palette = {
-      pegasus: ["#b7f3ff", "#247bff"],
-      dragon: ["#a6ffd0", "#138b57"],
-      cygnus: ["#f1fcff", "#58bfff"],
-      andromeda: ["#ffd0f0", "#c34be0"],
-      phoenix: ["#ffe3a0", "#ff5728"]
-    };
-    const colors = palette[saintId] || palette.pegasus;
-    const progress = Math.max(0, Math.min(1, 1 - attackRemaining / 0.35));
-    const envelope = Math.sin(progress * Math.PI);
-    if (envelope < 0.08) return;
-    const directionAngle = [Math.PI / 2, -Math.PI / 2, Math.PI, 0][facing] || 0;
-    const combo = Math.max(1, Math.min(12, comboCount || 1));
-    const reach = 28 + Math.min(12, combo * 1.05);
-    const sweep = -0.72 + progress * 1.44;
-    const impact = Math.max(0, Math.min(1, (progress - 0.42) / 0.58));
-    const bodyAdvance = Math.round(progress * 7);
-    targetCtx.save();
-    targetCtx.translate(
-      Math.round(x + Math.cos(directionAngle) * bodyAdvance),
-      Math.round(y - 39 + Math.sin(directionAngle) * bodyAdvance)
-    );
-    targetCtx.rotate(directionAngle);
-    targetCtx.scale(0.88 + Math.sin(progress * Math.PI) * 0.16, 0.88 + Math.sin(progress * Math.PI) * 0.16);
-    targetCtx.globalCompositeOperation = "lighter";
-    targetCtx.globalAlpha = envelope * (0.62 + Math.min(0.28, combo * 0.025));
-    targetCtx.lineCap = "square";
-    targetCtx.lineJoin = "miter";
-
-    // Ataque em três tempos: preparação, impacto e recuperação.
-    // A camada é puramente visual e não interfere no cálculo de dano.
-    const prep = Math.max(0, 1 - progress / 0.2);
-    const strike = Math.max(0, 1 - Math.abs(progress - 0.48) / 0.3);
-    const recovery = Math.max(0, (progress - 0.72) / 0.28);
-    if (prep > 0) {
-      targetCtx.globalAlpha = prep * 0.72;
-      targetCtx.strokeStyle = colors[0];
-      targetCtx.lineWidth = 2;
-      targetCtx.beginPath();
-      targetCtx.moveTo(-15, -9);
-      targetCtx.lineTo(-7, 0);
-      targetCtx.lineTo(-15, 9);
-      targetCtx.stroke();
-      targetCtx.fillStyle = colors[1];
-      targetCtx.fillRect(-20, -2, 3, 3);
-      targetCtx.fillRect(-16, 5, 2, 2);
-    }
-    if (strike > 0) {
-      const impactX = 24 + Math.round(strike * (8 + combo * 0.35));
-      targetCtx.globalAlpha = strike * 0.88;
-      targetCtx.fillStyle = colors[0];
-      targetCtx.fillRect(impactX, -2, 5, 4);
-      targetCtx.fillRect(impactX + 5, -7, 3, 3);
-      targetCtx.fillRect(impactX + 5, 4, 3, 3);
-      targetCtx.strokeStyle = colors[1];
-      targetCtx.lineWidth = 2;
-      targetCtx.beginPath();
-      targetCtx.moveTo(impactX - 5, -10);
-      targetCtx.lineTo(impactX + 5, 0);
-      targetCtx.lineTo(impactX - 5, 10);
-      targetCtx.stroke();
-    }
-    if (recovery > 0) {
-      targetCtx.globalAlpha = Math.min(0.42, recovery * 0.42);
-      targetCtx.strokeStyle = colors[0];
-      targetCtx.lineWidth = 1;
-      targetCtx.beginPath();
-      targetCtx.arc(0, 0, 17 + recovery * 18, -0.72, 0.72);
-      targetCtx.stroke();
-    }
-    targetCtx.globalAlpha = envelope * (0.62 + Math.min(0.28, combo * 0.025));
-
-    // Assinatura visual de cada Cavaleiro, com trajetória que avança ao longo do golpe.
-    if (saintId === "dragon") {
-      targetCtx.strokeStyle = colors[0];
-      targetCtx.lineWidth = combo >= 5 ? 4 : 3;
-      targetCtx.beginPath();
-      targetCtx.moveTo(-8, 30 - progress * 8);
-      targetCtx.bezierCurveTo(18, 18, -14, -4 + progress * 9, 18 + progress * 8, -18);
-      targetCtx.bezierCurveTo(30 + progress * 5, -24, 33, -12, 27, -5);
-      targetCtx.stroke();
-      targetCtx.strokeStyle = colors[1];
-      targetCtx.lineWidth = 2;
-      targetCtx.beginPath();
-      targetCtx.moveTo(0, 34);
-      targetCtx.quadraticCurveTo(34, 4, 20 + progress * 8, -28);
-      targetCtx.stroke();
-      targetCtx.fillStyle = colors[0];
-      targetCtx.fillRect(24 + progress * 5, -24, 4, 4);
-      targetCtx.fillRect(29 + progress * 4, -16, 3, 3);
-    } else if (saintId === "cygnus") {
-      targetCtx.strokeStyle = colors[0];
-      targetCtx.lineWidth = 2;
-      for (let i = 0; i < 3 + Math.floor(combo / 4); i++) {
-        const px = 18 + i * 7 + progress * 8;
-        const py = -16 + (i % 2) * 14;
-        targetCtx.beginPath();
-        targetCtx.moveTo(px, py - 7);
-        targetCtx.lineTo(px + 4, py);
-        targetCtx.lineTo(px, py + 7);
-        targetCtx.lineTo(px - 4, py);
-        targetCtx.closePath();
-        targetCtx.stroke();
-      }
-      targetCtx.strokeStyle = colors[1];
-      targetCtx.lineWidth = 3;
-      targetCtx.beginPath();
-      targetCtx.arc(0, 0, reach, sweep - 0.95, sweep + 0.95);
-      targetCtx.stroke();
-    } else if (saintId === "andromeda") {
-      targetCtx.strokeStyle = colors[0];
-      targetCtx.lineWidth = 2;
-      targetCtx.beginPath();
-      targetCtx.moveTo(3, 22);
-      targetCtx.bezierCurveTo(34, 8, 6, -7, 34 + progress * 7, -24);
-      targetCtx.bezierCurveTo(46, -32, 42, -5, 24, -7);
-      targetCtx.stroke();
-      targetCtx.strokeStyle = colors[1];
-      targetCtx.lineWidth = 1.5;
-      for (let i = 0; i < 6 + combo; i++) {
-        const px = 8 + i * 4 + progress * 6;
-        const py = Math.sin(i * 0.9 + progress * 8) * 13;
-        targetCtx.strokeRect(px, py, 3, 3);
-      }
-    } else if (saintId === "phoenix") {
-      targetCtx.strokeStyle = colors[0];
-      targetCtx.lineWidth = combo >= 5 ? 4 : 3;
-      targetCtx.beginPath();
-      targetCtx.arc(3, 0, reach, sweep - 1.18, sweep + 0.15);
-      targetCtx.stroke();
-      targetCtx.beginPath();
-      targetCtx.moveTo(4, 2);
-      targetCtx.quadraticCurveTo(20, -24 - progress * 5, 39, -31);
-      targetCtx.moveTo(8, 5);
-      targetCtx.quadraticCurveTo(26, 1, 39, 12);
-      targetCtx.stroke();
-      targetCtx.strokeStyle = colors[1];
-      targetCtx.lineWidth = 2;
-      targetCtx.beginPath();
-      targetCtx.moveTo(8, 1);
-      targetCtx.lineTo(34 + progress * 5, -18);
-      targetCtx.moveTo(12, 5);
-      targetCtx.lineTo(38, 3);
-      targetCtx.stroke();
-    } else {
-      // Pégaso: meteoro em arco, com a frente do rastro acompanhando a varredura.
-      targetCtx.strokeStyle = colors[0];
-      targetCtx.lineWidth = combo >= 5 ? 4 : 3;
-      targetCtx.beginPath();
-      targetCtx.arc(0, 0, reach, sweep - 1.05, sweep + 1.05);
-      targetCtx.stroke();
-      targetCtx.globalAlpha *= 0.72;
-      targetCtx.strokeStyle = colors[1];
-      targetCtx.lineWidth = 2;
-      targetCtx.beginPath();
-      targetCtx.arc(0, 0, reach + 7, sweep - 0.82, sweep + 0.82);
-      targetCtx.stroke();
-    }
-
-    // Pequeno clarão no contato, seguido de fragmentos; cresce com a sequência de golpes.
-    if (impact > 0) {
-      targetCtx.save();
-      targetCtx.translate(reach * 0.68, 0);
-      targetCtx.globalAlpha = envelope * (1 - impact * 0.38);
-      targetCtx.strokeStyle = colors[0];
-      targetCtx.lineWidth = combo >= 6 ? 2 : 1;
-      targetCtx.beginPath();
-      targetCtx.arc(0, 0, 3 + impact * (5 + Math.min(combo, 8)), 0, Math.PI * 2);
-      targetCtx.stroke();
-      const rays = combo >= 8 ? 8 : combo >= 4 ? 6 : 4;
-      for (let i = 0; i < rays; i++) {
-        const angle = (Math.PI * 2 * i) / rays + progress * 0.7;
-        const inner = 4 + impact * 2;
-        const outer = inner + 4 + combo * 0.45;
-        targetCtx.beginPath();
-        targetCtx.moveTo(Math.cos(angle) * inner, Math.sin(angle) * inner);
-        targetCtx.lineTo(Math.cos(angle) * outer, Math.sin(angle) * outer);
-        targetCtx.stroke();
-      }
-      targetCtx.restore();
-    }
-
-    if (combo >= 4) {
-      targetCtx.globalAlpha = envelope * Math.min(0.9, 0.35 + combo * 0.035);
-      targetCtx.fillStyle = colors[0];
-      for (let i = 0; i < Math.min(5, combo - 2); i++) {
-        targetCtx.fillRect(22 + i * 4 + progress * 5, -3 + (i % 2) * 6, 3, 3);
-      }
-    }
-    if (combo >= 8) {
-      targetCtx.globalAlpha = envelope * 0.42;
-      targetCtx.strokeStyle = colors[0];
-      targetCtx.lineWidth = 1;
-      targetCtx.beginPath();
-      targetCtx.arc(0, 0, reach + 13 + impact * 4, sweep - 0.9, sweep + 0.9);
-      targetCtx.stroke();
-    }
-    targetCtx.restore();
-  }
-
   function drawTileTransitionEdges(cctx, lx, ly, edges, worldTx = lx, worldTy = ly) {
     if (!edges || edges.length === 0) return;
     const px = lx * TS;
@@ -690,6 +565,63 @@ window.GameEngine = (function () {
     mapChunkCache.clear();
   }
 
+  // ===== Peças dos atlas do remake (web-export/js/remakePieces.js) =====
+  // Carregadas sob demanda só para os mapas compactos que as usam.
+  const remakeAtlasImgs = {};
+  function ensureRemakeAtlases(map) {
+    const RP = window.RemakePieces;
+    if (!RP || !map || !map.remake || typeof Image === "undefined") return;
+    for (const slug of map.remake.atlases || []) {
+      if (remakeAtlasImgs[slug]) continue;
+      const meta = RP.ATLASES[slug];
+      if (!meta) { console.warn(`[Remake] Atlas desconhecido: ${slug}`); continue; }
+      const img = new Image();
+      remakeAtlasImgs[slug] = { img, ready: false };
+      img.onload = () => { remakeAtlasImgs[slug].ready = true; clearMapChunks(); scheduleMinimapRebuild(); };
+      img.onerror = () => console.warn(`[Remake] Falha ao carregar ${meta.image}`);
+      img.src = `${meta.image}?v=20261126-s1`;
+    }
+  }
+  function remakeImg(slug) {
+    const a = remakeAtlasImgs[slug];
+    return a && a.ready ? a.img : null;
+  }
+  /** Desenha uma peça com âncora no pé (footX, footY). */
+  function drawRemakeObject(c, o) {
+    const RP = window.RemakePieces;
+    const p = RP && RP.get(o.id);
+    const img = p && remakeImg(p.atlas);
+    if (!img) return false;
+    const s = o.s || 1;
+    const dw = p.w * s, dh = p.h * s;
+    const left = o.x - p.ax * s, top = o.y - p.ay * s;
+    if (o.flip) {
+      c.save();
+      c.translate(o.x * 2, 0);
+      c.scale(-1, 1);
+      c.drawImage(img, p.x, p.y, p.w, p.h, o.x * 2 - left - dw, top, dw, dh);
+      c.restore();
+    } else {
+      c.drawImage(img, p.x, p.y, p.w, p.h, Math.round(left), Math.round(top), Math.round(dw), Math.round(dh));
+    }
+    return true;
+  }
+  function drawRemakeFloor(c, cell, dx, dy) {
+    const RP = window.RemakePieces;
+    const p = RP && RP.get(cell.id);
+    const img = p && remakeImg(p.atlas);
+    if (!img) return;
+    if (cell.rot) {
+      c.save();
+      c.translate(dx + TS / 2, dy + TS / 2);
+      c.rotate((cell.rot * Math.PI) / 180);
+      c.drawImage(img, p.x, p.y, p.w, p.h, -TS / 2, -TS / 2, TS, TS);
+      c.restore();
+    } else {
+      c.drawImage(img, p.x, p.y, p.w, p.h, dx, dy, TS, TS);
+    }
+  }
+
   function getOrBakeChunk(cx, cy) {
     if (!currentMap) return null;
     const key = `${currentMap.id}:${cx},${cy}:${showGridDebug ? 1 : 0}`;
@@ -741,6 +673,10 @@ window.GameEngine = (function () {
               pulseTiles.push({ tx, ty, gid: gdid, kind: "rune" });
             }
           }
+        }
+        // Camada 2b: Chão do remake (tapetes, medalhões, lajotas dos atlas)
+        if (currentMap.remake && currentMap.remake.floor && currentMap.remake.floor[ty] && currentMap.remake.floor[ty][tx]) {
+          drawRemakeFloor(cctx, currentMap.remake.floor[ty][tx], lx * TS, ly * TS);
         }
         // Camada 3: Transições orgânicas por autotile 8-vizinhos
         if (currentMap.transitions && currentMap.transitions[ty] && currentMap.transitions[ty][tx]) {
@@ -795,6 +731,20 @@ window.GameEngine = (function () {
       }
     }
 
+    // Objetos do remake no nível do chão (decalques sob os personagens)
+    if (currentMap.remake && Array.isArray(currentMap.remake.objects)) {
+      const ox0 = x0 * TS, oy0 = y0 * TS, ox1 = ox0 + cw * TS, oy1 = oy0 + ch * TS;
+      cctx.save();
+      cctx.translate(-ox0, -oy0);
+      for (const o of currentMap.remake.objects) {
+        if (o.layer !== "ground") continue;
+        const b = o.bbox;
+        if (b.x > ox1 || b.y > oy1 || b.x + b.w < ox0 || b.y + b.h < oy0) continue;
+        drawRemakeObject(cctx, o);
+      }
+      cctx.restore();
+    }
+
     const entry = { canvas: chunkCanvas, x: x0 * TS, y: y0 * TS, w: cw * TS, h: ch * TS, tallProps, canopies, waterTiles, pulseTiles };
     mapChunkCache.set(key, entry);
     while (mapChunkCache.size > mapChunkBudget) mapChunkCache.delete(mapChunkCache.keys().next().value);
@@ -806,7 +756,8 @@ window.GameEngine = (function () {
   let minimapCanvas = null;
   let minimapCtx = null;
   let minimapBaseCanvas = null;
-  let minimapZoomLocal = true; // true = radar local detalhado ao redor do jogador; false = mapa inteiro
+  let minimapZoomLocal = false; // false (padrão) = mapa inteiro; true = radar local ao redor do jogador
+  let lastViewRect = null; // área visível da câmera (px de mundo), desenhada como moldura no minimapa
   let state = null;
   let currentMap = null;
   let regionFade = 0;
@@ -872,6 +823,8 @@ window.GameEngine = (function () {
     walkTime: 0,
     attackTimer: 0,
     attackAnim: 0,
+    attackAnimDur: 0.28,
+    atkSeq: 0, // cada golpe incrementa; os outros jogadores veem o golpe 1x
     hitFlash: 0,
     invulnTimer: 0,
     shieldTimer: 0,
@@ -925,6 +878,17 @@ window.GameEngine = (function () {
   let selectedPeerKey = null;
   const seenPeerFxIds = new Set();
   let peerPlayers = [];
+  const SA = window.SaintAnim || null;
+  const peerTracks = new Map(); // key -> trilha de posições (horário do servidor)
+  const serverClock = SA ? SA.createClock() : { observe() {}, now: () => Date.now() };
+
+  /** Inicia a animação de golpe: dura no máximo 85% do intervalo, então o combo "respira". */
+  function startAttackAnim(base, interval) {
+    const dur = SA ? SA.attackDuration(interval, base) : base;
+    player.attackAnim = dur;
+    player.attackAnimDur = dur;
+    player.atkSeq = (player.atkSeq + 1) % 2147483647;
+  }
   let nearbyNpc = null;
   let nearbyPortal = null;
   let nearbySignpost = null;
@@ -943,7 +907,6 @@ window.GameEngine = (function () {
   const projectiles = [];
   const beamArcs = [];
   const fxBursts = [];
-  const signatureSkillBursts = [];
   const skillCooldowns = Array(12).fill(0);
 
   // Apenas linhas cujo sprite na folha é um projétil horizontal apontando para a direita (angle = 0)
@@ -964,143 +927,6 @@ window.GameEngine = (function () {
   function spawnBeamArc(x1, y1, x2, y2, color, width = 6, life = 0.22) {
     beamArcs.push({ x1, y1, x2, y2, color: color || "#52c4ff", width, life, maxLife: life });
     if (beamArcs.length > 24) beamArcs.shift();
-  }
-
-  // Assinaturas visuais das cinco técnicas principais. São efeitos de apresentação:
-  // não participam de colisão, dano, alcance, custo ou cooldown.
-  function spawnSignatureSkillFx(saintId, x, y, targetX, targetY, comboCount) {
-    if (fastForwardActive) return;
-    const palette = {
-      pegasus: ["#d8f8ff", "#39a5ff"],
-      dragon: ["#c5ffe0", "#20a66a"],
-      cygnus: ["#f4fdff", "#70d8ff"],
-      andromeda: ["#ffe0f6", "#d65bea"],
-      phoenix: ["#fff0b8", "#ff642e"]
-    };
-    const colors = palette[saintId] || palette.pegasus;
-    const dx = targetX - x;
-    const dy = targetY - y;
-    signatureSkillBursts.push({
-      saintId, x, y, targetX, targetY,
-      angle: Math.atan2(dy, dx),
-      colors, elapsed: 0, duration: 0.78,
-      combo: Math.max(1, Math.min(12, comboCount || 1))
-    });
-    if (signatureSkillBursts.length > 8) signatureSkillBursts.shift();
-  }
-
-  function drawSignatureSkillFx(targetCtx, fx) {
-    const p = Math.max(0, Math.min(1, fx.elapsed / fx.duration));
-    const fade = Math.sin(Math.PI * p);
-    if (fade <= 0.015) return;
-    const travel = Math.min(1, p * 1.35);
-    const cx = fx.x + (fx.targetX - fx.x) * travel;
-    const cy = fx.y + (fx.targetY - fx.y) * travel;
-    const [light, shade] = fx.colors;
-    const scale = 0.72 + Math.min(0.42, fx.combo * 0.035);
-    targetCtx.save();
-    targetCtx.translate(Math.round(cx), Math.round(cy - 22));
-    targetCtx.rotate(fx.angle);
-    targetCtx.globalCompositeOperation = "lighter";
-    targetCtx.globalAlpha = fade * 0.9;
-    targetCtx.lineCap = "square";
-    targetCtx.lineJoin = "miter";
-
-    if (fx.saintId === "pegasus") {
-      // Meteoro: cinco rastros paralelos convergem em uma explosão frontal.
-      for (let i = 0; i < 5; i++) {
-        const spread = (i - 2) * 7;
-        const tail = 42 + (i % 2) * 12;
-        targetCtx.strokeStyle = i === 2 ? light : shade;
-        targetCtx.lineWidth = i === 2 ? 4 : 2;
-        targetCtx.beginPath();
-        targetCtx.moveTo(-tail * scale, spread * scale);
-        targetCtx.lineTo(-8, spread * 0.24);
-        targetCtx.stroke();
-      }
-      targetCtx.fillStyle = light;
-      targetCtx.fillRect(2, -5, 13, 10);
-      targetCtx.fillRect(13, -2, 7, 4);
-      targetCtx.strokeStyle = shade;
-      targetCtx.lineWidth = 3;
-      targetCtx.strokeRect(-3, -10, 20, 20);
-    } else if (fx.saintId === "dragon") {
-      // Cólera do Dragão: espiral serpentina e cabeça geométrica verde.
-      targetCtx.strokeStyle = light;
-      targetCtx.lineWidth = 5;
-      targetCtx.beginPath();
-      targetCtx.moveTo(-38, 17);
-      targetCtx.bezierCurveTo(-8, 35, -18, -30, 12, -18);
-      targetCtx.bezierCurveTo(42, -6, 18, 26, 35, 7);
-      targetCtx.stroke();
-      targetCtx.strokeStyle = shade;
-      targetCtx.lineWidth = 2;
-      targetCtx.beginPath();
-      targetCtx.moveTo(-28, 24);
-      targetCtx.quadraticCurveTo(5, 3, 30, -19);
-      targetCtx.stroke();
-      targetCtx.fillStyle = light;
-      targetCtx.fillRect(27, -24, 9, 8);
-      targetCtx.fillRect(35, -21, 5, 3);
-      targetCtx.fillRect(24, -16, 4, 4);
-    } else if (fx.saintId === "cygnus") {
-      // Pó de Diamante: floco de seis pontas e estilhaços cristalinos.
-      targetCtx.strokeStyle = light;
-      targetCtx.lineWidth = 3;
-      for (let a = 0; a < 6; a++) {
-        const ang = a * Math.PI / 3;
-        targetCtx.beginPath();
-        targetCtx.moveTo(0, 0);
-        targetCtx.lineTo(Math.cos(ang) * 34, Math.sin(ang) * 34);
-        targetCtx.stroke();
-        targetCtx.fillStyle = shade;
-        targetCtx.fillRect(Math.round(Math.cos(ang) * 24) - 3, Math.round(Math.sin(ang) * 24) - 3, 6, 6);
-      }
-      targetCtx.fillStyle = light;
-      targetCtx.fillRect(-5, -5, 10, 10);
-      targetCtx.fillRect(-2, -11, 4, 22);
-      targetCtx.fillRect(-11, -2, 22, 4);
-    } else if (fx.saintId === "andromeda") {
-      // Corrente de Andrômeda: elos alternados que serpenteiam até o alvo.
-      targetCtx.strokeStyle = shade;
-      targetCtx.lineWidth = 3;
-      targetCtx.beginPath();
-      targetCtx.moveTo(-48, -5);
-      targetCtx.quadraticCurveTo(-12, -30, 10, 0);
-      targetCtx.quadraticCurveTo(28, 25, 48, -2);
-      targetCtx.stroke();
-      for (let i = 0; i < 7; i++) {
-        const lx = -39 + i * 13;
-        const ly = Math.sin(i * 0.95 + p * 5) * 10;
-        targetCtx.strokeStyle = i % 2 ? light : shade;
-        targetCtx.lineWidth = 3;
-        targetCtx.strokeRect(Math.round(lx), Math.round(ly) - 4, 9, 7);
-      }
-      targetCtx.fillStyle = light;
-      targetCtx.fillRect(43, -5, 7, 7);
-    } else {
-      // Ave Fênix: duas asas flamejantes abrem e fecham em torno do impacto.
-      const wing = 18 + Math.sin(p * Math.PI) * 24;
-      targetCtx.strokeStyle = light;
-      targetCtx.lineWidth = 5;
-      targetCtx.beginPath();
-      targetCtx.moveTo(0, 4);
-      targetCtx.quadraticCurveTo(-wing, -wing * 0.9, -48, -wing * 0.55);
-      targetCtx.moveTo(0, 4);
-      targetCtx.quadraticCurveTo(wing, -wing * 0.9, 48, -wing * 0.55);
-      targetCtx.stroke();
-      targetCtx.strokeStyle = shade;
-      targetCtx.lineWidth = 3;
-      targetCtx.beginPath();
-      targetCtx.moveTo(-4, 12);
-      targetCtx.lineTo(0, -20);
-      targetCtx.lineTo(4, 12);
-      targetCtx.stroke();
-      targetCtx.fillStyle = light;
-      targetCtx.fillRect(-5, -5, 10, 16);
-      targetCtx.fillRect(-2, -13, 4, 8);
-    }
-    targetCtx.restore();
   }
 
   function getSaintDef() {
@@ -1377,6 +1203,114 @@ window.GameEngine = (function () {
     } catch (_) { return 0; }
   }
 
+  // Resistência extra de spawners gerados em código (Casas do Zodíaco), configurada em
+  // pacing.json > mobDurability (scripts/rebalance_mob_durability.js). Os monstros de
+  // monsters.json já vêm com HP/XP/ouro rebalanceados direto no JSON.
+  function applySpawnerDurability(sp) {
+    if (!sp || !sp.durabilityGroup || sp.isTrainer) return sp;
+    const PS = window.ProgressionSystem;
+    const pc = PS && typeof PS.getPacingConfig === "function" ? PS.getPacingConfig() : null;
+    const md = pc && pc.mobDurability;
+    if (!md) return sp;
+    const isBoss = sp.durabilityGroup === "house_boss";
+    const hpM = Math.max(1, Number((isBoss ? md.houseBossHpMult : md.houseGuardHpMult) || 1));
+    const xpM = Math.max(1, Number(md.houseGuardXpMult || 1));
+    const goldM = Math.max(1, Number(md.houseGuardGoldMult || 1));
+    const xp = Math.round(Number(sp.xpBase ?? sp.xp ?? 20) * xpM);
+    return Object.assign({}, sp, {
+      hp: Math.round(Number(sp.hp || 1) * hpM),
+      xpBase: xp,
+      xp,
+      gold: Math.round(Number(sp.gold || 0) * goldM)
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Auto-Combo manual (independente do Bot): só ESCOLHE alvo e CONJURA — nunca
+  // define destino de movimento, então teclado/joystick/clique seguem livres.
+  // Usa a mesma rotação/regras configuradas no card "Auto-Combo" da janela do Bot.
+  // ---------------------------------------------------------------------------
+  const AUTO_COMBO_TICK = 0.08;
+  const AUTO_COMBO_RANGE = 300;
+  let autoComboAccum = 0;
+
+  function pickAutoComboTarget() {
+    const playerSafe = isInSafeZone(player.x, player.y);
+    const sel = selectedMonsterId ? monsters.find((m) => m.id === selectedMonsterId && m.state !== "dead") : null;
+    if (sel) {
+      const d = Math.hypot(sel.x - player.x, sel.y - player.y);
+      if (d <= AUTO_COMBO_RANGE) {
+        if (sel.isTrainer) return sel; // treino de magia nos Trainers da PZ
+        if (!playerSafe && !isInSafeZone(sel.x, sel.y)) return sel;
+        return null; // alvo escolhido pelo jogador está protegido pela Zona Segura
+      }
+    }
+    if (playerSafe) return null;
+    let best = null;
+    let bestD = AUTO_COMBO_RANGE;
+    for (const m of monsters) {
+      if (m.state === "dead" || m.isTrainer) continue;
+      if (isInSafeZone(m.x, m.y)) continue;
+      const d = Math.hypot(m.x - player.x, m.y - player.y);
+      if (d < bestD) {
+        bestD = d;
+        best = m;
+      }
+    }
+    // As magias miram no alvo selecionado: troca a seleção só quando a atual está fora de alcance
+    if (best) selectedMonsterId = best.id;
+    return best;
+  }
+
+  function tickAutoCombo(dt) {
+    autoComboAccum += dt;
+    if (autoComboAccum < AUTO_COMBO_TICK) return;
+    autoComboAccum = 0;
+    if (!state || player.hp <= 0) return;
+
+    const target = pickAutoComboTarget();
+    if (!target) return;
+    const dist = Math.hypot(target.x - player.x, target.y - player.y);
+    const botCfg = (window.BotManager && typeof window.BotManager.getConfig === "function") ? window.BotManager.getConfig() : null;
+
+    // 1. Buff do Cavaleiro (mesmas regras do card Auto-Combo do Bot)
+    const comboCfg = (botCfg && botCfg.combo) || { enabled: true, minEnemies: 1, hpBelowPct: 100 };
+    if (comboCfg.enabled !== false && !target.isTrainer && dist <= 250 && player.charBuffTimer <= 0 && player.charBuffCooldown <= 0) {
+      const hpPct = player.maxHp > 0 ? (player.hp / player.maxHp) * 100 : 100;
+      let near = 0;
+      for (const m of monsters) {
+        if (m.state !== "dead" && !m.isTrainer && Math.hypot(m.x - player.x, m.y - player.y) <= 250) near++;
+      }
+      if (hpPct <= Number(comboCfg.hpBelowPct ?? 100) && near >= Number(comboCfg.minEnemies ?? 1)) {
+        triggerCharacterBuff();
+      }
+    }
+
+    // 2. Rotação de magias (com ataque básico de reserva quando nada está pronto)
+    if (window.BotSkillRotation && botCfg && Array.isArray(botCfg.skills) && botCfg.potions) {
+      window.BotSkillRotation.tick({
+        cfg: botCfg,
+        state,
+        player,
+        monsters,
+        selectedMonster: target,
+        engine: window.GameEngine,
+        isHpCriticalForPotion: false
+      });
+      return;
+    }
+    // Reserva sem módulo do Bot: primeira magia pronta em ordem, senão ataque básico
+    const skills = getActiveSkills();
+    const SkSys = window.SkillSystem;
+    for (let i = 0; i < skills.length; i++) {
+      const sk = skills[i];
+      if (!sk || !sk.unlocked) continue;
+      const ready = SkSys ? SkSys.canCastSkill(i, sk, player.cosmo) : (skillCooldowns[i] <= 0 && player.cosmo >= sk.cost);
+      if (ready && dist <= Math.max(245, (sk.range || 240) + 48) && triggerSkill(i)) return;
+    }
+    if (player.attackTimer <= 0 && dist <= 210) performBasicAttack(target);
+  }
+
   function getComputedStats() {
     const nowMs = typeof performance !== "undefined" ? performance.now() : Date.now();
     const saintId = state.saintId || "pegasus";
@@ -1573,6 +1507,13 @@ window.GameEngine = (function () {
   }
 
   function ensureFreePosition() {
+    // Saves antigos (mapas grandes) podem apontar para fora dos mapas compactos:
+    // volta para a entrada do mapa.
+    const defSp = (currentMap && (currentMap.defaultSpawn || currentMap.startTile)) || { x: 19, y: 20 };
+    if (currentMap && (player.x < 0 || player.y < 0 || player.x >= currentMap.width * TS || player.y >= currentMap.height * TS)) {
+      player.x = defSp.x * TS + 32;
+      player.y = defSp.y * TS + 32;
+    }
     if (canOccupy(player.x, player.y, player.radius)) return;
     const startTx = Math.floor(player.x / TS);
     const startTy = Math.floor(player.y / TS);
@@ -1589,15 +1530,118 @@ window.GameEngine = (function () {
         }
       }
     }
-    player.x = 19 * TS + 32;
-    player.y = 20 * TS + 32;
+    player.x = defSp.x * TS + 32;
+    player.y = defSp.y * TS + 32;
   }
 
   const MINIMAP_TILE_PX = 6;
+  const MINIMAP_PICTURE_PX = 8; // px por tile na miniatura "foto" dos mapas compactos
+  let minimapPxPerTile = MINIMAP_TILE_PX;
+  let minimapRebuildTimer = null;
+  let minimapFitKey = "";
+
+  function scheduleMinimapRebuild() {
+    if (minimapRebuildTimer || typeof setTimeout === "undefined") return;
+    minimapRebuildTimer = setTimeout(() => {
+      minimapRebuildTimer = null;
+      if (currentMap && minimapCanvas) buildMinimapBase();
+    }, 150);
+  }
+
+  /**
+   * Ajusta o <canvas> do minimapa à proporção do mapa atual (sem distorção),
+   * ocupando toda a largura do quadro, com resolução nativa (devicePixelRatio).
+   */
+  function fitMinimapCanvas() {
+    if (!minimapCanvas || !currentMap || typeof document === "undefined") return;
+    const body = document.body;
+    const mobile = Boolean(body && body.classList.contains("layout-mobile"));
+    const portrait = mobile && body.classList.contains("orientation-portrait");
+    const baseW = portrait ? 74 : (mobile ? 92 : 148);
+    const maxH = portrait ? 74 : (mobile ? 92 : 148);
+    const dpr = Math.max(1, Math.min(3, (typeof window !== "undefined" && window.devicePixelRatio) || 1));
+    const key = `${currentMap.width}x${currentMap.height}|${baseW}|${dpr}`;
+    if (key === minimapFitKey) return;
+    minimapFitKey = key;
+    const aspect = currentMap.width / Math.max(1, currentMap.height);
+    let cssW = baseW;
+    let cssH = Math.round(baseW / aspect);
+    if (cssH > maxH) { cssH = maxH; cssW = Math.round(maxH * aspect); }
+    minimapCanvas.style.width = `${cssW}px`;
+    minimapCanvas.style.height = `${cssH}px`;
+    minimapCanvas.width = Math.round(cssW * dpr);
+    minimapCanvas.height = Math.round(cssH * dpr);
+    if (minimapCtx) minimapCtx.imageSmoothingEnabled = true;
+  }
+
+  /**
+   * Miniatura fiel do mapa (chão + objetos do remake + marcos) para mapas
+   * compactos. Mapas grandes antigos continuam no minimapa de cores.
+   */
+  function buildMinimapPicture() {
+    if (!currentMap || typeof document === "undefined") return false;
+    if (!(currentMap.compact || currentMap.width * currentMap.height <= 3600)) return false;
+    const px = MINIMAP_PICTURE_PX;
+    const scale = px / TS;
+    minimapBaseCanvas.width = currentMap.width * px;
+    minimapBaseCanvas.height = currentMap.height * px;
+    const bctx = minimapBaseCanvas.getContext("2d");
+    bctx.setTransform(1, 0, 0, 1, 0, 0);
+    bctx.fillStyle = "#080d1d";
+    bctx.fillRect(0, 0, minimapBaseCanvas.width, minimapBaseCanvas.height);
+    bctx.imageSmoothingEnabled = true;
+    if ("imageSmoothingQuality" in bctx) bctx.imageSmoothingQuality = "high";
+    bctx.setTransform(scale, 0, 0, scale, 0, 0);
+    const list = [];
+    const cols = Math.ceil(currentMap.width / CHUNK_TILES);
+    const rows = Math.ceil(currentMap.height / CHUNK_TILES);
+    for (let cy = 0; cy < rows; cy++) {
+      for (let cx = 0; cx < cols; cx++) {
+        const chunk = getOrBakeChunk(cx, cy);
+        if (!chunk) continue;
+        bctx.drawImage(chunk.canvas, chunk.x, chunk.y, chunk.w, chunk.h);
+        for (const tp of chunk.tallProps) list.push({ y: tp.y, kind: "prop", d: tp });
+      }
+    }
+    for (const lm of currentMap.giantLandmarks || []) {
+      if (lm.layer === "overlay") continue;
+      const lh = (lm.tilesH || 4) * TS;
+      const sortY = lm.sortY != null ? lm.sortY : (lm.solidRect ? (lm.solidRect.y1 + 1) * TS - 4 : lm.ty * TS + lh - 12);
+      list.push({ y: sortY, kind: "lm", d: lm });
+    }
+    if (currentMap.remake && Array.isArray(currentMap.remake.objects)) {
+      for (const o of currentMap.remake.objects) if (o.layer !== "ground") list.push({ y: o.y, kind: "obj", d: o });
+    }
+    list.sort((a, b) => a.y - b.y);
+    for (const e of list) {
+      if (e.kind === "obj") {
+        drawRemakeObject(bctx, e.d);
+      } else if (e.kind === "lm") {
+        const lm = e.d;
+        const img = assets.landmarks && assets.landmarks[lm.key];
+        if (img) drawLandmarkImage(img, lm, lm.tx * TS, lm.ty * TS, (lm.tilesW || 8) * TS, (lm.tilesH || 8) * TS, bctx);
+      } else {
+        const tp = e.d;
+        const dw = tp.gridAligned ? TS : 78;
+        const dh = tp.gridAligned ? TS : 82;
+        drawAtlasTile(bctx, tp.pid, tp.tx * TS + (TS - dw) * 0.5, (tp.ty + 1) * TS - dh, dw, dh);
+      }
+    }
+    bctx.setTransform(1, 0, 0, 1, 0, 0);
+    minimapPxPerTile = px;
+    return true;
+  }
 
   function buildMinimapBase() {
     if (!minimapCanvas || !currentMap) return;
     if (!minimapBaseCanvas) minimapBaseCanvas = document.createElement("canvas");
+    fitMinimapCanvas();
+    try {
+      if (buildMinimapPicture()) return;
+    } catch (err) {
+      console.warn("[Minimapa] Falha na miniatura; usando cores.", err);
+    }
+    minimapPxPerTile = MINIMAP_TILE_PX;
     minimapBaseCanvas.width = currentMap.width * MINIMAP_TILE_PX;
     minimapBaseCanvas.height = currentMap.height * MINIMAP_TILE_PX;
     const bctx = minimapBaseCanvas.getContext("2d");
@@ -1667,6 +1711,7 @@ window.GameEngine = (function () {
     currentMap = window.WorldMaps.getMap(regionId);
     if (previousRegionId && previousRegionId !== currentMap.id && !(reducedMotionMedia && reducedMotionMedia.matches)) regionFade = 0.35;
     clearMapChunks();
+    ensureRemakeAtlases(currentMap);
     state.regionId = currentMap.id;
     moveTarget = null;
     botMoveTarget = null;
@@ -1746,15 +1791,25 @@ window.GameEngine = (function () {
         spawnersList.push(sp);
         continue;
       }
+      // Spawn por pontos (data/spawns/<mapa>.json): sem o limite fixo de 18 por zona;
+      // teto de segurança por mapa (defaults.mapMaxAlive, padrão 60).
+      if (sp.fromSpawnFile) {
+        const mapCap = Math.max(1, Number(sp.mapMaxAlive || 60));
+        perZoneCounts.__spawnFile = (perZoneCounts.__spawnFile || 0);
+        if (perZoneCounts.__spawnFile < mapCap) {
+          perZoneCounts.__spawnFile += 1;
+          spawnersList.push(sp);
+        }
+        continue;
+      }
       const zid = sp.zoneId || "__default";
       const cur = perZoneCounts[zid] || 0;
-      const perZoneCap = currentMap.id === "sanctuary_athena" ? 20 : 18;
-      if (cur < perZoneCap && spawnersList.length < cap) {
+      if (cur < 18 && spawnersList.length < cap) {
         perZoneCounts[zid] = cur + 1;
         spawnersList.push(sp);
       }
     }
-    monsters = spawnersList.map((sp, idx) => ({
+    monsters = spawnersList.map(applySpawnerDurability).map((sp, idx) => ({
       id: `${currentMap.id}_m_${idx}`,
       templateId: sp.id || null,
       zoneId: sp.zoneId || null,
@@ -1788,6 +1843,16 @@ window.GameEngine = (function () {
       patrolRadiusTiles: sp.patrolRadiusTiles || 3.0,
       aggroRadiusTiles: sp.aggroRadiusTiles || 4.2,
       respawnMaxTimer: sp.respawn || 18,
+      fromSpawnFile: Boolean(sp.fromSpawnFile),
+      spawnPointId: sp.spawnPointId || null,
+      clusterId: sp.clusterId || null,
+      pointType: sp.pointType || null,
+      isElite: Boolean(sp.isElite),
+      respawnRange: sp.respawnRange || null,
+      clusterStaggerSec: sp.clusterStaggerSec || 5,
+      retrySec: sp.retrySec || 2,
+      minPlayerDistTiles: sp.minPlayerDistTiles || 4,
+      zoneMaxAlive: sp.zoneMaxAlive == null ? null : sp.zoneMaxAlive,
       spawnFade: 0,
       respawnTimer: 0,
       state: "patrol", // patrol | chase | attack | return | dead
@@ -1895,6 +1960,7 @@ window.GameEngine = (function () {
   }
 
   let fastForwardActive = false;
+  let fastForwardClockMs = 0; // horário simulado durante o avanço rápido (registro de abates)
   let liveFarmTrack = { regionId: "", windowStartMs: 0, lastKillMs: 0, kills: 0 };
 
   function recordLiveKillTelemetry() {
@@ -2621,13 +2687,17 @@ window.GameEngine = (function () {
 
     if (m.hp <= 0) {
       m.state = "dead";
-      const rMin = Math.max(15, Number(m.respawnMin || zonesGlobalCfg.respawnSecMin || 15));
-      const rMax = Math.max(rMin, Number(m.respawnMax || zonesGlobalCfg.respawnSecMax || 40));
-      const jitter = 0.88 + Math.random() * 0.24;
-      const rolledResp = Math.max(rMin, Math.min(rMax, Math.round((m.respawnSec || rMin) * jitter)));
-      m.respawnMaxTimer = rolledResp;
-      m.respawnMax = rolledResp;
-      m.respawnTimer = rolledResp;
+      if (m.fromSpawnFile && Array.isArray(m.respawnRange)) {
+        scheduleSpawnFileRespawn(m);
+      } else {
+        const rMin = Math.max(15, Number(m.respawnMin || zonesGlobalCfg.respawnSecMin || 15));
+        const rMax = Math.max(rMin, Number(m.respawnMax || zonesGlobalCfg.respawnSecMax || 40));
+        const jitter = 0.88 + Math.random() * 0.24;
+        const rolledResp = Math.max(rMin, Math.min(rMax, Math.round((m.respawnSec || rMin) * jitter)));
+        m.respawnMaxTimer = rolledResp;
+        m.respawnMax = rolledResp;
+        m.respawnTimer = rolledResp;
+      }
       m.slowTimer = 0;
       m.slowFactor = 0;
       if (selectedMonsterId === m.id) selectedMonsterId = null;
@@ -2650,6 +2720,14 @@ window.GameEngine = (function () {
 
       state.gold += m.gold;
       state.stats.monstersDefeated += 1;
+      if (window.NetworkSync && window.NetworkSync.reportKill && currentMap && currentMap.id) {
+        window.NetworkSync.reportKill({
+          m: m.templateId || m.id,
+          r: currentMap.id,
+          t: fastForwardActive && fastForwardClockMs ? Math.round(fastForwardClockMs) : Date.now(),
+          b500: Boolean(m.isMap500Boss)
+        });
+      }
       recordLiveKillTelemetry();
       if (window.BotManager) {
         window.BotManager.onMonsterKilled(m);
@@ -2742,7 +2820,7 @@ window.GameEngine = (function () {
         const atkSpdMult = Math.max(0.8, Number(stats.attackSpeedMult || 1.0));
         player.attackTimer = Math.min(0.90, Math.max(0.22, (atkInterval * 0.65) / atkSpdMult));
         if (CM) CM.resetAttackTimer(state.saintId);
-        player.attackAnim = 0.28;
+        startAttackAnim(0.28, player.attackTimer);
         faceTarget(peerTarget.x, peerTarget.y);
         if (window.WorldSync.markPvpCombat) window.WorldSync.markPvpCombat(10000);
         if (window.NetworkSync && window.NetworkSync.attackPeer) {
@@ -2768,7 +2846,7 @@ window.GameEngine = (function () {
     const atkSpdMult = Math.max(0.8, Number(stats.attackSpeedMult || 1.0));
     player.attackTimer = Math.min(0.90, Math.max(0.22, (atkInterval * 0.65) / atkSpdMult));
     if (CM) CM.resetAttackTimer(state.saintId);
-    player.attackAnim = 0.28;
+    startAttackAnim(0.28, player.attackTimer);
 
     if (target) {
       faceTarget(target.x, target.y);
@@ -2879,7 +2957,7 @@ window.GameEngine = (function () {
     player.cosmo -= skill.cost;
     if (SkSys) SkSys.markSkillCast(idx, skill);
     skillCooldowns[idx] = skill.cooldown;
-    player.attackAnim = 0.35;
+    startAttackAnim(0.35, null);
 
     // Sequência de Combo por Magias Subsequentes (encadeia todas as 12 magias em sequência!)
     if (skillComboTimer > 0 && skillComboLastSlot !== idx) {
@@ -2957,13 +3035,6 @@ window.GameEngine = (function () {
     }
 
     const guidedTarget = selTarget || findBestTarget(Math.max(270, (skill.range || 240) + 68));
-    if (idx === 0) {
-      const dirs = [[0, 1], [0, -1], [-1, 0], [1, 0]];
-      const [fdx, fdy] = dirs[player.facing] || [0, 1];
-      const sigTargetX = guidedTarget ? guidedTarget.x : player.x + fdx * 170;
-      const sigTargetY = guidedTarget ? guidedTarget.y : player.y + fdy * 170;
-      spawnSignatureSkillFx(state.saintId, player.x, player.y, sigTargetX, sigTargetY, skillComboCount);
-    }
     const fxMode = skill.fxMode || (effShape === "line" ? "beam" : "default");
     const rotateProj = isDirectionalFx(fxSheet, fxRow, skill);
     const isUltimate = fxMode === "ultimate" || skill.slot >= 10;
@@ -3316,6 +3387,32 @@ window.GameEngine = (function () {
     return bossObj;
   }
 
+  /**
+   * Timer de respawn dos mobs vindos de data/spawns/<mapa>.json:
+   *  - comum: sorteado em respawnRange (padrão [15,22]; mapa → zona → ponto)
+   *  - elite 90 s / mini-boss 300 s (vêm prontos em respawnRange)
+   *  - cluster inteiro limpo: o 1º volta no timer comum e os demais +clusterStaggerSec (5 s) cada.
+   */
+  function scheduleSpawnFileRespawn(m) {
+    const [lo, hi] = m.respawnRange;
+    const rolled = lo + Math.random() * Math.max(0, hi - lo);
+    m.respawnMaxTimer = rolled;
+    m.respawnTimer = rolled;
+    if (!m.clusterId) return;
+    const cluster = monsters.filter((o) => o.fromSpawnFile && o.clusterId === m.clusterId && !o.isTrainer && !o.noRespawn);
+    if (cluster.length < 2 || cluster.some((o) => o.state !== "dead")) return;
+    // Cluster limpo: só os comuns entram no escalonamento (elite/mini-boss mantêm o próprio timer)
+    const commons = cluster.filter((o) => !o.isElite && !o.isMiniBoss && !o.isBoss);
+    if (commons.length < 2) return;
+    commons.sort((a, b) => a.respawnTimer - b.respawnTimer);
+    const first = commons[0].respawnTimer;
+    const step = Math.max(0, Number(m.clusterStaggerSec || 5));
+    commons.forEach((o, i) => {
+      o.respawnTimer = first + step * i;
+      o.respawnMaxTimer = Math.max(o.respawnMaxTimer || 0, o.respawnTimer);
+    });
+  }
+
   function findBestRespawnPos(m) {
     const candidates = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]];
     let fallback = { x: m.homeX, y: m.homeY };
@@ -3398,12 +3495,24 @@ window.GameEngine = (function () {
       }
       if (m.state === "dead") {
         if (m.noRespawn) continue;
-        const tickRate = (m.isBoss || m.isMiniBoss) ? 1.0 : lowPopBoost;
+        const tickRate = (m.isBoss || m.isMiniBoss || m.fromSpawnFile) ? 1.0 : lowPopBoost;
         m.respawnTimer -= dt * tickRate;
         if (m.respawnTimer <= 0) {
           const pos = findBestRespawnPos(m);
-          // Nunca respawna próximo demais do jogador (estilo Tibia)
-          if (Math.hypot(pos.x - player.x, pos.y - player.y) < safePlayerDistPx) {
+          if (m.fromSpawnFile) {
+            // Jogador a < minPlayerDistTiles (4) ou zona cheia: tenta de novo em retrySec (2 s), sem perder o timer
+            const tooClose = Math.hypot(pos.x - player.x, pos.y - player.y) < (m.minPlayerDistTiles || 4) * TS;
+            let zoneFull = false;
+            if (m.zoneMaxAlive != null && m.zoneId) {
+              const alive = monsters.reduce((n, o) => n + (o.zoneId === m.zoneId && o.state !== "dead" && !o.isTrainer ? 1 : 0), 0);
+              zoneFull = alive >= m.zoneMaxAlive;
+            }
+            if (tooClose || zoneFull) {
+              m.respawnTimer = m.retrySec || 2;
+              continue;
+            }
+          } else if (Math.hypot(pos.x - player.x, pos.y - player.y) < safePlayerDistPx) {
+            // Nunca respawna próximo demais do jogador (estilo Tibia)
             m.respawnTimer = 2.0;
             continue;
           }
@@ -3736,10 +3845,17 @@ window.GameEngine = (function () {
   function update(dt) {
     if (!currentMap || !state) return;
     if (peerPlayers.length) {
+      const sNow = serverClock.now();
       const lerpT = Math.min(1, Math.max(0.05, dt * 9));
       for (const peer of peerPlayers) {
-        peer.x += (peer.tx - peer.x) * lerpT;
-        peer.y += (peer.ty - peer.y) * lerpT;
+        const track = peerTracks.get(peer.key);
+        if (SA && track && track.snaps.length) {
+          SA.stepPeer(peer, track, sNow, dt);
+        } else {
+          peer.x += (peer.tx - peer.x) * lerpT;
+          peer.y += (peer.ty - peer.y) * lerpT;
+          if (peer.attackAnim > 0) peer.attackAnim = Math.max(0, peer.attackAnim - dt);
+        }
       }
     }
     const stats = getComputedStats();
@@ -3951,6 +4067,13 @@ window.GameEngine = (function () {
       }
     }
 
+    // Auto-Combo (botão ⚡ / tecla X): rotação de magias + buff do Cavaleiro no alvo
+    // ao alcance SEM mover o personagem — o jogador continua andando livremente.
+    // Inativo enquanto o Bot completo está rodando (o próprio Bot já faz o combo).
+    if (state.autoCombo && !botRunning) {
+      tickAutoCombo(dt);
+    }
+
     // Atualiza monstros e projéteis
     updateMonsters(dt, stats);
 
@@ -4106,10 +4229,6 @@ window.GameEngine = (function () {
     }
 
     // Partículas, Textos, FX
-    for (const signatureFx of signatureSkillBursts) {
-      drawSignatureSkillFx(ctx, signatureFx);
-    }
-
     for (let i = 0; i < MAX_PARTICLES; i++) {
       const p = particlePool[i];
       if (p.active) {
@@ -4129,7 +4248,6 @@ window.GameEngine = (function () {
     }
     for (let i = fxBursts.length - 1; i >= 0; i--) {
       const b = fxBursts[i];
-
       if (b.followPlayer) {
         b.x = player.x;
         b.y = player.y + (b.offsetY != null ? b.offsetY : -20);
@@ -4144,11 +4262,6 @@ window.GameEngine = (function () {
         b.frame += 1;
         if (b.frame >= (b.maxFrames || 7)) fxBursts.splice(i, 1);
       }
-    }
-    for (let i = signatureSkillBursts.length - 1; i >= 0; i--) {
-      const fx = signatureSkillBursts[i];
-      fx.elapsed += dt;
-      if (fx.elapsed >= fx.duration) signatureSkillBursts.splice(i, 1);
     }
     if (camera.shakeTimer > 0) {
       camera.shakeTimer = Math.max(0, camera.shakeTimer - dt);
@@ -4252,6 +4365,7 @@ window.GameEngine = (function () {
     const viewRight = camSnapX + halfW;
     const viewTop = camSnapY - halfH;
     const viewBottom = camSnapY + halfH;
+    lastViewRect = { x: viewLeft, y: viewTop, w: viewRight - viewLeft, h: viewBottom - viewTop };
 
     const tallPropsToSort = [];
     const canopiesToDraw = [];
@@ -4540,6 +4654,10 @@ window.GameEngine = (function () {
     const AWAKENING_AURA_CELL = 96;
     const AWAKENING_AURA_FRAMES = 8;
     function drawAwakeningAuraPass(pass, level, bodyCx, bodyCy, entDrawSize, elapsedSec) {
+      // Efeito procedural em camadas (awakeningAuraFx.js); a folha antiga fica como fallback.
+      if (window.AwakeningAuraFx && level >= 1) {
+        return window.AwakeningAuraFx.draw(ctx, pass, level, bodyCx, bodyCy, entDrawSize, elapsedSec || 0, { quality: getActiveEffectsTier() });
+      }
       const sheet = assets.auras && assets.auras.awakening;
       if (!sheet || !level || level < 1) return false;
       const lv = Math.min(5, level);
@@ -4675,6 +4793,14 @@ window.GameEngine = (function () {
         : (lm.solidRect ? (lm.solidRect.y1 + 1) * TS - 4 : ly + lh - 12);
       drawList.push({ y: sortY, kind: "giant_landmark", data: lm });
     }
+    if (currentMap.remake && Array.isArray(currentMap.remake.objects)) {
+      for (const o of currentMap.remake.objects) {
+        if (o.layer === "ground") continue;
+        const b = o.bbox;
+        if (b.x > viewRight + 32 || b.x + b.w < viewLeft - 32 || b.y > viewBottom + 32 || b.y + b.h < viewTop - 32) continue;
+        drawList.push({ y: o.y, kind: "remake_obj", data: o });
+      }
+    }
     for (const n of currentMap.npcs || []) {
       if (n.x < viewLeft - 80 || n.x > viewRight + 80 || n.y < viewTop - 80 || n.y > viewBottom + 80) continue;
       drawList.push({ y: n.y, kind: "npc", data: n });
@@ -4694,6 +4820,17 @@ window.GameEngine = (function () {
     drawList.sort((a, b) => a.y - b.y);
 
     for (const entry of drawList) {
+      if (entry.kind === "remake_obj") {
+        const o = entry.data;
+        if (o.shadow) {
+          ctx.beginPath();
+          ctx.ellipse(o.x + 3, o.y - 3, Math.max(14, o.bbox.w * 0.36), Math.max(5, o.bbox.w * 0.11), 0, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(4, 4, 6, 0.26)";
+          ctx.fill();
+        }
+        drawRemakeObject(ctx, o);
+        continue;
+      }
       if (entry.kind === "giant_landmark") {
         const lm = entry.data;
         const img = assets.landmarks && assets.landmarks[lm.key];
@@ -4780,11 +4917,10 @@ window.GameEngine = (function () {
           drawCosmoAuraPass("back", peerCharId, peerBodyCx, peerBodyCy, 88, envTime, peer.charBuffRemaining || 30, 0);
         }
         if (sheet) {
-          const peerRow = Math.max(0, Math.min(3, Math.floor(peer.dir || 0)));
-          const peerCol = peer.moving ? 1 + (Math.floor(envTime * 8) % 2) : 0;
-          const peerFrame = getSaintSpriteFrame(sheet, peerCharId, peerRow, peerCol);
-          const peerBob = peer.moving ? Math.round(Math.sin(envTime * 15) * 1.5) : 0;
-          drawSpriteWithOutline(ctx, sheet, peerFrame.sx, peerFrame.sy, peerFrame.size, peerFrame.size, peerDrawX, peerDrawY + peerBob, 88, 88, `saint_${peerCharId}`);
+          const pf = SA
+            ? SA.frameFor(peer)
+            : { col: peer.moving ? 1 + (Math.floor(envTime * 6) % 2) : 0, row: Math.max(0, Math.min(3, Math.floor(peer.dir || 0))), dx: 0, dy: 0 };
+          drawSpriteWithOutline(ctx, sheet, pf.col * 96, pf.row * 96, 96, 96, peerDrawX + Math.round(pf.dx), peerDrawY + Math.round(pf.dy), 88, 88, `saint_${peerCharId}`);
         }
         if (peerAuraOn) {
           drawCosmoAuraPass("front", peerCharId, peerBodyCx, peerBodyCy, 88, envTime, peer.charBuffRemaining || 30, 0);
@@ -4922,9 +5058,8 @@ window.GameEngine = (function () {
           ctx.fillRect(m.x - bw / 2 + 1, m.y - 75, (bw - 2) * pct, 3);
           if (plateName) drawWorldLabel(`🎯 ${m.name}`, m.x, m.y - 80, isCosmoDummy ? "#80e8ff" : "#a5f3b4");
         } else if (mSheet) {
-          const col = m.attackAnim > 0 ? 3 : (m.moving ? 1 + (Math.floor(m.animTime * 1.15) % 2) : 0);
+          const col = m.attackAnim > 0 ? 3 : (m.moving ? 1 + (Math.floor(m.animTime) % 2) : 0);
           const sz = m.isBoss ? 108 : 88;
-          const mobStep = m.moving ? Math.round(Math.sin(m.animTime * Math.PI * 1.15) * 1.25) : 0;
           drawSpriteWithOutline(
             ctx,
             mSheet,
@@ -4933,7 +5068,7 @@ window.GameEngine = (function () {
             96,
             96,
             m.x - sz * 0.5,
-            m.y - sz + 8 + mobStep,
+            m.y - sz + 8,
             sz,
             sz,
             `mob_${m.sheetKey}`,
@@ -5012,49 +5147,29 @@ window.GameEngine = (function () {
 
         if (sheet) {
           let col = 0;
-          if (player.attackAnim > 0) col = 3;
-          else if (player.moving) col = 1 + (Math.floor(player.walkTime * 1.25) % 2);
-          const spriteFrame = getSaintSpriteFrame(sheet, saint.id, player.facing, col);
-          const walkBob = player.moving ? Math.round(Math.sin(player.walkTime * Math.PI * 1.1) * (player.sprinting ? 2 : 1)) : 0;
-          const attackT = player.attackAnim > 0 ? Math.max(0, Math.min(1, 1 - player.attackAnim / 0.35)) : 0;
-          const attackPulse = Math.sin(attackT * Math.PI);
-          const attackLunge = Math.round(attackPulse * 5);
-          const facingVector = [[0, 1], [0, -1], [-1, 0], [1, 0]][player.facing] || [0, 1];
-          // Mantém o tamanho inteiro do sprite para preservar pixels nítidos; o impacto vem do deslocamento.
-          const spriteX = playerDrawX + facingVector[0] * attackLunge;
-          const spriteY = playerDrawY + walkBob + facingVector[1] * attackLunge;
+          let fdx = 0;
+          let fdy = 0;
+          if (SA) {
+            const fr = SA.frameFor(player);
+            col = fr.col;
+            fdx = Math.round(fr.dx);
+            fdy = Math.round(fr.dy);
+          } else if (player.attackAnim > 0) col = 3;
+          else if (player.moving) col = 1 + (Math.floor(player.walkTime) % 2);
           drawSpriteWithOutline(
             ctx,
             sheet,
-            spriteFrame.sx,
-            spriteFrame.sy,
-            spriteFrame.size,
-            spriteFrame.size,
-            spriteX,
-            spriteY,
+            col * 96,
+            player.facing * 96,
+            96,
+            96,
+            playerDrawX + fdx,
+            playerDrawY + fdy,
             88,
             88,
             `saint_${saint.id}`,
             player.hitFlash > 0 ? 0.7 : 1
           );
-          if (player.attackAnim > 0) {
-            drawSaintAttackFx(ctx, player.x, player.y, player.facing, saint.id, player.attackAnim, skillComboCount);
-          }
-        }
-        if (skillComboCount > 1 && skillComboTimer > 0) {
-          const comboAlpha = Math.min(1, skillComboTimer * 1.8);
-          const comboPct = Math.max(0, Math.min(1, skillComboTimer / 4.5));
-          ctx.save();
-          ctx.globalAlpha = comboAlpha;
-          ctx.fillStyle = "rgba(12, 16, 25, 0.82)";
-          ctx.fillRect(player.x - 23, player.y - 101, 46, 13);
-          ctx.fillStyle = "#e7c36b";
-          ctx.fillRect(player.x - 22, player.y - 90, 44 * comboPct, 2);
-          ctx.font = "bold 10px monospace";
-          ctx.textAlign = "center";
-          ctx.fillStyle = "#ffe29a";
-          ctx.fillText(`COMBO x${skillComboCount}`, player.x, player.y - 92);
-          ctx.restore();
         }
 
         if (spritesheetAuraVisible) {
@@ -5078,7 +5193,7 @@ window.GameEngine = (function () {
         if (accountLabel) {
           drawWorldLabel(accountLabel, player.x, player.y - 109, "#ffd54f", { fontSize: 9, weight: 800 });
         }
-        drawWorldLabel(`${saint.name || state.playerName || "Cavaleiro"} [${state.level}]`, player.x, player.y - 92, "#b9f6ca");
+        drawWorldLabel(`${state.playerName} [${state.level}]`, player.x, player.y - 92, "#b9f6ca");
         const bw = 48;
         ctx.fillStyle = "rgba(0,0,0,0.85)";
         ctx.fillRect(player.x - bw / 2, player.y - 89, bw, 4);
@@ -5234,6 +5349,22 @@ window.GameEngine = (function () {
       }
     }
 
+    // 6b. Chamas dos braseiros do remake (brilho pulsante leve)
+    if (effTier !== "low" && currentMap.remake && Array.isArray(currentMap.remake.fx)) {
+      ctx.save();
+      for (const f of currentMap.remake.fx) {
+        if (f.x < viewLeft - 64 || f.x > viewRight + 64 || f.y < viewTop - 64 || f.y > viewBottom + 64) continue;
+        const p = 0.5 + 0.5 * Math.sin(envTime * 7.1 + f.x * 0.013 + f.y * 0.021);
+        const g = ctx.createRadialGradient(f.x, f.y, 2, f.x, f.y, 30 + p * 8);
+        g.addColorStop(0, hexToRgba(f.color || "#FFB347", 0.34 + p * 0.16));
+        g.addColorStop(1, hexToRgba(f.color || "#FFB347", 0));
+        ctx.fillStyle = g;
+        ctx.fillRect(f.x - 40, f.y - 40, 80, 80);
+      }
+      ctx.restore();
+    }
+    if (mapDebugOverlay) drawMapDebugOverlay(viewLeft, viewTop, viewRight, viewBottom, drawWorldLabel);
+
     // 6a. Animações leves no mundo (lava, runas/portais, braseiros) + Luzes pontuais rápidas (sem blend mode caro)
     if (effTier !== "low" && pulseTilesToDraw.length > 0) {
       ctx.save();
@@ -5387,6 +5518,7 @@ window.GameEngine = (function () {
 
   function renderMinimap() {
     if (!minimapCanvas || !minimapCtx || !currentMap) return;
+    fitMinimapCanvas();
     const mw = minimapCanvas.width;
     const mh = minimapCanvas.height;
 
@@ -5396,27 +5528,41 @@ window.GameEngine = (function () {
 
     let srcX = 0;
     let srcY = 0;
-    let srcW = currentMap.width * MINIMAP_TILE_PX;
-    let srcH = currentMap.height * MINIMAP_TILE_PX;
+    let srcW = currentMap.width * minimapPxPerTile;
+    let srcH = currentMap.height * minimapPxPerTile;
 
     if (minimapZoomLocal) {
       // Radar local centrado no jogador (mostra terreno detalhado ~26x20 tiles igual ao mapa real)
       const viewTilesW = 28;
       const viewTilesH = Math.round(viewTilesW * (mh / mw));
-      srcW = Math.min(currentMap.width, viewTilesW) * MINIMAP_TILE_PX;
-      srcH = Math.min(currentMap.height, viewTilesH) * MINIMAP_TILE_PX;
-      const pBaseX = (player.x / TS) * MINIMAP_TILE_PX;
-      const pBaseY = (player.y / TS) * MINIMAP_TILE_PX;
-      srcX = Math.max(0, Math.min(currentMap.width * MINIMAP_TILE_PX - srcW, pBaseX - srcW * 0.5));
-      srcY = Math.max(0, Math.min(currentMap.height * MINIMAP_TILE_PX - srcH, pBaseY - srcH * 0.5));
+      srcW = Math.min(currentMap.width, viewTilesW) * minimapPxPerTile;
+      srcH = Math.min(currentMap.height, viewTilesH) * minimapPxPerTile;
+      const pBaseX = (player.x / TS) * minimapPxPerTile;
+      const pBaseY = (player.y / TS) * minimapPxPerTile;
+      srcX = Math.max(0, Math.min(currentMap.width * minimapPxPerTile - srcW, pBaseX - srcW * 0.5));
+      srcY = Math.max(0, Math.min(currentMap.height * minimapPxPerTile - srcH, pBaseY - srcH * 0.5));
     }
 
     if (minimapBaseCanvas) {
+      minimapCtx.imageSmoothingEnabled = true;
+      if ("imageSmoothingQuality" in minimapCtx) minimapCtx.imageSmoothingQuality = "high";
       minimapCtx.drawImage(minimapBaseCanvas, srcX, srcY, srcW, srcH, 0, 0, mw, mh);
     }
+    // Escala dos marcadores (canvas em resolução nativa = devicePixelRatio)
+    const k = Math.max(1, mw / (parseFloat(minimapCanvas.style.width) || mw));
 
-    const toMiniX = (tileX) => (((tileX * MINIMAP_TILE_PX) - srcX) / srcW) * mw;
-    const toMiniY = (tileY) => (((tileY * MINIMAP_TILE_PX) - srcY) / srcH) * mh;
+    const toMiniX = (tileX) => (((tileX * minimapPxPerTile) - srcX) / srcW) * mw;
+    const toMiniY = (tileY) => (((tileY * minimapPxPerTile) - srcY) / srcH) * mh;
+
+    // Moldura da área visível na tela
+    if (lastViewRect && !minimapZoomLocal) {
+      const vx = toMiniX(lastViewRect.x / TS), vy = toMiniY(lastViewRect.y / TS);
+      const vw2 = toMiniX((lastViewRect.x + lastViewRect.w) / TS) - vx;
+      const vh2 = toMiniY((lastViewRect.y + lastViewRect.h) / TS) - vy;
+      minimapCtx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+      minimapCtx.lineWidth = k;
+      minimapCtx.strokeRect(Math.round(vx) + 0.5 * k, Math.round(vy) + 0.5 * k, Math.round(vw2) - k, Math.round(vh2) - k);
+    }
 
     // Portais (ciano)
     for (const p of currentMap.portals || []) {
@@ -5424,7 +5570,7 @@ window.GameEngine = (function () {
       const my = toMiniY(p.y + 0.5);
       if (mx < -4 || mx > mw + 4 || my < -4 || my > mh + 4) continue;
       minimapCtx.fillStyle = "#8be9ff";
-      minimapCtx.fillRect(mx - 2, my - 2, 5, 5);
+      minimapCtx.fillRect(mx - 2.5 * k, my - 2.5 * k, 5 * k, 5 * k);
     }
     // NPCs (dourado)
     for (const n of currentMap.npcs || []) {
@@ -5433,7 +5579,7 @@ window.GameEngine = (function () {
       if (mx < -4 || mx > mw + 4 || my < -4 || my > mh + 4) continue;
       minimapCtx.fillStyle = "#ffd54f";
       minimapCtx.beginPath();
-      minimapCtx.arc(mx, my, 3, 0, Math.PI * 2);
+      minimapCtx.arc(mx, my, 2.5 * k, 0, Math.PI * 2);
       minimapCtx.fill();
     }
     // Monstros vivos (vermelho)
@@ -5443,18 +5589,18 @@ window.GameEngine = (function () {
       const my = toMiniY(m.y / TS);
       if (mx < -3 || mx > mw + 3 || my < -3 || my > mh + 3) continue;
       minimapCtx.fillStyle = m.isBoss ? "#ff9800" : "#ff5252";
-      minimapCtx.fillRect(mx - 2, my - 2, 4, 4);
+      minimapCtx.fillRect(mx - 1.5 * k, my - 1.5 * k, 3 * k, 3 * k);
     }
     // Jogador (branco com contorno escuro)
     const pmx = toMiniX(player.x / TS);
     const pmy = toMiniY(player.y / TS);
     minimapCtx.fillStyle = "#081028";
     minimapCtx.beginPath();
-    minimapCtx.arc(pmx, pmy, 4.5, 0, Math.PI * 2);
+    minimapCtx.arc(pmx, pmy, 4 * k, 0, Math.PI * 2);
     minimapCtx.fill();
     minimapCtx.fillStyle = "#ffffff";
     minimapCtx.beginPath();
-    minimapCtx.arc(pmx, pmy, 3, 0, Math.PI * 2);
+    minimapCtx.arc(pmx, pmy, 2.6 * k, 0, Math.PI * 2);
     minimapCtx.fill();
 
     // Rota resumida das Casas: 12 marcos em ordem, o atual em dourado.
@@ -5462,11 +5608,11 @@ window.GameEngine = (function () {
     const houseIndex = houseRoute.indexOf(currentMap.id);
     if (houseIndex >= 0) {
       minimapCtx.fillStyle = "rgba(8, 13, 29, 0.85)";
-      minimapCtx.fillRect(0, mh - 11, mw, 11);
+      minimapCtx.fillRect(0, mh - 11 * k, mw, 11 * k);
       for (let i = 0; i < houseRoute.length; i++) {
-        const x = Math.round(6 + i * (mw - 12) / 11);
+        const x = Math.round(6 * k + i * (mw - 12 * k) / 11);
         minimapCtx.fillStyle = i === houseIndex ? "#ffe082" : (i < houseIndex ? "#c99736" : "#657183");
-        minimapCtx.fillRect(x - 2, mh - 7, 5, 5);
+        minimapCtx.fillRect(x - 2 * k, mh - 7 * k, 5 * k, 5 * k);
       }
     }
   }
@@ -5534,6 +5680,12 @@ window.GameEngine = (function () {
     window.addEventListener("keydown", (e) => {
       if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
       keys.add(e.code);
+      if (e.code === getMapDebugKey() || e.key === getMapDebugKey()) {
+        e.preventDefault();
+        mapDebugOverlay = !mapDebugOverlay;
+        if (window.GameLog) window.GameLog(`Modo debug de mapa ${mapDebugOverlay ? "LIGADO" : "desligado"} (${getMapDebugKey()}).`, "info");
+        return;
+      }
       if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
         e.preventDefault();
       }
@@ -5741,12 +5893,14 @@ window.GameEngine = (function () {
     retreatToSanctuary,
     walkToTrainers: () => {
       if (!currentMap) return;
+      const sancMap = window.WorldMaps && window.WorldMaps.getMap ? window.WorldMaps.getMap("sanctuary_athena") : null;
+      const tt = (sancMap && sancMap.trainerTile) || { x: 6, y: 19 };
       if (currentMap.id !== "sanctuary_athena") {
-        loadRegion("sanctuary_athena", 6, 19, { manualTeleport: true });
+        loadRegion("sanctuary_athena", tt.x, tt.y, { manualTeleport: true });
         if (window.GameLog) window.GameLog("Teleportado para o Campo dos Trainers no Santuário de Atena!", "info");
         return;
       }
-      moveTarget = { x: 5 * TS + 32, y: 19 * TS + 32 };
+      moveTarget = { x: (currentMap.trainerTile ? tt.x : 5) * TS + 32, y: (currentMap.trainerTile ? tt.y : 19) * TS + 32 };
       if (window.GameLog) window.GameLog("Caminhando até os Trainers (Ala Esquerda do Santuário)...", "info");
     },
     pickupDrop,
@@ -5823,13 +5977,8 @@ window.GameEngine = (function () {
         maxTimer: 4.5,
         lastSlot: skillComboLastSlot,
         nextSlot,
-        chainMult: 1 + Math.max(0, skillComboCount - 1) * 0.04,
-        unlockedCount,
-        cosmicCount: cosmicCombo,
-        cosmicMaxCount: 30,
-        cosmicTimer: cosmicComboTimer,
-        cosmicMaxTimer: 4,
-        cosmicSurgeReady: cosmicCombo > 0 && cosmicCombo % 5 === 0
+        chainMult: 1 + Math.max(0, skillComboCount - 1) * 0.055,
+        unlockedCount
       };
     },
     findBestTarget,
@@ -5872,6 +6021,7 @@ window.GameEngine = (function () {
     },
     getMonsters: () => monsters,
     getPeerPlayers: () => peerPlayers,
+    observeServerTime: (t) => serverClock.observe(t),
     getGroundDrops: () => groundDrops,
     adjustZoom: (f) => { if (f !== 1) stepPixelZoom(f > 1 ? 1 : -1); },
     toggleMinimapZoom: () => { minimapZoomLocal = !minimapZoomLocal; },
@@ -5881,11 +6031,24 @@ window.GameEngine = (function () {
       const incoming = Array.isArray(list) ? list : [];
       const seen = new Set();
       const next = [];
+      // A lista de presença do servidor inclui o próprio jogador; sem este filtro
+      // ele aparecia como um "clone" seguindo o personagem (WorldSync offline).
+      const selfName = String((state && state.playerName) || "").trim().toLowerCase();
+      const selfAccounts = new Set();
+      try {
+        const auth = window.NetworkSync && window.NetworkSync.getAuthState ? window.NetworkSync.getAuthState() : null;
+        if (auth && auth.username) selfAccounts.add(String(auth.username).toLowerCase());
+        const ws = window.WorldSync && window.WorldSync.getStatus ? window.WorldSync.getStatus() : null;
+        if (ws && ws.account) selfAccounts.add(String(ws.account).toLowerCase());
+      } catch (_) {}
+      if (state && state.accountName) selfAccounts.add(String(state.accountName).toLowerCase());
+      if (!selfAccounts.size) selfAccounts.add("convidado");
       for (const raw of incoming) {
         if (!raw) continue;
         const name = String(raw.name || "").trim();
         if (!name || name.includes("(Você)")) continue;
         const account = String(raw.account || "").trim();
+        if (raw.isSelf || (selfName && name.toLowerCase() === selfName && selfAccounts.has(account.toLowerCase()))) continue;
         const key = String(raw.key || `${account}|${name}`).toLowerCase();
         if (seen.has(key)) continue;
         seen.add(key);
@@ -5898,6 +6061,27 @@ window.GameEngine = (function () {
         const fallbackY = (16 + (idx * 2) % 7) * TS + 32;
         const tx = hasX ? Number(raw.x) : (prev ? prev.tx : fallbackX);
         const ty = hasY ? Number(raw.y) : (prev ? prev.ty : fallbackY);
+
+        // Trilha de interpolação: posição com o horário do servidor.
+        let track = peerTracks.get(key);
+        if (!track) {
+          track = SA ? SA.createTrack(prev ? prev.x : tx, prev ? prev.y : ty) : null;
+          if (track) peerTracks.set(key, track);
+        }
+        const stamp = Number(raw.updatedAt);
+        if (SA && track && Number.isFinite(stamp) && stamp > 0) {
+          SA.pushSnapshot(track, stamp, tx, ty, raw.moving, serverClock.now(), raw.dir);
+        }
+        // Golpe novo (contador mudou): toca uma vez, no mesmo atraso da posição.
+        const atkSeq = Number(raw.atkSeq) || 0;
+        let pendingAtk = prev ? prev.pendingAtk || null : null;
+        if (prev && atkSeq !== (prev.atkSeq || 0)) {
+          pendingAtk = {
+            t: Number.isFinite(stamp) && stamp > 0 ? stamp : serverClock.now(),
+            dur: Math.max(0.08, Math.min(0.6, (Number(raw.atkDur) || 280) / 1000)),
+            dir: Number(raw.dir) || 0
+          };
+        }
 
         next.push({
           key,
@@ -5920,8 +6104,17 @@ window.GameEngine = (function () {
           y: prev ? prev.y : ty,
           tx,
           ty,
+          facing: prev && prev.facing != null ? prev.facing : (Number(raw.dir) || 0),
+          walkTime: prev ? prev.walkTime || 0 : 0,
+          attackAnim: prev ? prev.attackAnim || 0 : 0,
+          attackAnimDur: prev ? prev.attackAnimDur || 0.28 : 0.28,
+          atkSeq,
+          pendingAtk,
           updatedAt: now
         });
+      }
+      for (const k of Array.from(peerTracks.keys())) {
+        if (!seen.has(k)) peerTracks.delete(k);
       }
       peerPlayers = next;
     },
@@ -5933,15 +6126,18 @@ window.GameEngine = (function () {
       let rem = clampSec;
       let guard = 0;
       fastForwardActive = true;
+      const ffStart = Date.now() - clampSec * 1000;
       try {
         while (rem > 0.001 && guard < 20000) {
           const dt = Math.min(step, rem);
+          fastForwardClockMs = ffStart + (clampSec - rem + dt) * 1000;
           update(dt);
           rem -= dt;
           guard += 1;
         }
       } finally {
         fastForwardActive = false;
+        fastForwardClockMs = 0;
       }
       state.posX = Math.round(player.x);
       state.posY = Math.round(player.y);
@@ -5979,6 +6175,9 @@ window.GameEngine = (function () {
       return showGridDebug;
     },
     isGridDebugEnabled: () => showGridDebug,
+    toggleMapDebug: (on) => { mapDebugOverlay = typeof on === "boolean" ? on : !mapDebugOverlay; return mapDebugOverlay; },
+    isMapDebugEnabled: () => mapDebugOverlay,
+    setMapDebugKey: (code) => { try { localStorage.setItem("ss_map_debug_key", String(code || "F9")); } catch (_) {} return getMapDebugKey(); },
     isNearNpc: (actionType) => {
       if (!currentMap || !currentMap.npcs) return false;
       return currentMap.npcs.some((n) => n.action === actionType && Math.hypot(n.x - player.x, n.y - player.y) <= 135);

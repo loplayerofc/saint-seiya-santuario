@@ -1,0 +1,423 @@
+{
+  "version": 1,
+  "mapId": "twelve_houses",
+  "layout": "compact-v2",
+  "notes": "1ª Casa: Áries & Escadaria Zodiacal 56×40. Gerado por scripts/build_compact_spawns.js a partir de compactRegions.js (seed fixa). Anel de caça: Câmara de Áries → Câmara de Touro & Leão → Câmara de Gêmeos & Virgem → Salão do Grande Mestre. Respawn: defaults → zones[].respawnSec → points[].respawnSec.",
+  "defaults": {
+    "commonRespawnSec": [
+      11,
+      15
+    ],
+    "clusterStaggerSec": 5,
+    "retrySec": 2,
+    "eliteRespawnSec": 90,
+    "miniBossRespawnSec": 300,
+    "minPlayerDistTiles": 4,
+    "mapMaxAlive": 60,
+    "rules": {
+      "minPointSpacingTiles": 3,
+      "minDistSafeZoneTiles": 8,
+      "minDistExitTiles": 8,
+      "maxSecBetweenClusters": 6.5
+    }
+  },
+  "zones": [
+    {
+      "id": "th_aries_hall",
+      "name": "Câmara de Áries",
+      "order": 1,
+      "levelRange": [
+        262,
+        290
+      ],
+      "maxAlive": null,
+      "respawnSec": [
+        10,
+        14
+      ],
+      "mobs": [
+        {
+          "monsterId": "m_map6_01",
+          "weight": 52
+        },
+        {
+          "monsterId": "m_map6_02",
+          "weight": 48
+        }
+      ],
+      "clusters": [
+        {
+          "id": "th_aries_hall_a",
+          "points": [
+            {
+              "x": 15,
+              "y": 17
+            },
+            {
+              "x": 19,
+              "y": 17
+            },
+            {
+              "x": 15,
+              "y": 21
+            },
+            {
+              "x": 19,
+              "y": 21
+            }
+          ]
+        },
+        {
+          "id": "th_aries_hall_b",
+          "points": [
+            {
+              "x": 15,
+              "y": 13
+            },
+            {
+              "x": 19,
+              "y": 13
+            },
+            {
+              "x": 17,
+              "y": 10,
+              "type": "elite"
+            }
+          ]
+        },
+        {
+          "id": "th_aries_hall_c",
+          "points": [
+            {
+              "x": 16,
+              "y": 7
+            },
+            {
+              "x": 20,
+              "y": 9
+            }
+          ]
+        },
+        {
+          "id": "th_aries_hall_d",
+          "points": [
+            {
+              "x": 25,
+              "y": 13
+            },
+            {
+              "x": 29,
+              "y": 13
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "th_taurus_hall",
+      "name": "Câmara de Touro & Leão",
+      "order": 2,
+      "levelRange": [
+        290,
+        318
+      ],
+      "maxAlive": null,
+      "respawnSec": [
+        11,
+        15
+      ],
+      "mobs": [
+        {
+          "monsterId": "m_map6_02",
+          "weight": 35
+        },
+        {
+          "monsterId": "m_map6_03",
+          "weight": 65
+        }
+      ],
+      "clusters": [
+        {
+          "id": "th_taurus_hall_a",
+          "points": [
+            {
+              "x": 32,
+              "y": 12
+            },
+            {
+              "x": 36,
+              "y": 12
+            },
+            {
+              "x": 34,
+              "y": 15
+            }
+          ]
+        },
+        {
+          "id": "th_taurus_hall_b",
+          "points": [
+            {
+              "x": 39,
+              "y": 9
+            },
+            {
+              "x": 43,
+              "y": 9
+            },
+            {
+              "x": 41,
+              "y": 6,
+              "type": "elite"
+            }
+          ]
+        },
+        {
+          "id": "th_taurus_hall_c",
+          "points": [
+            {
+              "x": 40,
+              "y": 13
+            },
+            {
+              "x": 43,
+              "y": 15
+            },
+            {
+              "x": 40,
+              "y": 17
+            }
+          ]
+        },
+        {
+          "id": "th_taurus_hall_mini1",
+          "points": [
+            {
+              "x": 46,
+              "y": 22,
+              "type": "miniboss",
+              "monsterId": "m_map6_04"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "th_gemini_hall",
+      "name": "Câmara de Gêmeos & Virgem",
+      "order": 3,
+      "levelRange": [
+        368,
+        395
+      ],
+      "maxAlive": null,
+      "respawnSec": [
+        12,
+        16
+      ],
+      "mobs": [
+        {
+          "monsterId": "m_map6_05",
+          "weight": 52
+        },
+        {
+          "monsterId": "m_map6_06",
+          "weight": 48
+        }
+      ],
+      "clusters": [
+        {
+          "id": "th_gemini_hall_a",
+          "points": [
+            {
+              "x": 39,
+              "y": 28
+            },
+            {
+              "x": 43,
+              "y": 28
+            },
+            {
+              "x": 41,
+              "y": 31
+            }
+          ]
+        },
+        {
+          "id": "th_gemini_hall_b",
+          "points": [
+            {
+              "x": 46,
+              "y": 32
+            },
+            {
+              "x": 49,
+              "y": 34
+            },
+            {
+              "x": 46,
+              "y": 36
+            },
+            {
+              "x": 43,
+              "y": 34,
+              "type": "elite"
+            }
+          ]
+        },
+        {
+          "id": "th_gemini_hall_c",
+          "points": [
+            {
+              "x": 33,
+              "y": 30
+            },
+            {
+              "x": 36,
+              "y": 32
+            },
+            {
+              "x": 33,
+              "y": 34
+            }
+          ]
+        },
+        {
+          "id": "th_gemini_hall_mini1",
+          "points": [
+            {
+              "x": 27,
+              "y": 37,
+              "type": "miniboss",
+              "monsterId": "m_map6_07"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "th_pope_chamber",
+      "name": "Salão do Grande Mestre",
+      "order": 4,
+      "levelRange": [
+        395,
+        435
+      ],
+      "maxAlive": null,
+      "respawnSec": [
+        12,
+        17
+      ],
+      "mobs": [
+        {
+          "monsterId": "m_map6_06",
+          "weight": 35
+        },
+        {
+          "monsterId": "m_map6_08",
+          "weight": 65
+        }
+      ],
+      "clusters": [
+        {
+          "id": "th_pope_chamber_a",
+          "points": [
+            {
+              "x": 18,
+              "y": 30
+            },
+            {
+              "x": 22,
+              "y": 30
+            },
+            {
+              "x": 18,
+              "y": 34
+            },
+            {
+              "x": 22,
+              "y": 34
+            }
+          ]
+        },
+        {
+          "id": "th_pope_chamber_b",
+          "points": [
+            {
+              "x": 13,
+              "y": 31
+            },
+            {
+              "x": 10,
+              "y": 33
+            },
+            {
+              "x": 13,
+              "y": 35,
+              "type": "elite"
+            }
+          ]
+        },
+        {
+          "id": "th_pope_chamber_c",
+          "points": [
+            {
+              "x": 15,
+              "y": 27
+            },
+            {
+              "x": 19,
+              "y": 27
+            },
+            {
+              "x": 17,
+              "y": 24
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "botRoute": {
+    "loop": true,
+    "clusterOrder": [
+      "th_aries_hall_a",
+      "th_aries_hall_b",
+      "th_aries_hall_c",
+      "th_aries_hall_d",
+      "th_taurus_hall_a",
+      "th_taurus_hall_b",
+      "th_taurus_hall_c",
+      "th_taurus_hall_mini1",
+      "th_gemini_hall_a",
+      "th_gemini_hall_b",
+      "th_gemini_hall_c",
+      "th_gemini_hall_mini1",
+      "th_pope_chamber_a",
+      "th_pope_chamber_b",
+      "th_pope_chamber_c"
+    ],
+    "points": [
+      [
+        14,
+        10
+      ],
+      [
+        43,
+        10
+      ],
+      [
+        43,
+        34
+      ],
+      [
+        14,
+        34
+      ],
+      [
+        14,
+        10
+      ]
+    ]
+  }
+}

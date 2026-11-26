@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "mapId": "sanctuary_athena",
+  "layout": "compact-v1",
+  "notes": "Santuário de Atena 48×36 (hub). Anel de caça ao redor da Praça do Relógio (PZ). Zonas na ordem entrada → fundo: Campo de Treino (oeste) → Arena de Cássios (sul) → Ruínas do Leste (sudeste) → Penhasco de Atena (norte). Ajuste de respawn: defaults (mapa) → zones[].respawnSec (zona) → points[].respawnSec (ponto).",
+  "defaults": {
+    "commonRespawnSec": [15, 22],
+    "clusterStaggerSec": 5,
+    "retrySec": 2,
+    "eliteRespawnSec": 90,
+    "miniBossRespawnSec": 300,
+    "minPlayerDistTiles": 4,
+    "mapMaxAlive": 60,
+    "rules": {
+      "minPointSpacingTiles": 3,
+      "minDistSafeZoneTiles": 8,
+      "minDistExitTiles": 8,
+      "maxSecBetweenClusters": 6.5
+    }
+  },
+  "zones": [
+    {
+      "id": "sanc_z1_campo",
+      "name": "Campo de Treino",
+      "order": 1,
+      "levelRange": [1, 3],
+      "maxAlive": null,
+      "mobs": [
+        { "monsterId": "m_map1_01", "weight": 65 },
+        { "monsterId": "m_map1_02", "weight": 35 }
+      ],
+      "clusters": [
+        { "id": "z1_a", "points": [ { "x": 4, "y": 8 }, { "x": 7, "y": 9 }, { "x": 4, "y": 11, "type": "elite" } ] },
+        { "id": "z1_b", "points": [ { "x": 3, "y": 15 }, { "x": 6, "y": 16 }, { "x": 3, "y": 18 }, { "x": 7, "y": 19 } ] },
+        { "id": "z1_c", "points": [ { "x": 4, "y": 23 }, { "x": 7, "y": 24 }, { "x": 4, "y": 26 } ] }
+      ]
+    },
+    {
+      "id": "sanc_z2_arena",
+      "name": "Arena de Cássios",
+      "order": 2,
+      "levelRange": [3, 5],
+      "maxAlive": null,
+      "mobs": [
+        { "monsterId": "m_map1_02", "weight": 45 },
+        { "monsterId": "m_map1_03", "weight": 55 }
+      ],
+      "clusters": [
+        { "id": "z2_a", "points": [ { "x": 4, "y": 30 }, { "x": 7, "y": 31 }, { "x": 10, "y": 32, "type": "elite" }, { "x": 4, "y": 33 } ] },
+        { "id": "z2_b", "points": [ { "x": 15, "y": 28 }, { "x": 19, "y": 28 }, { "x": 17, "y": 31 } ] }
+      ]
+    },
+    {
+      "id": "sanc_z3_ruinas",
+      "name": "Ruínas do Leste",
+      "order": 3,
+      "levelRange": [5, 11],
+      "maxAlive": null,
+      "mobs": [
+        { "monsterId": "m_map1_03", "weight": 25 },
+        { "monsterId": "m_map1_04", "weight": 45 },
+        { "monsterId": "m_map1_05", "weight": 30 }
+      ],
+      "clusters": [
+        { "id": "z3_a", "points": [ { "x": 29, "y": 28 }, { "x": 33, "y": 28 }, { "x": 31, "y": 31 } ] },
+        { "id": "z3_b", "points": [ { "x": 38, "y": 31 }, { "x": 41, "y": 29 }, { "x": 44, "y": 31, "type": "elite" }, { "x": 41, "y": 33 } ] },
+        { "id": "z3_c", "points": [ { "x": 39, "y": 25 }, { "x": 43, "y": 25 }, { "x": 39, "y": 22 } ] }
+      ]
+    },
+    {
+      "id": "sanc_z4_penhasco",
+      "name": "Penhasco de Atena",
+      "order": 4,
+      "levelRange": [8, 15],
+      "maxAlive": null,
+      "mobs": [
+        { "monsterId": "m_map1_04", "weight": 45 },
+        { "monsterId": "m_map1_05", "weight": 55 }
+      ],
+      "clusters": [
+        { "id": "z4_a", "points": [ { "x": 39, "y": 14 }, { "x": 43, "y": 11 }, { "x": 39, "y": 10 } ] },
+        { "id": "z4_b", "points": [ { "x": 32, "y": 7 }, { "x": 31, "y": 4, "type": "elite" }, { "x": 29, "y": 7 } ] },
+        { "id": "z4_c", "points": [ { "x": 19, "y": 7 }, { "x": 17, "y": 4 }, { "x": 16, "y": 7 } ] },
+        { "id": "z4_boss", "points": [ { "x": 8, "y": 4, "type": "miniboss", "monsterId": "m_map1_mb1" } ] }
+      ]
+    }
+  ],
+  "botRoute": {
+    "loop": true,
+    "clusterOrder": ["z1_a", "z1_b", "z1_c", "z2_a", "z2_b", "z3_a", "z3_b", "z3_c", "z4_a", "z4_b", "z4_c", "z4_boss"],
+    "points": [
+      [5, 9], [5, 17], [5, 24], [6, 31], [17, 29], [24, 30], [31, 29], [41, 31], [40, 24],
+      [40, 18], [40, 12], [40, 6], [31, 6], [24, 5], [17, 6], [8, 5], [5, 9]
+    ]
+  }
+}

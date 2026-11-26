@@ -14,6 +14,18 @@ const vm = require("vm");
 
 const ROOT = path.join(__dirname, "..");
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8");
+/** Todo o código do backend (server.js + backend/src/**) como um texto só. */
+function readBackendSource() {
+  const files = [];
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      if (e.isDirectory()) { if (e.name !== "node_modules" && e.name !== "data") walk(`${dir}/${e.name}`); }
+      else if (e.name.endsWith(".js")) files.push(`${dir}/${e.name}`);
+    }
+  };
+  walk("backend");
+  return files.map((f) => `// ==== ${f} ====\n` + read(f)).join("\n");
+}
 
 let passed = 0;
 function test(name, fn) {
@@ -202,7 +214,7 @@ test("main.js não inicializa o jogo sem sessão", () => {
 });
 
 // ---------- 3. Backend ----------
-const serverJs = read("backend/server.js");
+const serverJs = readBackendSource();
 
 test("backend lê o cookie de sessão e valida o token", () => {
   assert.ok(/function parseCookies\(req\)/.test(serverJs));
@@ -215,7 +227,7 @@ test("/play, /game e /index.html são barrados sem sessão", () => {
   assert.ok(/isGamePage && !bypassGate && !getSessionUser\(req\)/.test(serverJs));
   assert.ok(/Location: "\/\?entrar=1"/.test(serverJs), "convidado é levado ao cadastro/login");
   assert.ok(/serveStaticFile\(urlPath, res, req\)/.test(serverJs), "a requisição chega ao portão");
-  const gateBlock = serverJs.slice(serverJs.indexOf("function serveStaticFile"), serverJs.indexOf("const server = http.createServer"));
+  const gateBlock = serverJs.slice(serverJs.indexOf("function serveStaticFile"), serverJs.indexOf("module.exports = { MIME, serveStaticFile"));
   assert.ok(/cleanPath === "\/play"/.test(gateBlock) && /cleanPath === "\/game"/.test(gateBlock));
 });
 

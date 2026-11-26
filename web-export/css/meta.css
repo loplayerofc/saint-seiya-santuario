@@ -399,30 +399,3 @@
 
 /* ---------- Toolbar ---------- */
 .ornate-icon-btn.meta-icon-btn img { width: 60%; height: 60%; object-fit: contain; }
-
-
-/* Atlas de ícones com dimensões reais + campanha de Sagas */
-.meta-saga-summary { align-items:flex-start; }
-.meta-saga-summary > div:first-child { display:flex; flex-direction:column; gap:3px; }
-.meta-saga-rewards { display:flex; flex-wrap:wrap; gap:5px 12px; color:var(--ds-text-muted); font-size:var(--ds-font-caption); }
-.meta-saga-rewards b { color:var(--ds-gold); font-weight:700; }
-.meta-saga-percent { margin-left:auto; color:var(--ds-gold); font-size:12px; font-variant-numeric:tabular-nums; }
-.meta-saga-progress { display:block; height:4px; overflow:hidden; border-radius:99px; background:rgba(255,255,255,.09); }
-.meta-saga-progress i { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#8d6726,#f5d477); box-shadow:0 0 8px rgba(245,200,76,.3); }
-.meta-saga-progress.overall { height:3px; border-radius:0; }
-.meta-chapter-info { gap:2px; }
-.meta-chapter-meta { color:var(--ds-text-muted); font-size:var(--ds-font-caption); line-height:1.35; }
-.meta-chapter-state { color:var(--ds-text-muted); font-size:9px; font-weight:800; letter-spacing:.04em; }
-.meta-chapter-state.available { color:#f2d17d; }
-.meta-chapter-state.cleared { color:#9be1a5; }
-.meta-chapter-state.level_locked { color:#e6b56e; }
-.meta-chapter .meta-saga-progress { margin-top:3px; width:100%; }
-.meta-chapter .meta-btn { min-width:58px; padding:6px 8px; white-space:nowrap; }
-.meta-saga-head > .meta-ico-cell { width:34px; height:34px; }
-@media (max-width:560px) {
-  .meta-saga-summary { gap:7px; }
-  .meta-saga-rewards { width:100%; }
-  .meta-saga-percent { font-size:10px; }
-  .meta-chapter { gap:6px; padding:7px; }
-  .meta-chapter .meta-btn { min-width:48px; padding:5px 6px; font-size:10px; }
-}

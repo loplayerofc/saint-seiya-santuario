@@ -4,8 +4,8 @@
   "shortName": "Áries",
   "layoutType": "zodiac_house",
   "size": {
-    "width": 88,
-    "height": 100
+    "width": 56,
+    "height": 40
   },
   "seed": 801,
   "lockSeed": true,
@@ -20,8 +20,8 @@
   ],
   "signature": "Escadaria com Muro de Cristal em zigue-zague e salão cristalino",
   "startTile": {
-    "x": 44,
-    "y": 66
+    "x": 4,
+    "y": 22
   },
   "terrains": {
     "base": "marble",
@@ -50,10 +50,10 @@
     {
       "id": "pz_twelve_houses_entry",
       "name": "Escadaria de Áries",
-      "x0": 41,
-      "y0": 65,
-      "x1": 47,
-      "y1": 69
+      "x0": 1,
+      "y0": 19,
+      "x1": 6,
+      "y1": 25
     }
   ],
   "npcs": [
@@ -61,8 +61,8 @@
       "id": "npc_kiki_zodiac",
       "name": "Kiki (Casa de Áries)",
       "role": "Suprimentos das Casas",
-      "x": 39,
-      "y": 65
+      "x": 4,
+      "y": 20
     }
   ],
   "zones": [
@@ -202,51 +202,53 @@
   ],
   "landmarks": [
     {
-      "id": "zodiac_temple_facade",
-      "name": "Frontão da Casa de Áries",
-      "x": 44,
-      "y": 3,
-      "sizeTiles": [
-        6,
-        4
-      ]
+      "id": "twelve_houses_lm_1",
+      "name": "Casa de Áries (♈)",
+      "x": 27,
+      "y": 4
     },
     {
-      "id": "guardian_altar",
-      "name": "Altar de Avatar do Grande Mestre",
-      "x": 44,
-      "y": 11
+      "id": "twelve_houses_lm_2",
+      "name": "Salão do Grande Mestre",
+      "x": 27,
+      "y": 22
+    },
+    {
+      "id": "twelve_houses_lm_3",
+      "name": "Escadaria para Touro",
+      "x": 27,
+      "y": 8
     }
   ],
   "portals": [
     {
-      "x": 44,
-      "y": 68,
+      "x": 0,
+      "y": 22,
       "targetRegion": "secret_cavern",
-      "targetX": 83,
-      "targetY": 33,
+      "targetX": 52,
+      "targetY": 20,
       "reqLevel": 1,
-      "recommendedLevel": 230,
-      "label": "Voltar à Caverna Secreta",
+      "recommendedLevel": 100,
+      "label": "Voltar ao Santuário Submarino",
       "requiresBossDefeated": false
     },
     {
-      "x": 44,
+      "x": 27,
       "y": 4,
       "targetRegion": "house_taurus",
-      "targetX": 28,
-      "targetY": 92,
+      "targetX": 16,
+      "targetY": 38,
       "reqLevel": 265,
       "recommendedLevel": 265,
-      "label": "2ª Casa: Touro (Rec. Nv.265+)",
+      "label": "2ª Casa: Touro (Nv.265+)",
       "requiresBossDefeated": false
     },
     {
-      "x": 50,
-      "y": 4,
+      "x": 55,
+      "y": 22,
       "targetRegion": "elysium",
       "targetX": 4,
-      "targetY": 19,
+      "targetY": 20,
       "reqLevel": 450,
       "recommendedLevel": 450,
       "label": "Atalho: Campos Elísios (Nv.450+)",
@@ -286,12 +288,13 @@
     },
     "lightPoints": [
       {
-        "x": 44,
-        "y": 11,
+        "x": 28,
+        "y": 4,
         "color": "#FFE088",
         "radius": 220,
         "label": "Altar de Avatar do Grande Mestre"
       }
     ]
-  }
+  },
+  "layoutVersion": "compact-v2"
 }

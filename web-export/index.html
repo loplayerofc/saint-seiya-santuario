@@ -9,16 +9,15 @@
   <title>Saint Seiya Open World MMORPG 2D — Santuário</title>
   <link rel="manifest" href="manifest.webmanifest?v=20261120y" />
   <link rel="stylesheet" href="css/tokens.css?v=20261123af" />
-  <link rel="stylesheet" href="css/base.css?v=20261125-mkt1" />
+  <link rel="stylesheet" href="css/base.css?v=20261126-s1" />
   <link rel="stylesheet" href="css/desktop.css?v=20261123af" />
   <link rel="stylesheet" href="css/mobile.css?v=20261125-mob1" />
   <link rel="stylesheet" href="css/drawer.css?v=20261123af" />
   <link rel="stylesheet" href="css/theme-ouro.css?v=20261123af" />
   <link rel="stylesheet" href="css/theme-tibia-rustic.css?v=20261125-tal3" />
   <link rel="stylesheet" href="css/talents.css?v=20261125-tal3" />
-  <link rel="stylesheet" href="css/meta.css?v=20261126-meta2" />
+  <link rel="stylesheet" href="css/meta.css?v=20261125-meta1" />
   <link rel="stylesheet" href="css/ui-animations.css?v=20261123af" />
-  <link rel="stylesheet" href="css/characters.css?v=20261126-ui3" />
   <!-- Portão de acesso: só entra quem criou conta (ver js/authGate.js) -->
   <script src="js/authGate.js?v=20261123ag"></script>
 </head>
@@ -181,6 +180,9 @@
             <button class="ornate-icon-btn toggle-btn active" id="btn-auto-assist" title="Assistência de Combate [R]">
               <img src="assets/ui/icon_sword.png?v=20261120w" alt="Assistência de Combate" />
             </button>
+            <button class="ornate-icon-btn toggle-btn" id="btn-auto-combo" title="Auto-Combo [X]: OFF" aria-pressed="false">
+              <img src="assets/ui/icon_bolt.png?v=20261120w" alt="Auto-Combo" />
+            </button>
           </div>
         </aside>
       </div>
@@ -275,6 +277,7 @@
         <button id="m-btn-skills" class="m-pill" title="Skills &amp; Treino">📊</button>
         <button id="m-btn-talents" class="m-pill" title="Árvore de Talentos [N]">✦<span id="m-talents-badge" class="m-pill-badge"></span></button>
         <button id="m-btn-autoloot" class="m-pill" title="Auto-Loot &amp; Drops">🧲</button>
+        <button id="btn-mobile-auto-combo" class="m-pill" title="Auto-Combo (liga/desliga)" aria-pressed="false">⚡</button>
         <button id="btn-mobile-bot-toggle" class="m-pill" title="Ligar/Desligar Bot">🤖</button>
         <button id="btn-mobile-bot-window" class="m-pill" title="Configurar Bot">🎯</button>
         <button id="m-btn-chat" class="m-pill" title="Chat">💬<span class="m-pill-badge hidden" id="m-chat-badge">!</span></button>
@@ -562,20 +565,26 @@
       <!-- PERSONAGENS / FRAGMENTOS / EVOLUÇÃO 7★ / TREINAMENTO -->
       <div id="panel-character" class="tab-content active">
         <div class="char-panel-topnote">
-          <span>✦ Santuário dos Cavaleiros</span>
+          <span>Troca de Cavaleiro: <b>Fora de combate</b> • Atalhos: <code>[C]</code> Painel, <code>[V]</code> ou <code>[Alt+1..5]</code> Troca Rápida</span>
           <span id="char-switch-cd-badge" class="char-cd-pill">Pronto para trocar</span>
         </div>
-        <div class="character-roster-shell">
-          <div class="character-roster-label"><span>CAVALEIROS</span><small>Selecione para ver sua armadura</small></div>
-          <div id="character-roster-grid" class="character-roster-grid" aria-label="Lista de cavaleiros"></div>
-        </div>
+
+        <div id="character-roster-grid" class="character-roster-grid"></div>
+
         <div id="character-confirm-box" class="character-confirm-box hidden" role="alertdialog" aria-label="Confirmar Evolução"></div>
+
         <div id="character-detail-panel" class="character-detail-panel"></div>
-        <details class="character-more-details">
-          <summary>Treinamento e status avançado</summary>
-          <div id="training-skills-list" class="training-skills-list"></div>
-          <ul class="stats-list" id="character-stats-list"></ul>
-        </details>
+
+        <div class="ds-section-box" data-char-section="training">
+          <button type="button" class="ds-section-toggle" data-toggle-section="training">
+            <span>Skills Passivas de Combate &amp; Status</span>
+            <span class="sec-arrow">▾</span>
+          </button>
+          <div class="ds-section-content">
+            <div id="training-skills-list" class="training-skills-list" style="margin-bottom:10px;"></div>
+            <ul class="stats-list" id="character-stats-list"></ul>
+          </div>
+        </div>
       </div>
 
       <!-- MOCHILA UNIFICADA (INVENTÁRIO + EQUIPAMENTOS + PERSONAGEM ATUAL) -->
@@ -748,6 +757,19 @@
             <button id="btn-force-cloud-load" class="action-btn">⬇️ Recuperar</button>
             <button id="btn-logout" class="mini-btn danger">Sair</button>
           </div>
+          <details class="account-security">
+            <summary>🔒 Trocar senha (encerra as outras sessões)</summary>
+            <form id="change-password-form" class="auth-form">
+              <label>Senha atual
+                <input id="cp-current" type="password" required minlength="4" maxlength="64" autocomplete="current-password" />
+              </label>
+              <label>Nova senha
+                <input id="cp-new" type="password" required minlength="6" maxlength="64" autocomplete="new-password" />
+              </label>
+              <p id="cp-feedback" class="auth-feedback"></p>
+              <button type="submit" class="action-btn full">Trocar senha</button>
+            </form>
+          </details>
         </div>
 
         <hr class="modal-sep" />
@@ -1108,9 +1130,12 @@
   <script src="js/craftManager.js?v=20261122ax"></script>
   <script src="js/skillSystem.js?v=20261122ax"></script>
   <script src="js/combatManager.js?v=20261123af"></script>
-  <script src="js/config.js?v=20261123af"></script>
-  <script src="js/maps.js?v=20261126-compact1"></script>
-  <script src="js/offlineSystem.js?v=20261125-off2"></script>
+  <script src="js/config.js?v=20261126-s1"></script>
+  <script src="js/remakePieces.js?v=20261126-s1"></script>
+  <script src="js/compactMaps.js?v=20261126-s1"></script>
+  <script src="js/compactRegions.js?v=20261126-s1"></script>
+  <script src="js/maps.js?v=20261126-s1"></script>
+  <script src="js/offlineSystem.js?v=20261126-s1"></script>
   <script src="js/responsive.js?v=20261122ax"></script>
   <script src="js/network.js?v=20261124-save1"></script>
   <script src="js/keybinds.js?v=20261123af"></script>
@@ -1126,16 +1151,18 @@
   <script src="js/skillsWindowUI.js?v=20261122ax"></script>
   <script src="js/autoLootUI.js?v=20261122ax"></script>
   <script src="js/pixelScale.js?v=20261123ai"></script>
-  <script src="js/engine.js?v=20261126-signature1"></script>
-  <script src="js/worldSync.js?v=20261126-sprite1"></script>
+  <script src="js/awakeningAuraFx.js?v=20261126-s1"></script>
+  <script src="js/saintAnim.js?v=20261126-s1"></script>
+  <script src="js/engine.js?v=20261126-s1"></script>
+  <script src="js/worldSync.js?v=20261123af"></script>
   <script src="js/ui/drawerComponents.js?v=20261122ax"></script>
   <script src="js/craftUI.js?v=20261125-tal3"></script>
   <script src="js/talentUI.js?v=20261125-tal3"></script>
   <script src="js/tutorialUI.js?v=20261122ax"></script>
-  <script src="js/ui.js?v=20261126-sprite2"></script>
+  <script src="js/ui.js?v=20261126-s1"></script>
   <script src="js/ui-animations.js?v=20261122ax"></script>
-  <script src="js/metaUI.js?v=20261126-awake2"></script>
+  <script src="js/metaUI.js?v=20261125-v4"></script>
   <script src="js/versionSync.js?v=20261123af"></script>
-  <script src="js/main.js?v=20261126-compact1"></script>
+  <script src="js/main.js?v=20261126-s1"></script>
 </body>
 </html>

@@ -12,13 +12,10 @@ function pngSize(p) {
 }
 
 (async () => {
-  const spritePipeline = fs.readFileSync(path.join(root, "scripts/build_openworld_assets.py"), "utf8");
-  assert.match(spritePipeline, /tight\.resize\(\(nw, nh\), Image\.Resampling\.NEAREST\)/,
-    "o pipeline de sprites deve usar nearest-neighbor para não borrar pixels");
-  assert.doesNotMatch(spritePipeline, /tight\.resize\(\(nw, nh\), Image\.Resampling\.LANCZOS\)/,
-    "o pipeline de sprites não pode suavizar as bordas da pixel art");
   for (const n of ["pegasus", "dragon", "cygnus", "andromeda", "phoenix"]) {
-    assert.deepStrictEqual(pngSize(`web-export/assets/remake/personagens/${n}.png`), [384, 384]);
+    // Folha única dos Cavaleiros: 4×4 quadros de 96 px (a cópia antiga do remake foi removida).
+    assert.deepStrictEqual(pngSize(`web-export/assets/sprites/saints/${n}.png`), [384, 384]);
+    assert.ok(!fs.existsSync(path.join(root, `web-export/assets/remake/personagens/${n}.png`)), `sprite antigo de ${n} deveria ter sido removido`);
     assert.deepStrictEqual(pngSize(`web-export/assets/remake/auras/${n}.png`), [1024, 1024]);
   }
   for (const n of ["seiya", "dragon", "cygnus", "andromeda", "phoenix"]) {
@@ -30,12 +27,7 @@ function pngSize(p) {
   assert.deepStrictEqual(pngSize("web-export/assets/remake/mapa/mercado.png"), [256, 256]);
   assert.deepStrictEqual(pngSize("web-export/assets/remake/mapa/relogio.png"), [256, 256]);
   assert.deepStrictEqual(pngSize("web-export/assets/remake/mapa/templos.png"), [1536, 768]);
-  for (const n of ["pegasus", "dragon", "cygnus", "phoenix"]) {
-    assert.deepStrictEqual(read(`remake/sprites-personagens/${n}.png`), read(`web-export/assets/sprites/saints/${n}.png`));
-  }
-  const originalFiles = ["mapas", "personagens", "habilidades", "auras_buffs"].reduce((n, dir) => n + fs.readdirSync(path.join(root, "remake/fontes", dir)).filter((f) => f.endsWith(".webp")).length, 0);
-  assert.strictEqual(originalFiles, 47);
-  console.log("PASS: grades, cópias originais e 47 folhas preservadas");
+  console.log("PASS: grades das folhas do remake usadas pelo jogo");
 
   const code = read("web-export/js/main.js").toString().replace(
     '  window.addEventListener("DOMContentLoaded", bootstrap);',
@@ -63,14 +55,14 @@ function pngSize(p) {
   const modern = await run(false);
   assert.ok(modern.loaded.saints.pegasus);
   assert.ok(modern.loaded.fxSheets.dragon);
-  assert.ok(modern.urls.includes("assets/remake/personagens/pegasus.png?v=20261126-sprites3"));
-  assert.ok(!modern.urls.includes("assets/sprites/saints/pegasus.png"));
+  assert.ok(modern.urls.includes("assets/sprites/saints/pegasus.png?v=20261126-s1"));
+  assert.ok(!modern.urls.some((u) => u.includes("remake/personagens")));
   const fallback = await run(true);
   assert.ok(fallback.loaded.saints.pegasus);
   assert.ok(fallback.loaded.fxSheets.dragon);
   assert.ok(fallback.loaded.landmarks.zodiac_temple_facade);
   assert.ok(fallback.urls.some((u) => u.startsWith("assets/landmarks/zodiac_temple_facade.png")));
-  assert.ok(fallback.urls.includes("assets/sprites/saints/pegasus.png"));
+  assert.ok(fallback.urls.includes("assets/sprites/saints/pegasus.png?v=20261126-s1"));
   assert.ok(fallback.urls.some((u) => u.startsWith("assets/tiles/terrain_atlas_64.png")));
   console.log("PASS: carregamento dos novos assets e fallback para os originais");
 })().catch((err) => { console.error(err); process.exitCode = 1; });

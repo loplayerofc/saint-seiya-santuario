@@ -15,6 +15,18 @@ const vm = require("vm");
 
 const ROOT = path.join(__dirname, "..");
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8");
+/** Todo o código do backend (server.js + backend/src/**) como um texto só. */
+function readBackendSource() {
+  const files = [];
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      if (e.isDirectory()) { if (e.name !== "node_modules" && e.name !== "data") walk(`${dir}/${e.name}`); }
+      else if (e.name.endsWith(".js")) files.push(`${dir}/${e.name}`);
+    }
+  };
+  walk("backend");
+  return files.map((f) => `// ==== ${f} ====\n` + read(f)).join("\n");
+}
 
 let passed = 0;
 function test(name, fn) {
@@ -279,9 +291,9 @@ function fetchOf(payloads) {
   }
 
   // ---------- Backend / markup ----------
-  const serverJs = read("backend/server.js");
+  const serverJs = readBackendSource();
   test("backend expõe GET /api/version sem cache", () => {
-    assert.ok(/urlPath === "\/api\/version"/.test(serverJs));
+    assert.ok(/method: "GET",\s*path: "\/api\/version"/.test(serverJs));
     assert.ok(/getVersionPayload\(\)/.test(serverJs));
     assert.ok(/no-store, no-cache, must-revalidate/.test(serverJs));
     assert.ok(/startedAt: SERVER_STARTED_AT/.test(serverJs));
@@ -289,12 +301,12 @@ function fetchOf(payloads) {
 
   test("build id muda quando os arquivos mudam", () => {
     assert.ok(/function computeBuildId\(\)/.test(serverJs));
-    assert.ok(/readFileSync\(path\.join\(__dirname, "\.\.", rel\)\)/.test(serverJs), "hash do conteúdo dos arquivos");
+    assert.ok(/readFileSync\(path\.join\(ROOT, rel\)\)/.test(serverJs), "hash do conteúdo dos arquivos");
     assert.ok(/process\.env\.BUILD_ID/.test(serverJs), "deploy pode fixar um BUILD_ID");
   });
 
   test("health informa a versão da build", () => {
-    const healthBlock = serverJs.slice(serverJs.indexOf('urlPath === "/api/health"'), serverJs.indexOf('urlPath === "/api/auth/register"'));
+    const healthBlock = serverJs.slice(serverJs.indexOf('path: "/api/health"'), serverJs.indexOf("// ==== backend/src/routes/world.js"));
     assert.ok(/version: BUILD_ID/.test(healthBlock));
     assert.ok(/startedAt: SERVER_STARTED_AT/.test(healthBlock));
   });

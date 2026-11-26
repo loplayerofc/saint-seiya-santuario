@@ -325,4 +325,32 @@ test("6. BalanceSystem formula 100/(100+def), starter zone safety (Mapa 1 Nv 1-1
   assert.ok(sim2.avgTtdSec >= 26, `TTD Nv.20 muito baixo: ${sim2.avgTtdSec}`);
 });
 
+test("7. Resistência dos monstros: TTK real (modelo fiel ao engine) e XP/ouro compensados", () => {
+  const { simulateRealisticTtk } = require("../scripts/simulate_combat.js");
+  const reb = mobData.durabilityRebalance;
+  assert.ok(reb && reb.originals && reb.factors, "monsters.json sem bloco durabilityRebalance");
+  const regulars = mobData.monsters.filter((m) => !m.isBoss && !m.isMiniBoss);
+  for (const m of mobData.monsters) {
+    const o = reb.originals[m.id];
+    const f = reb.factors[m.id];
+    assert.ok(o && f, `${m.id}: sem original/fator`);
+    // Nunca fica mais fraco e a recompensa acompanha a queda de kills/h
+    assert.ok(m.hp >= o.hp, `${m.id}: HP diminuiu`);
+    assert.ok(m.xpBase >= o.xpBase && m.goldBase >= o.goldBase, `${m.id}: XP/ouro diminuíram`);
+    assert.ok(f.xpMult >= f.killFactor * reb.xpCompensation - 0.05, `${m.id}: XP não compensa a queda de kills/h`);
+  }
+  // Amostra de regulares: nenhum morre "instantâneo" (antes 1–3s) nem vira esponja
+  for (const id of ["m_map1_01", "m_map1_05", "m_map2_02", "m_map3_04", "m_map4_06", "m_map5_06", "m_map6_05", "m_map7_08"]) {
+    const m = regulars.find((x) => x.id === id);
+    const r = simulateRealisticTtk({ level: m.level, mob: m, runs: 40, seed: 42 });
+    assert.ok(r.ttk >= 5 && r.ttk <= 12, `${m.name} Nv.${m.level}: TTK real ${r.ttk.toFixed(1)}s fora de 5–12s`);
+  }
+  // Bosses aguentam mais que os regulares, mas sem virar parede (<= 25s)
+  for (const id of ["m_map2_08", "m_map4_09", "m_map7_09"]) {
+    const m = mobData.monsters.find((x) => x.id === id);
+    const r = simulateRealisticTtk({ level: m.level, mob: m, runs: 30, seed: 7 });
+    assert.ok(r.ttk >= 12 && r.ttk <= 25, `${m.name}: TTK real ${r.ttk.toFixed(1)}s`);
+  }
+});
+
 console.log(`\nALL COMBAT TESTS PASSED: ${passed}/${passed}`);

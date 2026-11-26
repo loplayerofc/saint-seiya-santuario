@@ -1,0 +1,80 @@
+"use strict";
+/**
+ * Contas: senha (scrypt), token de sessão assinado (HMAC) e leitura da sessão.
+ */
+const crypto = require("crypto");
+const { TOKEN_SECRET, TOKEN_TTL_MS, LEGACY_TOKEN_CUTOFF } = require("./config");
+const { db } = require("./storage");
+const { parseCookies } = require("./http");
+
+function hashPassword(password, salt = crypto.randomBytes(16).toString("hex")) {
+  const hash = crypto.scryptSync(password, salt, 64).toString("hex");
+  return `${salt}:${hash}`;
+}
+
+function verifyPassword(password, stored) {
+  const [salt, keyHex] = (stored || "").split(":");
+  if (!salt || !keyHex) return false;
+  const derived = crypto.scryptSync(password, salt, 64);
+  const storedBuf = Buffer.from(keyHex, "hex");
+  return storedBuf.length === derived.length && crypto.timingSafeEqual(storedBuf, derived);
+}
+
+// Impressão da senha atual: trocar a senha invalida todas as sessões antigas.
+function passwordFingerprint(username) {
+  const user = db.users[username];
+  if (!user || !user.passwordHash) return "";
+  return crypto.createHmac("sha256", TOKEN_SECRET).update("pw:" + user.passwordHash).digest("base64url").slice(0, 12);
+}
+
+function signToken(username) {
+  const now = Date.now();
+  const payload = Buffer.from(JSON.stringify({ u: username, iat: now, exp: now + TOKEN_TTL_MS, pv: passwordFingerprint(username) })).toString("base64url");
+  const sig = crypto.createHmac("sha256", TOKEN_SECRET).update(payload).digest("base64url");
+  return `${payload}.${sig}`;
+}
+
+function verifyToken(token) {
+  if (!token || typeof token !== "string" || !token.includes(".") || token.length > 2048) return null;
+  const [payload, sig] = token.split(".");
+  const expected = crypto.createHmac("sha256", TOKEN_SECRET).update(payload).digest("base64url");
+  const a = Buffer.from(String(sig || ""));
+  const b = Buffer.from(expected);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  let decoded;
+  try {
+    decoded = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+  } catch (_) {
+    return null;
+  }
+  if (!decoded || typeof decoded.u !== "string") return null;
+  const now = Date.now();
+  if (decoded.exp !== undefined) {
+    if (!(Number(decoded.exp) > now)) return null;
+  } else if (now > LEGACY_TOKEN_CUTOFF || now - Number(decoded.iat || 0) > TOKEN_TTL_MS * 3) {
+    return null; // token antigo sem validade
+  }
+  if (decoded.pv !== undefined && db.users[decoded.u] && decoded.pv !== passwordFingerprint(decoded.u)) return null;
+  return decoded;
+}
+
+function bearerToken(req) {
+  const header = req.headers.authorization || "";
+  return header.startsWith("Bearer ") ? header.slice(7) : "";
+}
+
+/** Conta do token "Authorization: Bearer ..." (null se inválido ou conta apagada). */
+function getAuthUser(req) {
+  const decoded = verifyToken(bearerToken(req));
+  return decoded && decoded.u && db.users[decoded.u] ? decoded.u : null;
+}
+
+// Sessão de página: o token fica no localStorage do cliente e é espelhado no
+// cookie `ss_session` para o servidor liberar a página do jogo só para contas.
+function getSessionUser(req) {
+  const token = parseCookies(req).ss_session || "";
+  const decoded = verifyToken(token);
+  return decoded && decoded.u && db.users[decoded.u] ? decoded.u : null;
+}
+
+module.exports = { hashPassword, verifyPassword, signToken, verifyToken, bearerToken, getAuthUser, getSessionUser };

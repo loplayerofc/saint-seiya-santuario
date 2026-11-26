@@ -186,7 +186,68 @@ window.NetworkSync = (function () {
     setStatus("offline", onlineMode ? "Visitante" : "Local");
   }
 
+  // Renova a sessão ao abrir o jogo (tokens valem 30 dias). Roda ANTES de
+  // fixar a sessão em memória, para a troca de token não bloquear os saves.
+  async function refreshSession() {
+    if (!token) return;
+    try {
+      const res = await apiFetch("/auth/refresh", { method: "POST", body: "{}" });
+      if (res && res.renewed && res.token) {
+        token = res.token;
+        localStorage.setItem(C.TOKEN_STORAGE_KEY, token);
+        if (window.AuthGate && window.AuthGate.setSessionCookie) window.AuthGate.setSessionCookie(token);
+      }
+    } catch (err) {
+      if (err && err.status === 401) {
+        // Sessão expirada/encerrada (ex.: senha trocada em outro aparelho).
+        logout();
+        if (window.AuthGate && window.AuthGate.logout) window.AuthGate.logout();
+      }
+    }
+  }
+
+  async function changePassword(currentPassword, newPassword) {
+    const res = await apiFetch("/auth/change-password", {
+      method: "POST",
+      body: JSON.stringify({ currentPassword, newPassword })
+    });
+    if (res && res.token) {
+      // As outras sessões caem; esta continua com o token novo. A identidade
+      // (conta + servidor) é a mesma, então o save em memória continua válido.
+      const wasBound = boundSession === sessionKey();
+      token = res.token;
+      localStorage.setItem(C.TOKEN_STORAGE_KEY, token);
+      if (window.AuthGate && window.AuthGate.setSessionCookie) window.AuthGate.setSessionCookie(token);
+      if (wasBound) boundSession = sessionKey();
+    }
+    return res;
+  }
+
+  // Campos que o servidor pode corrigir (progresso impossível, nome reservado,
+  // abates de PvP). Mapa/posição ficam com o motor do jogo.
+  const CORRECTABLE = ["level", "xp", "xpToNext", "gold", "fragments", "characters", "stars", "saintId", "awakening", "playerName", "pvpKills",
+    "equipment", "inventory", "materials", "consumables", "craftStats"];
+  const CORRECTION_LABELS = { equipment: "equipamentos", inventory: "mochila", materials: "materiais", consumables: "poções", craftStats: "forja" };
+  function applyServerCorrections(state, corrections) {
+    if (!state || !corrections || typeof corrections !== "object") return [];
+    const changed = [];
+    for (const k of CORRECTABLE) {
+      if (!Object.prototype.hasOwnProperty.call(corrections, k)) continue;
+      state[k] = corrections[k];
+      if (k !== "pvpKills" && k !== "xpToNext" && k !== "craftStats") changed.push(CORRECTION_LABELS[k] || k);
+    }
+    if (changed.length) {
+      saveLocal(state);
+      try {
+        if (window.GameLog) window.GameLog("O servidor ajustou seu progresso para o valor válido (" + changed.join(", ") + ").", "warn");
+        if (window.GameUI && typeof window.GameUI.renderAll === "function") window.GameUI.renderAll();
+      } catch (_) {}
+    }
+    return changed;
+  }
+
   async function initializeProgress() {
+    await refreshSession();
     boundSession = sessionKey();
     const local = loadLocal();
     if (!token) return local;
@@ -212,6 +273,41 @@ window.NetworkSync = (function () {
     }
   }
 
+  // ===== Registro de abates (anti-trapaça etapa 3b) =====
+  // Cada abate vai para uma fila e é enviado em lote ao servidor (a cada ~10 s
+  // e sempre antes de salvar). O servidor confere monstro/mapa/respawn e só
+  // aceita no save o XP, ouro e drops que esses abates permitem.
+  const KILL_QUEUE_MAX = 3000;
+  let killQueue = [];
+  let killFlushing = null;
+  function reportKill(kill) {
+    if (!token || !kill || !kill.m || !kill.r) return;
+    if (killQueue.length >= KILL_QUEUE_MAX) killQueue.shift();
+    const k = { m: String(kill.m), r: String(kill.r), t: Math.round(Number(kill.t) || Date.now()) };
+    if (kill.b500) k.b500 = 1;
+    killQueue.push(k);
+  }
+  async function flushKills(opts = null) {
+    if (!token || !cloudLoaded || syncBlocked) return null;
+    if (killFlushing) { try { await killFlushing; } catch (_) {} }
+    if (!killQueue.length) return null;
+    const batch = killQueue.splice(0, 600);
+    const body = JSON.stringify({ kills: batch });
+    killFlushing = apiFetch("/kills", { method: "POST", body, keepalive: Boolean(opts && opts.keepalive && body.length < 60000) })
+      .catch((err) => {
+        // Sem internet/servidor: devolve à fila (4xx = lote recusado, descarta)
+        if (!err || !err.status || err.status >= 500 || err.status === 429) killQueue = batch.concat(killQueue).slice(-KILL_QUEUE_MAX);
+        return null;
+      });
+    try { return await killFlushing; } finally { killFlushing = null; }
+  }
+  if (typeof setInterval === "function") {
+    setInterval(() => { if (killQueue.length) flushKills().catch(() => {}); }, 10000);
+  }
+  if (typeof window !== "undefined" && window.addEventListener) {
+    window.addEventListener("pagehide", () => { if (killQueue.length) flushKills({ keepalive: true }).catch(() => {}); });
+  }
+
   async function saveProgress(state, silent = true, opts = null) {
     if ((boundSession !== null && boundSession !== sessionKey()) ||
         (username && state.accountName && String(state.accountName).toLowerCase() !== username.toLowerCase())) {
@@ -234,6 +330,13 @@ window.NetworkSync = (function () {
       if (syncBlocked || currentSession !== sessionKey()) return { saved: "local", error: "Sincronização interrompida." };
       try {
         setStatus("syncing", "Salvando...");
+        // Abates antes do save: o servidor precisa deles para aceitar o XP/ouro.
+        while (killQueue.length) { const before = killQueue.length; await flushKills(opts); if (killQueue.length >= before) break; }
+        if (killQueue.length) {
+          // Abates não chegaram ao servidor: salvar agora cortaria o XP/ouro deles.
+          setStatus("offline", "Servidor instável — tentando de novo em instantes");
+          return { saved: "local", error: "Registro de abates pendente." };
+        }
         const bodyStr = JSON.stringify({ saveData: snapshot, expectedServerTime: cloudRevision });
         const useKeepalive = Boolean(opts && opts.keepalive && bodyStr.length < 60000);
         const res = await apiFetch("/save", {
@@ -244,6 +347,7 @@ window.NetworkSync = (function () {
         if (currentSession !== sessionKey()) return { saved: "local", error: "Sessão alterada durante a sincronização." };
         cloudRevision = res.serverTime;
         rememberRevision(cloudRevision);
+        if (res.corrections) applyServerCorrections(state, res.corrections);
         lastCloudSync = new Date(res.serverTime || Date.now()).toLocaleTimeString();
         onlineMode = true;
         setStatus("online", username);
@@ -643,6 +747,7 @@ window.NetworkSync = (function () {
     loadBackup,
     backupLocal,
     saveProgress,
+    changePassword,
     loadCloudSave,
     claimOfflineProgress,
     fetchMmoChannel,
@@ -658,6 +763,8 @@ window.NetworkSync = (function () {
     reportCombatHit,
     reportCombatSkill,
     validateFragmentDrop,
+    reportKill,
+    flushKills,
     unlockCharacterRemote,
     evolveCharacterRemote,
     craftRemote,

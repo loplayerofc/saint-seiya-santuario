@@ -4,8 +4,8 @@
   "shortName": "Sagitário",
   "layoutType": "zodiac_house",
   "size": {
-    "width": 56,
-    "height": 100
+    "width": 32,
+    "height": 44
   },
   "seed": 809,
   "lockSeed": true,
@@ -19,8 +19,8 @@
   ],
   "signature": "Terraços em degraus e arcos dourados, estátuas de centauros",
   "startTile": {
-    "x": 28,
-    "y": 92
+    "x": 16,
+    "y": 38
   },
   "terrains": {
     "base": "marble",
@@ -49,10 +49,10 @@
     {
       "id": "pz_house_sagittarius_entry",
       "name": "Escadaria de Sagitário",
-      "x0": 25,
-      "y0": 91,
-      "x1": 31,
-      "y1": 95
+      "x0": 13,
+      "y0": 36,
+      "x1": 19,
+      "y1": 40
     }
   ],
   "npcs": [],
@@ -193,40 +193,42 @@
   ],
   "landmarks": [
     {
-      "id": "zodiac_temple_facade",
-      "name": "Frontão da Casa de Sagitário",
-      "x": 28,
-      "y": 3,
-      "sizeTiles": [
-        6,
-        4
-      ]
+      "id": "house_sagittarius_lm_1",
+      "name": "Templo de Sagitário",
+      "x": 16,
+      "y": 2
     },
     {
-      "id": "guardian_altar",
+      "id": "house_sagittarius_lm_2",
       "name": "Altar de Aiolos de Sagitário",
-      "x": 28,
-      "y": 11
+      "x": 16,
+      "y": 10
+    },
+    {
+      "id": "house_sagittarius_lm_3",
+      "name": "Entrada (Sagitário)",
+      "x": 16,
+      "y": 38
     }
   ],
   "portals": [
     {
-      "x": 28,
-      "y": 96,
+      "x": 16,
+      "y": 43,
       "targetRegion": "house_scorpio",
-      "targetX": 28,
+      "targetX": 16,
       "targetY": 7,
       "reqLevel": 1,
-      "recommendedLevel": 375,
+      "recommendedLevel": 381,
       "label": "Voltar à 8ª Casa: Escorpião",
       "requiresBossDefeated": false
     },
     {
-      "x": 28,
-      "y": 4,
+      "x": 16,
+      "y": 5,
       "targetRegion": "house_capricorn",
-      "targetX": 28,
-      "targetY": 92,
+      "targetX": 16,
+      "targetY": 38,
       "reqLevel": 410,
       "recommendedLevel": 410,
       "label": "10ª Casa: Capricórnio (Nv.410+)",
@@ -262,12 +264,13 @@
     },
     "lightPoints": [
       {
-        "x": 28,
-        "y": 11,
+        "x": 16,
+        "y": 5,
         "color": "#FFE088",
         "radius": 220,
         "label": "Altar de Aiolos de Sagitário"
       }
     ]
-  }
+  },
+  "layoutVersion": "compact-v2"
 }

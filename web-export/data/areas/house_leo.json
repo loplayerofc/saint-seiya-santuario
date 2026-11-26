@@ -4,8 +4,8 @@
   "shortName": "Leão",
   "layoutType": "zodiac_house",
   "size": {
-    "width": 56,
-    "height": 100
+    "width": 32,
+    "height": 44
   },
   "seed": 805,
   "lockSeed": true,
@@ -19,8 +19,8 @@
   ],
   "signature": "Salão de piso dourado com estátuas de leões",
   "startTile": {
-    "x": 28,
-    "y": 92
+    "x": 16,
+    "y": 38
   },
   "terrains": {
     "base": "marble",
@@ -48,10 +48,10 @@
     {
       "id": "pz_house_leo_entry",
       "name": "Escadaria de Leão",
-      "x0": 25,
-      "y0": 91,
-      "x1": 31,
-      "y1": 95
+      "x0": 13,
+      "y0": 36,
+      "x1": 19,
+      "y1": 40
     }
   ],
   "npcs": [],
@@ -192,40 +192,42 @@
   ],
   "landmarks": [
     {
-      "id": "zodiac_temple_facade",
-      "name": "Frontão da Casa de Leão",
-      "x": 28,
-      "y": 3,
-      "sizeTiles": [
-        6,
-        4
-      ]
+      "id": "house_leo_lm_1",
+      "name": "Templo de Leão",
+      "x": 16,
+      "y": 2
     },
     {
-      "id": "guardian_altar",
+      "id": "house_leo_lm_2",
       "name": "Altar de Aiolia de Leão",
-      "x": 28,
-      "y": 11
+      "x": 16,
+      "y": 10
+    },
+    {
+      "id": "house_leo_lm_3",
+      "name": "Entrada (Leão)",
+      "x": 16,
+      "y": 38
     }
   ],
   "portals": [
     {
-      "x": 28,
-      "y": 96,
+      "x": 16,
+      "y": 43,
       "targetRegion": "house_cancer",
-      "targetX": 28,
+      "targetX": 16,
       "targetY": 7,
       "reqLevel": 1,
-      "recommendedLevel": 305,
+      "recommendedLevel": 309,
       "label": "Voltar à 4ª Casa: Câncer",
       "requiresBossDefeated": false
     },
     {
-      "x": 28,
-      "y": 4,
+      "x": 16,
+      "y": 5,
       "targetRegion": "house_virgo",
-      "targetX": 28,
-      "targetY": 92,
+      "targetX": 16,
+      "targetY": 38,
       "reqLevel": 345,
       "recommendedLevel": 345,
       "label": "6ª Casa: Virgem (Rec. Nv.345+)",
@@ -261,12 +263,13 @@
     },
     "lightPoints": [
       {
-        "x": 28,
-        "y": 11,
+        "x": 16,
+        "y": 5,
         "color": "#FFE088",
         "radius": 220,
         "label": "Altar de Aiolia de Leão"
       }
     ]
-  }
+  },
+  "layoutVersion": "compact-v2"
 }

@@ -3,8 +3,8 @@
   "name": "Santuário de Atena",
   "layoutType": "open_field",
   "size": {
-    "width": 96,
-    "height": 72
+    "width": 48,
+    "height": 36
   },
   "seed": 109,
   "lockSeed": true,
@@ -17,8 +17,8 @@
     "frag_pegasus"
   ],
   "startTile": {
-    "x": 19,
-    "y": 20
+    "x": 24,
+    "y": 19
   },
   "terrains": {
     "base": "greece_ochre",
@@ -52,55 +52,40 @@
     {
       "id": "pz_sanctuary_plaza",
       "name": "Praça do Santuário",
-      "x0": 11,
-      "y0": 3,
-      "x1": 28,
-      "y1": 28
-    },
-    {
-      "id": "pz_sanctuary_trainers",
-      "name": "Campo dos Trainers",
-      "x0": 2,
-      "y0": 13,
-      "x1": 11,
-      "y1": 25
+      "x0": 17,
+      "y0": 15,
+      "x1": 31,
+      "y1": 20
     }
   ],
   "npcs": [
     {
       "id": "npc_athena",
-      "name": "Saori / Atena",
-      "role": "Bênção & Teleporte",
-      "x": 19,
-      "y": 7
+      "name": "Saori (Atena)",
+      "role": "Teleporte & Missão",
+      "x": 24,
+      "y": 15
     },
     {
       "id": "npc_mu",
       "name": "Mu de Áries",
-      "role": "Ferreiro de Armaduras",
-      "x": 15,
-      "y": 20
+      "role": "Ferreiro & Evolução",
+      "x": 19,
+      "y": 16
     },
     {
       "id": "npc_marin",
       "name": "Marin de Águia",
-      "role": "Mestra de Treino",
-      "x": 23,
-      "y": 20
+      "role": "Treino & Missões",
+      "x": 30,
+      "y": 17
     },
     {
       "id": "npc_kiki",
       "name": "Kiki",
-      "role": "Suprimentos & Missões",
-      "x": 19,
-      "y": 25
-    },
-    {
-      "id": "npc_aiolia",
-      "name": "Aiolia de Leão",
-      "role": "Mentor Dourado",
-      "x": 25,
-      "y": 15
+      "role": "Mercador",
+      "x": 21,
+      "y": 20
     }
   ],
   "zones": [
@@ -221,72 +206,52 @@
   ],
   "landmarks": [
     {
-      "id": "fire_clock_giant",
+      "id": "sanctuary_athena_lm_1",
       "name": "Relógio de Fogo",
-      "x": 19,
-      "y": 12,
-      "sizeTiles": [
-        4,
-        4
-      ]
+      "x": 24,
+      "y": 12
     },
     {
-      "id": "athena_statue_giant",
+      "id": "sanctuary_athena_lm_2",
       "name": "Estátua de Atena",
-      "x": 19,
-      "y": 2,
-      "sizeTiles": [
-        4,
-        5
-      ]
+      "x": 3,
+      "y": 4
     },
     {
-      "id": "zodiac_temple_facade",
-      "name": "Escadaria das Doze Casas",
-      "x": 42,
-      "y": 3,
-      "sizeTiles": [
-        6,
-        4
-      ]
+      "id": "sanctuary_athena_lm_3",
+      "name": "Casa de Áries",
+      "x": 24,
+      "y": 1
     },
     {
-      "id": "zodiac_temple_facade_hill",
-      "name": "Santuário da Encosta (Estilo Zodíaco)",
-      "x": 50,
-      "y": 7,
-      "sizeTiles": [
-        6,
-        4
-      ]
+      "id": "sanctuary_athena_lm_4",
+      "name": "Arena de Cássios",
+      "x": 8,
+      "y": 31
     },
     {
-      "id": "zodiac_temple_facade_south",
-      "name": "Santuário de Treino (Casa do Zodíaco)",
-      "x": 19,
-      "y": 40,
-      "sizeTiles": [
-        6,
-        4
-      ]
+      "id": "sanctuary_athena_lm_5",
+      "name": "Cemitério dos Cavaleiros",
+      "x": 44,
+      "y": 4
     },
     {
-      "id": "sanctuary_trainers",
-      "name": "Campo dos Trainers (Vel. Ataque & Magic Lv)",
-      "x": 6,
-      "y": 19
+      "id": "sanctuary_athena_lm_6",
+      "name": "Altar de Atena (Ruínas do Leste)",
+      "x": 45,
+      "y": 33
     },
     {
-      "id": "training_arena",
-      "name": "Arena Seiya vs Cássios",
-      "x": 7,
-      "y": 34
+      "id": "sanctuary_athena_lm_7",
+      "name": "Campo de Treino",
+      "x": 5,
+      "y": 17
     }
   ],
   "portals": [
     {
-      "x": 35,
-      "y": 19,
+      "x": 47,
+      "y": 18,
       "targetRegion": "death_forest",
       "targetX": 4,
       "targetY": 20,
@@ -296,25 +261,25 @@
       "requiresBossDefeated": false
     },
     {
-      "x": 92,
-      "y": 34,
-      "targetRegion": "death_forest",
-      "targetX": 4,
-      "targetY": 20,
-      "reqLevel": 15,
-      "recommendedLevel": 15,
-      "label": "Rodório & Jamiel (Nv.15+)",
-      "requiresBossDefeated": false
-    },
-    {
-      "x": 41,
-      "y": 9,
+      "x": 24,
+      "y": 0,
       "targetRegion": "twelve_houses",
-      "targetX": 44,
-      "targetY": 94,
+      "targetX": 4,
+      "targetY": 22,
       "reqLevel": 250,
       "recommendedLevel": 250,
-      "label": "Escadaria das Doze Casas (Nv.250+)",
+      "label": "Doze Casas do Zodíaco (Nv.250+)",
+      "requiresBossDefeated": false
+    },
+    {
+      "x": 24,
+      "y": 35,
+      "targetRegion": "secret_cavern",
+      "targetX": 4,
+      "targetY": 20,
+      "reqLevel": 100,
+      "recommendedLevel": 100,
+      "label": "Caverna Secreta & Abismo (Nv.100+)",
       "requiresBossDefeated": false
     }
   ],
@@ -346,19 +311,20 @@
     },
     "lightPoints": [
       {
-        "x": 19,
-        "y": 14,
+        "x": 10,
+        "y": 7,
         "color": "#68D8FF",
         "radius": 240,
         "label": "Relógio de Fogo"
       },
       {
-        "x": 19,
-        "y": 5,
+        "x": 10,
+        "y": 3,
         "color": "#FFE89C",
         "radius": 220,
         "label": "Estátua de Atena"
       }
     ]
-  }
+  },
+  "layoutVersion": "compact-v1"
 }

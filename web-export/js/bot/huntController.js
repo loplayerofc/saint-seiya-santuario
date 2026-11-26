@@ -158,7 +158,41 @@ window.BotHuntController = (function () {
     return false;
   }
 
+  // Rota do Bot opcional (data/spawns/<mapa>.json → botRoute): circuito fechado
+  // que passa por todos os clusters. Sem rota, mantém a varredura por setores.
+  let botRouteIdx = -1;
+  let botRouteMapId = null;
+  function pickBotRouteGoal(player, map) {
+    const route = map && map.spawnFile && map.spawnFile.botRoute;
+    const pts = route && Array.isArray(route.points) ? route.points.slice() : null;
+    if (!pts || pts.length < 2) return null;
+    if (route.loop && pts.length > 2) {
+      const a = pts[0], b = pts[pts.length - 1];
+      if (a[0] === b[0] && a[1] === b[1]) pts.pop();
+    }
+    if (botRouteMapId !== map.id || botRouteIdx < 0) {
+      // Começa pelo waypoint mais próximo do jogador
+      const ptx = player.x / TS, pty = player.y / TS;
+      let best = 0, bestD = Infinity;
+      pts.forEach(([x, y], i) => { const d = Math.hypot(x - ptx, y - pty); if (d < bestD) { bestD = d; best = i; } });
+      botRouteIdx = best;
+      botRouteMapId = map.id;
+    } else {
+      botRouteIdx = (botRouteIdx + 1) % pts.length;
+    }
+    for (let attempt = 0; attempt < pts.length; attempt++) {
+      const [tx, ty] = pts[(botRouteIdx + attempt) % pts.length];
+      if (window.GridPathfinder.isWalkable(map, tx, ty)) {
+        botRouteIdx = (botRouteIdx + attempt) % pts.length;
+        return { tx, ty };
+      }
+    }
+    return null;
+  }
+
   function pickFullMapPatrolGoal(cfg, player, map) {
+    const routeGoal = pickBotRouteGoal(player, map);
+    if (routeGoal) return routeGoal;
     const rawSpawners = (map.spawners || []).filter((s) => !s.isTrainer && isMonsterAllowed(cfg, s));
     const list = rawSpawners.length > 0 ? rawSpawners : (map.spawners || []).filter((s) => !s.isTrainer);
     if (list.length > 0) {

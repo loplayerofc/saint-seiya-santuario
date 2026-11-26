@@ -3,8 +3,8 @@
   "name": "Ilha da Rainha da Morte & Templo do Mar",
   "layoutType": "open_field",
   "size": {
-    "width": 92,
-    "height": 70
+    "width": 56,
+    "height": 40
   },
   "seed": 521,
   "lockSeed": true,
@@ -18,7 +18,7 @@
   ],
   "startTile": {
     "x": 4,
-    "y": 19
+    "y": 20
   },
   "terrains": {
     "base": "basalt",
@@ -51,9 +51,9 @@
     {
       "id": "pz_queen_shore",
       "name": "Enseada de Desembarque",
-      "x0": 2,
-      "y0": 15,
-      "x1": 8,
+      "x0": 1,
+      "y0": 17,
+      "x1": 6,
       "y1": 23
     }
   ],
@@ -176,59 +176,51 @@
   ],
   "landmarks": [
     {
-      "id": "queen_volcano_giant",
-      "name": "Vulcão & Rios de Lava",
-      "x": 45,
-      "y": 7,
-      "sizeTiles": [
-        6,
-        5
-      ]
+      "id": "queen_island_lm_1",
+      "name": "Acampamento dos Acólitos",
+      "x": 4,
+      "y": 20
     },
     {
-      "id": "ikki_rock_giant",
-      "name": "Rochedo de Treino de Ikki",
-      "x": 68,
-      "y": 48,
-      "sizeTiles": [
-        4,
-        4
-      ]
+      "id": "queen_island_lm_2",
+      "name": "Vulcão & Lago de Magma",
+      "x": 28,
+      "y": 20
     },
     {
-      "id": "guilty_ruin",
+      "id": "queen_island_lm_3",
       "name": "Ruína do Mestre Guilty",
-      "x": 23,
-      "y": 46
+      "x": 37,
+      "y": 27
     },
     {
-      "id": "sea_temple",
-      "name": "Plataforma do Templo do Mar",
-      "x": 25,
-      "y": 54
+      "id": "queen_island_lm_4",
+      "name": "Rochedo de Ikki",
+      "x": 49,
+      "y": 9
     }
   ],
   "portals": [
     {
-      "x": 2,
-      "y": 19,
+      "x": 0,
+      "y": 20,
       "targetRegion": "asgard",
-      "targetX": 85,
-      "targetY": 34,
+      "targetX": 52,
+      "targetY": 20,
       "reqLevel": 1,
-      "recommendedLevel": 35,
+      "recommendedLevel": 1,
       "label": "Voltar a Asgard",
       "requiresBossDefeated": false
     },
     {
-      "x": 89,
-      "y": 34,
+      "x": 55,
+      "y": 20,
       "targetRegion": "secret_cavern",
       "targetX": 4,
-      "targetY": 33,
+      "targetY": 20,
       "reqLevel": 100,
       "recommendedLevel": 100,
-      "label": "Caverna Secreta & Abismo (Nv.100+)",
+      "label": "Santuário Submarino (Nv.100+)",
       "requiresBossDefeated": false
     }
   ],
@@ -256,19 +248,20 @@
     },
     "lightPoints": [
       {
-        "x": 45,
-        "y": 8,
+        "x": 27,
+        "y": 5,
         "color": "#FF6422",
         "radius": 280,
         "label": "Cratera do Vulcão"
       },
       {
-        "x": 68,
-        "y": 48,
+        "x": 41,
+        "y": 27,
         "color": "#FF8428",
         "radius": 210,
         "label": "Rochedo de Ikki"
       }
     ]
-  }
+  },
+  "layoutVersion": "compact-v2"
 }

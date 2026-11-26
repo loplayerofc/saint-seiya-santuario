@@ -1,0 +1,166 @@
+"use strict";
+/**
+ * Anti-trapaça montado com os dados do jogo:
+ *  - guarda do save (saveGuard + itemGuard): progresso só até o possível;
+ *  - registro de abates (killLedger): teto de XP/ouro/drops do próximo save;
+ *  - limites de combate PvP calculados a partir do save do servidor.
+ */
+const G = require("../game");
+const { db } = require("../storage");
+const { stripUnsafeKeys } = require("../http");
+const { createSaveGuard, validateDisplayName } = require("./saveGuard");
+const { createKillLedger, mergeLedger, emptyLedger } = require("./killLedger");
+const { createPvpKillGuard } = require("./pvpGuard");
+const {
+  ProgressionSystem, CharacterManager, AwakeningSystem, WorldMaps, CraftManager, TalentSystem, StarSystem,
+  AWAKENING_DATA, PACING_DATA, MONSTERS_DATA, STARS_DATA, CHARS_DATA, DROPS_DATA, FRAG_DATA, TRAINING_DATA, BROWSER_CFG
+} = G;
+
+const SAVE_GUARD = createSaveGuard({
+  ProgressionSystem,
+  CharacterManager,
+  AwakeningSystem,
+  WorldMaps,
+  awakening: AWAKENING_DATA,
+  pacing: PACING_DATA,
+  monsters: MONSTERS_DATA,
+  stars: STARS_DATA,
+  characters: CHARS_DATA,
+  quests: BROWSER_CFG.quests,
+  CraftManager,
+  consumables: BROWSER_CFG.consumables,
+  rarities: BROWSER_CFG.rarities,
+  initialState: BROWSER_CFG.initialState ? JSON.parse(JSON.stringify(BROWSER_CFG.initialState)) : null,
+  killLedger: true,
+  tuning: { xpRateMult: BROWSER_CFG.xpRateMult }
+});
+
+// ===== Registro de abates (anti-trapaça etapa 3b) =====
+const KILL_LEDGER = createKillLedger({
+  WorldMaps,
+  ProgressionSystem,
+  CraftManager,
+  drops: DROPS_DATA,
+  xpRateMult: BROWSER_CFG.xpRateMult,
+  regionMinLevel: (rid) => SAVE_GUARD.regionMinLevel(rid)
+});
+// ===== Abates PvP que contam no ranking (etapa 3c) =====
+const PVP_GUARD = createPvpKillGuard();
+
+/** Nível alcançável a partir do save somando XP extra (para liberar mapas antes do próximo save). */
+function levelAfterXp(save, extraXp) {
+  let lv = Math.max(1, Math.floor(Number(save && save.level) || 1));
+  let left = Math.max(0, Number(save && save.xp) || 0) + Math.max(0, Number(extraXp) || 0);
+  for (let guard = 0; guard < 700 && lv < 600; guard++) {
+    const need = Math.max(1, Number(ProgressionSystem.getXpRequired(lv)) || 1);
+    if (left < need) break;
+    left -= need;
+    lv += 1;
+  }
+  return lv;
+}
+
+function sanitizeIncomingSave(incomingRaw, prevSave, meta = {}) {
+  const sd = stripUnsafeKeys(incomingRaw);
+  delete sd._srv; // estado da guarda: só o servidor escreve
+  const maxSkill = Number(TRAINING_DATA.maxSkillLevel || 150);
+  sd.level = Math.max(1, Math.min(600, Math.floor(Number(sd.level || 1))));
+  sd.stars = Math.max(1, Math.min(21, Math.floor(Number(sd.stars || 1))));
+  sd.gold = Math.max(0, Math.floor(Number(sd.gold || 0)));
+  if (prevSave) {
+    if (sd.trainingByChar && typeof sd.trainingByChar === "object") {
+      for (const [cid, blk] of Object.entries(sd.trainingByChar)) {
+        if (!blk || typeof blk !== "object") continue;
+        const prevBlk = (prevSave.trainingByChar && prevSave.trainingByChar[cid]) || {};
+        for (const skId of ["cosmo", "attackSpeed", "melee", "shielding", "dodge"]) {
+          if (!blk[skId] || typeof blk[skId] !== "object") continue;
+          const prevSkLv = Math.max(1, Number((prevBlk[skId] && prevBlk[skId].level) || 1));
+          let curSkLv = Math.max(1, Math.min(maxSkill, Math.floor(Number(blk[skId].level || 1))));
+          if (curSkLv - prevSkLv > 20) curSkLv = prevSkLv + 20;
+          blk[skId].level = curSkLv;
+        }
+      }
+    }
+  }
+  if (sd.talentsByChar && typeof sd.talentsByChar === "object") {
+    TalentSystem.ensureState(sd, { CharacterManager });
+    // Impede que um save editado manualmente aloque mais pontos do que o nível permite
+    for (const [cid, entry] of Object.entries(sd.talentsByChar)) {
+      if (!entry || typeof entry !== "object") continue;
+      const summary = TalentSystem.getCharacterPointsSummary(sd, cid, undefined, { CharacterManager });
+      if (entry.spentPoints > summary.totalPoints) {
+        entry.ranks = {};
+        entry.spentPoints = 0;
+      }
+    }
+  }
+  // Progresso só até o possível no tempo decorrido (ver backend/src/anticheat/saveGuard.js)
+  const result = SAVE_GUARD.guard(sd, prevSave || null, meta);
+  if (result.flags.length) {
+    console.warn(`[AntiCheat] ${meta.accountName || "?"}: ${result.flags.join("; ")}`);
+  }
+  return result;
+}
+
+/** O fragmento pode cair desse monstro/mapa segundo fragment_drops.json? */
+function isPlausibleFragmentDrop(fragmentId, monsterRef, regionId) {
+  const src = (FRAG_DATA.sources || []).find((x) => x && x.fragmentId === fragmentId);
+  if (!src) return false;
+  const ref = String(monsterRef || "");
+  const mob = (MONSTERS_DATA.monsters || []).find((m) => m.id === ref || m.name === ref) || null;
+  const region = String((mob && mob.regionId) || regionId || "");
+  for (const r of src.rules || []) {
+    if (r.kind === "region" && Array.isArray(r.regions) && r.regions.includes(region)) return true;
+    if (r.kind === "boss" && Array.isArray(r.bossNames) && mob && r.bossNames.includes(mob.name)) return true;
+    if (r.kind !== "region" && r.kind !== "boss") return true;
+  }
+  const primary = FRAG_DATA.map500Boss && FRAG_DATA.map500Boss.regionPrimaryChar;
+  return Boolean(primary && primary[region] && src.characterId === primary[region]);
+}
+
+
+const COMBAT_CAP_SLOTS = ["helm", "chest", "gauntlets", "greaves", "relic"].map((key) => ({ key }));
+const ARMOR_TIER_DEFS = [
+  { id: 0, atkMult: 1.0, hpMult: 1.0 }, { id: 1, atkMult: 1.12, hpMult: 1.12 },
+  { id: 2, atkMult: 1.26, hpMult: 1.26 }, { id: 3, atkMult: 1.42, hpMult: 1.42 }
+];
+const combatCapsCache = new Map();
+function getCombatCaps(username) {
+  const entry = db.saves[username];
+  const sd = entry && entry.saveData;
+  if (!sd) return { level: 1, stars: 1, saintId: "pegasus", maxHp: 1500, maxHit: 600 };
+  const cached = combatCapsCache.get(username);
+  if (cached && cached.key === entry.serverTime) return cached;
+  let st = null;
+  try {
+    const tier = ARMOR_TIER_DEFS[Math.max(0, Math.min(3, Math.floor(Number(sd.tier) || 0)))];
+    st = CharacterManager.computeCharacterStats(sd, sd.saintId, tier, COMBAT_CAP_SLOTS, {}, null, undefined, { PS: ProgressionSystem, SS: StarSystem });
+  } catch (_) {}
+  const lv = Math.max(1, Math.floor(Number(sd.level) || 1));
+  const baseHp = st && st.maxHp > 0 ? st.maxHp : 240 + lv * 220;
+  const baseAtk = st && st.atk > 0 ? st.atk : 24 + lv * 26;
+  const caps = {
+    key: entry.serverTime,
+    level: lv,
+    stars: Math.max(1, Math.min(21, Math.floor(Number(sd.stars) || 1))),
+    saintId: String(sd.saintId || "pegasus").slice(0, 24),
+    // Folga para talentos, constelações, Despertar, buffs e poções.
+    maxHp: Math.round(baseHp * 3 + 500),
+    maxHit: Math.round(baseAtk * 30 + 200)
+  };
+  combatCapsCache.set(username, caps);
+  return caps;
+}
+
+module.exports = {
+  SAVE_GUARD,
+  KILL_LEDGER,
+  PVP_GUARD,
+  mergeLedger,
+  emptyLedger,
+  validateDisplayName,
+  levelAfterXp,
+  sanitizeIncomingSave,
+  isPlausibleFragmentDrop,
+  getCombatCaps
+};

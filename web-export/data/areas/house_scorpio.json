@@ -4,8 +4,8 @@
   "shortName": "Escorpião",
   "layoutType": "zodiac_house",
   "size": {
-    "width": 56,
-    "height": 100
+    "width": 32,
+    "height": 44
   },
   "seed": 808,
   "lockSeed": true,
@@ -19,8 +19,8 @@
   ],
   "signature": "Deserto carmesim, areia vermelha, espinhos e estátuas de escorpião",
   "startTile": {
-    "x": 28,
-    "y": 92
+    "x": 16,
+    "y": 38
   },
   "terrains": {
     "base": "crimson_sand",
@@ -56,10 +56,10 @@
     {
       "id": "pz_house_scorpio_entry",
       "name": "Escadaria de Escorpião",
-      "x0": 25,
-      "y0": 91,
-      "x1": 31,
-      "y1": 95
+      "x0": 13,
+      "y0": 36,
+      "x1": 19,
+      "y1": 40
     }
   ],
   "npcs": [],
@@ -200,40 +200,42 @@
   ],
   "landmarks": [
     {
-      "id": "zodiac_temple_facade",
-      "name": "Frontão da Casa de Escorpião",
-      "x": 28,
-      "y": 3,
-      "sizeTiles": [
-        6,
-        4
-      ]
+      "id": "house_scorpio_lm_1",
+      "name": "Templo de Escorpião",
+      "x": 16,
+      "y": 2
     },
     {
-      "id": "guardian_altar",
+      "id": "house_scorpio_lm_2",
       "name": "Altar de Milo de Escorpião",
-      "x": 28,
-      "y": 11
+      "x": 16,
+      "y": 10
+    },
+    {
+      "id": "house_scorpio_lm_3",
+      "name": "Entrada (Escorpião)",
+      "x": 16,
+      "y": 38
     }
   ],
   "portals": [
     {
-      "x": 28,
-      "y": 96,
+      "x": 16,
+      "y": 43,
       "targetRegion": "house_libra",
-      "targetX": 28,
+      "targetX": 16,
       "targetY": 7,
       "reqLevel": 1,
-      "recommendedLevel": 360,
+      "recommendedLevel": 365,
       "label": "Voltar à 7ª Casa: Libra",
       "requiresBossDefeated": false
     },
     {
-      "x": 28,
-      "y": 4,
+      "x": 16,
+      "y": 5,
       "targetRegion": "house_sagittarius",
-      "targetX": 28,
-      "targetY": 92,
+      "targetX": 16,
+      "targetY": 38,
       "reqLevel": 395,
       "recommendedLevel": 395,
       "label": "9ª Casa: Sagitário (Nv.395+)",
@@ -269,12 +271,13 @@
     },
     "lightPoints": [
       {
-        "x": 28,
-        "y": 11,
+        "x": 16,
+        "y": 5,
         "color": "#FFE088",
         "radius": 220,
         "label": "Altar de Milo de Escorpião"
       }
     ]
-  }
+  },
+  "layoutVersion": "compact-v2"
 }

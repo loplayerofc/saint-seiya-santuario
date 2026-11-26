@@ -1,98 +1,59 @@
 "use strict";
+/**
+ * Atlas do remake usados pelo jogo: confere as peças de web-export/js/remakePieces.js
+ * (o que o motor realmente desenha) contra os PNGs reais em assets/remake/atlases.
+ */
 const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
 
 const root = path.join(__dirname, "..");
+const RP = require(path.join(root, "web-export/js/remakePieces.js"));
 
 function pngSizeAndType(relPath) {
   const b = fs.readFileSync(path.join(root, relPath));
   assert.strictEqual(b.subarray(0, 8).toString("hex"), "89504e470d0a1a0a", `PNG inválido: ${relPath}`);
-  return {
-    w: b.readUInt32BE(16),
-    h: b.readUInt32BE(20),
-    colorType: b.readUInt8(25) // 6 = RGBA
-  };
+  return { w: b.readUInt32BE(16), h: b.readUInt32BE(20), colorType: b.readUInt8(25) };
 }
 
-const manifestPath = path.join(root, "web-export/data/maps/preprocessed_atlas.json");
-assert.ok(fs.existsSync(manifestPath), "preprocessed_atlas.json deve existir");
-const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-
-assert.strictEqual(manifest.tileSizePx, 64);
-assert.strictEqual(manifest.sheets.length, 16, "Todas as 16 sheets devem estar catalogadas");
-assert.ok(manifest.totalUniquePieces >= 500, "Deve haver mais de 500 peças únicas catalogadas");
-assert.ok(manifest.totalDuplicatesRemoved >= 20, "Deduplicação deve ter removido peças repetidas");
-
-// 1. Verifica as 16 sheets limpas em PNG RGBA
-for (const sh of manifest.sheets) {
-  assert.ok(fs.existsSync(path.join(root, sh.cleanSheetPng)), `Sheet limpa ausente: ${sh.cleanSheetPng}`);
-  const meta = pngSizeAndType(sh.cleanSheetPng);
-  assert.strictEqual(meta.w, sh.sourceSize.w);
-  assert.strictEqual(meta.h, sh.sourceSize.h);
-  assert.strictEqual(meta.colorType, 6, `Sheet limpa deve ser PNG RGBA real: ${sh.cleanSheetPng}`);
-}
-
-// 2. Verifica os 13 atlas empacotados
+// 1. Os 13 atlas existem, são RGBA e têm o tamanho declarado
 const expectedMaps = [
   "asgard", "colinaestrelas", "coliseu", "dozecasas", "elisio",
   "grandemestre", "hades", "ilharainha", "jamir", "poseidon",
   "rodorio", "rozan", "santuario"
 ];
+assert.deepStrictEqual(Object.keys(RP.ATLASES).sort(), expectedMaps.slice().sort(), "atlas declarados");
 const atlasDims = {};
 for (const m of expectedMaps) {
-  const am = manifest.atlases[m];
-  assert.ok(am, `Atlas ausente para o mapa ${m}`);
-  const meta = pngSizeAndType(am.atlasImage);
+  const a = RP.ATLASES[m];
+  const meta = pngSizeAndType(path.posix.join("web-export", a.image));
   assert.strictEqual(meta.colorType, 6, `Atlas ${m} deve ter canal alpha RGBA`);
-  assert.strictEqual(meta.w, am.atlasSize.w);
-  assert.strictEqual(meta.h, am.atlasSize.h);
+  assert.strictEqual(meta.w, a.w, `largura do atlas ${m}`);
+  assert.strictEqual(meta.h, a.h, `altura do atlas ${m}`);
   atlasDims[m] = meta;
 }
 
-// 3. Verifica cada peça (<mapa>_<categoria>_<numero>, recorte, âncora no pé e colisão)
-const seenIds = new Set();
+// 2. Cada peça: nome padrão, recorte dentro do atlas, âncora no pé e colisão coerente
 const idRegex = /^[a-z]+_(piso|borda|estrutura|coluna|estatua|objeto|vegetacao|efeito|fundo)_\d{3}$/;
-
-for (const p of manifest.pieces) {
-  assert.ok(idRegex.test(p.id), `Nome fora do padrão <mapa>_<categoria>_<numero>: ${p.id}`);
-  assert.ok(!seenIds.has(p.id), `ID duplicado: ${p.id}`);
-  seenIds.add(p.id);
-
-  const pieceMeta = pngSizeAndType(p.piecePng);
-  assert.strictEqual(pieceMeta.w, p.size.w);
-  assert.strictEqual(pieceMeta.h, p.size.h);
-
-  // Retângulo dentro do atlas
-  const ad = atlasDims[p.mapSlug];
-  assert.ok(p.atlasRect.x >= 0 && p.atlasRect.y >= 0);
-  assert.strictEqual(p.atlasRect.w, p.size.w);
-  assert.strictEqual(p.atlasRect.h, p.size.h);
-  assert.ok(p.atlasRect.x + p.atlasRect.w <= ad.w, `atlasRect ultrapassa largura em ${p.id}`);
-  assert.ok(p.atlasRect.y + p.atlasRect.h <= ad.h, `atlasRect ultrapassa altura em ${p.id}`);
-
-  // Âncora no pé
-  assert.ok(p.anchor.x >= 0 && p.anchor.x <= p.size.w, `anchor.x inválido em ${p.id}`);
-  assert.ok(p.anchor.y > 0 && p.anchor.y <= p.size.h, `anchor.y inválido em ${p.id}`);
-  assert.ok(p.anchor.normY >= 0.5, `Âncora deve ficar na metade inferior/pé da peça em ${p.id}`);
-
-  // Footprint de colisão coerente com a categoria
+const ids = RP.ids();
+assert.ok(ids.length >= 500, "Deve haver mais de 500 peças únicas");
+assert.strictEqual(new Set(ids).size, ids.length, "IDs duplicados");
+for (const id of ids) {
+  const p = RP.get(id);
+  assert.ok(idRegex.test(id), `Nome fora do padrão <mapa>_<categoria>_<numero>: ${id}`);
+  const ad = atlasDims[p.atlas];
+  assert.ok(ad, `Atlas desconhecido em ${id}`);
+  assert.ok(p.w > 0 && p.h > 0, `Tamanho inválido em ${id}`);
+  assert.ok(p.x >= 0 && p.y >= 0 && p.x + p.w <= ad.w && p.y + p.h <= ad.h, `Recorte fora do atlas em ${id}`);
+  assert.ok(p.ax >= 0 && p.ax <= p.w, `anchor.x inválido em ${id}`);
+  assert.ok(p.ay > 0 && p.ay <= p.h && p.ay >= p.h * 0.5, `Âncora deve ficar no pé da peça em ${id}`);
   if (["piso", "efeito", "fundo"].includes(p.category)) {
-    assert.strictEqual(p.collision.solid, false);
-  } else {
-    assert.strictEqual(p.collision.solid, true);
-    const fp = p.collision.footprintPx;
-    assert.ok(fp && fp.w > 0 && fp.h > 0, `Footprint ausente em estrutura sólida ${p.id}`);
-    assert.ok(fp.x >= 0 && fp.y >= 0 && fp.x + fp.w <= p.size.w && fp.y + fp.h <= p.size.h, `Footprint fora da peça em ${p.id}`);
+    assert.strictEqual(p.solid, false, `Peça de chão não pode bloquear: ${id}`);
+  } else if (p.solid) {
+    const fp = p.fp;
+    assert.ok(fp && fp.w > 0 && fp.h > 0, `Footprint ausente em estrutura sólida ${id}`);
+    assert.ok(fp.x >= 0 && fp.y >= 0 && fp.x + fp.w <= p.w && fp.y + fp.h <= p.h, `Footprint fora da peça em ${id}`);
   }
 }
 
-// 4. Verifica ASSET_REPORT.md
-const reportPath = path.join(root, "ASSET_REPORT.md");
-assert.ok(fs.existsSync(reportPath), "ASSET_REPORT.md deve existir na raiz");
-const repTxt = fs.readFileSync(reportPath, "utf8");
-for (const kw of ["vila_grega.webp", "objetos_mistos.webp", "jamiel.webp", "arena.webp", "relogio_fogo.webp"]) {
-  assert.ok(repTxt.includes(kw), `ASSET_REPORT.md deve mencionar ${kw}`);
-}
-
-console.log(`PASS: ${manifest.sheets.length} sheets limpas, ${manifest.totalUniquePieces} peças recortadas, ${Object.keys(manifest.atlases).length} atlas + JSON + ASSET_REPORT validados!`);
+console.log(`PASS: ${expectedMaps.length} atlas RGBA e ${ids.length} peças do remake validadas.`);

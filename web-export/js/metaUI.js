@@ -43,21 +43,9 @@ window.MetaUI = (function () {
   const SAGA_EMBLEM_CELL = { arena: 0, temple: 1, rune: 2, trident: 3, crown: 4, gate: 5 };
   const NODE_STATE_CELL = { locked: 6, level_locked: 6, available: 7, in_progress: 8, cleared: 9 };
 
-  const ICON_SHEET_LAYOUTS = [
-    { match: "awakening_icons_v3", columns: 6, rows: 2 },
-    { match: "constellation_shards_v3", columns: 12, rows: 2 },
-    { match: "campaign_icons_v3", columns: 6, rows: 3 },
-    { match: "houses_icons_v3", columns: 6, rows: 2 },
-    { match: "materials_icons_v3", columns: 6, rows: 2 }
-  ];
-
   function icoCell(sheet, col, row, cellPx, sizePx, extra = "") {
-    const layout = ICON_SHEET_LAYOUTS.find((item) => String(sheet).includes(item.match)) || { columns: 6, rows: 2 };
-    const safeCol = Math.max(0, Math.min(layout.columns - 1, Math.floor(Number(col) || 0)));
-    const safeRow = Math.max(0, Math.min(layout.rows - 1, Math.floor(Number(row) || 0)));
-    const bgW = layout.columns * sizePx;
-    const bgH = layout.rows * sizePx;
-    return `<span class="meta-ico-cell ${extra}" style="width:${sizePx}px;height:${sizePx}px;background-image:url('${sheet}');background-size:${bgW}px ${bgH}px;background-position:-${safeCol * sizePx}px -${safeRow * sizePx}px" aria-hidden="true"></span>`;
+    const totalW = cellPx * 12; // 12 colunas nas sheets de ícones (seguras p/ 6 col também)
+    return `<span class="meta-ico-cell ${extra}" style="width:${sizePx}px;height:${sizePx}px;background-image:url('${sheet}');background-size:${totalW * sizePx / cellPx}px ${cellPx * 2 * sizePx / cellPx}px;background-position:-${col * sizePx}px -${row * sizePx}px" aria-hidden="true"></span>`;
   }
 
   function cfg(id) {
@@ -245,21 +233,17 @@ window.MetaUI = (function () {
         <div class="meta-awaken-level">
           <span class="meta-awaken-star"></span>
           <div><b>Despertar ${awState.level}</b><span class="muted-note">${esc(awCfg.name)}</span></div>
-          ${awState.level > 0 ? icoCell(ART.awakeningIcons, badgeCell % 6, Math.floor(badgeCell / 6), 64, 40) : ""}
+          ${awState.level > 0 ? icoCell(ART.awakeningIcons, badgeCell, 1, 64, 40) : ""}
         </div>
-        <div class="meta-marks-balance">${icoCell(ART.awakeningIcons, 1, 1, 64, 20)}<b>${fmt(marks)}</b><span>Marcas</span></div>
+        <div class="meta-marks-balance">${icoCell(ART.awakeningIcons, 6, 1, 64, 20)}<b>${fmt(marks)}</b><span>Marcas</span></div>
         ${gateHtml}
         ${rebirthHtml}
       </div>
       <div class="meta-bonus-strip">${bonusSummary.length ? bonusSummary.join("") : "<div class='muted-note'>Nenhum bônus da árvore ainda — gaste Marcas abaixo.</div>"}</div>
-      <details class="meta-awaken-fold" open>
-        <summary>Árvore do Oitavo Sentido <span>${Object.keys(awCfg.tree || {}).length} caminhos</span></summary>
-        <div class="meta-tree-grid">${treeHtml}</div>
-      </details>
-      <details class="meta-awaken-fold">
-        <summary>Auras do Despertar <span>${auraLevel}/${awCfg.auraMaxLevel} liberadas</span></summary>
-        <div class="meta-aura-list">${auraHtml}</div>
-      </details>
+      <h4 class="meta-section-title">Árvore do Oitavo Sentido</h4>
+      <div class="meta-tree-grid">${treeHtml}</div>
+      <h4 class="meta-section-title">Auras do Despertar (${auraLevel}/${awCfg.auraMaxLevel})</h4>
+      <div class="meta-aura-list">${auraHtml}</div>
       <div class="meta-awaken-actions">
         <button class="meta-btn awaken-big ${gate.ok && !gate.maxed ? "primary" : ""}" id="btn-awaken-now" ${gate.ok && !gate.maxed ? "" : "disabled"}>
           ✦ DESPERTAR ✦
@@ -624,19 +608,14 @@ window.MetaUI = (function () {
     const sagasHtml = (sagasCfg.sagas || []).map((saga) => {
       const status = sg.getSagaStatus(state, sagasCfg, saga);
       const completed = status === "completed";
-      const sagaChapters = saga.chapters || [];
-      const sagaDoneCount = sagaChapters.filter((ch) => sg.isChapterDone(state, ch.id)).length;
-      const sagaProgressPct = sagaChapters.length ? Math.round((sagaDoneCount / sagaChapters.length) * 100) : 0;
-      const chapters = sagaChapters.map((ch) => {
+      const chapters = (saga.chapters || []).map((ch) => {
         let prevDone = true;
         const idx = saga.chapters.indexOf(ch);
         for (let i = 0; i < idx; i++) prevDone = prevDone && sg.isChapterDone(state, saga.chapters[i].id);
         const st = sg.getChapterStatus(state, sagasCfg, ch, prevDone);
         const prog = sg.getSagaProgress(state, sagasCfg, ch);
-        const progPct = prog.target > 0 ? Math.max(0, Math.min(100, (prog.count / prog.target) * 100)) : 0;
         const progTxt = prog.target > 0 ? ` <b class="meta-desc-num">${fmt(prog.count)}/${fmt(prog.target)}</b>` : "";
-        const stLabel = st === "cleared" ? "Concluído" : st === "available" ? "Disponível" : st === "level_locked" ? `Requer Nv. ${ch.reqLevel}` : "Bloqueado";
-        const stIcon = st === "cleared" ? "✓" : st === "available" ? "⚔" : st === "level_locked" ? "⌑" : "•";
+        const stIcon = st === "cleared" ? "✅" : st === "available" ? "⚔️" : st === "level_locked" ? "🔒" : "⛔";
         const nodeCell = NODE_STATE_CELL[st];
         const nodeIco = nodeCell != null
           ? icoCell(ART.campaignIcons, nodeCell % 6, Math.floor(nodeCell / 6), 96, 26)
@@ -646,12 +625,10 @@ window.MetaUI = (function () {
             ${nodeIco}
             <div class="meta-chapter-info">
               <b>${esc(ch.name)}</b>
-              <span class="meta-chapter-meta">${esc(TYPE_LABELS[ch.type] || ch.type || "Missão")} • Nv. ${ch.reqLevel} ${ch.regionId ? "• " + esc(regionName(ch.regionId)) : ""}${progTxt}</span>
-              <span class="meta-chapter-state ${st}">${stLabel}</span>
-              ${prog.target > 0 ? `<span class="meta-saga-progress"><i style="width:${progPct}%"></i></span>` : ""}
+              <span class="muted-note">${esc(TYPE_LABELS[ch.type] || ch.type || "Missão")} • Nv. ${ch.reqLevel} ${ch.regionId ? "• " + esc(regionName(ch.regionId)) : ""}${progTxt}</span>
             </div>
-            <button class="meta-btn" data-saga-go="${esc(ch.regionId || saga.mapRegionId)}" ${st === "available" || st === "level_locked" ? "" : "disabled"} title="${st === "level_locked" ? `Capítulo liberado no nível ${ch.reqLevel}` : stLabel}">
-              ${st === "cleared" ? "✓" : st === "level_locked" ? `Nv. ${ch.reqLevel}` : st === "available" ? "Ir" : "Bloqueado"}
+            <button class="meta-btn" data-saga-go="${esc(ch.regionId || saga.mapRegionId)}" ${st === "available" || st === "level_locked" ? "" : "disabled"}>
+              ${st === "cleared" ? "✓" : "Ir"}
             </button>
           </div>`;
       }).join("");
@@ -663,20 +640,17 @@ window.MetaUI = (function () {
               : `<span class="meta-saga-emblem e-${esc(saga.emblem || "star")}"></span>`}
             <div>
               <b>${esc(saga.name)}</b>
-              <span class="muted-note">${completed ? "🏆 Saga completa — " : ""}${sagaDoneCount}/${sagaChapters.length} capítulos${completed ? " • " + esc(sagasCfg.sagaBonus.label || "") : ""}</span>
+              <span class="muted-note">${completed ? "🏆 Saga completa — " : ""}${esc((saga.chapters || []).filter((c) => sg.isChapterDone(state, c.id)).length)}/${(saga.chapters || []).length} capítulos${completed ? " • " + esc(sagasCfg.sagaBonus.label || "") : ""}</span>
             </div>
-            <b class="meta-saga-percent">${sagaProgressPct}%</b>
           </div>
-          <div class="meta-saga-progress overall"><i style="width:${sagaProgressPct}%"></i></div>
           <div class="meta-chapters">${chapters}</div>
         </div>`;
     }).join("");
 
     body.innerHTML = `
-      <div class="meta-awaken-top meta-saga-summary">
-        <div><b>Campanha das Sagas</b><span class="muted-note">${doneChapters}/${totalChapters} capítulos concluídos</span></div>
-        <div class="meta-saga-rewards"><span>Capítulo: <b>${esc(sagasCfg.chapterBonus.label || "—")}</b></span><span>Saga: <b>${esc(sagasCfg.sagaBonus.label || "—")}</b></span></div>
-        <span class="meta-pill info">Ordem de campanha • progresso reinicia no Despertar</span>
+      <div class="meta-awaken-top">
+        <div><b>Campanha das Sagas</b> <span class="muted-note">— ${doneChapters}/${totalChapters} capítulos • cada um dá ${esc(sagasCfg.chapterBonus.label || "")}</span></div>
+        <div><span class="meta-pill info">Progresso em ordem • reseta no Despertar</span></div>
       </div>
       ${sagasHtml}`;
 
