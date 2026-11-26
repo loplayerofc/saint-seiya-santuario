@@ -33,7 +33,7 @@ def extract_and_fit(src_img, x0, y0, x1, y1, cell=96, pad_bottom=4):
     scale = min((cell - 6) / tw, (cell - pad_bottom - 4) / th)
     nw = max(1, int(round(tw * scale)))
     nh = max(1, int(round(th * scale)))
-    resized = tight.resize((nw, nh), Image.Resampling.LANCZOS)
+    resized = tight.resize((nw, nh), Image.Resampling.NEAREST)
     out.paste(resized, ((cell - nw) // 2, cell - pad_bottom - nh), resized)
     return out
 
