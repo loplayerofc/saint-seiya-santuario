@@ -391,6 +391,15 @@ window.GameUI = (function () {
       const haveGold = Math.max(0, Number(state.gold || 0));
       const tierDef = C.ARMOR_TIERS[state.tier || 0] || C.ARMOR_TIERS[0];
       const computedSel = CM.computeCharacterStats(state, selCh.id, tierDef, C.SLOTS, {});
+      // A tela de personagens usa o mesmo bloco de bônus meta aplicado pelo Engine
+      // (Despertar, Casas, Sagas, Atlas e Armadura Renascida), sem duplicar no combate.
+      const visibleMetaBonus = window.MetaBonus && window.MetaBonus.getBonus ? window.MetaBonus.getBonus(state) : {};
+      computedSel.atk = Math.round(computedSel.atk * (1 + Number(visibleMetaBonus.atkPct || 0)));
+      computedSel.maxHp = Math.round(computedSel.maxHp * (1 + Number(visibleMetaBonus.hpPct || 0)));
+      computedSel.maxCosmo = Math.round(computedSel.maxCosmo * (1 + Number(visibleMetaBonus.cosmoPct || 0)));
+      computedSel.withStars = Object.assign({}, computedSel.withStars, {
+        atk: computedSel.atk, maxHp: computedSel.maxHp, maxCosmo: computedSel.maxCosmo
+      });
       const selSkills = CM.getCharacterSkills(state, selCh.id, computedSel.maxCosmo);
       const switchCheck = CM.canSwitchCharacter(state, selCh.id, Date.now(), window.GameEngine.getLastCombatAt ? window.GameEngine.getLastCombatAt() : 0);
 
