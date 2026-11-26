@@ -2928,9 +2928,14 @@
       // usa seu próprio intervalo de níveis e seus próprios círculos de caça.
       if (regionId.startsWith("house_") && Array.isArray(map.areaZones) && map.areaZones.length) {
         const levelRange = (map.areaConfig && map.areaConfig.levelRange) || [250, 495];
-        const housePool = monstersCfg.monsters
+        let housePool = monstersCfg.monsters
           .filter((m) => m.regionId === "twelve_houses" && Number(m.level || 1) >= levelRange[0] - 8 && Number(m.level || 1) <= levelRange[1] + 8)
           .sort((a, b) => a.level - b.level);
+        if (housePool.length === 0 && levelRange[0] >= 460) {
+          housePool = monstersCfg.monsters
+            .filter((m) => m.regionId === "elysium" && Number(m.level || 1) <= levelRange[1] + 8)
+            .sort((a, b) => a.level - b.level);
+        }
         const houseSpawns = [];
         if (housePool.length === 0) {
           map.spawners = [];
