@@ -913,6 +913,7 @@ window.GameEngine = (function () {
   const projectiles = [];
   const beamArcs = [];
   const fxBursts = [];
+  const signatureSkillBursts = [];
   const skillCooldowns = Array(12).fill(0);
 
   // Apenas linhas cujo sprite na folha é um projétil horizontal apontando para a direita (angle = 0)
@@ -933,6 +934,143 @@ window.GameEngine = (function () {
   function spawnBeamArc(x1, y1, x2, y2, color, width = 6, life = 0.22) {
     beamArcs.push({ x1, y1, x2, y2, color: color || "#52c4ff", width, life, maxLife: life });
     if (beamArcs.length > 24) beamArcs.shift();
+  }
+
+  // Assinaturas visuais das cinco técnicas principais. São efeitos de apresentação:
+  // não participam de colisão, dano, alcance, custo ou cooldown.
+  function spawnSignatureSkillFx(saintId, x, y, targetX, targetY, comboCount) {
+    if (fastForwardActive) return;
+    const palette = {
+      pegasus: ["#d8f8ff", "#39a5ff"],
+      dragon: ["#c5ffe0", "#20a66a"],
+      cygnus: ["#f4fdff", "#70d8ff"],
+      andromeda: ["#ffe0f6", "#d65bea"],
+      phoenix: ["#fff0b8", "#ff642e"]
+    };
+    const colors = palette[saintId] || palette.pegasus;
+    const dx = targetX - x;
+    const dy = targetY - y;
+    signatureSkillBursts.push({
+      saintId, x, y, targetX, targetY,
+      angle: Math.atan2(dy, dx),
+      colors, elapsed: 0, duration: 0.78,
+      combo: Math.max(1, Math.min(12, comboCount || 1))
+    });
+    if (signatureSkillBursts.length > 8) signatureSkillBursts.shift();
+  }
+
+  function drawSignatureSkillFx(targetCtx, fx) {
+    const p = Math.max(0, Math.min(1, fx.elapsed / fx.duration));
+    const fade = Math.sin(Math.PI * p);
+    if (fade <= 0.015) return;
+    const travel = Math.min(1, p * 1.35);
+    const cx = fx.x + (fx.targetX - fx.x) * travel;
+    const cy = fx.y + (fx.targetY - fx.y) * travel;
+    const [light, shade] = fx.colors;
+    const scale = 0.72 + Math.min(0.42, fx.combo * 0.035);
+    targetCtx.save();
+    targetCtx.translate(Math.round(cx), Math.round(cy - 22));
+    targetCtx.rotate(fx.angle);
+    targetCtx.globalCompositeOperation = "lighter";
+    targetCtx.globalAlpha = fade * 0.9;
+    targetCtx.lineCap = "square";
+    targetCtx.lineJoin = "miter";
+
+    if (fx.saintId === "pegasus") {
+      // Meteoro: cinco rastros paralelos convergem em uma explosão frontal.
+      for (let i = 0; i < 5; i++) {
+        const spread = (i - 2) * 7;
+        const tail = 42 + (i % 2) * 12;
+        targetCtx.strokeStyle = i === 2 ? light : shade;
+        targetCtx.lineWidth = i === 2 ? 4 : 2;
+        targetCtx.beginPath();
+        targetCtx.moveTo(-tail * scale, spread * scale);
+        targetCtx.lineTo(-8, spread * 0.24);
+        targetCtx.stroke();
+      }
+      targetCtx.fillStyle = light;
+      targetCtx.fillRect(2, -5, 13, 10);
+      targetCtx.fillRect(13, -2, 7, 4);
+      targetCtx.strokeStyle = shade;
+      targetCtx.lineWidth = 3;
+      targetCtx.strokeRect(-3, -10, 20, 20);
+    } else if (fx.saintId === "dragon") {
+      // Cólera do Dragão: espiral serpentina e cabeça geométrica verde.
+      targetCtx.strokeStyle = light;
+      targetCtx.lineWidth = 5;
+      targetCtx.beginPath();
+      targetCtx.moveTo(-38, 17);
+      targetCtx.bezierCurveTo(-8, 35, -18, -30, 12, -18);
+      targetCtx.bezierCurveTo(42, -6, 18, 26, 35, 7);
+      targetCtx.stroke();
+      targetCtx.strokeStyle = shade;
+      targetCtx.lineWidth = 2;
+      targetCtx.beginPath();
+      targetCtx.moveTo(-28, 24);
+      targetCtx.quadraticCurveTo(5, 3, 30, -19);
+      targetCtx.stroke();
+      targetCtx.fillStyle = light;
+      targetCtx.fillRect(27, -24, 9, 8);
+      targetCtx.fillRect(35, -21, 5, 3);
+      targetCtx.fillRect(24, -16, 4, 4);
+    } else if (fx.saintId === "cygnus") {
+      // Pó de Diamante: floco de seis pontas e estilhaços cristalinos.
+      targetCtx.strokeStyle = light;
+      targetCtx.lineWidth = 3;
+      for (let a = 0; a < 6; a++) {
+        const ang = a * Math.PI / 3;
+        targetCtx.beginPath();
+        targetCtx.moveTo(0, 0);
+        targetCtx.lineTo(Math.cos(ang) * 34, Math.sin(ang) * 34);
+        targetCtx.stroke();
+        targetCtx.fillStyle = shade;
+        targetCtx.fillRect(Math.round(Math.cos(ang) * 24) - 3, Math.round(Math.sin(ang) * 24) - 3, 6, 6);
+      }
+      targetCtx.fillStyle = light;
+      targetCtx.fillRect(-5, -5, 10, 10);
+      targetCtx.fillRect(-2, -11, 4, 22);
+      targetCtx.fillRect(-11, -2, 22, 4);
+    } else if (fx.saintId === "andromeda") {
+      // Corrente de Andrômeda: elos alternados que serpenteiam até o alvo.
+      targetCtx.strokeStyle = shade;
+      targetCtx.lineWidth = 3;
+      targetCtx.beginPath();
+      targetCtx.moveTo(-48, -5);
+      targetCtx.quadraticCurveTo(-12, -30, 10, 0);
+      targetCtx.quadraticCurveTo(28, 25, 48, -2);
+      targetCtx.stroke();
+      for (let i = 0; i < 7; i++) {
+        const lx = -39 + i * 13;
+        const ly = Math.sin(i * 0.95 + p * 5) * 10;
+        targetCtx.strokeStyle = i % 2 ? light : shade;
+        targetCtx.lineWidth = 3;
+        targetCtx.strokeRect(Math.round(lx), Math.round(ly) - 4, 9, 7);
+      }
+      targetCtx.fillStyle = light;
+      targetCtx.fillRect(43, -5, 7, 7);
+    } else {
+      // Ave Fênix: duas asas flamejantes abrem e fecham em torno do impacto.
+      const wing = 18 + Math.sin(p * Math.PI) * 24;
+      targetCtx.strokeStyle = light;
+      targetCtx.lineWidth = 5;
+      targetCtx.beginPath();
+      targetCtx.moveTo(0, 4);
+      targetCtx.quadraticCurveTo(-wing, -wing * 0.9, -48, -wing * 0.55);
+      targetCtx.moveTo(0, 4);
+      targetCtx.quadraticCurveTo(wing, -wing * 0.9, 48, -wing * 0.55);
+      targetCtx.stroke();
+      targetCtx.strokeStyle = shade;
+      targetCtx.lineWidth = 3;
+      targetCtx.beginPath();
+      targetCtx.moveTo(-4, 12);
+      targetCtx.lineTo(0, -20);
+      targetCtx.lineTo(4, 12);
+      targetCtx.stroke();
+      targetCtx.fillStyle = light;
+      targetCtx.fillRect(-5, -5, 10, 16);
+      targetCtx.fillRect(-2, -13, 4, 8);
+    }
+    targetCtx.restore();
   }
 
   function getSaintDef() {
@@ -2789,6 +2927,13 @@ window.GameEngine = (function () {
     }
 
     const guidedTarget = selTarget || findBestTarget(Math.max(270, (skill.range || 240) + 68));
+    if (idx === 0) {
+      const dirs = [[0, 1], [0, -1], [-1, 0], [1, 0]];
+      const [fdx, fdy] = dirs[player.facing] || [0, 1];
+      const sigTargetX = guidedTarget ? guidedTarget.x : player.x + fdx * 170;
+      const sigTargetY = guidedTarget ? guidedTarget.y : player.y + fdy * 170;
+      spawnSignatureSkillFx(state.saintId, player.x, player.y, sigTargetX, sigTargetY, skillComboCount);
+    }
     const fxMode = skill.fxMode || (effShape === "line" ? "beam" : "default");
     const rotateProj = isDirectionalFx(fxSheet, fxRow, skill);
     const isUltimate = fxMode === "ultimate" || skill.slot >= 10;
@@ -3931,6 +4076,10 @@ window.GameEngine = (function () {
     }
 
     // Partículas, Textos, FX
+    for (const signatureFx of signatureSkillBursts) {
+      drawSignatureSkillFx(ctx, signatureFx);
+    }
+
     for (let i = 0; i < MAX_PARTICLES; i++) {
       const p = particlePool[i];
       if (p.active) {
@@ -3950,6 +4099,7 @@ window.GameEngine = (function () {
     }
     for (let i = fxBursts.length - 1; i >= 0; i--) {
       const b = fxBursts[i];
+
       if (b.followPlayer) {
         b.x = player.x;
         b.y = player.y + (b.offsetY != null ? b.offsetY : -20);
@@ -3964,6 +4114,11 @@ window.GameEngine = (function () {
         b.frame += 1;
         if (b.frame >= (b.maxFrames || 7)) fxBursts.splice(i, 1);
       }
+    }
+    for (let i = signatureSkillBursts.length - 1; i >= 0; i--) {
+      const fx = signatureSkillBursts[i];
+      fx.elapsed += dt;
+      if (fx.elapsed >= fx.duration) signatureSkillBursts.splice(i, 1);
     }
     if (camera.shakeTimer > 0) {
       camera.shakeTimer = Math.max(0, camera.shakeTimer - dt);
