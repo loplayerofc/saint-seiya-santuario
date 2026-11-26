@@ -126,7 +126,7 @@
         const remake = REMAKE_ASSETS[item.key];
         if (remake) {
           try {
-            raw[item.key] = await fetchImageWithProgress(`assets/remake/${remake}?v=20261125-v4`, progress);
+            raw[item.key] = await fetchImageWithProgress(`assets/remake/${remake}?v=20261126-sprites1`, progress);
             if (item.key.startsWith("aura_")) raw[item.key].remakeAura = true;
           } catch (err) {
             console.warn(`Remake indisponível para ${item.key}; usando o original.`, err);
@@ -336,7 +336,7 @@
         const metaCfgs = {};
         for (const id of metaIds) {
           try {
-            const res = await fetch(`data/meta/${id}.json?v=20261125-meta1`);
+            const res = await fetch(`data/meta/${id}.json?v=20261126-meta2`);
             if (res.ok) metaCfgs[id] = await res.json();
           } catch (_) {}
         }
