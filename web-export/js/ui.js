@@ -362,11 +362,6 @@ window.GameUI = (function () {
         card.className = `char-card state-${stLabel.code}` + (selectedCharId === ch.id ? " selected" : "");
         card.setAttribute("aria-pressed", selectedCharId === ch.id ? "true" : "false");
         card.setAttribute("aria-label", `${ch.name}, ${stLabel.label}. ${ch.constellation || ""}. ${ch.role || ""}`);
-        const starsHtml = UI
-          ? UI.renderStarsHtml(rankDisp.tierStars, 7, cs.unlocked, lastEvolvedCharId === ch.id)
-          : (cs.unlocked ? rankDisp.label : "Bloqueado");
-        const barHtml = UI ? UI.renderProgressBarHtml(pct, pct >= 100 && needed > 0 ? "done" : "") : "";
-
         card.innerHTML = `
           <canvas class="char-card-avatar rank-${rank.id}" width="44" height="44"></canvas>
           <span class="char-roster-name">${ch.name}</span>
@@ -460,7 +455,8 @@ window.GameUI = (function () {
           </button>`;
       }).join("");
 
-      const awakeningCfg = window.MetaBonus && window.MetaBonus.getConfig ? window.MetaBonus.getConfig().awakening : null;
+      const metaConfig = window.MetaBonus && window.MetaBonus.getConfig ? window.MetaBonus.getConfig() : null;
+      const awakeningCfg = metaConfig && metaConfig.awakening ? metaConfig.awakening : null;
       const awakening = window.AwakeningSystem;
       const awakeningLevel = awakening && awakening.getAwakeningLevel ? awakening.getAwakeningLevel(state) : Number(state.awakening?.level || 0);
       const awakeningMarks = Number(state.awakening?.marks || 0);
