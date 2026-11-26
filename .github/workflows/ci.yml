@@ -40,7 +40,15 @@ jobs:
           FAIL=0
           for f in tests/*.test.js; do
             echo "▶ $f"
-            node "$f" || FAIL=1
+            if ! node "$f" > /tmp/test_out.txt 2>&1; then
+              FAIL=1
+              cat /tmp/test_out.txt
+              # Mostra o erro do teste como anotação (visível no resumo do PR).
+              MSG=$(grep -v '^PASS' /tmp/test_out.txt | tail -n 20 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+              echo "::error title=Falhou: $f::$MSG"
+            else
+              cat /tmp/test_out.txt
+            fi
           done
           if [ "$FAIL" -ne 0 ]; then
             echo "::error::Falhou em um ou mais testes"
