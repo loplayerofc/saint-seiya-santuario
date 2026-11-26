@@ -58,7 +58,7 @@ function pngSize(p) {
   const modern = await run(false);
   assert.ok(modern.loaded.saints.pegasus);
   assert.ok(modern.loaded.fxSheets.dragon);
-  assert.ok(modern.urls.includes("assets/remake/personagens/pegasus.png?v=20261125-v4"));
+  assert.ok(modern.urls.includes("assets/remake/personagens/pegasus.png?v=20261126-sprites1"));
   assert.ok(!modern.urls.includes("assets/sprites/saints/pegasus.png"));
   const fallback = await run(true);
   assert.ok(fallback.loaded.saints.pegasus);
