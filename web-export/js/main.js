@@ -52,9 +52,9 @@
   const REMAKE_ASSETS = {
     biomeTiles: "mapa/biomas.png", terrainTiles: "mapa/terreno.png", propTiles: "mapa/objetos.png",
     lm_fire_clock: "mapa/relogio.png", lm_zodiac_temple: "mapa/templos.png", lm_rodorio_market: "mapa/mercado.png",
-    saint_pegasus: "personagens/saints_animated_v2.png", saint_dragon: "personagens/saints_animated_v2.png",
-    saint_cygnus: "personagens/saints_animated_v2.png", saint_andromeda: "personagens/saints_animated_v2.png",
-    saint_phoenix: "personagens/saints_animated_v2.png",
+    saint_pegasus: "personagens/pegasus.png", saint_dragon: "personagens/dragon.png",
+    saint_cygnus: "personagens/cygnus.png", saint_andromeda: "personagens/andromeda.png",
+    saint_phoenix: "personagens/phoenix.png",
     seiyaFx: "habilidades/seiya.png", dragonFx: "habilidades/dragon.png",
     cygnusFx: "habilidades/cygnus.png", andromedaFx: "habilidades/andromeda.png",
     phoenixFx: "habilidades/phoenix.png",
@@ -126,7 +126,7 @@
         const remake = REMAKE_ASSETS[item.key];
         if (remake) {
           try {
-            raw[item.key] = await fetchImageWithProgress(`assets/remake/${remake}?v=20261126-sprites2`, progress);
+            raw[item.key] = await fetchImageWithProgress(`assets/remake/${remake}?v=20261126-sprites3`, progress);
             if (item.key.startsWith("aura_")) raw[item.key].remakeAura = true;
           } catch (err) {
             console.warn(`Remake indisponível para ${item.key}; usando o original.`, err);
