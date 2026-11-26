@@ -73,7 +73,16 @@ async function freePort() {
     assert.strictEqual(victim.body.incomingHits.length, 1);
     assert.strictEqual(victim.body.incomingHits[0].damage, 17);
     assert.strictEqual((await post("/api/world/sync", common, b.body.token)).body.incomingHits.length, 0);
-    console.log("PASS: autenticação e identidade do mundo, isolamento da saída e entrega única de dano em servidor descartável.");
+    // Etapa 3c: abate entre duas contas da mesma rede acontece, mas não pontua no ranking PvP.
+    await new Promise((resolve) => setTimeout(resolve, 260));
+    const kill = await post("/api/world/attack", { targetKey: "testerb", damage: 500000 }, a.body.token);
+    assert.strictEqual(kill.status, 200);
+    assert.strictEqual(kill.body.killed, true, "o abate acontece no jogo");
+    assert.strictEqual(kill.body.counted, false, "contas da mesma rede não pontuam");
+    assert.strictEqual(kill.body.countReason, "mesma rede");
+    const board = await (await fetch(base + "/api/leaderboard?category=pvp")).json();
+    assert.ok(board.leaderboard.every((row) => !row.value), "ranking PvP continua zerado");
+    console.log("PASS: autenticação e identidade do mundo, isolamento da saída, entrega única de dano e abate PvP da mesma rede sem pontuar.");
   } finally {
     server.kill("SIGTERM");
     if (server.exitCode === null) await new Promise((resolve) => server.once("exit", resolve));

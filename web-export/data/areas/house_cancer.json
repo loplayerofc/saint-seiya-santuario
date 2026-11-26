@@ -4,8 +4,8 @@
   "shortName": "Câncer",
   "layoutType": "zodiac_house",
   "size": {
-    "width": 56,
-    "height": 100
+    "width": 32,
+    "height": 44
   },
   "seed": 804,
   "lockSeed": true,
@@ -19,8 +19,8 @@
   ],
   "signature": "Templo espectral com abismo central, pontes, chamas espectrais e rostos de almas (Yomotsu)",
   "startTile": {
-    "x": 28,
-    "y": 92
+    "x": 16,
+    "y": 38
   },
   "terrains": {
     "base": "cobble",
@@ -56,10 +56,10 @@
     {
       "id": "pz_house_cancer_entry",
       "name": "Escadaria de Câncer",
-      "x0": 25,
-      "y0": 91,
-      "x1": 31,
-      "y1": 95
+      "x0": 13,
+      "y0": 36,
+      "x1": 19,
+      "y1": 40
     }
   ],
   "npcs": [],
@@ -200,40 +200,42 @@
   ],
   "landmarks": [
     {
-      "id": "zodiac_temple_facade",
-      "name": "Frontão da Casa de Câncer",
-      "x": 28,
-      "y": 3,
-      "sizeTiles": [
-        6,
-        4
-      ]
+      "id": "house_cancer_lm_1",
+      "name": "Templo de Câncer",
+      "x": 16,
+      "y": 2
     },
     {
-      "id": "guardian_altar",
+      "id": "house_cancer_lm_2",
       "name": "Altar de Máscara da Morte de Câncer",
-      "x": 28,
-      "y": 11
+      "x": 16,
+      "y": 10
+    },
+    {
+      "id": "house_cancer_lm_3",
+      "name": "Entrada (Câncer)",
+      "x": 16,
+      "y": 38
     }
   ],
   "portals": [
     {
-      "x": 28,
-      "y": 96,
+      "x": 16,
+      "y": 43,
       "targetRegion": "house_gemini",
-      "targetX": 28,
+      "targetX": 16,
       "targetY": 7,
       "reqLevel": 1,
-      "recommendedLevel": 285,
+      "recommendedLevel": 289,
       "label": "Voltar à 3ª Casa: Gêmeos",
       "requiresBossDefeated": false
     },
     {
-      "x": 28,
-      "y": 4,
+      "x": 16,
+      "y": 5,
       "targetRegion": "house_leo",
-      "targetX": 28,
-      "targetY": 92,
+      "targetX": 16,
+      "targetY": 38,
       "reqLevel": 325,
       "recommendedLevel": 325,
       "label": "5ª Casa: Leão (Rec. Nv.325+)",
@@ -269,12 +271,13 @@
     },
     "lightPoints": [
       {
-        "x": 28,
-        "y": 11,
+        "x": 16,
+        "y": 5,
         "color": "#FFE088",
         "radius": 220,
         "label": "Altar de Máscara da Morte de Câncer"
       }
     ]
-  }
+  },
+  "layoutVersion": "compact-v2"
 }

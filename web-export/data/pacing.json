@@ -78,7 +78,7 @@
     "maxLevel": 10,
     "targetHoursMin": 0.21,
     "targetHoursMax": 0.33,
-    "warnThresholdMult": 2.0
+    "warnThresholdMult": 2
    },
    {
     "id": "lv_10_20",
@@ -87,7 +87,7 @@
     "maxLevel": 20,
     "targetHoursMin": 0.47,
     "targetHoursMax": 0.87,
-    "warnThresholdMult": 2.0
+    "warnThresholdMult": 2
    },
    {
     "id": "lv_20_40",
@@ -95,59 +95,59 @@
     "minLevel": 20,
     "maxLevel": 40,
     "targetHoursMin": 2.67,
-    "targetHoursMax": 4.0,
-    "warnThresholdMult": 2.0
+    "targetHoursMax": 4,
+    "warnThresholdMult": 2
    },
    {
     "id": "lv_40_70",
     "label": "Nível 40 → 70",
     "minLevel": 40,
     "maxLevel": 70,
-    "targetHoursMin": 8.0,
+    "targetHoursMin": 8,
     "targetHoursMax": 10.67,
-    "warnThresholdMult": 2.0
+    "warnThresholdMult": 2
    },
    {
     "id": "lv_70_100",
     "label": "Nível 70 → 100",
     "minLevel": 70,
     "maxLevel": 100,
-    "targetHoursMin": 16.0,
+    "targetHoursMin": 16,
     "targetHoursMax": 21.33,
-    "warnThresholdMult": 2.0
+    "warnThresholdMult": 2
    },
    {
     "id": "lv_101_400",
     "label": "Nível 101 → 400 (Média)",
     "minLevel": 101,
     "maxLevel": 400,
-    "targetHoursMin": 200.0,
+    "targetHoursMin": 200,
     "targetHoursMax": 333.33,
-    "warnThresholdMult": 2.0
+    "warnThresholdMult": 2
    },
    {
     "id": "lv_401_500",
     "label": "Nível 401 → 500 (Difícil)",
     "minLevel": 401,
     "maxLevel": 500,
-    "targetHoursMin": 200.0,
+    "targetHoursMin": 200,
     "targetHoursMax": 333.33,
-    "warnThresholdMult": 2.0
+    "warnThresholdMult": 2
    },
    {
     "id": "lv_501_600",
     "label": "Nível 501 → 600 (Extrema)",
     "minLevel": 501,
     "maxLevel": 600,
-    "targetHoursMin": 400.0,
+    "targetHoursMin": 400,
     "targetHoursMax": 733.33,
-    "warnThresholdMult": 2.0
+    "warnThresholdMult": 2
    }
   ],
   "combat": {
-   "ttkSecMin": 5.0,
-   "ttkSecMax": 10.0,
-   "ttdSecMin": 35.0,
+   "ttkSecMin": 5,
+   "ttkSecMax": 10,
+   "ttdSecMin": 35,
    "hitHpCaps": {
     "map1": 0.06,
     "easy": 0.12,
@@ -194,7 +194,7 @@
   {
    "minDiff": -4,
    "maxDiff": 3,
-   "multiplier": 1.0,
+   "multiplier": 1,
    "label": "Ideal (100%)"
   },
   {
@@ -294,5 +294,35 @@
    "tier": "extreme",
    "dropPrefix": "map7"
   }
- ]
+ ],
+ "mobDurability": {
+  "description": "Resistência dos monstros (HP) calibrada pelo TTK REAL do engine (scripts/simulate_combat.js > simulateRealisticTtk) e compensação de XP/ouro pela queda de kills/h (modelo do offlineSystem). Aplicado em monsters.json por scripts/rebalance_mob_durability.js (idempotente: guarda os valores originais).",
+  "targetRealTtkSec": [
+   {
+    "minLevel": 1,
+    "maxLevel": 15,
+    "ttkSec": 6
+   },
+   {
+    "minLevel": 16,
+    "maxLevel": 99,
+    "ttkSec": 8
+   },
+   {
+    "minLevel": 100,
+    "maxLevel": 600,
+    "ttkSec": 9
+   }
+  ],
+  "miniBossTtkSec": 13,
+  "bossTtkSec": 18,
+  "houseGuardTtkSec": 5,
+  "houseBossTtkSec": 9,
+  "xpCompensation": 1,
+  "goldCompensation": 1,
+  "houseGuardHpMult": 4.48,
+  "houseBossHpMult": 2.96,
+  "houseGuardXpMult": 2.7,
+  "houseGuardGoldMult": 2.7
+ }
 }

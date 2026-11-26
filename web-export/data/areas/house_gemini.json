@@ -4,8 +4,8 @@
   "shortName": "Gêmeos",
   "layoutType": "zodiac_house",
   "size": {
-    "width": 56,
-    "height": 100
+    "width": 32,
+    "height": 44
   },
   "seed": 803,
   "lockSeed": true,
@@ -20,8 +20,8 @@
   ],
   "signature": "Labirinto ilusório espelhado (luz e trevas) e paredes ilusórias",
   "startTile": {
-    "x": 28,
-    "y": 92
+    "x": 16,
+    "y": 38
   },
   "terrains": {
     "base": "cobble",
@@ -49,10 +49,10 @@
     {
       "id": "pz_house_gemini_entry",
       "name": "Escadaria de Gêmeos",
-      "x0": 25,
-      "y0": 91,
-      "x1": 31,
-      "y1": 95
+      "x0": 13,
+      "y0": 36,
+      "x1": 19,
+      "y1": 40
     }
   ],
   "npcs": [],
@@ -193,40 +193,42 @@
   ],
   "landmarks": [
     {
-      "id": "zodiac_temple_facade",
-      "name": "Frontão da Casa de Gêmeos",
-      "x": 28,
-      "y": 3,
-      "sizeTiles": [
-        6,
-        4
-      ]
+      "id": "house_gemini_lm_1",
+      "name": "Templo de Gêmeos",
+      "x": 16,
+      "y": 2
     },
     {
-      "id": "guardian_altar",
+      "id": "house_gemini_lm_2",
       "name": "Altar de Ilusão de Gêmeos",
-      "x": 28,
-      "y": 11
+      "x": 16,
+      "y": 10
+    },
+    {
+      "id": "house_gemini_lm_3",
+      "name": "Entrada (Gêmeos)",
+      "x": 16,
+      "y": 38
     }
   ],
   "portals": [
     {
-      "x": 28,
-      "y": 96,
+      "x": 16,
+      "y": 43,
       "targetRegion": "house_taurus",
-      "targetX": 28,
+      "targetX": 16,
       "targetY": 7,
       "reqLevel": 1,
-      "recommendedLevel": 265,
+      "recommendedLevel": 271,
       "label": "Voltar à 2ª Casa: Touro",
       "requiresBossDefeated": false
     },
     {
-      "x": 28,
-      "y": 4,
+      "x": 16,
+      "y": 5,
       "targetRegion": "house_cancer",
-      "targetX": 28,
-      "targetY": 92,
+      "targetX": 16,
+      "targetY": 38,
       "reqLevel": 305,
       "recommendedLevel": 305,
       "label": "4ª Casa: Câncer (Rec. Nv.305+)",
@@ -262,12 +264,13 @@
     },
     "lightPoints": [
       {
-        "x": 28,
-        "y": 11,
+        "x": 16,
+        "y": 5,
         "color": "#FFE088",
         "radius": 220,
         "label": "Altar de Ilusão de Gêmeos"
       }
     ]
-  }
+  },
+  "layoutVersion": "compact-v2"
 }

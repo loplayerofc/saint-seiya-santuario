@@ -90,6 +90,14 @@
     if (botCfg && botCfg.enabled && botCfg.hunt && botCfg.hunt.enabled) {
       return false;
     }
+    // Área dos Trainers do layout compacto (map.trainerArea) ou a área antiga
+    // (2–9, 15–23), mantida para saves estacionados nos bonecos antigos.
+    try {
+      const { Maps } = resolveDeps();
+      const m = Maps && typeof Maps.getMap === "function" ? Maps.getMap(regionId) : null;
+      const a = m && m.trainerArea;
+      if (a && tx >= a.x0 && tx <= a.x1 && ty >= a.y0 && ty <= a.y1) return true;
+    } catch (_) {}
     return tx >= 2 && tx <= 9 && ty >= 15 && ty <= 23;
   }
 
@@ -187,7 +195,7 @@
         mapName,
         pool: pool.length > 0 ? pool : combatSpawners,
         allCombatSpawners: combatSpawners,
-        totalMapSpawners: combatSpawners.length,
+        totalMapSpawners: effectiveSpawnerCount(combatSpawners),
         mapMaxLv
       };
     }
@@ -218,7 +226,7 @@
       : [];
     const fallbackSanc = rawSanc.length > 0
       ? rawSanc
-      : [{ id: "m_map1_01", name: "Soldado Aprendiz", level: 1, hp: 113, atk: 15, def: 1, xpBase: 8, goldBase: 8, dropTableId: "mob_map1" }];
+      : [{ id: "m_map1_01", name: "Soldado Aprendiz", level: 1, hp: 435, atk: 15, def: 1, xpBase: 23, goldBase: 23, dropTableId: "mob_map1" }];
     return {
       mode: "hunt",
       regionId: "sanctuary_athena",
@@ -234,6 +242,20 @@
     if (regionId === "sanctuary_athena" || regionId === "death_forest") return 0.68;
     if (regionId === "asgard" || regionId === "queen_island") return 0.56;
     return 0.46;
+  }
+
+  /**
+   * Mapas compactos (data/spawns/<mapa>.json) têm menos pontos, mas em clusters
+   * de 3–4 mobs com respawn rápido. O modelo de densidade usa "nº de spawners";
+   * convertemos o tamanho médio dos clusters para a escala equivalente
+   * (pack ≈ 1,9 + N/95) — o mesmo número também bate com a vazão real de
+   * respawn (pontos ÷ respawn médio ≈ 0,3 s por abate).
+   */
+  function effectiveSpawnerCount(spawners) {
+    const fromFile = spawners.filter((s) => s && s.fromSpawnFile && Number(s.clusterSize) > 0);
+    if (fromFile.length < spawners.length * 0.5) return spawners.length;
+    const avgCluster = fromFile.reduce((a, s) => a + Number(s.clusterSize), 0) / fromFile.length;
+    return Math.max(spawners.length, Math.round((avgCluster - 1.9) * 95));
   }
 
   function estimateKillTiming(state, pool, deps, regionId = null, totalMapSpawners = 90) {

@@ -1,0 +1,197 @@
+"use strict";
+/**
+ * Persistência: banco JSON local (backend/data/db.json) ou PostgreSQL
+ * (DATABASE_URL, tabelas em backend/schema.sql).
+ */
+const fs = require("fs");
+const path = require("path");
+const { DATA_DIR, DATABASE_URL } = require("./config");
+const { extractRankingMetrics } = require("./world/ranking");
+
+const DB_FILE = path.join(DATA_DIR, "db.json");
+const DB_TMP_FILE = `${DB_FILE}.tmp`;
+const MAX_SKILL_LEVEL = (() => {
+  try { return Number(require("../../web-export/data/training.json").maxSkillLevel) || 150; } catch (_) { return 150; }
+})();
+
+let pgPool = null;
+if (DATABASE_URL) {
+  try {
+    const { Pool } = require("pg");
+    const useSsl = String(process.env.PGSSL || "require").toLowerCase() !== "disable";
+    pgPool = new Pool({
+      connectionString: DATABASE_URL,
+      ssl: useSsl ? { rejectUnauthorized: false } : false,
+      max: 10
+    });
+  } catch (err) {
+    throw new Error("DATABASE_URL configurada, mas PostgreSQL indisponível: " + err.message);
+  }
+}
+
+fs.mkdirSync(DATA_DIR, { recursive: true });
+
+function loadDb() {
+  try {
+    if (fs.existsSync(DB_FILE)) {
+      return JSON.parse(fs.readFileSync(DB_FILE, "utf8"));
+    }
+  } catch (err) {
+    throw new Error("Não foi possível carregar o banco local existente; inicialização interrompida: " + err.message);
+  }
+  return {
+    users: {},
+    saves: {},
+    chat: [
+      { name: "Grande Mestre", text: "O Santuário aguarda seus Cavaleiros!", channel: "general", ts: Date.now() },
+      { name: "Marin", text: "Dúvidas sobre caça, armaduras ou Bot? Pergunte aqui!", channel: "help", ts: Date.now() },
+      { name: "Kiki", text: "Anuncie equipamentos raros, de Ouro e trocas com outros Cavaleiros!", channel: "trade", ts: Date.now() }
+    ]
+  };
+}
+
+const db = loadDb();
+
+let persistTimer = null;
+let persistQueue = Promise.resolve();
+
+// Serializa snapshots e só confirma uma gravação quando o rename termina.
+function flushPersistDbAsync() {
+  const write = persistQueue.catch(() => {}).then(async () => {
+    const payload = JSON.stringify(db, null, 2);
+    await fs.promises.writeFile(DB_TMP_FILE, payload, "utf8");
+    await fs.promises.rename(DB_TMP_FILE, DB_FILE);
+  });
+  persistQueue = write;
+  return write;
+}
+
+/** Grava em segundo plano (agrupa várias mudanças em ~300 ms). */
+function persistDb() {
+  if (persistTimer) return;
+  persistTimer = setTimeout(() => {
+    persistTimer = null;
+    flushPersistDbAsync().catch((err) => console.error("Erro ao gravar DB:", err.message));
+  }, 300);
+  if (persistTimer.unref) persistTimer.unref();
+}
+
+function flushPersistDbSync() {
+  if (persistTimer) {
+    clearTimeout(persistTimer);
+    persistTimer = null;
+  }
+  try {
+    fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2));
+  } catch (err) {
+    console.error("Erro ao gravar DB:", err.message);
+  }
+}
+
+async function initPostgresIfConfigured() {
+  if (!pgPool) return;
+  try {
+    const schemaPath = path.join(__dirname, "..", "schema.sql");
+    if (fs.existsSync(schemaPath)) {
+      const sql = fs.readFileSync(schemaPath, "utf8");
+      await pgPool.query(sql);
+    }
+    const uRes = await pgPool.query("SELECT username, email, password_hash, created_at FROM users");
+    for (const r of uRes.rows) {
+      db.users[r.username] = {
+        email: r.email || "",
+        passwordHash: r.password_hash,
+        createdAt: Number(r.created_at || Date.now())
+      };
+    }
+    const sRes = await pgPool.query("SELECT username, save_json, server_time FROM player_saves");
+    for (const r of sRes.rows) {
+      db.saves[r.username] = {
+        saveData: typeof r.save_json === "string" ? JSON.parse(r.save_json) : r.save_json,
+        serverTime: Number(r.server_time || Date.now())
+      };
+    }
+    const cRes = await pgPool.query("SELECT name, text, channel, ts FROM chat_messages ORDER BY ts DESC LIMIT 120");
+    if (cRes.rows.length > 0) {
+      db.chat = cRes.rows.reverse().map((r) => ({
+        name: r.name,
+        text: r.text,
+        channel: r.channel || "general",
+        ts: Number(r.ts || Date.now())
+      }));
+    }
+    console.log(`PostgreSQL conectado (${uRes.rows.length} contas, ${sRes.rows.length} saves carregados).`);
+  } catch (err) {
+    console.error("Erro ao inicializar PostgreSQL:", err.message);
+    throw err;
+  }
+}
+
+function pgPersistUser(username, userObj) {
+  if (!pgPool) return Promise.resolve();
+  return pgPool.query(
+    `INSERT INTO users (username, email, password_hash, created_at)
+     VALUES ($1, $2, $3, $4)
+     ON CONFLICT (username) DO UPDATE SET email = EXCLUDED.email, password_hash = EXCLUDED.password_hash`,
+    [username, userObj.email || null, userObj.passwordHash, Number(userObj.createdAt || Date.now())]
+  );
+}
+
+function pgPersistSave(username, entry) {
+  if (!pgPool || !entry || !entry.saveData) return Promise.resolve();
+  const m = extractRankingMetrics(entry.saveData, { maxSkillLevel: MAX_SKILL_LEVEL });
+  const gold = Math.max(0, Math.floor(Number(entry.saveData.gold || 0)));
+  return pgPool.query(
+    `INSERT INTO player_saves (
+       username, saint_id, level, stars,
+       skill_cosmo, skill_attack_speed, skill_melee, skill_shielding, skill_dodge,
+       gold, save_json, server_time, updated_at
+     ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,NOW())
+     ON CONFLICT (username) DO UPDATE SET
+       saint_id = EXCLUDED.saint_id,
+       level = EXCLUDED.level,
+       stars = EXCLUDED.stars,
+       skill_cosmo = EXCLUDED.skill_cosmo,
+       skill_attack_speed = EXCLUDED.skill_attack_speed,
+       skill_melee = EXCLUDED.skill_melee,
+       skill_shielding = EXCLUDED.skill_shielding,
+       skill_dodge = EXCLUDED.skill_dodge,
+       gold = EXCLUDED.gold,
+       save_json = EXCLUDED.save_json,
+       server_time = EXCLUDED.server_time,
+       updated_at = NOW()`,
+    [
+      username, m.saintId, m.level, m.stars,
+      m.cosmoLevel, m.attackSpeedLevel, m.meleeLevel, m.shieldingLevel, m.dodgeLevel,
+      gold, JSON.stringify(entry.saveData), Number(entry.serverTime || Date.now())
+    ]
+  );
+}
+
+function pgPersistChat(msg) {
+  if (!pgPool || !msg) return;
+  pgPool.query(
+    "INSERT INTO chat_messages (name, text, channel, ts) VALUES ($1, $2, $3, $4)",
+    [msg.name, msg.text, msg.channel || "general", Number(msg.ts || Date.now())]
+  ).catch((err) => console.error("PG chat save err:", err.message));
+}
+
+function closeDb() {
+  flushPersistDbSync();
+  if (pgPool) pgPool.end().catch(() => {});
+}
+
+module.exports = {
+  db,
+  pgPool,
+  usingPostgres: Boolean(pgPool),
+  persistDb,
+  flushPersistDbAsync,
+  flushPersistDbSync,
+  initPostgresIfConfigured,
+  pgPersistUser,
+  pgPersistSave,
+  pgPersistChat,
+  closeDb,
+  MAX_SKILL_LEVEL
+};

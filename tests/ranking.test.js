@@ -1,11 +1,11 @@
 "use strict";
 /**
- * Testes das métricas de ranking (backend/ranking.js).
+ * Testes das métricas de ranking (backend/src/world/ranking.js).
  * Cobrem o bug "level não aparece": saves em que `level` e
  * `characters[id].level` divergem precisam rankear pelo MAIOR nível válido.
  */
 const assert = require("assert");
-const { extractRankingMetrics, compareRows, MAX_LEVEL, MAX_STARS } = require("../backend/ranking.js");
+const { extractRankingMetrics, compareRows, MAX_LEVEL, MAX_STARS } = require("../backend/src/world/ranking.js");
 
 let passed = 0;
 function test(name, fn) {

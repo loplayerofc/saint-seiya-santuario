@@ -1,0 +1,431 @@
+{
+  "version": 1,
+  "mapId": "queen_island",
+  "layout": "compact-v2",
+  "notes": "Ilha da Rainha da Morte 56×40. Gerado por scripts/build_compact_spawns.js a partir de compactRegions.js (seed fixa). Anel de caça: Costa Vulcânica → Templo do Mar → Abismo Submerso → Cratera da Rainha Negra. Respawn: defaults → zones[].respawnSec → points[].respawnSec.",
+  "defaults": {
+    "commonRespawnSec": [
+      11,
+      15
+    ],
+    "clusterStaggerSec": 5,
+    "retrySec": 2,
+    "eliteRespawnSec": 90,
+    "miniBossRespawnSec": 300,
+    "minPlayerDistTiles": 4,
+    "mapMaxAlive": 60,
+    "rules": {
+      "minPointSpacingTiles": 3,
+      "minDistSafeZoneTiles": 8,
+      "minDistExitTiles": 8,
+      "maxSecBetweenClusters": 6.5
+    }
+  },
+  "zones": [
+    {
+      "id": "qi_volcanic_shore",
+      "name": "Costa Vulcânica",
+      "order": 1,
+      "levelRange": [
+        63,
+        70
+      ],
+      "maxAlive": null,
+      "respawnSec": [
+        10,
+        14
+      ],
+      "mobs": [
+        {
+          "monsterId": "m_map4_01",
+          "weight": 55
+        },
+        {
+          "monsterId": "m_map4_02",
+          "weight": 45
+        }
+      ],
+      "clusters": [
+        {
+          "id": "qi_volcanic_shore_a",
+          "points": [
+            {
+              "x": 15,
+              "y": 15
+            },
+            {
+              "x": 19,
+              "y": 15
+            },
+            {
+              "x": 15,
+              "y": 19
+            },
+            {
+              "x": 19,
+              "y": 19
+            }
+          ]
+        },
+        {
+          "id": "qi_volcanic_shore_b",
+          "points": [
+            {
+              "x": 13,
+              "y": 7
+            },
+            {
+              "x": 10,
+              "y": 9
+            },
+            {
+              "x": 13,
+              "y": 11,
+              "type": "elite"
+            }
+          ]
+        },
+        {
+          "id": "qi_volcanic_shore_c",
+          "points": [
+            {
+              "x": 18,
+              "y": 8
+            },
+            {
+              "x": 21,
+              "y": 10
+            },
+            {
+              "x": 18,
+              "y": 12
+            }
+          ]
+        },
+        {
+          "id": "qi_volcanic_shore_d",
+          "points": [
+            {
+              "x": 27,
+              "y": 3
+            },
+            {
+              "x": 24,
+              "y": 5
+            },
+            {
+              "x": 27,
+              "y": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qi_sea_temple",
+      "name": "Templo do Mar",
+      "order": 2,
+      "levelRange": [
+        77,
+        84
+      ],
+      "maxAlive": null,
+      "respawnSec": [
+        11,
+        15
+      ],
+      "mobs": [
+        {
+          "monsterId": "m_map4_03",
+          "weight": 52
+        },
+        {
+          "monsterId": "m_map4_04",
+          "weight": 48
+        }
+      ],
+      "clusters": [
+        {
+          "id": "qi_sea_temple_a",
+          "points": [
+            {
+              "x": 32,
+              "y": 9
+            },
+            {
+              "x": 36,
+              "y": 9
+            },
+            {
+              "x": 34,
+              "y": 12
+            }
+          ]
+        },
+        {
+          "id": "qi_sea_temple_b",
+          "points": [
+            {
+              "x": 41,
+              "y": 3
+            },
+            {
+              "x": 44,
+              "y": 5
+            },
+            {
+              "x": 41,
+              "y": 7
+            },
+            {
+              "x": 38,
+              "y": 5,
+              "type": "elite"
+            }
+          ]
+        },
+        {
+          "id": "qi_sea_temple_c",
+          "points": [
+            {
+              "x": 40,
+              "y": 10
+            },
+            {
+              "x": 43,
+              "y": 12
+            },
+            {
+              "x": 40,
+              "y": 14
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qi_coral_abyss",
+      "name": "Abismo Submerso",
+      "order": 3,
+      "levelRange": [
+        84,
+        91
+      ],
+      "maxAlive": null,
+      "respawnSec": [
+        12,
+        16
+      ],
+      "mobs": [
+        {
+          "monsterId": "m_map4_04",
+          "weight": 40
+        },
+        {
+          "monsterId": "m_map4_06",
+          "weight": 60
+        }
+      ],
+      "clusters": [
+        {
+          "id": "qi_coral_abyss_a",
+          "points": [
+            {
+              "x": 42,
+              "y": 17
+            },
+            {
+              "x": 39,
+              "y": 19
+            },
+            {
+              "x": 42,
+              "y": 21
+            }
+          ]
+        },
+        {
+          "id": "qi_coral_abyss_b",
+          "points": [
+            {
+              "x": 39,
+              "y": 25
+            },
+            {
+              "x": 43,
+              "y": 25
+            },
+            {
+              "x": 41,
+              "y": 28,
+              "type": "elite"
+            }
+          ]
+        },
+        {
+          "id": "qi_coral_abyss_c",
+          "points": [
+            {
+              "x": 40,
+              "y": 36
+            },
+            {
+              "x": 44,
+              "y": 36
+            },
+            {
+              "x": 42,
+              "y": 33
+            }
+          ]
+        },
+        {
+          "id": "qi_coral_abyss_mini1",
+          "points": [
+            {
+              "x": 35,
+              "y": 35,
+              "type": "miniboss",
+              "monsterId": "m_map4_05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qi_black_crater",
+      "name": "Cratera da Rainha Negra",
+      "order": 4,
+      "levelRange": [
+        91,
+        97
+      ],
+      "maxAlive": null,
+      "respawnSec": [
+        12,
+        17
+      ],
+      "mobs": [
+        {
+          "monsterId": "m_map4_06",
+          "weight": 40
+        },
+        {
+          "monsterId": "m_map4_08",
+          "weight": 60
+        }
+      ],
+      "clusters": [
+        {
+          "id": "qi_black_crater_a",
+          "points": [
+            {
+              "x": 27,
+              "y": 33
+            },
+            {
+              "x": 30,
+              "y": 35
+            },
+            {
+              "x": 27,
+              "y": 37
+            },
+            {
+              "x": 24,
+              "y": 35
+            }
+          ]
+        },
+        {
+          "id": "qi_black_crater_b",
+          "points": [
+            {
+              "x": 18,
+              "y": 29
+            },
+            {
+              "x": 22,
+              "y": 29
+            },
+            {
+              "x": 20,
+              "y": 32,
+              "type": "elite"
+            }
+          ]
+        },
+        {
+          "id": "qi_black_crater_c",
+          "points": [
+            {
+              "x": 13,
+              "y": 29
+            },
+            {
+              "x": 10,
+              "y": 31
+            },
+            {
+              "x": 13,
+              "y": 33
+            }
+          ]
+        },
+        {
+          "id": "qi_black_crater_mini1",
+          "points": [
+            {
+              "x": 17,
+              "y": 24,
+              "type": "miniboss",
+              "monsterId": "m_map4_07"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "botRoute": {
+    "loop": true,
+    "clusterOrder": [
+      "qi_volcanic_shore_a",
+      "qi_volcanic_shore_b",
+      "qi_volcanic_shore_c",
+      "qi_volcanic_shore_d",
+      "qi_sea_temple_a",
+      "qi_sea_temple_b",
+      "qi_sea_temple_c",
+      "qi_coral_abyss_a",
+      "qi_coral_abyss_b",
+      "qi_coral_abyss_c",
+      "qi_coral_abyss_mini1",
+      "qi_black_crater_a",
+      "qi_black_crater_b",
+      "qi_black_crater_c",
+      "qi_black_crater_mini1"
+    ],
+    "points": [
+      [
+        14,
+        7
+      ],
+      [
+        43,
+        7
+      ],
+      [
+        43,
+        32
+      ],
+      [
+        14,
+        32
+      ],
+      [
+        14,
+        7
+      ]
+    ]
+  }
+}

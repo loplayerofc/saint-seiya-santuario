@@ -20,10 +20,19 @@ jobs:
       - name: Sintaxe dos módulos do jogo e do servidor
         run: |
           set -e
-          for f in web-export/js/*.js web-export/js/bot/*.js backend/server.js; do
+          N=0
+          for f in web-export/js/*.js web-export/js/bot/*.js $(find backend -name '*.js' -not -path '*/node_modules/*'); do
             node --check "$f"
+            N=$((N+1))
           done
-          echo "Sintaxe OK em $(git ls-files 'web-export/js/*.js' 'web-export/js/bot/*.js' 'backend/server.js' | wc -l) arquivos."
+          echo "Sintaxe OK em $N arquivos."
+
+      - name: Mapas compactos — spawns e áreas sincronizados com o código
+        run: |
+          set -e
+          node scripts/build_compact_spawns.js --check
+          node scripts/sync_compact_areas.js --check
+          node scripts/validate_spawns.js
 
       - name: Suíte completa de testes
         run: |

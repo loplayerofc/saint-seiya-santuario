@@ -3,8 +3,8 @@
   "name": "Rodório & Vila de Jamiel",
   "layoutType": "open_field",
   "size": {
-    "width": 90,
-    "height": 68
+    "width": 56,
+    "height": 40
   },
   "seed": 211,
   "lockSeed": true,
@@ -52,19 +52,19 @@
     {
       "id": "pz_rodorio_village",
       "name": "Vila de Rodório",
-      "x0": 12,
-      "y0": 10,
-      "x1": 24,
-      "y1": 22
+      "x0": 1,
+      "y0": 17,
+      "x1": 6,
+      "y1": 23
     }
   ],
   "npcs": [
     {
-      "id": "npc_shina_df",
-      "name": "Shina de Cobra",
-      "role": "Guia de Rodório & Jamiel",
-      "x": 14,
-      "y": 16
+      "id": "npc_forest_scout",
+      "name": "Shina de Ofiúco",
+      "role": "Patrulha de Rodório",
+      "x": 4,
+      "y": 18
     }
   ],
   "zones": [
@@ -185,59 +185,57 @@
   ],
   "landmarks": [
     {
-      "id": "rodorio_market_giant",
-      "name": "Praça de Rodório",
-      "x": 20,
-      "y": 16,
-      "sizeTiles": [
-        4,
-        4
-      ]
+      "id": "death_forest_lm_1",
+      "name": "Praça do Mercado de Rodório",
+      "x": 22,
+      "y": 25
     },
     {
-      "id": "mu_tower_giant",
+      "id": "death_forest_lm_2",
       "name": "Torre de Mu de Áries",
-      "x": 77,
-      "y": 9,
-      "sizeTiles": [
-        4,
-        6
-      ]
+      "x": 35,
+      "y": 12
     },
     {
-      "id": "jamiel_bridge",
-      "name": "Ponte do Abismo",
-      "x": 44,
-      "y": 19
+      "id": "death_forest_lm_3",
+      "name": "Forjas de Jamiel",
+      "x": 32,
+      "y": 11
     },
     {
-      "id": "armor_graveyard",
+      "id": "death_forest_lm_4",
       "name": "Cemitério de Armaduras",
-      "x": 62,
-      "y": 48
+      "x": 49,
+      "y": 28
+    },
+    {
+      "id": "death_forest_lm_5",
+      "name": "Capela de Rodório",
+      "x": 4,
+      "y": 30
     }
   ],
   "portals": [
     {
-      "x": 2,
+      "x": 0,
       "y": 20,
       "targetRegion": "sanctuary_athena",
-      "targetX": 37,
-      "targetY": 19,
+      "targetX": 44,
+      "targetY": 18,
       "reqLevel": 1,
       "recommendedLevel": 1,
-      "label": "Voltar ao Santuário",
+      "label": "Santuário de Atena",
       "requiresBossDefeated": false
     },
     {
-      "x": 87,
-      "y": 34,
+      "x": 55,
+      "y": 20,
       "targetRegion": "asgard",
       "targetX": 4,
-      "targetY": 19,
+      "targetY": 20,
       "reqLevel": 35,
       "recommendedLevel": 35,
-      "label": "Terras Gélidas de Asgard (Nv.35+)",
+      "label": "Asgard (Nv.35+)",
       "requiresBossDefeated": false
     }
   ],
@@ -265,19 +263,20 @@
     },
     "lightPoints": [
       {
-        "x": 20,
-        "y": 16,
+        "x": 12,
+        "y": 9,
         "color": "#FFB347",
         "radius": 180,
         "label": "Tochas de Rodório"
       },
       {
-        "x": 77,
-        "y": 10,
+        "x": 48,
+        "y": 6,
         "color": "#9B4DFF",
         "radius": 220,
         "label": "Cristais de Jamiel"
       }
     ]
-  }
+  },
+  "layoutVersion": "compact-v2"
 }

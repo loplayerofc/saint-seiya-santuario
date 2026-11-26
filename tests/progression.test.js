@@ -74,23 +74,36 @@ test("4. Cobertura contínua de mapas (1-600) e zonas densas (40-100 mobs/zona) 
   const startPoints = {
     sanctuary_athena: [19, 20],
     death_forest: [4, 20],
-    asgard: [4, 19],
-    queen_island: [4, 19],
-    secret_cavern: [4, 33],
-    twelve_houses: [44, 66],
-    elysium: [4, 19]
+    asgard: [4, 20],
+    queen_island: [4, 20],
+    secret_cavern: [4, 20],
+    twelve_houses: [4, 22],
+    elysium: [4, 20]
   };
 
+  const monstersById = new Map(monstersCfg.monsters.map((m) => [m.id, m]));
   for (const [regionId, mapCfg] of Object.entries(zonesCfg.maps)) {
-    assert.ok(mapCfg.zones.length >= 3, `${regionId} precisa de >= 3 zonas`);
     const map = WorldMaps.getMap(regionId);
-    assert.ok(map.spawners.length >= 120, `${regionId} deve ter spawns densos (${map.spawners.length})`);
+    const spawnFile = WorldMaps.SPAWN_FILES && WorldMaps.SPAWN_FILES[regionId];
+    if (spawnFile) {
+      // Mapas compactos (data/spawns/<mapa>.json): 3–4 zonas, 35–50 pontos, regras do validador
+      assert.ok(spawnFile.zones.length >= 3 && spawnFile.zones.length <= 4, `${regionId} precisa de 3–4 zonas no JSON de spawn`);
+      const pts = map.spawners.filter((s) => s.fromSpawnFile);
+      assert.ok(pts.length >= 35 && pts.length <= 50, `${regionId} deve ter 35–50 pontos (${pts.length})`);
+      const v = WorldMaps.validateSpawnFile(map, spawnFile, monstersById);
+      assert.deepStrictEqual(v.invalid, [], `${regionId}: pontos inválidos`);
+      assert.deepStrictEqual(v.errors, [], `${regionId}: regras de spawn`);
+      assert.ok(pts.every((s) => s.respawnMin >= 1 && s.respawnMax >= s.respawnMin), `${regionId}: faixa de respawn inválida`);
+    } else {
+      assert.ok(mapCfg.zones.length >= 3, `${regionId} precisa de >= 3 zonas`);
+      assert.ok(map.spawners.length >= 120, `${regionId} deve ter spawns densos (${map.spawners.length})`);
 
-    // Verifica que todas as zonas tem 40-100 monstros
-    for (const z of mapCfg.zones) {
-      const zSpawns = map.spawners.filter((s) => s.zoneId === z.id);
-      assert.ok(zSpawns.length >= 40 && zSpawns.length <= 100, `Zona ${z.id} com ${zSpawns.length} monstros (esperado 40-100)`);
-      assert.ok(zSpawns.every((s) => s.respawn >= 15 && s.respawn <= 40), `Respawn fora de 15-40s em ${z.id}`);
+      // Verifica que todas as zonas tem 40-100 monstros
+      for (const z of mapCfg.zones) {
+        const zSpawns = map.spawners.filter((s) => s.zoneId === z.id);
+        assert.ok(zSpawns.length >= 40 && zSpawns.length <= 100, `Zona ${z.id} com ${zSpawns.length} monstros (esperado 40-100)`);
+        assert.ok(zSpawns.every((s) => s.respawn >= 15 && s.respawn <= 40), `Respawn fora de 15-40s em ${z.id}`);
+      }
     }
 
     // BFS de alcançabilidade a partir da entrada do mapa
@@ -227,8 +240,11 @@ test("10. Balanceamento de Dano, HP, Defesa e Mana/Cosmo em todo o ciclo 1-600",
     const hitsToKill = mob.hp / pHit;
     const mobDmgPct = mHit / st.maxHp;
 
-    const minHits = lv <= 14 ? 1.2 : 2.3;
-    const maxHits = lv >= 200 ? 38 : 28;
+    // Só ATAQUE BÁSICO (sem magias). Desde o rebalanceamento de resistência
+    // (scripts/rebalance_mob_durability.js) os monstros têm ~3x mais HP: em combate
+    // real as magias encadeadas derrubam o mob em 6–9s (ver combat.test.js).
+    const minHits = lv <= 14 ? 4 : 8;
+    const maxHits = lv >= 200 ? 115 : 70;
     const minDmgPct = (lv <= 14 || lv === 100) ? 0.012 : 0.025;
     assert.ok(hitsToKill >= minHits && hitsToKill <= maxHits, `Lv ${lv}: hitsToKill fora da faixa (${hitsToKill.toFixed(1)})`);
     assert.ok(mobDmgPct >= minDmgPct && mobDmgPct <= 0.25, `Lv ${lv}: mobDmgPct fora da faixa (${(mobDmgPct * 100).toFixed(1)}%)`);

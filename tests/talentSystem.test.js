@@ -351,9 +351,9 @@ test("8. Descrições de todos os 15 nós, chips de efeito, resumo de build e as
 
   const requiredAssets = [
     "node_locked.png", "node_available.png", "node_unlocked.png", "node_glow.png", "node_capstone.png",
-    "conn_locked.png", "conn_unlocked.png", "conn_glow.png", "conn_branch_locked.png", "conn_branch_glow.png",
+    "conn_locked.png", "conn_unlocked.png", "conn_glow.png",
     "crest_tier_1.png", "crest_tier_2.png", "crest_tier_3.png", "crest_tier_4.png", "crest_tier_5.png",
-    "sanctuary_stone_bg.png", "greek_corner.png", "greek_border_h.png", "cosmic_icons.png"
+    "sanctuary_stone_bg.png", "greek_corner.png", "greek_border_h.png"
   ];
   for (const fn of requiredAssets) {
     assert.ok(fs.existsSync(path.join(root, "web-export/assets/ui/talents", fn)), `Asset ausente: ${fn}`);

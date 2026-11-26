@@ -4,8 +4,8 @@
   "shortName": "Peixes",
   "layoutType": "zodiac_house",
   "size": {
-    "width": 56,
-    "height": 100
+    "width": 32,
+    "height": 44
   },
   "seed": 812,
   "lockSeed": true,
@@ -19,8 +19,8 @@
   ],
   "signature": "Jardim das Rosas Demoníacas com caminho sinuoso, rosas venenosas (perigo) e fonte",
   "startTile": {
-    "x": 28,
-    "y": 92
+    "x": 16,
+    "y": 38
   },
   "terrains": {
     "base": "marble",
@@ -56,10 +56,10 @@
     {
       "id": "pz_house_pisces_entry",
       "name": "Escadaria de Peixes",
-      "x0": 25,
-      "y0": 91,
-      "x1": 31,
-      "y1": 95
+      "x0": 13,
+      "y0": 36,
+      "x1": 19,
+      "y1": 40
     }
   ],
   "npcs": [],
@@ -200,40 +200,42 @@
   ],
   "landmarks": [
     {
-      "id": "zodiac_temple_facade",
-      "name": "Frontão da Casa de Peixes",
-      "x": 28,
-      "y": 3,
-      "sizeTiles": [
-        6,
-        4
-      ]
+      "id": "house_pisces_lm_1",
+      "name": "Templo de Peixes",
+      "x": 16,
+      "y": 2
     },
     {
-      "id": "guardian_altar",
+      "id": "house_pisces_lm_2",
       "name": "Altar de Afrodite de Peixes",
-      "x": 28,
-      "y": 11
+      "x": 16,
+      "y": 10
+    },
+    {
+      "id": "house_pisces_lm_3",
+      "name": "Entrada (Peixes)",
+      "x": 16,
+      "y": 38
     }
   ],
   "portals": [
     {
-      "x": 28,
-      "y": 96,
+      "x": 16,
+      "y": 43,
       "targetRegion": "house_aquarius",
-      "targetX": 28,
+      "targetX": 16,
       "targetY": 7,
       "reqLevel": 1,
-      "recommendedLevel": 420,
+      "recommendedLevel": 427,
       "label": "Voltar à 11ª Casa: Aquário",
       "requiresBossDefeated": false
     },
     {
-      "x": 28,
-      "y": 4,
+      "x": 16,
+      "y": 5,
       "targetRegion": "elysium",
       "targetX": 4,
-      "targetY": 19,
+      "targetY": 20,
       "reqLevel": 450,
       "recommendedLevel": 450,
       "label": "Campos Elísios (Nv.450+)",
@@ -269,12 +271,13 @@
     },
     "lightPoints": [
       {
-        "x": 28,
-        "y": 11,
+        "x": 16,
+        "y": 5,
         "color": "#FFE088",
         "radius": 220,
         "label": "Altar de Afrodite de Peixes"
       }
     ]
-  }
+  },
+  "layoutVersion": "compact-v2"
 }

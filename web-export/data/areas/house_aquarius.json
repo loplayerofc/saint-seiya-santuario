@@ -4,8 +4,8 @@
   "shortName": "Aquário",
   "layoutType": "zodiac_house",
   "size": {
-    "width": 56,
-    "height": 100
+    "width": 32,
+    "height": 44
   },
   "seed": 811,
   "lockSeed": true,
@@ -19,8 +19,8 @@
   ],
   "signature": "Salão de gelo eterno com cristais, neve e gelo rachado",
   "startTile": {
-    "x": 28,
-    "y": 92
+    "x": 16,
+    "y": 38
   },
   "terrains": {
     "base": "ice_smooth",
@@ -49,10 +49,10 @@
     {
       "id": "pz_house_aquarius_entry",
       "name": "Escadaria de Aquário",
-      "x0": 25,
-      "y0": 91,
-      "x1": 31,
-      "y1": 95
+      "x0": 13,
+      "y0": 36,
+      "x1": 19,
+      "y1": 40
     }
   ],
   "npcs": [],
@@ -193,40 +193,42 @@
   ],
   "landmarks": [
     {
-      "id": "zodiac_temple_facade",
-      "name": "Frontão da Casa de Aquário",
-      "x": 28,
-      "y": 3,
-      "sizeTiles": [
-        6,
-        4
-      ]
+      "id": "house_aquarius_lm_1",
+      "name": "Templo de Aquário",
+      "x": 16,
+      "y": 2
     },
     {
-      "id": "guardian_altar",
+      "id": "house_aquarius_lm_2",
       "name": "Altar de Camus de Aquário",
-      "x": 28,
-      "y": 11
+      "x": 16,
+      "y": 10
+    },
+    {
+      "id": "house_aquarius_lm_3",
+      "name": "Entrada (Aquário)",
+      "x": 16,
+      "y": 38
     }
   ],
   "portals": [
     {
-      "x": 28,
-      "y": 96,
+      "x": 16,
+      "y": 43,
       "targetRegion": "house_capricorn",
-      "targetX": 28,
+      "targetX": 16,
       "targetY": 7,
       "reqLevel": 1,
-      "recommendedLevel": 405,
+      "recommendedLevel": 411,
       "label": "Voltar à 10ª Casa: Capricórnio",
       "requiresBossDefeated": false
     },
     {
-      "x": 28,
-      "y": 4,
+      "x": 16,
+      "y": 5,
       "targetRegion": "house_pisces",
-      "targetX": 28,
-      "targetY": 92,
+      "targetX": 16,
+      "targetY": 38,
       "reqLevel": 440,
       "recommendedLevel": 440,
       "label": "12ª Casa: Peixes (Nv.440+)",
@@ -262,12 +264,13 @@
     },
     "lightPoints": [
       {
-        "x": 28,
-        "y": 11,
+        "x": 16,
+        "y": 5,
         "color": "#FFE088",
         "radius": 220,
         "label": "Altar de Camus de Aquário"
       }
     ]
-  }
+  },
+  "layoutVersion": "compact-v2"
 }

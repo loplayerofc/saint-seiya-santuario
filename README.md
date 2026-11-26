@@ -42,7 +42,7 @@ MMORPG 2D de **mundo aberto top-down** exclusivo para navegadores web via HTTPS 
    - **Zona PvP mantém 2× XP/drop** — com a economia mais dura, segue como opção equilibrada de alto risco/alta recompensa.
    - **Renascimento (Despertar)**: o 1º Despertar exige **derrotar o Grande Mestre** nos Elísios (vença as 12 Casas). A cada renascimento o **ganho de XP cai** (`1/(1+0,15×N)`, piso ×0,50 — configurável em `data/meta/awakening.json#progression`) e o Cavaleiro fica **permanentemente mais forte** (+8% ATK, +8% HP, +6% Cosmo por renascimento, somando com árvore/Casas/Atlas). Sem bônus de drop/ouro — não quebra a economia. Paridade online/offline (mesmo fator).
 
-8. **Mundo Compartilhado com 5 Instâncias por Mapa (`js/worldSync.js`, `backend/worldInstances.js`)**:
+8. **Mundo Compartilhado com 5 Instâncias por Mapa (`js/worldSync.js`, `backend/src/world/worldInstances.js`)**:
    - **Não é mais um jogo solo**: todos os jogadores do mesmo mapa entram na mesma instância e se vêem em tempo real (posição, direção, sprite do Cavaleiro, nível e barra de HP).
    - **5 canais fixos por mapa**: `PvE 1`, `PvE 2`, `PvE 3` (somente monstros) e `PvP 1`, `PvP 2` (jogadores sinalizados como alvos).
    - Seletor rápido no HUD (pílula ao lado do Minimapa), na aba **Mapa do Mundo** e nas **Configurações**; a escolha é salva por navegador.
@@ -58,22 +58,22 @@ MMORPG 2D de **mundo aberto top-down** exclusivo para navegadores web via HTTPS 
    - Padrão: `1–9`, `0`, `-`, `=` para os 12 slots. Em **Configurações → Atalhos das Habilidades** é possível clicar em um slot e pressionar qualquer tecla (Esc cancela), trocar teclas em conflito automaticamente e restaurar o padrão.
    - A numeração permanece visível mesmo com a habilidade em recarga ou bloqueada por nível.
 
-11. **Acesso só com conta criada (`js/authGate.js`, `portal.html`, `backend/server.js`)**:
+11. **Acesso só com conta criada (`js/authGate.js`, `portal.html`, `backend/src/static.js`)**:
    - O portal **não tem mais entrada de convidado** ("Jogar no Navegador"): quem não tem conta vê apenas **Criar Conta** e **Já tenho conta — Entrar**.
    - O backend valida a sessão do jogo (`/play`, `/game` e `/index.html`) pelo cookie `ss_session` e devolve o visitante ao portal com o modal de acesso (`/?entrar=1`); token inválido ou de conta removida também é barrado.
    - Dentro do cliente existe uma segunda camada (`js/authGate.js`): sem token + usuário no `localStorage`, o jogo **não inicializa** e mostra a tela *Acesso restrito ao Santuário* com os botões de cadastro/login.
    - Consequência: não existe mais partida como "Visitante-XXXX"; nome do invocador, ranking e progresso na nuvem ficam sempre ligados a uma conta real.
 
-12. **Atualização em produção sem F5 (`js/versionSync.js`, `GET /api/version`, `scripts/deploy.sh`)**:
+12. **Atualização em produção sem F5 (`js/versionSync.js`, `GET /api/version`)**:
    - O backend calcula no boot um **`version`** (hash dos arquivos do cliente/servidor) e o **`startedAt`**; o cliente consulta `/api/version` a cada 15 s.
    - Quando você publica e **reinicia o servidor**, quem está jogando: salva o progresso, vê o aviso **“Servidor atualizado — reconectando…”** e a página recarrega sozinha já na versão nova, voltando autenticado e na mesma instância.
    - Queda temporária do servidor **não** dispara reload: o cliente espera voltar (o `WorldSync` já reconecta a instância).
    - Diagnóstico no jogo: **Configurações → Versão do Jogo** (`cliente X • servidor Y`, aviso “servidor sem /api/version” quando a build é antiga) e botão **🔄 Verificar atualizações**; o console (F12) mostra linhas `[VersionSync]`. O portal exibe `• v<hash>` ou `• build antiga` na pílula de status.
-   - Se `/api/version` responder 404 em produção, a build publicada é antiga (ex.: Render publicando `main` sem o merge) — checklist completo em **PUBLICACAO.md → Parte 4 → “Se o restart não recarrega”**.
+   - Se `/api/version` responder 404 em produção, a build publicada é antiga (ex.: Render publicando `main` sem o merge) — checklist completo em **PUBLICACAO.md → Parte 3 → “Se o restart não recarrega”**.
    - Diagnóstico sem login: **`/status`** (build, tempo no ar, banco, contas, online, instâncias); o HTML do jogo é servido com `?v=<BUILD_ID>` injetado em todos os `.js`/`.css` (cache-busting automático a cada deploy) e o portal avisa quando há build nova.
-   - `bash scripts/deploy.sh` faz `git pull --ff-only` + restart (systemd/pm2) + conferência em `/api/version`. Guia completo em **PUBLICACAO.md → Parte 4**.
+   - Guia completo em **PUBLICACAO.md → Parte 3**.
 
-13. **Ranking Global com Prestígio (`backend/ranking.js`, `js/network.js`, `js/ui.js`, `portal.html`)**:
+13. **Ranking Global com Prestígio (`backend/src/world/ranking.js`, `js/network.js`, `js/ui.js`, `portal.html`)**:
    - Seis categorias: **Level**, **Magic Level**, **Vel. Ataque**, **Combate**, **Defesa (Shield)** e **Esquiva**.
    - O **nível** é sempre exibido: a métrica usa o **maior valor válido** entre `level` do save e `characters[santoAtivo].level` (saves antigos com nível defasado não aparecem mais como nível 1), com piso 1 e teto 600.
    - **Prestígio no ranking**: o nível aparece como `Nv.100(2)` — o `(2)` são os renascimentos (nível de Despertar). Na categoria **Level**, quem tem **maior prestígio rankeia acima** (renasceu mais = nível maior; depois nível e estrelas). Nas demais categorias o campo é primário e o prestígio desempata.
@@ -91,20 +91,27 @@ node backend/server.js
 
 Variáveis úteis: `PORT`, `HOST`, `SERVE_STATIC`, `TOKEN_SECRET`, `DATABASE_URL` (PostgreSQL) — veja `backend/.env.example`. `BUILD_ID` (opcional) fixa a versão publicada em `/api/version`.
 
+### Estrutura do servidor (`backend/`)
+
+| Arquivo | Responsabilidade |
+| --- | --- |
+| `server.js` | ponto de entrada (sobe o HTTP e o banco) |
+| `src/config.js` | variáveis de ambiente e caminhos |
+| `src/buildInfo.js` | versão da build (`/api/version`, reload automático) |
+| `src/storage.js` | banco JSON local (`data/db.json`) ou PostgreSQL (`schema.sql`) |
+| `src/http.js` / `src/auth.js` | JSON, corpo, IP/limites · senha e token de sessão |
+| `src/game.js` | dados de `web-export/data` + sistemas compartilhados com o cliente |
+| `src/anticheat/` | `saveGuard.js`, `itemGuard.js`, `killLedger.js` e a montagem (`index.js`) |
+| `src/state.js` / `src/players.js` | presença, canais, taxas e travas · nome e dados no mundo |
+| `src/static.js` | arquivos do cliente com o portão de contas |
+| `src/routes/` | `system`, `auth`, `save`, `combat`, `craft`, `world`, `social` |
+| `src/world/` | `worldInstances.js` (canais PvE/PvP) e `ranking.js` |
+
 ### Publicar no servidor online
 
-```bash
-# 1) manda o código para o repositório (Render/Vercel publicam sozinhos no push)
-git push origin arena/1fedfe2d-saint-seiya-santuario   # ou faça o merge em main
-
-# 2) no VPS: baixa e reinicia — os jogadores conectados recebem o reload automático
-bash scripts/deploy.sh
-```
-
-- **Render** (`render.yaml`): novo deploy a cada push na branch configurada; *Manual Deploy → Restart service* só reinicia.
-- **VPS**: `scripts/deploy.sh` (`git pull --ff-only` + systemd/pm2) ou `git pull && sudo systemctl restart saint-seiya` (unit pronta em `config/saint-seiya.service`).
+- **Render** (`render.yaml`): novo deploy a cada push/merge na branch configurada; *Manual Deploy → Restart service* só reinicia. Os jogadores conectados recebem o reload automático.
 - Conferir: `curl -s https://seudominio.com/api/version` — `version`/`startedAt` mudam depois do restart.
-- Detalhes, rsync e checklist: **PUBLICACAO.md → Parte 4**.
+- Detalhes e checklist: **PUBLICACAO.md → Parte 3**.
 
 ## Testes
 

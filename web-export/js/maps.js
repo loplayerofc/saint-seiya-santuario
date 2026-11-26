@@ -637,8 +637,20 @@
       }
     }
 
+    // Mapas compactos: colisão só no pé dos objetos do atlas (extraCollision)
+    // e tiles forçados como livres (forceOpen), sem tocar em portais/NPCs.
+    for (const [x, y] of config.extraCollision || []) {
+      if (x < 0 || y < 0 || x >= w || y >= h) continue;
+      const isPortal = portals.some((p) => p.x === x && p.y === y);
+      const isNpc = npcs.some((n) => Math.floor(n.x / 64) === x && Math.floor(n.y / 64) === y);
+      if (!isPortal && !isNpc) collision[y][x] = 1;
+    }
+    for (const [x, y] of config.forceOpen || []) {
+      if (x >= 0 && y >= 0 && x < w && y < h) collision[y][x] = 0;
+    }
+
     // Luzes
-    const lights = [];
+    const lights = Array.isArray(config.extraLights) ? config.extraLights.slice() : [];
     for (const lm of giantLandmarks) {
       if (lm.light) {
         const lx = (lm.tx + (lm.tilesW || 4) * 0.5) * 64;
@@ -1574,7 +1586,7 @@
         }
       ],
       portals: [
-        { x: 2, y: 20, targetRegion: "sanctuary_athena", targetX: 91, targetY: 19, reqLevel: 1, recommendedLevel: 1, label: "Santuário de Atena" },
+        { x: 2, y: 20, targetRegion: "sanctuary_athena", targetX: 44, targetY: 18, reqLevel: 1, recommendedLevel: 1, label: "Santuário de Atena" },
         { x: 87, y: 34, targetRegion: "asgard", targetX: 4, targetY: 19, reqLevel: 35, recommendedLevel: 35, label: "Asgard (Nv.35+)" }
       ]
     });
@@ -2256,6 +2268,71 @@
     });
   }
 
+  // Status dos guardas/boss das Casas (compartilhado com o layout compacto)
+  function makeHouseGuardSpawner(cfg, i, sx, sy, isElite) {
+    const lv = cfg.guardLevel + (isElite ? 6 : 0);
+    return {
+      id: `${cfg.id}_g_${i}`,
+      zoneId: `${cfg.id}_hall`,
+      zoneName: cfg.name,
+      x: sx,
+      y: sy,
+      enemyRow: isElite ? (cfg.eliteRow ?? 1) : (cfg.guardRow ?? 0),
+      sheetKey: isElite ? (cfg.eliteSheet || "black_knight") : null,
+      name: isElite ? cfg.eliteName : cfg.guardName,
+      level: lv,
+      hp: Math.round((3800 + (lv - 250) * 24 + (isElite ? 1400 : 0)) * 1.55),
+      atk: Math.round((12500 + (lv - 250) * 260 + (isElite ? 4200 : 0)) * 1.85),
+      def: Math.min(440, Math.round(270 + (lv - 250) * 0.9)),
+      attackIntervalSec: 1.4,
+      gold: Math.round(1450 + (lv - 250) * 9 + (isElite ? 450 : 0)),
+      xpBase: Math.round(1800 + (lv - 250) * 10 + (isElite ? 550 : 0)),
+      xp: Math.round(1800 + (lv - 250) * 10 + (isElite ? 550 : 0)),
+      respawn: 18,
+      respawnMin: 15,
+      respawnMax: 24,
+      patrolRadiusTiles: 2.8,
+      aggroRadiusTiles: 4.2,
+      behavior: "patrol",
+      isBoss: false,
+      isMiniBoss: false,
+      dropTableId: "mob_map6",
+      regionTag: "twelve_houses",
+      durabilityGroup: "house_guard"
+    };
+  }
+  function makeHouseBossSpawner(cfg, x, y) {
+    return {
+      id: `${cfg.id}_boss`,
+      zoneId: `${cfg.id}_sanctum`,
+      zoneName: `Santuário de ${cfg.bossName}`,
+      x,
+      y,
+      enemyRow: cfg.bossRow ?? 4,
+      sheetKey: cfg.bossSheet || null,
+      name: cfg.bossName,
+      level: cfg.bossLevel,
+      hp: Math.round((10500 + (cfg.bossLevel - 265) * 48) * 1.55),
+      atk: Math.round((28000 + (cfg.bossLevel - 265) * 280) * 1.75),
+      def: 420,
+      attackIntervalSec: 1.35,
+      gold: Math.round(4800 + (cfg.bossLevel - 265) * 24),
+      xpBase: Math.round(9200 + (cfg.bossLevel - 265) * 42),
+      xp: Math.round(9200 + (cfg.bossLevel - 265) * 42),
+      respawn: 32,
+      respawnMin: 28,
+      respawnMax: 40,
+      patrolRadiusTiles: 2.2,
+      aggroRadiusTiles: 5.0,
+      behavior: "boss",
+      isBoss: true,
+      isMiniBoss: false,
+      dropTableId: "boss_map6",
+      regionTag: "twelve_houses",
+      durabilityGroup: "house_boss"
+    };
+  }
+
   // =====================================================================
   // MAPAS 8..18: TEMPLOS INDIVIDUAIS DAS DOZE CASAS (TOURO A PEIXES, 56x100)
   // =====================================================================
@@ -2478,67 +2555,11 @@
     };
     for (let i = 0; i < wingSpots.length; i++) {
       const [sx, sy] = resolveHouseSpawn(wingSpots[i][0], wingSpots[i][1]);
-      const isElite = i % 3 === 2;
-      const lv = cfg.guardLevel + (isElite ? 6 : 0);
-      guardSpawns.push({
-        id: `${cfg.id}_g_${i}`,
-        zoneId: `${cfg.id}_hall`,
-        zoneName: cfg.name,
-        x: sx,
-        y: sy,
-        enemyRow: isElite ? (cfg.eliteRow ?? 1) : (cfg.guardRow ?? 0),
-        sheetKey: isElite ? (cfg.eliteSheet || "black_knight") : null,
-        name: isElite ? cfg.eliteName : cfg.guardName,
-        level: lv,
-        hp: Math.round((3800 + (lv - 250) * 24 + (isElite ? 1400 : 0)) * 1.55),
-        atk: Math.round((12500 + (lv - 250) * 260 + (isElite ? 4200 : 0)) * 1.85),
-        def: Math.min(440, Math.round(270 + (lv - 250) * 0.9)),
-        attackIntervalSec: 1.4,
-        gold: Math.round(1450 + (lv - 250) * 9 + (isElite ? 450 : 0)),
-        xpBase: Math.round(1800 + (lv - 250) * 10 + (isElite ? 550 : 0)),
-        xp: Math.round(1800 + (lv - 250) * 10 + (isElite ? 550 : 0)),
-        respawn: 18,
-        respawnMin: 15,
-        respawnMax: 24,
-        patrolRadiusTiles: 2.8,
-        aggroRadiusTiles: 4.2,
-        behavior: "patrol",
-        isBoss: false,
-        isMiniBoss: false,
-        dropTableId: "mob_map6",
-        regionTag: "twelve_houses"
-      });
+      guardSpawns.push(makeHouseGuardSpawner(cfg, i, sx, sy, i % 3 === 2));
     }
 
     // Cavaleiro de Ouro Boss no Altar Norte
-    guardSpawns.push({
-      id: `${cfg.id}_boss`,
-      zoneId: `${cfg.id}_sanctum`,
-      zoneName: `Santuário de ${cfg.bossName}`,
-      x: cx,
-      y: 11,
-      enemyRow: cfg.bossRow ?? 4,
-      sheetKey: cfg.bossSheet || null,
-      name: cfg.bossName,
-      level: cfg.bossLevel,
-      hp: Math.round((10500 + (cfg.bossLevel - 265) * 48) * 1.55),
-      atk: Math.round((28000 + (cfg.bossLevel - 265) * 280) * 1.75),
-      def: 420,
-      attackIntervalSec: 1.35,
-      gold: Math.round(4800 + (cfg.bossLevel - 265) * 24),
-      xpBase: Math.round(9200 + (cfg.bossLevel - 265) * 42),
-      xp: Math.round(9200 + (cfg.bossLevel - 265) * 42),
-      respawn: 32,
-      respawnMin: 28,
-      respawnMax: 40,
-      patrolRadiusTiles: 2.2,
-      aggroRadiusTiles: 5.0,
-      behavior: "boss",
-      isBoss: true,
-      isMiniBoss: false,
-      dropTableId: "boss_map6",
-      regionTag: "twelve_houses"
-    });
+    guardSpawns.push(makeHouseBossSpawner(cfg, cx, 11));
 
     const areaCfg = AREA_CONFIGS[cfg.id];
     const nextRequiresBoss = Boolean(areaCfg && areaCfg.portals && areaCfg.portals[1] && areaCfg.portals[1].requiresBossDefeated);
@@ -2695,17 +2716,60 @@
     }
   ];
 
+  // Mapas compactos (remake 64×64): web-export/js/compactMaps.js
+  let CompactMapsMod = null;
+  if (typeof module === "object" && module.exports && typeof require === "function") {
+    try { CompactMapsMod = require("./compactMaps.js"); } catch (e) { console.warn("[WorldMaps] compactMaps.js indisponível:", e.message); }
+    try { require("./compactRegions.js"); } catch (e) { console.warn("[WorldMaps] compactRegions.js indisponível:", e.message); }
+  } else if (typeof window !== "undefined" && window.CompactMaps) {
+    CompactMapsMod = window.CompactMaps;
+  }
+  const COMPACT_HELPERS = {
+    makeGrid, makeBlankLayers, fillTerrainRect, fillTerrainEllipse, carveSmoothPath, smoothRegionsCA,
+    assignWeightedGroundTiles, buildAutoLayersAndValidate, fbm2D, hash2D, hashFloat,
+    PROP_NAME_TO_GID, TERRAIN_DEFS
+  };
+  function buildCompactOr(id, legacyFn) {
+    const b = CompactMapsMod && CompactMapsMod.builders && CompactMapsMod.builders[id];
+    if (b) {
+      try { return b(COMPACT_HELPERS); } catch (e) { console.error(`[WorldMaps] Falha ao montar ${id} compacto; usando layout antigo.`, e); }
+    }
+    return legacyFn();
+  }
+
   const MAPS = {
-    sanctuary_athena: createSanctuaryAthena(),
-    death_forest: createDeathForest(),
-    asgard: createAsgard(),
-    queen_island: createQueenIsland(),
-    secret_cavern: createSecretCavern(),
-    twelve_houses: createTwelveHouses(),
-    elysium: createElysium()
+    sanctuary_athena: buildCompactOr("sanctuary_athena", createSanctuaryAthena),
+    death_forest: buildCompactOr("death_forest", createDeathForest),
+    asgard: buildCompactOr("asgard", createAsgard),
+    queen_island: buildCompactOr("queen_island", createQueenIsland),
+    secret_cavern: buildCompactOr("secret_cavern", createSecretCavern),
+    twelve_houses: buildCompactOr("twelve_houses", createTwelveHouses),
+    elysium: buildCompactOr("elysium", createElysium)
   };
 
+  // Casas do Zodíaco: layout compacto 32×44 (compactRegions.js). As chegadas
+  // (prev/next) são reajustadas para as coordenadas compactas; os status dos
+  // guardas/boss continuam vindo de makeHouseGuardSpawner/makeHouseBossSpawner.
+  const HOUSE_FACTORY = { guard: makeHouseGuardSpawner, boss: makeHouseBossSpawner };
+  const houseIds = new Set(ZODIAC_HOUSES_DEFS.map((d) => d.id));
   for (const hCfg of ZODIAC_HOUSES_DEFS) {
+    const builder = CompactMapsMod && CompactMapsMod.buildZodiacHouse;
+    if (builder) {
+      try {
+        const A = CompactMapsMod.HOUSE_ARRIVALS;
+        const cfg = Object.assign({}, hCfg);
+        if (houseIds.has(cfg.prevRegion)) { cfg.prevX = A.north.x; cfg.prevY = A.north.y; }
+        else if (cfg.prevRegion === "twelve_houses") { cfg.prevX = 27; cfg.prevY = 7; }
+        if (houseIds.has(cfg.nextRegion)) { cfg.nextX = A.south.x; cfg.nextY = A.south.y; }
+        else if (cfg.nextRegion === "elysium") { cfg.nextX = 4; cfg.nextY = 20; }
+        const areaCfg = AREA_CONFIGS[cfg.id];
+        const nextRequiresBoss = Boolean(areaCfg && areaCfg.portals && areaCfg.portals[1] && areaCfg.portals[1].requiresBossDefeated);
+        MAPS[hCfg.id] = builder(COMPACT_HELPERS, cfg, HOUSE_FACTORY, { nextRequiresBoss });
+        continue;
+      } catch (e) {
+        console.error(`[WorldMaps] Falha ao montar ${hCfg.id} compacto; usando layout antigo.`, e);
+      }
+    }
     MAPS[hCfg.id] = createZodiacHouseMap(hCfg);
   }
 
@@ -2842,6 +2906,223 @@
     return chosen;
   }
 
+  // =====================================================================
+  // 8b. SPAWN POR PONTOS (data/spawns/<mapId>.json) — ver docs/SPAWN_FORMAT_PROPOSAL.md
+  //     Mapas sem JSON continuam no fluxo antigo (zones.json).
+  // =====================================================================
+  const SPAWN_FILES = {};
+  if (typeof module === "object" && module.exports && typeof require === "function") {
+    try {
+      const fs = require("fs");
+      const path = require("path");
+      const dir = path.join(__dirname, "..", "data", "spawns");
+      if (fs.existsSync(dir)) {
+        for (const f of fs.readdirSync(dir)) {
+          if (!/\.json$/i.test(f) || f === "index.json") continue;
+          try {
+            const cfg = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"));
+            if (cfg && cfg.mapId) SPAWN_FILES[cfg.mapId] = cfg;
+          } catch (e) { console.warn(`[Spawns] ${f}: JSON inválido (${e.message}); mapa usa o fluxo antigo.`); }
+        }
+      }
+    } catch (_) {}
+  }
+  function setSpawnFiles(files) {
+    if (!files || typeof files !== "object") return;
+    for (const cfg of Object.values(files)) {
+      if (cfg && cfg.mapId) SPAWN_FILES[cfg.mapId] = cfg;
+    }
+  }
+
+  const SPAWN_DEFAULTS = {
+    commonRespawnSec: [15, 22],
+    clusterStaggerSec: 5,
+    retrySec: 2,
+    eliteRespawnSec: 90,
+    miniBossRespawnSec: 300,
+    minPlayerDistTiles: 4,
+    mapMaxAlive: 60,
+    rules: { minPointSpacingTiles: 3, minDistSafeZoneTiles: 8, minDistExitTiles: 8, maxSecBetweenClusters: 6.5 }
+  };
+
+  function rectDist(x, y, r) {
+    const dx = Math.max(r.x0 - x, 0, x - r.x1);
+    const dy = Math.max(r.y0 - y, 0, y - r.y1);
+    return Math.hypot(dx, dy);
+  }
+
+  /** Flood fill 4-vizinhos a partir do startTile (tiles alcançáveis a pé). */
+  function computeReachable(map) {
+    const w = map.width, h = map.height;
+    const seen = new Uint8Array(w * h);
+    const st = map.defaultSpawn || { x: Math.floor(w / 2), y: Math.floor(h / 2) };
+    const q = [];
+    if (map.collision[st.y] && map.collision[st.y][st.x] !== 1) { q.push(st.y * w + st.x); seen[st.y * w + st.x] = 1; }
+    while (q.length) {
+      const i = q.pop();
+      const x = i % w, y = (i - x) / w;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+        const k = ny * w + nx;
+        if (seen[k] || map.collision[ny][nx] === 1) continue;
+        seen[k] = 1;
+        q.push(k);
+      }
+    }
+    return seen;
+  }
+
+  /**
+   * Valida um arquivo de spawn contra o mapa. Retorna:
+   *  - invalid: pontos que DEVEM ser ignorados (bloqueado, PZ, fora, inalcançável)
+   *  - errors/warnings: regras de design (distâncias, espaçamento, rota) p/ o validador.
+   */
+  function validateSpawnFile(map, cfg, monstersById = null) {
+    const D = Object.assign({}, SPAWN_DEFAULTS, cfg && cfg.defaults ? cfg.defaults : {});
+    const R = Object.assign({}, SPAWN_DEFAULTS.rules, (cfg && cfg.defaults && cfg.defaults.rules) || {});
+    const out = { invalid: [], errors: [], warnings: [], points: [] };
+    if (!map || !cfg || !Array.isArray(cfg.zones)) { out.errors.push("arquivo sem zones"); return out; }
+    const reach = computeReachable(map);
+    const exits = (map.portals || []).map((p) => [p.x, p.y]);
+    const all = [];
+    for (const z of cfg.zones) {
+      for (const c of z.clusters || []) {
+        for (const p of c.points || []) {
+          const tag = `${cfg.mapId}/${z.id}/${c.id}@(${p.x},${p.y})`;
+          const x = Number(p.x), y = Number(p.y);
+          let bad = null;
+          if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0 || x >= map.width || y >= map.height) bad = "fora do mapa";
+          else if (map.collision[y][x] === 1) bad = "tile bloqueado";
+          else if ((map.safeZones || []).some((r) => x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1)) bad = "dentro da zona segura";
+          else if (!reach[y * map.width + x]) bad = "inalcançável (flood fill)";
+          if (bad) { out.invalid.push({ tag, reason: bad, point: p }); continue; }
+          const pzD = Math.min(Infinity, ...(map.safeZones || []).map((r) => rectDist(x, y, r)));
+          if (pzD < R.minDistSafeZoneTiles) out.errors.push(`${tag}: ${pzD.toFixed(1)} tiles da PZ (< ${R.minDistSafeZoneTiles})`);
+          for (const [ex, ey] of exits) {
+            const d = Math.hypot(ex - x, ey - y);
+            if (d < R.minDistExitTiles) out.errors.push(`${tag}: ${d.toFixed(1)} tiles da saída (${ex},${ey}) (< ${R.minDistExitTiles})`);
+          }
+          const mid = p.monsterId;
+          if (mid && monstersById && !monstersById.has(mid)) out.errors.push(`${tag}: monsterId inexistente ${mid}`);
+          all.push({ x, y, tag, zone: z.id, cluster: c.id });
+        }
+      }
+      for (const m of z.mobs || []) {
+        if (monstersById && !monstersById.has(m.monsterId)) out.errors.push(`${cfg.mapId}/${z.id}: mob inexistente ${m.monsterId}`);
+      }
+      const elites = (z.clusters || []).reduce((n, c) => n + (c.points || []).filter((p) => p.type === "elite").length, 0);
+      if (elites > 1) out.warnings.push(`${cfg.mapId}/${z.id}: ${elites} pontos elite (máx. 1 viva por zona; extras viram comuns)`);
+    }
+    for (let i = 0; i < all.length; i++) {
+      for (let j = i + 1; j < all.length; j++) {
+        const d = Math.hypot(all[i].x - all[j].x, all[i].y - all[j].y);
+        if (d < R.minPointSpacingTiles) out.errors.push(`${all[i].tag} ↔ ${all[j].tag}: ${d.toFixed(1)} tiles (< ${R.minPointSpacingTiles})`);
+      }
+    }
+    out.points = all;
+    out.defaults = D;
+    out.rules = R;
+    return out;
+  }
+
+  /** Converte o JSON em spawners do motor (marcados fromSpawnFile). */
+  function buildSpawnersFromFile(regionId, map, cfg, mobById, respawnMult = 1) {
+    const D = Object.assign({}, SPAWN_DEFAULTS, cfg.defaults || {});
+    const check = validateSpawnFile(map, cfg, mobById);
+    const invalidKeys = new Set(check.invalid.map((i) => `${i.point.x},${i.point.y}`));
+    for (const inv of check.invalid) console.warn(`[Spawns] Ponto ignorado ${inv.tag}: ${inv.reason}`);
+    const out = [];
+    for (const z of cfg.zones || []) {
+      const pool = [];
+      for (const m of z.mobs || []) {
+        const tmpl = mobById.get(m.monsterId);
+        if (!tmpl) { console.warn(`[Spawns] ${regionId}/${z.id}: mob inexistente ${m.monsterId} (ignorado)`); continue; }
+        pool.push({ tmpl, weight: Math.max(1, Number(m.weight || 10)) });
+      }
+      const distinctIds = new Set(pool.map((p) => p.tmpl.id));
+      // Elite = mob de maior nível da zona (ignora isMiniBoss/isBoss); 1 tipo só → sem elite.
+      const eliteTmpl = distinctIds.size > 1
+        ? pool.reduce((best, cur) => (Number(cur.tmpl.level || 1) > Number(best.tmpl.level || 1) ? cur : best), pool[0]).tmpl
+        : null;
+      const totalW = pool.reduce((a, p) => a + p.weight, 0);
+      const pickWeighted = (x, y) => {
+        if (!pool.length) return null;
+        let r = hash2D(x, y, 9001 + (z.order || 0)) % totalW;
+        for (const p of pool) { if (r < p.weight) return p.tmpl; r -= p.weight; }
+        return pool[pool.length - 1].tmpl;
+      };
+      const zoneMeta = {
+        id: z.id, name: z.name, respawnSec: D.commonRespawnSec,
+        patrolRadiusTiles: z.patrolRadiusTiles || 1.6, aggroRadiusTiles: z.aggroRadiusTiles || 4.2
+      };
+      const zoneRange = Array.isArray(z.respawnSec) ? z.respawnSec : D.commonRespawnSec;
+      const zoneEntries = [];
+      let eliteUsed = false;
+      for (const c of z.clusters || []) {
+        const validPts = (c.points || []).filter((p) => !invalidKeys.has(`${p.x},${p.y}`));
+        for (const p of validPts) {
+          let type = p.type || "common";
+          if (type === "elite" && (eliteUsed || (!eliteTmpl && !p.monsterId))) type = "common";
+          let tmpl = p.monsterId ? mobById.get(p.monsterId) : null;
+          if (!tmpl && type === "elite") tmpl = eliteTmpl;
+          if (!tmpl) tmpl = pickWeighted(p.x, p.y);
+          if (!tmpl) continue;
+          if (tmpl.isBoss && type !== "boss") continue; // bosses seguem a regra atual
+          if (type === "elite") eliteUsed = true;
+          const entry = makeSpawnerEntry(tmpl, p.x, p.y, zoneMeta, respawnMult);
+          let range;
+          if (Array.isArray(p.respawnSec)) range = p.respawnSec;
+          else if (typeof p.respawnSec === "number") range = [p.respawnSec, p.respawnSec];
+          else if (type === "elite") range = [D.eliteRespawnSec, D.eliteRespawnSec];
+          else if (type === "miniboss" || tmpl.isMiniBoss) range = [D.miniBossRespawnSec, D.miniBossRespawnSec];
+          else range = zoneRange;
+          const lo = Math.max(1, Number(range[0] || 15));
+          const hi = Math.max(lo, Number(range[1] || lo));
+          Object.assign(entry, {
+            fromSpawnFile: true,
+            spawnPointId: `${c.id}@${p.x},${p.y}`,
+            clusterId: `${z.id}/${c.id}`,
+            clusterSize: validPts.length,
+            zoneOrder: z.order || 0,
+            pointType: type,
+            isElite: type === "elite",
+            respawn: Math.round((lo + hi) / 2),
+            respawnMin: lo,
+            respawnMax: hi,
+            respawnRange: [lo, hi],
+            clusterStaggerSec: Number(D.clusterStaggerSec || 5),
+            retrySec: Number(D.retrySec || 2),
+            minPlayerDistTiles: Number(D.minPlayerDistTiles || 4),
+            zoneMaxAlive: z.maxAlive == null ? null : Number(z.maxAlive),
+            mapMaxAlive: Number(D.mapMaxAlive || 60)
+          });
+          zoneEntries.push(entry);
+        }
+      }
+      // Garante que todo mob listado na zona apareça (escolha por peso pode omitir algum)
+      for (const id of distinctIds) {
+        if (zoneEntries.some((e) => e.id === id)) continue;
+        const counts = {};
+        for (const e of zoneEntries) if (e.pointType === "common") counts[e.id] = (counts[e.id] || 0) + 1;
+        const donor = zoneEntries.find((e) => e.pointType === "common" && !p_isFixed(cfg, e) && counts[e.id] > 1);
+        if (!donor) continue;
+        const t = mobById.get(id);
+        const keep = {};
+        for (const k of ["fromSpawnFile", "spawnPointId", "clusterId", "clusterSize", "zoneOrder", "pointType", "isElite", "respawn", "respawnMin", "respawnMax", "respawnRange", "clusterStaggerSec", "retrySec", "minPlayerDistTiles", "zoneMaxAlive", "mapMaxAlive"]) keep[k] = donor[k];
+        Object.assign(donor, makeSpawnerEntry(t, donor.x, donor.y, zoneMeta, respawnMult), keep);
+      }
+      out.push(...zoneEntries);
+    }
+    return out;
+  }
+  function p_isFixed(cfg, entry) {
+    for (const z of cfg.zones || []) for (const c of z.clusters || []) for (const p of c.points || []) {
+      if (p.x === entry.x && p.y === entry.y) return Boolean(p.monsterId);
+    }
+    return false;
+  }
+
   function hydrateSpawnersFromData(monstersCfg, balanceCfg = null, zonesCfg = null) {
     if (!monstersCfg || !Array.isArray(monstersCfg.monsters)) return;
     const areaCaps = monstersCfg.areas || {};
@@ -2854,6 +3135,27 @@
     for (const [regionId, map] of Object.entries(MAPS)) {
       const zMap = zonesCfg && zonesCfg.maps && zonesCfg.maps[regionId];
       const respawnMult = Number((areaCaps[regionId] && areaCaps[regionId].respawnMultiplier) || 1.0);
+
+      // Spawn por pontos (data/spawns/<mapId>.json) tem prioridade; sem JSON → fluxo antigo.
+      const spawnFile = SPAWN_FILES[regionId];
+      if (spawnFile) {
+        try {
+          const fromFile = buildSpawnersFromFile(regionId, map, spawnFile, mobById, 1.0);
+          if (fromFile.length > 0) {
+            const trainers = (map.trainers || []).map((t) => ({ id: t.id, name: t.name, level: 1, enemyRow: 0, hp: 50000, atk: 0, def: 0, gold: 0, xpBase: 0, respawn: 1, x: t.x, y: t.y, isTrainer: true, behavior: "trainer", regionTag: regionId }));
+            // Bosses do mapa continuam com a regra atual (500 abates / Casas)
+            const bosses = monstersCfg.monsters.filter((m) => m.regionId === regionId && m.isBoss && !fromFile.some((e) => e.id === m.id));
+            // Posição de referência = último ponto válido (fundo do mapa); o chefe de 500 abates nasce perto do jogador.
+            const anchor = fromFile[fromFile.length - 1];
+            const bossEntries = bosses.map((m) => makeSpawnerEntry(m, anchor.x, anchor.y, null, respawnMult));
+            map.spawners = trainers.concat(fromFile, bossEntries);
+            map.spawnFile = { mapId: regionId, botRoute: spawnFile.botRoute || null, defaults: Object.assign({}, SPAWN_DEFAULTS, spawnFile.defaults || {}), zones: spawnFile.zones };
+            continue;
+          }
+        } catch (e) {
+          console.warn(`[Spawns] ${regionId}: falha ao ler o JSON (${e.message}); usando zones.json.`);
+        }
+      }
 
       if (zMap && Array.isArray(zMap.zones) && zMap.zones.length > 0) {
         const usedTiles = new Set();
@@ -2901,7 +3203,9 @@
         }
 
         if (nextSpawners.length > 0) {
-          const trainerSpawners = regionId === "sanctuary_athena"
+          const trainerSpawners = Array.isArray(map.trainers) && map.trainers.length
+            ? map.trainers.map((t) => ({ id: t.id, name: t.name, level: 1, enemyRow: 0, hp: 50000, atk: 0, def: 0, gold: 0, xpBase: 0, respawn: 1, x: t.x, y: t.y, isTrainer: true, behavior: "trainer", regionTag: regionId }))
+            : regionId === "sanctuary_athena"
             ? [
                 { id: "trainer_dummy_1", name: "Trainer de Treino", level: 1, enemyRow: 0, hp: 50000, atk: 0, def: 0, gold: 0, xpBase: 0, respawn: 1, x: 4, y: 17, isTrainer: true, behavior: "trainer", regionTag: "sanctuary_athena" },
                 { id: "trainer_dummy_2", name: "Trainer de Treino", level: 1, enemyRow: 0, hp: 50000, atk: 0, def: 0, gold: 0, xpBase: 0, respawn: 1, x: 7, y: 17, isTrainer: true, behavior: "trainer", regionTag: "sanctuary_athena" },
@@ -3038,14 +3342,20 @@
         MAPS[id].areaConfig = cfg;
         MAPS[id].areaZones = Array.isArray(cfg.zones) ? cfg.zones : [];
         if (Array.isArray(cfg.portals)) {
-          for (let i = 0; i < Math.min(MAPS[id].portals.length, cfg.portals.length); i++) {
-            if (typeof cfg.portals[i].requiresBossDefeated === "boolean") {
-              MAPS[id].portals[i].requiresBossDefeated = cfg.portals[i].requiresBossDefeated;
-            }
-            if (typeof cfg.portals[i].reqLevel === "number") {
-              MAPS[id].portals[i].reqLevel = cfg.portals[i].reqLevel;
-            }
-          }
+          // Casa cada portal do mapa com o portal do JSON de MESMO destino (na
+          // ordem); o índice só vale como reserva quando o destino coincide.
+          // (Antes era só por índice: com os mapas compactos a ordem mudou e o
+          // portal do Santuário para as 12 Casas herdava o Nv.15 de Rodório.)
+          const used = new Set();
+          MAPS[id].portals.forEach((mp, i) => {
+            let j = cfg.portals.findIndex((cp, k) => !used.has(k) && cp && cp.targetRegion === mp.targetRegion);
+            if (j < 0 && cfg.portals[i] && !cfg.portals[i].targetRegion && !used.has(i)) j = i;
+            if (j < 0) return;
+            used.add(j);
+            const cp = cfg.portals[j];
+            if (typeof cp.requiresBossDefeated === "boolean") mp.requiresBossDefeated = cp.requiresBossDefeated;
+            if (typeof cp.reqLevel === "number") mp.reqLevel = cp.reqLevel;
+          });
         }
         if (MAPS[id].validation) {
           MAPS[id].validation.zonesCount = MAPS[id].areaZones.length;
@@ -3072,6 +3382,11 @@
     AREA_CONFIGS,
     getMap: (id) => MAPS[id] || MAPS.sanctuary_athena,
     hydrateSpawnersFromData,
+    setSpawnFiles,
+    validateSpawnFile,
+    computeReachable,
+    SPAWN_FILES,
+    SPAWN_DEFAULTS,
     applyAreaConfigs,
     buildGenericAreaFromConfig,
     getValidationSummary

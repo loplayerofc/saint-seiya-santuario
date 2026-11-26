@@ -112,13 +112,8 @@ window.GameUI = (function () {
     } else {
       const img = new Image();
       img.onload = () => draw(img);
-      const match = spriteUrl.match(/^assets\/sprites\/saints\/(pegasus|dragon|cygnus|andromeda|phoenix)\.png(?:\?.*)?$/);
-      if (match) {
-        img.onerror = () => { img.onerror = null; img.src = spriteUrl; };
-        img.src = `assets/remake/personagens/${match[1]}.png?v=20261123-remake5`;
-      } else {
-        img.src = spriteUrl;
-      }
+      // Folha única dos Cavaleiros (assets/sprites/saints); versão quebra o cache antigo.
+      img.src = /^assets\/sprites\/saints\/[a-z]+\.png$/.test(spriteUrl) ? `${spriteUrl}?v=20261126-s1` : spriteUrl;
       saintSpriteCache[spriteUrl] = img;
     }
   }
@@ -1988,6 +1983,30 @@ window.GameUI = (function () {
       assistBtn.title = `Assistência de Combate [R]: ${state.autoAssist ? "ON" : "OFF"}`;
     }
     el("btn-mobile-auto")?.classList.toggle("active", state.autoAssist);
+
+    const comboOn = Boolean(state.autoCombo);
+    const comboBtn = el("btn-auto-combo");
+    if (comboBtn) {
+      comboBtn.classList.toggle("active", comboOn);
+      comboBtn.setAttribute("aria-pressed", comboOn ? "true" : "false");
+      comboBtn.title = `Auto-Combo [X]: ${comboOn ? "ON" : "OFF"} — magias + buff no alvo ao alcance; você continua andando livre`;
+    }
+    const mComboBtn = el("btn-mobile-auto-combo");
+    if (mComboBtn) {
+      mComboBtn.classList.toggle("active", comboOn);
+      mComboBtn.setAttribute("aria-pressed", comboOn ? "true" : "false");
+    }
+  }
+
+  // Auto-Combo: rotação automática de magias + buff do Cavaleiro sem travar o movimento
+  function toggleAutoCombo() {
+    state.autoCombo = !state.autoCombo;
+    if (window.GameLog) {
+      window.GameLog(state.autoCombo
+        ? "⚡ Auto-Combo LIGADO: magias e buff disparam sozinhos no alvo ao alcance — ande à vontade."
+        : "⚡ Auto-Combo desligado.", "info");
+    }
+    renderAll();
   }
 
   // ================= Atalhos editáveis das habilidades (Configurações) =================
@@ -2398,6 +2417,7 @@ window.GameUI = (function () {
     el("btn-manual-strike")?.addEventListener("click", () => window.GameEngine.performBasicAttack());
     el("btn-mobile-attack")?.addEventListener("click", () => window.GameEngine.performBasicAttack());
     el("btn-auto-assist")?.addEventListener("click", () => { state.autoAssist = !state.autoAssist; renderAll(); });
+    el("btn-auto-combo")?.addEventListener("click", () => toggleAutoCombo());
 
     // ---- Menu "Mais" do mobile (menu expandido compacto) ----
     const moreBtn = el("m-btn-more");
@@ -2433,6 +2453,7 @@ window.GameUI = (function () {
     }
 
     el("btn-mobile-auto")?.addEventListener("click", () => { state.autoAssist = !state.autoAssist; renderAll(); });
+    el("btn-mobile-auto-combo")?.addEventListener("click", () => toggleAutoCombo());
 
     document.querySelectorAll(".touch-skill-btn").forEach((b) => {
       b.addEventListener("click", () => window.GameEngine.triggerSkill(Number(b.dataset.skill)));
@@ -2675,6 +2696,21 @@ window.GameUI = (function () {
       updateAccountModal();
       updateAccountIdentityUi();
     });
+    el("change-password-form")?.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const fb = el("cp-feedback");
+      const cur = el("cp-current").value;
+      const nxt = el("cp-new").value;
+      if (fb) { fb.textContent = "Trocando..."; fb.className = "auth-feedback"; }
+      try {
+        await window.NetworkSync.changePassword(cur, nxt);
+        el("cp-current").value = "";
+        el("cp-new").value = "";
+        if (fb) { fb.textContent = "Senha trocada. Outras sessões foram encerradas."; fb.className = "auth-feedback ok"; }
+      } catch (err) {
+        if (fb) { fb.textContent = (err && err.message) || "Não foi possível trocar a senha."; fb.className = "auth-feedback error"; }
+      }
+    });
     el("btn-export-json").addEventListener("click", () => window.NetworkSync.exportJson(state));
     el("btn-export-backup")?.addEventListener("click", () => {
       const backup = window.NetworkSync.loadBackup();
@@ -2866,6 +2902,7 @@ window.GameUI = (function () {
       else if (k === "t") window.SkillsWindowUI?.toggleWindow?.();
       else if (e.code === "Enter") toggleDockedChat(true, true);
       else if (k === "r") { state.autoAssist = !state.autoAssist; renderAll(); }
+      else if (k === "x" && !e.ctrlKey && !e.metaKey && !e.altKey && !(window.SkillKeybinds && window.SkillKeybinds.resolve(e) >= 0)) toggleAutoCombo();
     });
   }
 

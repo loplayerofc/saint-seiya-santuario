@@ -8,7 +8,7 @@ const {
   listChannels,
   getChannelDef,
   toChannelId
-} = require("../backend/worldInstances.js");
+} = require("../backend/src/world/worldInstances.js");
 
 let passed = 0;
 function test(name, fn) {

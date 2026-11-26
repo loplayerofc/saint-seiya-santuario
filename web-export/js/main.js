@@ -6,11 +6,11 @@
     { key: "biomeTiles", url: "assets/tiles/biome_tiles_64.png?v=20261122ax", label: "Biomas Temáticos 64x64" },
     { key: "terrainTiles", url: "assets/tiles/terrain_atlas_64.png?v=20261122ax", label: "Terrenos Sem Emendas 64x64" },
     { key: "propTiles", url: "assets/tiles/props_atlas_64.png?v=20261122ax", label: "Cenário & Objetos 64x64" },
-    { key: "saint_pegasus", url: "assets/sprites/saints/pegasus.png", label: "Spritesheet Pégaso (4 direções)" },
-    { key: "saint_dragon", url: "assets/sprites/saints/dragon.png", label: "Spritesheet Dragão (4 direções)" },
-    { key: "saint_cygnus", url: "assets/sprites/saints/cygnus.png", label: "Spritesheet Cisne (4 direções)" },
-    { key: "saint_andromeda", url: "assets/sprites/saints/andromeda.png", label: "Spritesheet Andrômeda (4 direções)" },
-    { key: "saint_phoenix", url: "assets/sprites/saints/phoenix.png", label: "Spritesheet Fênix (4 direções)" },
+    { key: "saint_pegasus", url: "assets/sprites/saints/pegasus.png?v=20261126-s1", label: "Spritesheet Pégaso (4 direções)" },
+    { key: "saint_dragon", url: "assets/sprites/saints/dragon.png?v=20261126-s1", label: "Spritesheet Dragão (4 direções)" },
+    { key: "saint_cygnus", url: "assets/sprites/saints/cygnus.png?v=20261126-s1", label: "Spritesheet Cisne (4 direções)" },
+    { key: "saint_andromeda", url: "assets/sprites/saints/andromeda.png?v=20261126-s1", label: "Spritesheet Andrômeda (4 direções)" },
+    { key: "saint_phoenix", url: "assets/sprites/saints/phoenix.png?v=20261126-s1", label: "Spritesheet Fênix (4 direções)" },
     { key: "enemies", url: "assets/sprites/enemies_sheet.png", label: "Spritesheet de Monstros e Chefes" },
     { key: "mob_black_knight", url: "assets/sprites/monsters/black_knight.png", label: "Cavaleiro Negro (4 direções)" },
     { key: "npcs", url: "assets/sprites/npcs_sheet.png", label: "Spritesheet de NPCs do Santuário" },
@@ -52,9 +52,6 @@
   const REMAKE_ASSETS = {
     biomeTiles: "mapa/biomas.png", terrainTiles: "mapa/terreno.png", propTiles: "mapa/objetos.png",
     lm_fire_clock: "mapa/relogio.png", lm_zodiac_temple: "mapa/templos.png", lm_rodorio_market: "mapa/mercado.png",
-    saint_pegasus: "personagens/pegasus.png", saint_dragon: "personagens/dragon.png",
-    saint_cygnus: "personagens/cygnus.png", saint_andromeda: "personagens/andromeda.png",
-    saint_phoenix: "personagens/phoenix.png",
     seiyaFx: "habilidades/seiya.png", dragonFx: "habilidades/dragon.png",
     cygnusFx: "habilidades/cygnus.png", andromedaFx: "habilidades/andromeda.png",
     phoenixFx: "habilidades/phoenix.png",
@@ -218,7 +215,7 @@
       const [loadedAssets, progRes, mobRes, dropRes, charRes, starRes, fragRes, combatRes, skillRes, trainRes, balanceRes, pacingRes, zonesRes, mapThemesRes, craftSetsRes, craftRecipesRes, craftMatsRes, areasIndexRes, talentCfgRes] = await Promise.all([
         loadAllAssetsProgressively(),
         fetch("data/progression.json?v=20261125-mkt1").then((r) => r.ok ? r.json() : null).catch(() => null),
-        fetch("data/monsters.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
+        fetch("data/monsters.json?v=20261126-mob1").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/drops.json?v=20261125-mkt1").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/characters.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/stars.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
@@ -227,13 +224,13 @@
         fetch("data/skills.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/training.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/balance.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
-        fetch("data/pacing.json?v=20261125-mkt1").then((r) => r.ok ? r.json() : null).catch(() => null),
+        fetch("data/pacing.json?v=20261126-mob1").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/zones.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/maps/theme.json?v=20261123aj").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/craft_sets.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/craft_recipes.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/craft_materials.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
-        fetch("data/areas/index.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
+        fetch("data/areas/index.json?v=20261126-s1").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/talents/config.json?v=20261125-tal3").then((r) => r.ok ? r.json() : null).catch(() => null)
       ]);
       // Descoberta 100% data-driven: carrega automaticamente data/talents/<charId>.json para cada personagem
@@ -258,7 +255,7 @@
       if (areasIndexRes && Array.isArray(areasIndexRes.areas) && window.WorldMaps && window.WorldMaps.applyAreaConfigs) {
         const areaEntries = await Promise.all(
           areasIndexRes.areas.map((a) =>
-            fetch(`data/areas/${a.file}?v=20261122ax`).then((r) => r.ok ? r.json() : null).catch(() => null)
+            fetch(`data/areas/${a.file}?v=20261126-s1`).then((r) => r.ok ? r.json() : null).catch(() => null)
           )
         );
         const areaCfgMap = {};
@@ -299,6 +296,21 @@
       }
       if (window.GameEngine && window.GameEngine.setMapThemes && mapThemesRes) {
         window.GameEngine.setMapThemes(mapThemesRes);
+      }
+      // Spawn por pontos: data/spawns/<mapa>.json (mapas sem arquivo usam zones.json)
+      if (window.WorldMaps && window.WorldMaps.setSpawnFiles) {
+        try {
+          const idx = await fetch("data/spawns/index.json?v=20261126-s1").then((r) => r.ok ? r.json() : null).catch(() => null);
+          const files = (idx && Array.isArray(idx.files)) ? idx.files : [];
+          const loaded = await Promise.all(files.map((f) => fetch(`data/spawns/${f}?v=20261126-s1`)
+            .then((r) => r.ok ? r.json() : null)
+            .catch((err) => { console.warn(`[Spawns] ${f}: falha ao carregar`, err); return null; })));
+          const byMap = {};
+          for (const cfg of loaded) if (cfg && cfg.mapId) byMap[cfg.mapId] = cfg;
+          window.WorldMaps.setSpawnFiles(byMap);
+        } catch (err) {
+          console.warn("[Spawns] índice indisponível; usando zones.json.", err);
+        }
       }
       if (window.WorldMaps && window.WorldMaps.hydrateSpawnersFromData && mobRes) {
         window.WorldMaps.hydrateSpawnersFromData(mobRes, balanceRes, zonesRes);
@@ -413,7 +425,12 @@
         Promise.resolve().then(async () => {
           try {
             let report = null;
-            if (window.OfflineSystem && typeof window.OfflineSystem.simulateAndApply === "function") {
+            const auth = window.NetworkSync.getAuthState ? window.NetworkSync.getAuthState() : null;
+            if (auth && auth.token) {
+              // Online: o servidor simula o tempo fora (o save local não tem abates registrados).
+              if (window.NetworkSync.flushKills) await window.NetworkSync.flushKills().catch(() => null);
+              report = await window.NetworkSync.claimOfflineProgress(state);
+            } else if (window.OfflineSystem && typeof window.OfflineSystem.simulateAndApply === "function") {
               report = window.OfflineSystem.simulateAndApply(state, suspendedSec);
               if (report) {
                 report.source = "local";
