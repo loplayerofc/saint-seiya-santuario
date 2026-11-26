@@ -13,8 +13,6 @@ window.GameUI = (function () {
   let questSubtab = savedPrefs.questSubtab || "story";
   let collapsedSections = Object.assign({ stats: false, passive: false, stars: false, skills: false, training: false }, savedPrefs.collapsedSections || {});
   let selectedCharId = null;
-  let characterFilter = savedPrefs.characterFilter || "all";
-  let characterSearch = "";
   let lastEvolvedCharId = null;
   let dragPayload = null;
   let lastHudPortraitKey = "";
@@ -321,55 +319,6 @@ window.GameUI = (function () {
     }
   }
 
-  function applyCharacterRosterFilter() {
-    const roster = el("character-roster-grid");
-    if (!roster) return;
-    const query = String(characterSearch || "").trim().toLocaleLowerCase("pt-BR");
-    const cards = Array.from(roster.querySelectorAll(".char-card"));
-    let visible = 0;
-    cards.forEach((card) => {
-      const matchesStatus = characterFilter === "all" || card.dataset.characterStatus === characterFilter;
-      const matchesSearch = !query || (card.dataset.characterName || "").includes(query);
-      const show = matchesStatus && matchesSearch;
-      card.hidden = !show;
-      if (show) visible += 1;
-    });
-    const count = el("character-roster-count");
-    if (count) count.textContent = `${visible} de ${cards.length} cavaleiros`;
-    const empty = el("character-roster-empty");
-    if (empty) empty.hidden = visible > 0;
-  }
-
-  function bindCharacterRosterControls() {
-    const search = el("character-search");
-    if (search && !search.dataset.bound) {
-      search.dataset.bound = "1";
-      search.addEventListener("input", () => {
-        characterSearch = search.value || "";
-        applyCharacterRosterFilter();
-      });
-    }
-    document.querySelectorAll("[data-char-filter]").forEach((button) => {
-      if (button.dataset.bound) return;
-      button.dataset.bound = "1";
-      button.addEventListener("click", () => {
-        characterFilter = button.dataset.charFilter || "all";
-        if (UI) UI.savePrefs({ characterFilter });
-        document.querySelectorAll("[data-char-filter]").forEach((item) => {
-          const active = item === button;
-          item.classList.toggle("active", active);
-          item.setAttribute("aria-pressed", active ? "true" : "false");
-        });
-        applyCharacterRosterFilter();
-      });
-    });
-    document.querySelectorAll("[data-char-filter]").forEach((button) => {
-      const active = button.dataset.charFilter === characterFilter;
-      button.classList.toggle("active", active);
-      button.setAttribute("aria-pressed", active ? "true" : "false");
-    });
-  }
-
   function renderCharacterPanel() {
     const CM = window.CharacterManager;
     const SS = window.StarSystem;
@@ -401,63 +350,25 @@ window.GameUI = (function () {
         }
       }
 
-      bindCharacterRosterControls();
       rosterBox.innerHTML = "";
       for (const ch of chars) {
         const cs = CM.getCharacterState(state, ch.id);
         const stLabel = CM.getStatusLabel(state, ch.id);
-        const frags = FS.getFragmentCount(state, ch.fragmentId);
-        const needed = !cs.unlocked
-          ? SS.getUnlockCost(ch)
-          : (cs.stars >= SS.getMaxStars() ? 0 : SS.getEvolutionCost(cs.stars));
         const rankDisp = SS.getRankDisplay ? SS.getRankDisplay(cs.unlocked ? (cs.stars || 1) : 1) : { rank: SS.getRankForStars(cs.unlocked ? (cs.stars || 1) : 1), tierStars: cs.stars || 1, label: `★${cs.stars || 1}` };
         const rank = rankDisp.rank;
-        const pct = needed > 0 ? Math.min(100, (frags / needed) * 100) : 100;
-        const src = FS.getCharacterSourcesSummary(ch.id);
 
         const card = document.createElement("button");
         card.type = "button";
         card.className = `char-card state-${stLabel.code}` + (selectedCharId === ch.id ? " selected" : "");
-        card.dataset.characterName = `${ch.name || ""} ${ch.constellation || ""} ${ch.role || ""}`.toLocaleLowerCase("pt-BR");
-        card.dataset.characterStatus = stLabel.code;
         card.setAttribute("aria-pressed", selectedCharId === ch.id ? "true" : "false");
         card.setAttribute("aria-label", `${ch.name}, ${stLabel.label}. ${ch.constellation || ""}. ${ch.role || ""}`);
-        const starsHtml = UI
-          ? UI.renderStarsHtml(rankDisp.tierStars, 7, cs.unlocked, lastEvolvedCharId === ch.id)
-          : (cs.unlocked ? rankDisp.label : "Bloqueado");
-        const barHtml = UI ? UI.renderProgressBarHtml(pct, pct >= 100 && needed > 0 ? "done" : "") : "";
-
         card.innerHTML = `
-          <div class="char-card-head">
-            <div class="char-avatar-wrap">
-              <canvas class="char-card-avatar rank-${rank.id}" width="54" height="54"></canvas>
-              ${!cs.unlocked ? `<span class="char-lock-overlay" aria-hidden="true">🔒</span>` : ""}
-            </div>
-            <div class="char-card-meta">
-              <strong class="char-card-name">${ch.name}</strong>
-              <span class="char-card-role">${cs.unlocked ? `<span style="color:${rank.color};font-weight:700;">${rankDisp.label}</span> • ` : ""}${ch.role}</span>
-              ${starsHtml}
-            </div>
-          </div>
-          ${barHtml}
-          <div class="char-card-foot">
-            <span style="display:inline-flex;align-items:center;gap:4px;">${renderFragmentPuzzleIcon(ch.id, 18)}<b>${frags}${needed > 0 ? "/" + needed : " (MÁX)"}</b></span>
-            <span class="char-status-badge ${stLabel.code}">${stLabel.label}</span>
-          </div>
+          <canvas class="char-card-avatar rank-${rank.id}" width="44" height="44"></canvas>
+          <span class="char-roster-name">${ch.name}</span>
+          <span class="char-roster-rank" style="color:${rank.color}">${cs.unlocked ? rankDisp.label : "Bloqueado"}</span>
         `;
         const avatarCanvas = card.querySelector("canvas");
-        drawSpriteThumb(avatarCanvas, ch.portraitUrl || ch.spriteUrl, 54);
-        card.addEventListener("mouseenter", (e) => {
-          showTooltip(
-            `<b>${ch.name} (${ch.constellation})</b><br/>` +
-            `Estado: <b>${stLabel.label}</b><br/>` +
-            `Fragmentos: <b>${frags}${needed > 0 ? "/" + needed : " (Máx)"}</b><br/>` +
-            `<small>Fontes de drop: ${src.bossText} • ${src.regionText}</small>`,
-            e.clientX,
-            e.clientY
-          );
-        });
-        card.addEventListener("mouseleave", hideTooltip);
+        drawSpriteThumb(avatarCanvas, ch.portraitUrl || ch.spriteUrl, 44);
         card.addEventListener("click", () => {
           hideTooltip();
           selectedCharId = ch.id;
@@ -466,8 +377,6 @@ window.GameUI = (function () {
         });
         rosterBox.appendChild(card);
       }
-
-      applyCharacterRosterFilter();
 
       const selCh = CM.getCharacterDef(selectedCharId);
       const selCs = CM.getCharacterState(state, selCh.id);
@@ -482,7 +391,6 @@ window.GameUI = (function () {
       const tierDef = C.ARMOR_TIERS[state.tier || 0] || C.ARMOR_TIERS[0];
       const computedSel = CM.computeCharacterStats(state, selCh.id, tierDef, C.SLOTS, {});
       const selSkills = CM.getCharacterSkills(state, selCh.id, computedSel.maxCosmo);
-      const sources = FS.getCharacterSourcesSummary(selCh.id);
       const switchCheck = CM.canSwitchCharacter(state, selCh.id, Date.now(), window.GameEngine.getLastCombatAt ? window.GameEngine.getLastCombatAt() : 0);
 
       let actionBtnsHtml = "";
@@ -491,7 +399,7 @@ window.GameUI = (function () {
         const unlockReason = selFrags < unlockCost
           ? `Faltam ${unlockCost - selFrags} fragmentos`
           : (haveGold < unlockGold ? `Faltam ${formatNum(unlockGold - haveGold)} moedas` : "Desbloquear cavaleiro");
-        actionBtnsHtml = `<button id="btn-char-unlock" class="ds-btn primary" ${!canUnlock ? "disabled" : ""} title="${unlockReason}">Desbloquear (${selFrags}/${unlockCost} Frag. • ${formatNum(unlockGold)} Ouro)</button>`;
+        actionBtnsHtml = `<button id="btn-char-unlock" class="ds-btn primary" ${!canUnlock ? "disabled" : ""} title="${unlockReason}">Desbloquear</button>`;
       } else {
         if (state.saintId !== selCh.id) {
           actionBtnsHtml += `<button id="btn-char-activate" class="ds-btn" ${!switchCheck.ok ? "disabled" : ""} title="${escapeHtml(switchCheck.reason || "Trocar personagem ativo")}">Trocar para ${selCh.name}</button>`;
@@ -505,9 +413,7 @@ window.GameUI = (function () {
         if ((selCs.stars || 1) < SS.getMaxStars()) {
           const nextDisp = SS.getRankDisplay ? SS.getRankDisplay((selCs.stars || 1) + 1) : { label: `★${(selCs.stars || 1) + 1}` };
           const canEvolve = selFrags >= evoCost && haveGold >= evoGold;
-          const evoLabel = selDisp.isPromotionNext
-            ? `Promover → ${nextDisp.label} (${selFrags}/${evoCost} Frag. • ${formatNum(evoGold)} Ouro)`
-            : `Evoluir ${nextDisp.label} (${selFrags}/${evoCost} Frag. • ${formatNum(evoGold)} Ouro)`;
+          const evoLabel = selDisp.isPromotionNext ? `Promover → ${nextDisp.label}` : `Evoluir → ${nextDisp.label}`;
           const evoReason = selFrags < evoCost
             ? `Faltam ${evoCost - selFrags} fragmentos`
             : (haveGold < evoGold ? `Faltam ${formatNum(evoGold - haveGold)} moedas` : evoLabel);
@@ -517,103 +423,132 @@ window.GameUI = (function () {
         }
       }
 
-      const bCur = computedSel.starBonus;
-      const tierStartStep = selRank.id === "gold" ? 15 : (selRank.id === "silver" ? 8 : 1);
-      const starTrackHtml = [0, 1, 2, 3, 4, 5, 6].map((offset) => {
-        const sNum = tierStartStep + offset;
-        const msDef = SS.getConfig()?.starBonuses?.[String(sNum)]?.milestoneBonus;
-        const b = SS.getStarBonus(sNum, selCh.id);
-        const lit = selCs.unlocked && (selCs.stars || 1) >= sNum;
-        const disp = SS.getRankDisplay ? SS.getRankDisplay(sNum) : { rank: SS.getRankForStars(sNum), tierStars: offset + 1, label: `★${offset + 1}` };
-        return `
-          <div class="char-star-step ${lit ? "lit" : ""}" title="${disp.label}: +${Math.round(b.dmgPct * 100)}% DMG, +${Math.round(b.hpPct * 100)}% HP${msDef ? ` • ${msDef.label}` : ""}">
-            <b>${disp.tierStars}★</b>
-            <div style="color:${disp.rank.color};font-weight:700;">${disp.rank.name}</div>
-            <div style="font-size:9px;color:#b8c9eb;">${msDef ? msDef.label : `+${Math.round(b.dmgPct * 100)}%`}</div>
-          </div>`;
-      }).join("");
-
-      const secCls = (k) => (collapsedSections[k] ? " collapsed" : "");
       const hkList = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "="];
-      const skillsGridHtml = selSkills.map((sk, idx) => {
+
+      const metaConfig = window.MetaBonus && window.MetaBonus.getConfig ? window.MetaBonus.getConfig() : null;
+      const awakeningCfg = metaConfig && metaConfig.awakening ? metaConfig.awakening : null;
+      const awakening = window.AwakeningSystem;
+      const awakeningLevel = awakening && awakening.getAwakeningLevel ? awakening.getAwakeningLevel(state) : Number(state.awakening?.level || 0);
+      const awakeningMarks = Number(state.awakening?.marks || 0);
+      const rebirth = awakening && awakening.getRebirthBonus ? awakening.getRebirthBonus(state, awakeningCfg) : {};
+      const awakeningXpFactor = awakening && awakening.getXpRateFactor ? awakening.getXpRateFactor(state, awakeningCfg) : 1;
+      const awakeningGate = awakening && awakening.canAwaken ? awakening.canAwaken(state, awakeningCfg) : { ok: false, reason: "Sistema de Despertar indisponível." };
+      const activeBuff = window.GameEngine && window.GameEngine.getCharacterBuffStatus ? window.GameEngine.getCharacterBuffStatus() : null;
+      const comboState = window.GameEngine && window.GameEngine.getComboState ? window.GameEngine.getComboState() : null;
+      const isSelectedActive = state.saintId === selCh.id;
+      const progressNeed = selCs.unlocked ? evoCost : unlockCost;
+      const progressPct = progressNeed > 0 ? Math.min(100, (selFrags / progressNeed) * 100) : 100;
+      const awakeningStatus = awakeningGate.ok && !awakeningGate.maxed ? "Pronto para despertar" : (awakeningGate.reason || "Despertar");
+      const compactSkillsHtml = selSkills.slice(0, 6).map((sk, idx) => {
         const hk = hkList[sk.slot] || String(sk.slot + 1);
         const imgSrc = sk.iconUrl || `assets/ui/skill_${Math.min(3, idx)}.png`;
-        const isMainBar = idx < 4;
-        return `
-          <button type="button" class="char-skill-tile ${sk.unlocked ? "" : "locked"} ${isMainBar ? "equipped-hotbar" : ""}" data-char-skill-idx="${idx}">
-            <span class="char-skill-key">${hk}</span>
-            ${isMainBar ? `<span class="char-skill-bar-tag" title="Habilidade principal na barra">●</span>` : ""}
-            <img src="${imgSrc}" alt="${escapeHtml(sk.name)}" />
-            <span class="char-skill-cost">${sk.unlocked ? sk.cost : `Nv.${sk.unlockLevel}`}</span>
-          </button>`;
+        return `<button type="button" class="char-skill-tile compact ${sk.unlocked ? "" : "locked"}" data-char-skill-idx="${idx}" title="${escapeHtml(sk.name)}">
+          <span class="char-skill-key">${hk}</span><img src="${imgSrc}" alt="${escapeHtml(sk.name)}" />
+        </button>`;
       }).join("");
+      const activeBuffHtml = isSelectedActive && activeBuff
+        ? `<div class="char-combat-status"><span class="char-status-orb ${activeBuff.active ? "active" : ""}">✦</span><div><b>${escapeHtml(activeBuff.name)}</b><small>${escapeHtml(activeBuff.desc)}</small></div><strong>${activeBuff.active ? Math.ceil(activeBuff.remainingSec) + "s" : activeBuff.cooldownSec > 0 ? "Recarga " + Math.ceil(activeBuff.cooldownSec) + "s" : "Pronto"}</strong></div>`
+        : `<div class="char-combat-status muted"><span class="char-status-orb">✦</span><div><b>Aura de combate</b><small>Ative este cavaleiro para consultar e usar seu buff exclusivo.</small></div></div>`;
+      const comboPct = comboState ? Math.max(0, Math.min(100, (comboState.timer / comboState.maxTimer) * 100)) : 0;
+      const cosmicPct = comboState ? Math.max(0, Math.min(100, (comboState.cosmicTimer / comboState.cosmicMaxTimer) * 100)) : 0;
+      const comboHtml = isSelectedActive && comboState
+        ? `<div class="char-combo-card"><div class="char-combo-head"><span>COMBO DE HABILIDADES</span><b>x${comboState.count || 0}<small>/${comboState.maxCount || 12}</small></b></div><div class="char-combo-track"><i style="width:${comboPct}%"></i></div><p>${comboState.count > 1 ? "Sequência ativa · +" + Math.round(((comboState.chainMult || 1) - 1) * 100) + "% de dano" : "Use habilidades diferentes em até 4,5s."}</p></div>
+          <div class="char-combo-card cosmic"><div class="char-combo-head"><span>COMBO CÓSMICO · ATAQUES</span><b>x${comboState.cosmicCount || 0}<small>/${comboState.cosmicMaxCount || 30}</small></b></div><div class="char-combo-track"><i style="width:${cosmicPct}%"></i></div><p>${comboState.cosmicSurgeReady ? "Surto cósmico alcançado! +16% no golpe." : "A cada 5 acertos: surto de dano e chance de ativar sua aura."}</p></div>`
+        : `<div class="char-combo-card muted"><div class="char-combo-head"><span>COMBOS</span><b>—</b></div><p>Ative este cavaleiro para acompanhar os combos de habilidades e os surtos cósmicos.</p></div>`;
 
       detailBox.innerHTML = `
-        <div class="char-detail-header">
-          <div class="char-detail-title-wrap">
-            <canvas id="char-detail-avatar" class="char-card-avatar rank-${selRank.id}" width="60" height="60"></canvas>
-            <div>
-              <strong style="font-size:15px;color:#fff;">${selCh.name}</strong>
-              <span style="color:${selRank.color};font-weight:800;margin-left:6px;">${selCs.unlocked ? selDisp.label : "(Bloqueado)"}</span>
-              <div style="margin:2px 0;">${UI ? UI.renderStarsHtml(selDisp.tierStars, 7, selCs.unlocked, lastEvolvedCharId === selCh.id) : ""}</div>
-              <small class="muted-note">${selCh.constellation} • ${selCh.role} • Nv.${computedSel.level} • Passo ${selCs.unlocked ? (selCs.stars || 1) : 0}/21</small>
-            </div>
+        <div class="character-hero">
+          <div class="character-hero-art rank-${selRank.id}">
+            <div class="character-hero-glow"></div>
+            <canvas id="char-detail-avatar" width="144" height="144"></canvas>
+            <span class="character-hero-stars">${UI ? UI.renderStarsHtml(selDisp.tierStars, 7, selCs.unlocked, lastEvolvedCharId === selCh.id) : ""}</span>
           </div>
-          <div class="char-detail-actions">${actionBtnsHtml}</div>
-        </div>
-
-        <div class="ds-section-box${secCls("stats")}" data-char-section="stats">
-          <button type="button" class="ds-section-toggle" data-toggle-section="stats">
-            <span>Atributos (Com ★ vs Base)</span><span class="sec-arrow">${collapsedSections.stats ? "▸" : "▾"}</span>
-          </button>
-          <div class="ds-section-content">
-            <div class="char-stats-compare">
-              <div class="char-stat-box"><small>HP</small><b>${formatNum(computedSel.withStars.maxHp)}</b><span class="base-val">base ${formatNum(computedSel.withoutStars.maxHp)}</span></div>
-              <div class="char-stat-box"><small>Cosmo</small><b>${formatNum(computedSel.withStars.maxCosmo)}</b><span class="base-val">base ${formatNum(computedSel.withoutStars.maxCosmo)}</span></div>
-              <div class="char-stat-box"><small>ATK</small><b>${formatNum(computedSel.withStars.atk)}</b><span class="base-val">base ${formatNum(computedSel.withoutStars.atk)}</span></div>
-              <div class="char-stat-box"><small>DEF</small><b>${formatNum(computedSel.withStars.def)}</b><span class="base-val">base ${formatNum(computedSel.withoutStars.def)}</span></div>
-            </div>
+          <div class="character-hero-info">
+            <span class="character-eyebrow">${escapeHtml(selCh.constellation || "CAVALEIRO")} · ${isSelectedActive ? "CAVALEIRO ATIVO" : "SANTUÁRIO"}</span>
+            <h2>${escapeHtml(selCh.name)}</h2>
+            <div class="character-hero-rank" style="color:${selRank.color}">${selCs.unlocked ? selDisp.label : "Cavaleiro bloqueado"} <span>· Nv. ${computedSel.level}</span></div>
+            <p>${escapeHtml(selCh.role || "")}</p>
+            <div class="character-passive"><span>✦</span><div><b>${escapeHtml(selCh.passive?.name || "Cosmo interior")}</b><small>${escapeHtml(selCh.passive?.desc || "Desperte o poder deste cavaleiro.")}</small></div></div>
+            <div class="char-detail-actions">${actionBtnsHtml}</div>
           </div>
         </div>
 
-        <div class="ds-section-box${secCls("passive")}" data-char-section="passive">
-          <button type="button" class="ds-section-toggle" data-toggle-section="passive">
-            <span>Passiva &amp; Bônus de Estrelas</span><span class="sec-arrow">${collapsedSections.passive ? "▸" : "▾"}</span>
-          </button>
-          <div class="ds-section-content">
-            <div class="char-passive-box" style="margin:0;">
-              <b>${selCh.passive?.name || "-"}:</b> ${selCh.passive?.desc || "-"}<br/>
-              <small class="muted-note">Bônus atual: <b>+${Math.round((bCur.dmgPct || 0) * 100)}% DMG</b> • <b>+${Math.round((bCur.hpPct || 0) * 100)}% HP</b> • <b>+${Math.round((bCur.cosmoPct || 0) * 100)}% Cosmo</b></small><br/>
-              <small class="muted-note">Onde obter ${selCh.fragmentName}: <b>${sources.bossText}</b> (${sources.regionText})</small>
-            </div>
-          </div>
+        <div class="character-power-strip">
+          <div><small>ATAQUE</small><b>${formatNum(computedSel.withStars.atk)}</b></div>
+          <div><small>VIDA</small><b>${formatNum(computedSel.withStars.maxHp)}</b></div>
+          <div><small>COSMO</small><b>${formatNum(computedSel.withStars.maxCosmo)}</b></div>
         </div>
 
-        <div class="ds-section-box${secCls("stars")}" data-char-section="stars">
-          <button type="button" class="ds-section-toggle" data-toggle-section="stars">
-            <span>Hierarquia Estelar: Bronze (1–7★) → Prata (1–7★) → Ouro (1–7★)</span><span class="sec-arrow">${collapsedSections.stars ? "▸" : "▾"}</span>
-          </button>
-          <div class="ds-section-content">
-            <div class="char-tier-progress-strip" style="display:flex;gap:6px;margin-bottom:8px;font-size:11px;">
-              <span class="ds-badge ${selRank.id === "bronze" ? "gold" : "info"}">1. Bronze ${selCs.unlocked ? Math.min(7, selCs.stars || 1) : 0}/7★</span>
-              <span class="ds-badge ${selRank.id === "silver" ? "gold" : "info"}">2. Prata ${selCs.unlocked && (selCs.stars || 0) > 7 ? Math.min(7, selCs.stars - 7) : 0}/7★</span>
-              <span class="ds-badge ${selRank.id === "gold" ? "gold" : "info"}">3. Ouro ${selCs.unlocked && (selCs.stars || 0) > 14 ? Math.min(7, selCs.stars - 14) : 0}/7★</span>
-            </div>
-            <div class="char-star-track-grid">${starTrackHtml}</div>
-          </div>
-        </div>
+        <nav class="character-view-tabs" role="tablist" aria-label="Detalhes do cavaleiro">
+          <button type="button" class="active" data-char-view="overview" role="tab" aria-selected="true">Visão geral</button>
+          <button type="button" data-char-view="awakening" role="tab" aria-selected="false">Despertar</button>
+          <button type="button" data-char-view="combat" role="tab" aria-selected="false">Combate</button>
+        </nav>
 
-        <div class="ds-section-box${secCls("skills")}" data-char-section="skills">
-          <button type="button" class="ds-section-toggle" data-toggle-section="skills">
-            <span>${selSkills.length} Habilidades (${selCh.name}) — ● Barra Principal</span><span class="sec-arrow">${collapsedSections.skills ? "▸" : "▾"}</span>
-          </button>
-          <div class="ds-section-content">
-            <div class="char-skills-icon-grid">${skillsGridHtml}</div>
+        <section class="character-view-panel active" data-char-view-panel="overview" role="tabpanel">
+          <div class="character-evolution-card">
+            <div class="character-subhead"><span>EVOLUÇÃO DA ARMADURA</span><b>${selCs.unlocked ? selDisp.label : "Bloqueado"}</b></div>
+            <div class="character-evolution-track"><i style="width:${progressPct}%"></i></div>
+            <div class="character-evolution-foot"><span>${selFrags.toLocaleString("pt-BR")} / ${progressNeed.toLocaleString("pt-BR")} fragmentos</span><span>${Math.floor(progressPct)}%</span></div>
           </div>
-        </div>
+          <div class="character-section-heading"><b>Habilidades</b><span>${selSkills.filter((s) => s.unlocked).length} desbloqueadas</span></div>
+          <div class="char-skills-icon-grid compact-grid">${compactSkillsHtml}</div>
+          <div class="character-secondary-line"><span>Defesa</span><b>${formatNum(computedSel.withStars.def)}</b><span>Passo estelar</span><b>${selCs.unlocked ? (selCs.stars || 1) : 0}/21</b></div>
+        </section>
+
+        <section class="character-view-panel" data-char-view-panel="awakening" role="tabpanel" hidden>
+          <div class="character-awakening-banner">
+            <div class="character-awakening-symbol">✧</div>
+            <div><span>OITAVO SENTIDO</span><h3>Despertar ${awakeningLevel}</h3><p>${escapeHtml(awakeningStatus)}</p></div>
+            <div class="character-awakening-marks"><b>${awakeningMarks.toLocaleString("pt-BR")}</b><small>Marcas</small></div>
+          </div>
+          <div class="character-bonus-grid">
+            <div><small>ATK permanente</small><b>+${Math.round((rebirth.atkPct || 0) * 100)}%</b></div>
+            <div><small>HP permanente</small><b>+${Math.round((rebirth.hpPct || 0) * 100)}%</b></div>
+            <div><small>COSMO permanente</small><b>+${Math.round((rebirth.cosmoPct || 0) * 100)}%</b></div>
+          </div>
+          <p class="character-awakening-note">Ganho de XP atual: ×${awakeningXpFactor.toFixed(2).replace(".", ",")} · o Despertar aumenta o poder permanente, mas reduz o XP recebido.</p>
+          <p class="character-awakening-note">${awakeningGate.ok ? "O ritual está disponível. Confira os itens que serão reiniciados antes de confirmar." : escapeHtml(awakeningGate.reason || "Progrida para liberar o Despertar.")}</p>
+          <button type="button" id="btn-char-open-awakening" class="character-primary-action">Abrir ritual e árvore do Despertar <span>↗</span></button>
+        </section>
+
+        <section class="character-view-panel" data-char-view-panel="combat" role="tabpanel" hidden>
+          <div class="character-section-heading"><b>Buff exclusivo</b><span id="char-buff-state">${isSelectedActive && activeBuff?.active ? "ATIVO" : "AURA CÓSMICA"}</span></div>
+          ${isSelectedActive && activeBuff
+            ? `<div class="char-combat-status"><span id="char-buff-orb" class="char-status-orb ${activeBuff.active ? "active" : ""}">✦</span><div><b id="char-buff-name">${escapeHtml(activeBuff.name)}</b><small id="char-buff-desc">${escapeHtml(activeBuff.desc)}</small></div><strong id="char-buff-timer">${activeBuff.active ? Math.ceil(activeBuff.remainingSec) + "s" : activeBuff.cooldownSec > 0 ? "Recarga " + Math.ceil(activeBuff.cooldownSec) + "s" : "Pronto"}</strong></div>`
+            : activeBuffHtml}
+          ${isSelectedActive && activeBuff ? `<button type="button" id="btn-char-buff" class="character-secondary-action" ${activeBuff.active || activeBuff.cooldownSec > 0 ? "disabled" : ""}>${activeBuff.active ? "Aura ativa" : activeBuff.cooldownSec > 0 ? "Aura em recarga" : "Ativar aura cósmica"}</button>` : ""}
+          ${isSelectedActive && comboState
+            ? `<div class="char-combo-card"><div class="char-combo-head"><span>COMBO DE HABILIDADES</span><b>x<span id="char-skill-combo-count">${comboState.count || 0}</span><small>/${comboState.maxCount || 12}</small></b></div><div class="char-combo-track"><i id="char-skill-combo-fill" style="width:${comboPct}%"></i></div><p id="char-skill-combo-note">${comboState.count > 1 ? "Sequência ativa · +" + Math.round(((comboState.chainMult || 1) - 1) * 100) + "% de dano" : "Use habilidades diferentes em até 4,5s."}</p></div>
+              <div class="char-combo-card cosmic"><div class="char-combo-head"><span>COMBO CÓSMICO · ATAQUES</span><b>x<span id="char-cosmic-combo-count">${comboState.cosmicCount || 0}</span><small>/${comboState.cosmicMaxCount || 30}</small></b></div><div class="char-combo-track"><i id="char-cosmic-combo-fill" style="width:${cosmicPct}%"></i></div><p id="char-cosmic-combo-note">${comboState.cosmicSurgeReady ? "Surto cósmico alcançado! +16% no golpe." : "A cada 5 acertos: surto de dano e chance de ativar sua aura."}</p></div>`
+            : comboHtml}
+          <div class="character-section-heading"><b>Barra de habilidades</b><span>Atalhos de combate</span></div>
+          <div class="char-skills-icon-grid compact-grid">${compactSkillsHtml}</div>
+        </section>
       `;
 
-      drawSpriteThumb(el("char-detail-avatar"), selCh.portraitUrl || selCh.spriteUrl, 60);
+
+      drawSpriteThumb(el("char-detail-avatar"), selCh.portraitUrl || selCh.spriteUrl, 144);
+
+      detailBox.querySelectorAll("[data-char-view]").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const view = tab.dataset.charView;
+          detailBox.querySelectorAll("[data-char-view]").forEach((item) => {
+            const active = item === tab;
+            item.classList.toggle("active", active);
+            item.setAttribute("aria-selected", active ? "true" : "false");
+          });
+          detailBox.querySelectorAll("[data-char-view-panel]").forEach((panel) => {
+            const active = panel.dataset.charViewPanel === view;
+            panel.classList.toggle("active", active);
+            panel.hidden = !active;
+          });
+        });
+      });
+      el("btn-char-open-awakening")?.addEventListener("click", () => window.MetaUI?.toggleWindow?.("awakening", true));
+      el("btn-char-buff")?.addEventListener("click", () => {
+        if (window.GameEngine?.triggerCharacterBuff?.()) updateCharacterCombatView();
+      });
 
       detailBox.querySelectorAll("[data-toggle-section]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -2025,6 +1960,48 @@ window.GameUI = (function () {
     }
   }
 
+  function updateCharacterCombatView() {
+    const panel = el("panel-character");
+    const detail = el("character-detail-panel");
+    const combatPanel = detail && detail.querySelector('[data-char-view-panel="combat"]');
+    if (!panel || !panel.classList.contains("active") || !combatPanel || combatPanel.hidden) return;
+    if (!state || state.saintId !== selectedCharId || !window.GameEngine) return;
+
+    const buff = window.GameEngine.getCharacterBuffStatus ? window.GameEngine.getCharacterBuffStatus() : null;
+    const combo = window.GameEngine.getComboState ? window.GameEngine.getComboState() : null;
+    if (buff) {
+      const stateEl = el("char-buff-state");
+      const orb = el("char-buff-orb");
+      const timer = el("char-buff-timer");
+      const activate = el("btn-char-buff");
+      if (stateEl) stateEl.textContent = buff.active ? "ATIVO" : (buff.cooldownSec > 0 ? "RECARGA" : "PRONTO");
+      if (orb) orb.classList.toggle("active", Boolean(buff.active));
+      if (timer) timer.textContent = buff.active ? Math.ceil(buff.remainingSec) + "s" : buff.cooldownSec > 0 ? "Recarga " + Math.ceil(buff.cooldownSec) + "s" : "Pronto";
+      if (activate) {
+        activate.disabled = buff.active || buff.cooldownSec > 0;
+        activate.textContent = buff.active ? "Aura ativa" : buff.cooldownSec > 0 ? "Aura em recarga" : "Ativar aura cósmica";
+      }
+    }
+    if (combo) {
+      const skillCount = el("char-skill-combo-count");
+      const skillFill = el("char-skill-combo-fill");
+      const skillNote = el("char-skill-combo-note");
+      const cosmicCount = el("char-cosmic-combo-count");
+      const cosmicFill = el("char-cosmic-combo-fill");
+      const cosmicNote = el("char-cosmic-combo-note");
+      if (skillCount) skillCount.textContent = String(combo.count || 0);
+      if (skillFill) skillFill.style.width = Math.max(0, Math.min(100, (combo.timer / combo.maxTimer) * 100)) + "%";
+      if (skillNote) skillNote.textContent = combo.count > 1
+        ? "Sequência ativa · +" + Math.round(((combo.chainMult || 1) - 1) * 100) + "% de dano"
+        : "Use habilidades diferentes em até 4,5s.";
+      if (cosmicCount) cosmicCount.textContent = String(combo.cosmicCount || 0);
+      if (cosmicFill) cosmicFill.style.width = Math.max(0, Math.min(100, (combo.cosmicTimer / combo.cosmicMaxTimer) * 100)) + "%";
+      if (cosmicNote) cosmicNote.textContent = combo.cosmicSurgeReady
+        ? "Surto cósmico alcançado! +16% no golpe."
+        : "A cada 5 acertos: surto de dano e chance de ativar sua aura.";
+    }
+  }
+
   function renderAll() {
     renderDrawerChrome();
     renderCharacterPanel();
@@ -3040,6 +3017,7 @@ window.GameUI = (function () {
       if (t?.messages) chatCache.trade = t.messages;
       appendChatMessages(chatCache.general, "general");
     });
+    setInterval(updateCharacterCombatView, 500);
     setInterval(() => {
       refreshMmoPanel();
       if (activeChatChannel !== "log") {
