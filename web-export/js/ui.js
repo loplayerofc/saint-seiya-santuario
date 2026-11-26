@@ -13,6 +13,7 @@ window.GameUI = (function () {
   let questSubtab = savedPrefs.questSubtab || "story";
   let collapsedSections = Object.assign({ stats: false, passive: false, stars: false, skills: false, training: false }, savedPrefs.collapsedSections || {});
   let selectedCharId = null;
+  let selectedCharView = savedPrefs.characterView || "overview";
   let lastEvolvedCharId = null;
   let dragPayload = null;
   let lastHudPortraitKey = "";
@@ -480,12 +481,12 @@ window.GameUI = (function () {
         </div>
 
         <nav class="character-view-tabs" role="tablist" aria-label="Detalhes do cavaleiro">
-          <button type="button" class="active" data-char-view="overview" role="tab" aria-selected="true">Visão geral</button>
-          <button type="button" data-char-view="awakening" role="tab" aria-selected="false">Despertar</button>
-          <button type="button" data-char-view="combat" role="tab" aria-selected="false">Combate</button>
+          <button type="button" class="${selectedCharView === "overview" ? "active" : ""}" data-char-view="overview" role="tab" aria-selected="${selectedCharView === "overview" ? "true" : "false"}">Visão geral</button>
+          <button type="button" class="${selectedCharView === "awakening" ? "active" : ""}" data-char-view="awakening" role="tab" aria-selected="${selectedCharView === "awakening" ? "true" : "false"}">Despertar</button>
+          <button type="button" class="${selectedCharView === "combat" ? "active" : ""}" data-char-view="combat" role="tab" aria-selected="${selectedCharView === "combat" ? "true" : "false"}">Combate</button>
         </nav>
 
-        <section class="character-view-panel active" data-char-view-panel="overview" role="tabpanel">
+        <section class="character-view-panel ${selectedCharView === "overview" ? "active" : ""}" data-char-view-panel="overview" role="tabpanel" ${selectedCharView !== "overview" ? "hidden" : ""}>
           <div class="character-evolution-card">
             <div class="character-subhead"><span>EVOLUÇÃO DA ARMADURA</span><b>${selCs.unlocked ? selDisp.label : "Bloqueado"}</b></div>
             <div class="character-evolution-track"><i style="width:${progressPct}%"></i></div>
@@ -496,7 +497,7 @@ window.GameUI = (function () {
           <div class="character-secondary-line"><span>Defesa</span><b>${formatNum(computedSel.withStars.def)}</b><span>Passo estelar</span><b>${selCs.unlocked ? (selCs.stars || 1) : 0}/21</b></div>
         </section>
 
-        <section class="character-view-panel" data-char-view-panel="awakening" role="tabpanel" hidden>
+        <section class="character-view-panel ${selectedCharView === "awakening" ? "active" : ""}" data-char-view-panel="awakening" role="tabpanel" ${selectedCharView !== "awakening" ? "hidden" : ""}>
           <div class="character-awakening-banner">
             <div class="character-awakening-symbol">✧</div>
             <div><span>OITAVO SENTIDO</span><h3>Despertar ${awakeningLevel}</h3><p>${escapeHtml(awakeningStatus)}</p></div>
@@ -512,7 +513,7 @@ window.GameUI = (function () {
           <button type="button" id="btn-char-open-awakening" class="character-primary-action">Abrir ritual e árvore do Despertar <span>↗</span></button>
         </section>
 
-        <section class="character-view-panel" data-char-view-panel="combat" role="tabpanel" hidden>
+        <section class="character-view-panel ${selectedCharView === "combat" ? "active" : ""}" data-char-view-panel="combat" role="tabpanel" ${selectedCharView !== "combat" ? "hidden" : ""}>
           <div class="character-section-heading"><b>Buff exclusivo</b><span id="char-buff-state">${isSelectedActive && activeBuff?.active ? "ATIVO" : "AURA CÓSMICA"}</span></div>
           ${isSelectedActive && activeBuff
             ? `<div class="char-combat-status"><span id="char-buff-orb" class="char-status-orb ${activeBuff.active ? "active" : ""}">✦</span><div><b id="char-buff-name">${escapeHtml(activeBuff.name)}</b><small id="char-buff-desc">${escapeHtml(activeBuff.desc)}</small></div><strong id="char-buff-timer">${activeBuff.active ? Math.ceil(activeBuff.remainingSec) + "s" : activeBuff.cooldownSec > 0 ? "Recarga " + Math.ceil(activeBuff.cooldownSec) + "s" : "Pronto"}</strong></div>`
@@ -533,6 +534,8 @@ window.GameUI = (function () {
       detailBox.querySelectorAll("[data-char-view]").forEach((tab) => {
         tab.addEventListener("click", () => {
           const view = tab.dataset.charView;
+          selectedCharView = view;
+          if (UI) UI.savePrefs({ characterView: view });
           detailBox.querySelectorAll("[data-char-view]").forEach((item) => {
             const active = item === tab;
             item.classList.toggle("active", active);
