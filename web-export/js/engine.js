@@ -4677,7 +4677,7 @@ window.GameEngine = (function () {
         if (accountLabel) {
           drawWorldLabel(accountLabel, player.x, player.y - 109, "#ffd54f", { fontSize: 9, weight: 800 });
         }
-        drawWorldLabel(`${state.playerName} [${state.level}]`, player.x, player.y - 92, "#b9f6ca");
+        drawWorldLabel(`${saint.name || state.playerName || "Cavaleiro"} [${state.level}]`, player.x, player.y - 92, "#b9f6ca");
         const bw = 48;
         ctx.fillStyle = "rgba(0,0,0,0.85)";
         ctx.fillRect(player.x - bw / 2, player.y - 89, bw, 4);
