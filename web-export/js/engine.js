@@ -6329,6 +6329,7 @@ window.GameEngine = (function () {
       ensureFreePosition();
       return true;
     },
+    getGameState: () => state, // depuração / testes no navegador
     getComboState: () => {
       const skills = getActiveSkills();
       const unlockedCount = skills.filter((s) => s && s.unlocked).length;

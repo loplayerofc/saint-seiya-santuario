@@ -1,6 +1,6 @@
 # Torre do Abismo — proposta para aprovação
 
-> Estado: **jogável e testado**, mas os números ainda estão **aguardando aprovação**.
+> Estado: **aprovado em 2026-11-26** e implementado. Decisões: versão "mais difícil" (12 waves, fúria em 3 min, limite de 40 monstros), Relíquias num **slot novo e separado** (Talismã do Abismo), efeitos **só no PvE**. Falta só a arte dos 3 chefes.
 > Tudo fica em `web-export/data/rift.json`, então mudar um número não exige mexer em código.
 
 ## 1. Como aparece
@@ -17,15 +17,15 @@ Em média, quem caça sem parar vê **cerca de 1 Torre a cada 45–60 min**. A r
 ## 2. Waves
 | Item | Proposta |
 |---|---|
-| Waves | **10**, uma a cada **40 s**. Matar todos os monstros adianta a próxima wave |
-| Monstros | 5 na wave 1, +1,2 por wave (≈ 16 na wave 10); no máximo 14 em campo ao mesmo tempo |
+| Waves | **12**, uma a cada **40 s**. Matar todos os monstros adianta a próxima wave |
+| Monstros | 5 na wave 1, +1,2 por wave (≈ 18 na wave 12); no máximo 14 em campo ao mesmo tempo |
 | Força | vida ×1,0 → ×2,1; dano ×1,15 → ×1,6 (wave 1 → 10), sobre um monstro do nível do jogador |
-| Elites | 2 / 3 / 3 / 4 nas waves 3 / 6 / 8 / 9: vida ×3,5, dano ×1,4, **usam ataques em área** a cada 6–8 s |
-| Mini-chefes | waves 5 e 10: vida ×10, dano ×1,6, ataques em área a cada 4,5–6 s |
-| Falha | morrer, sair do círculo da arena, trocar de mapa ou deixar **50 monstros** acumularem |
+| Elites | 2 / 3 / 3 / 4 / 4 nas waves 3 / 6 / 8 / 9 / 11: vida ×3,5, dano ×1,4, **usam ataques em área** a cada 6–8 s |
+| Mini-chefes | waves 5, 10 e 12: vida ×10, dano ×1,6, ataques em área a cada 4,5–6 s |
+| Falha | morrer, sair do círculo da arena, trocar de mapa ou deixar **40 monstros** acumularem |
 
 ## 3. Chefe (sorteado entre 3)
-Vida ×22, dano ×2. Depois de **4 min** ele entra em **fúria** (+50% de dano). Ele só aparece depois de pelo menos 2,5 min de Torre.
+Vida ×22, dano ×2. Depois de **3 min** ele entra em **fúria** (+50% de dano). Ele só aparece depois de pelo menos 2,5 min de Torre.
 
 | Chefe | Mecânicas |
 |---|---|
@@ -59,13 +59,13 @@ Toda Torre já dá **+50% XP e +50% loot**. Tetos totais: XP +250%, loot +200%, 
 
 "pt" = ponto de Relíquia, que aumenta a chance de a Relíquia cair (seção 5).
 
-## 5. Relíquias únicas (proposta, ainda não implementada)
+## 5. Relíquias únicas (implementadas — slot "Talismã do Abismo" na Mochila)
 **Queda:** só o chefe derruba Relíquias. A chance é **8% + 4% por ponto**: sem modificadores 8%, com 4 modificadores fortes até ~28%. O servidor sorteia e registra; o navegador não decide nada.
 
 | Relíquia | Chefe | Efeito (usa o sistema de efeitos já existente e seus limites) |
 |---|---|---|
 | **Coração do Colosso** | Colosso | ao levar um golpe de mais de 20% da vida: escudo de 20% por 3 s (recarga 20 s) |
-| **Passo Sísmico** | Colosso | depois de um avanço (dash): os 2 próximos golpes atordoam por 0,4 s (recarga 12 s) |
+| **Passo Sísmico** | Colosso | a cada 12 s, a próxima skill **avança 80 px** até o alvo e os 2 golpes seguintes atordoam por 0,4 s (nenhuma skill do jogo tinha avanço, então a Relíquia dá o avanço) |
 | **Olho do Eclipse** | Feiticeira | skills aplicam 1 marca (até 5); a 5ª consome todas: +8% de dano por marca |
 | **Véu Lunar** | Feiticeira | usar skill com Cosmo cheio: devolve 6% do Cosmo e +15% de crítico por 3 s (recarga 15 s) |
 | **Lâmina Espectral** | Cavaleiro | 12% de chance de o ataque básico bater 3 vezes |
@@ -73,4 +73,6 @@ Toda Torre já dá **+50% XP e +50% loot**. Tetos totais: XP +250%, loot +200%, 
 
 - Repetidas viram **Essência do Abismo**, que sobe o nível da Relíquia (1 → 5, cada nível +15% de efeito, sempre dentro dos limites do sistema).
 - Só **1 Relíquia equipada** por vez.
-- O servidor confere se o jogador realmente ganhou a peça.
+- O servidor confere se o jogador realmente ganhou a peça: a posse fica em `_srv.rift.relics`, e o save só escolhe qual delas está equipada.
+- Os efeitos só disparam em combate contra monstros. O bônus de crítico do Véu Lunar não entra nos atributos de PvP.
+- Melhorar: `POST /api/rift/relic/upgrade` (custos 1 / 2 / 3 / 4 de Essência para os níveis 2 / 3 / 4 / 5).
