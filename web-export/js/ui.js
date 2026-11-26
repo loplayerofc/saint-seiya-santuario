@@ -479,9 +479,11 @@ window.GameUI = (function () {
         ? `<div class="char-combat-status"><span class="char-status-orb ${activeBuff.active ? "active" : ""}">✦</span><div><b>${escapeHtml(activeBuff.name)}</b><small>${escapeHtml(activeBuff.desc)}</small></div><strong>${activeBuff.active ? Math.ceil(activeBuff.remainingSec) + "s" : activeBuff.cooldownSec > 0 ? "Recarga " + Math.ceil(activeBuff.cooldownSec) + "s" : "Pronto"}</strong></div>`
         : `<div class="char-combat-status muted"><span class="char-status-orb">✦</span><div><b>Aura de combate</b><small>Ative este cavaleiro para consultar e usar seu buff exclusivo.</small></div></div>`;
       const comboPct = comboState ? Math.max(0, Math.min(100, (comboState.timer / comboState.maxTimer) * 100)) : 0;
+      const cosmicPct = comboState ? Math.max(0, Math.min(100, (comboState.cosmicTimer / comboState.cosmicMaxTimer) * 100)) : 0;
       const comboHtml = isSelectedActive && comboState
-        ? `<div class="char-combo-card"><div class="char-combo-head"><span>COMBO DE HABILIDADES</span><b>x${comboState.count || 0}<small>/${comboState.maxCount || 12}</small></b></div><div class="char-combo-track"><i style="width:${comboPct}%"></i></div><p>${comboState.count > 1 ? "Sequência ativa · +" + Math.round(((comboState.chainMult || 1) - 1) * 100) + "% de dano" : "Encadeie habilidades diferentes em até 4,5s."}</p></div>`
-        : `<div class="char-combo-card muted"><div class="char-combo-head"><span>COMBO DE HABILIDADES</span><b>—</b></div><p>Ative este cavaleiro e encadeie habilidades para iniciar um combo.</p></div>`;
+        ? `<div class="char-combo-card"><div class="char-combo-head"><span>COMBO DE HABILIDADES</span><b>x${comboState.count || 0}<small>/${comboState.maxCount || 12}</small></b></div><div class="char-combo-track"><i style="width:${comboPct}%"></i></div><p>${comboState.count > 1 ? "Sequência ativa · +" + Math.round(((comboState.chainMult || 1) - 1) * 100) + "% de dano" : "Use habilidades diferentes em até 4,5s."}</p></div>
+          <div class="char-combo-card cosmic"><div class="char-combo-head"><span>COMBO CÓSMICO · ATAQUES</span><b>x${comboState.cosmicCount || 0}<small>/${comboState.cosmicMaxCount || 30}</small></b></div><div class="char-combo-track"><i style="width:${cosmicPct}%"></i></div><p>${comboState.cosmicSurgeReady ? "Surto cósmico alcançado! +16% no golpe." : "A cada 5 acertos: surto de dano e chance de ativar sua aura."}</p></div>`
+        : `<div class="char-combo-card muted"><div class="char-combo-head"><span>COMBOS</span><b>—</b></div><p>Ative este cavaleiro para acompanhar os combos de habilidades e os surtos cósmicos.</p></div>`;
 
       detailBox.innerHTML = `
         <div class="character-hero">
