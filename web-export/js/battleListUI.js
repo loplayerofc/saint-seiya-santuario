@@ -186,7 +186,7 @@ window.BattleListUI = (function () {
 
     const nonTrainers = monsters.filter((m) => m && !m.isTrainer);
     const deadMonsters = nonTrainers
-      .filter((m) => m.state === "dead")
+      .filter((m) => m.state === "dead" && !m.riftHeld && !m.isRift) // congelados pela Torre não contam
       .sort((a, b) => (a.respawnTimer || 0) - (b.respawnTimer || 0));
 
     if (countEl) countEl.textContent = String(entries.length);

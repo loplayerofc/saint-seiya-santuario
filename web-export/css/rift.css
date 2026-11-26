@@ -20,7 +20,7 @@
 .rift-head { display: flex; align-items: stretch; gap: 10px; }
 .rift-head-main { flex: 1; min-width: 0; }
 .rift-title { font-weight: 900; font-size: 22px; letter-spacing: 0.5px; color: #2a170a; line-height: 1.1; }
-.rift-counts { font-size: 13px; margin-top: 4px; color: #4a2e15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rift-counts { font-size: 13px; margin-top: 4px; color: #4a2e15; line-height: 1.35; }
 .rift-counts b { font-weight: 900; color: #2a170a; }
 .rift-counts i { font-style: normal; color: #8a6a3e; margin: 0 4px; }
 .rift-timer {
