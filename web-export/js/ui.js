@@ -13,6 +13,8 @@ window.GameUI = (function () {
   let questSubtab = savedPrefs.questSubtab || "story";
   let collapsedSections = Object.assign({ stats: false, passive: false, stars: false, skills: false, training: false }, savedPrefs.collapsedSections || {});
   let selectedCharId = null;
+  let characterFilter = savedPrefs.characterFilter || "all";
+  let characterSearch = "";
   let lastEvolvedCharId = null;
   let dragPayload = null;
   let lastHudPortraitKey = "";
@@ -319,6 +321,55 @@ window.GameUI = (function () {
     }
   }
 
+  function applyCharacterRosterFilter() {
+    const roster = el("character-roster-grid");
+    if (!roster) return;
+    const query = String(characterSearch || "").trim().toLocaleLowerCase("pt-BR");
+    const cards = Array.from(roster.querySelectorAll(".char-card"));
+    let visible = 0;
+    cards.forEach((card) => {
+      const matchesStatus = characterFilter === "all" || card.dataset.characterStatus === characterFilter;
+      const matchesSearch = !query || (card.dataset.characterName || "").includes(query);
+      const show = matchesStatus && matchesSearch;
+      card.hidden = !show;
+      if (show) visible += 1;
+    });
+    const count = el("character-roster-count");
+    if (count) count.textContent = `${visible} de ${cards.length} cavaleiros`;
+    const empty = el("character-roster-empty");
+    if (empty) empty.hidden = visible > 0;
+  }
+
+  function bindCharacterRosterControls() {
+    const search = el("character-search");
+    if (search && !search.dataset.bound) {
+      search.dataset.bound = "1";
+      search.addEventListener("input", () => {
+        characterSearch = search.value || "";
+        applyCharacterRosterFilter();
+      });
+    }
+    document.querySelectorAll("[data-char-filter]").forEach((button) => {
+      if (button.dataset.bound) return;
+      button.dataset.bound = "1";
+      button.addEventListener("click", () => {
+        characterFilter = button.dataset.charFilter || "all";
+        if (UI) UI.savePrefs({ characterFilter });
+        document.querySelectorAll("[data-char-filter]").forEach((item) => {
+          const active = item === button;
+          item.classList.toggle("active", active);
+          item.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+        applyCharacterRosterFilter();
+      });
+    });
+    document.querySelectorAll("[data-char-filter]").forEach((button) => {
+      const active = button.dataset.charFilter === characterFilter;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+  }
+
   function renderCharacterPanel() {
     const CM = window.CharacterManager;
     const SS = window.StarSystem;
@@ -350,6 +401,7 @@ window.GameUI = (function () {
         }
       }
 
+      bindCharacterRosterControls();
       rosterBox.innerHTML = "";
       for (const ch of chars) {
         const cs = CM.getCharacterState(state, ch.id);
@@ -366,6 +418,10 @@ window.GameUI = (function () {
         const card = document.createElement("button");
         card.type = "button";
         card.className = `char-card state-${stLabel.code}` + (selectedCharId === ch.id ? " selected" : "");
+        card.dataset.characterName = `${ch.name || ""} ${ch.constellation || ""} ${ch.role || ""}`.toLocaleLowerCase("pt-BR");
+        card.dataset.characterStatus = stLabel.code;
+        card.setAttribute("aria-pressed", selectedCharId === ch.id ? "true" : "false");
+        card.setAttribute("aria-label", `${ch.name}, ${stLabel.label}. ${ch.constellation || ""}. ${ch.role || ""}`);
         const starsHtml = UI
           ? UI.renderStarsHtml(rankDisp.tierStars, 7, cs.unlocked, lastEvolvedCharId === ch.id)
           : (cs.unlocked ? rankDisp.label : "Bloqueado");
@@ -410,6 +466,8 @@ window.GameUI = (function () {
         });
         rosterBox.appendChild(card);
       }
+
+      applyCharacterRosterFilter();
 
       const selCh = CM.getCharacterDef(selectedCharId);
       const selCs = CM.getCharacterState(state, selCh.id);
@@ -563,6 +621,7 @@ window.GameUI = (function () {
           collapsedSections[k] = !collapsedSections[k];
           if (UI) UI.savePrefs({ collapsedSections });
           const sec = detailBox.querySelector(`[data-char-section="${k}"]`);
+          btn.setAttribute("aria-expanded", collapsedSections[k] ? "false" : "true");
           if (sec) {
             sec.classList.toggle("collapsed", collapsedSections[k]);
             const arr = btn.querySelector(".sec-arrow");
