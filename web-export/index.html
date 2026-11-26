@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="css/talents.css?v=20261125-tal3" />
   <link rel="stylesheet" href="css/meta.css?v=20261125-meta1" />
   <link rel="stylesheet" href="css/ui-animations.css?v=20261123af" />
+  <link rel="stylesheet" href="css/characters.css?v=20261125-ui1" />
   <!-- Portão de acesso: só entra quem criou conta (ver js/authGate.js) -->
   <script src="js/authGate.js?v=20261123ag"></script>
 </head>
@@ -565,11 +566,35 @@
           <span id="char-switch-cd-badge" class="char-cd-pill">Pronto para trocar</span>
         </div>
 
-        <div id="character-roster-grid" class="character-roster-grid"></div>
-
-        <div id="character-confirm-box" class="character-confirm-box hidden" role="alertdialog" aria-label="Confirmar Evolução"></div>
-
-        <div id="character-detail-panel" class="character-detail-panel"></div>
+        <div class="character-workspace">
+          <aside class="character-roster-column" aria-label="Lista de cavaleiros">
+            <div class="character-roster-heading">
+              <div>
+                <span class="character-eyebrow">SANTUÁRIO • SELEÇÃO</span>
+                <h2>Meus Cavaleiros</h2>
+              </div>
+              <span id="character-roster-count" class="character-roster-count" aria-live="polite">0 cavaleiros</span>
+            </div>
+            <label class="character-search-wrap" for="character-search">
+              <span aria-hidden="true">⌕</span>
+              <input id="character-search" type="search" placeholder="Buscar cavaleiro..." autocomplete="off" />
+              <kbd>/</kbd>
+            </label>
+            <div class="character-filter-list" role="group" aria-label="Filtrar cavaleiros">
+              <button type="button" class="character-filter-btn" data-char-filter="all" aria-pressed="true">Todos</button>
+              <button type="button" class="character-filter-btn" data-char-filter="active" aria-pressed="false">Ativo</button>
+              <button type="button" class="character-filter-btn" data-char-filter="available" aria-pressed="false">Disponíveis</button>
+              <button type="button" class="character-filter-btn" data-char-filter="unlockable" aria-pressed="false">Desbloqueáveis</button>
+              <button type="button" class="character-filter-btn" data-char-filter="locked" aria-pressed="false">Bloqueados</button>
+            </div>
+            <div id="character-roster-grid" class="character-roster-grid"></div>
+            <p id="character-roster-empty" class="character-roster-empty" hidden>Nenhum cavaleiro encontrado com esse filtro.</p>
+          </aside>
+          <section class="character-detail-column" aria-label="Detalhes do cavaleiro selecionado">
+            <div id="character-confirm-box" class="character-confirm-box hidden" role="alertdialog" aria-label="Confirmar Evolução"></div>
+            <div id="character-detail-panel" class="character-detail-panel"></div>
+          </section>
+        </div>
 
         <div class="ds-section-box" data-char-section="training">
           <button type="button" class="ds-section-toggle" data-toggle-section="training">

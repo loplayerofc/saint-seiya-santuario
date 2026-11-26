@@ -1,0 +1,474 @@
+/* ==========================================================================
+   SAINT SEIYA — REWORK DA ABA PERSONAGENS
+   Layout de seleção, filtros, acessibilidade e adaptação responsiva.
+   Carregado após os temas para manter compatibilidade com o tema ativo.
+   ========================================================================== */
+
+#panel-character {
+  --char-panel-gap: 14px;
+  color: var(--ouro-text-main, var(--ds-text-primary));
+}
+
+#panel-character .char-panel-topnote {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 9px 12px;
+  border: 1px solid rgba(194, 145, 48, .42);
+  border-radius: 10px;
+  background: linear-gradient(100deg, rgba(75, 52, 18, .16), rgba(255, 255, 255, .48));
+  font-size: 11px;
+}
+
+.character-workspace {
+  display: grid;
+  grid-template-columns: minmax(220px, 268px) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--char-panel-gap);
+}
+
+.character-roster-column {
+  position: sticky;
+  top: 0;
+  min-width: 0;
+  max-height: min(690px, calc(82dvh - 132px));
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid rgba(166, 94, 4, .42);
+  border-radius: 13px;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(247, 183, 24, .10), transparent 48%),
+    linear-gradient(180deg, rgba(255, 253, 247, .96), rgba(244, 228, 188, .92));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 8px 22px rgba(67, 43, 8, .08);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(166, 94, 4, .45) transparent;
+}
+
+.character-roster-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 11px;
+}
+
+.character-eyebrow {
+  display: block;
+  margin-bottom: 3px;
+  color: #98702b;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 1.15px;
+}
+
+.character-roster-heading h2 {
+  margin: 0;
+  color: #3b2708;
+  font-size: 16px;
+  line-height: 1.15;
+  font-weight: 900;
+}
+
+.character-roster-count {
+  flex: 0 0 auto;
+  color: #79561e;
+  font-size: 10px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.character-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 37px;
+  padding: 0 9px;
+  margin-bottom: 9px;
+  border: 1px solid rgba(166, 94, 4, .34);
+  border-radius: 8px;
+  background: rgba(255,255,255,.78);
+  color: #8a641f;
+}
+
+.character-search-wrap > span {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.character-search-wrap input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #3b2708;
+  font: inherit;
+  font-size: 11px;
+}
+
+.character-search-wrap input::placeholder { color: #9c865f; }
+.character-search-wrap kbd {
+  flex: 0 0 auto;
+  padding: 2px 5px;
+  border: 1px solid rgba(166, 94, 4, .25);
+  border-radius: 4px;
+  color: #9c865f;
+  font: 10px ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.character-filter-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+
+.character-filter-btn {
+  min-height: 27px;
+  padding: 4px 7px;
+  border: 1px solid rgba(166, 94, 4, .28);
+  border-radius: 999px;
+  background: rgba(255,255,255,.54);
+  color: #79561e;
+  font-size: 9px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, color .15s ease, transform .15s ease;
+}
+
+.character-filter-btn:hover {
+  transform: translateY(-1px);
+  border-color: #c58a21;
+  background: #fff8df;
+}
+
+.character-filter-btn.active {
+  border-color: #a65e04;
+  background: linear-gradient(180deg, #ffe87a, #e9a817);
+  color: #382305;
+  box-shadow: 0 2px 7px rgba(122, 84, 16, .18);
+}
+
+.character-roster-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+  margin: 0;
+}
+
+.character-roster-grid .char-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px 8px;
+  min-width: 0;
+  padding: 8px;
+  border-radius: 9px;
+  text-align: left;
+  box-shadow: 0 2px 7px rgba(64, 43, 10, .07);
+}
+
+.character-roster-grid .char-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  grid-column: 1 / -1;
+}
+
+.character-roster-grid .char-card-meta {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.character-roster-grid .char-card-name {
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.character-roster-grid .char-card-role {
+  overflow: hidden;
+  font-size: 9px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+}
+
+.character-roster-grid .char-card-foot {
+  display: contents;
+  font-size: 9px;
+}
+
+.character-roster-grid .char-card-foot > span:first-child {
+  min-width: 0;
+}
+
+.character-roster-grid .char-status-badge {
+  justify-self: end;
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 8px;
+  white-space: nowrap;
+}
+
+.character-roster-grid .char-card[hidden] { display: none !important; }
+
+.character-roster-empty {
+  margin: 12px 2px 4px;
+  padding: 12px 8px;
+  border: 1px dashed rgba(166, 94, 4, .35);
+  border-radius: 8px;
+  color: #79561e;
+  font-size: 11px;
+  text-align: center;
+}
+
+.character-detail-column {
+  min-width: 0;
+}
+
+.character-detail-column .character-detail-panel {
+  min-width: 0;
+  padding: 13px;
+  border-radius: 13px;
+  box-shadow: 0 8px 24px rgba(67, 43, 8, .08);
+}
+
+.character-detail-column .char-detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 2px 2px 12px;
+  margin-bottom: 11px;
+  border-bottom: 1px solid rgba(166, 94, 4, .22);
+}
+
+.character-detail-column .char-detail-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.character-detail-column #char-detail-avatar {
+  flex: 0 0 auto;
+  width: 66px;
+  height: 66px;
+}
+
+.character-detail-column .char-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 7px;
+}
+
+.character-detail-column .char-detail-actions .ds-btn {
+  min-height: 35px;
+  padding: 7px 10px;
+  font-size: 10px;
+}
+
+.character-detail-column .char-stats-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.character-detail-column .char-stat-box {
+  min-width: 0;
+  padding: 9px 10px;
+  border-radius: 8px;
+}
+
+.character-detail-column .char-stat-box b {
+  display: block;
+  margin: 2px 0;
+  font-size: clamp(15px, 2vw, 19px);
+  font-variant-numeric: tabular-nums;
+}
+
+.character-detail-column .char-stat-box .base-val {
+  display: block;
+  font-size: 9px;
+}
+
+.character-detail-column .ds-section-toggle {
+  min-height: 39px;
+  padding: 9px 12px;
+  text-align: left;
+}
+
+.character-detail-column .ds-section-toggle:focus-visible,
+.character-filter-btn:focus-visible,
+.character-roster-grid .char-card:focus-visible,
+.character-search-wrap:focus-within {
+  outline: 2px solid #2d83d5;
+  outline-offset: 2px;
+}
+
+.character-detail-column .char-passive-box {
+  padding: 11px;
+  border-radius: 8px;
+  line-height: 1.5;
+  font-size: 11px;
+}
+
+.character-detail-column .char-star-track-grid {
+  gap: 5px;
+}
+
+.character-detail-column .char-star-step {
+  min-width: 0;
+  padding: 7px 3px;
+  border-radius: 7px;
+}
+
+.character-detail-column .char-star-step div {
+  overflow-wrap: anywhere;
+}
+
+.character-detail-column .char-skills-icon-grid {
+  grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
+  gap: 7px;
+}
+
+#panel-character .ds-section-box[data-char-section="training"] {
+  margin-top: 12px;
+}
+
+#panel-character .stats-list li {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+}
+
+#panel-character .stats-list li b {
+  max-width: 62%;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+#panel-character .char-panel-topnote code {
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: rgba(122, 84, 16, .10);
+}
+
+@media (max-width: 900px) {
+  .character-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .character-roster-column {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .character-roster-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .character-roster-grid .char-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .character-roster-grid .char-card-head {
+    grid-column: auto;
+    align-items: flex-start;
+  }
+
+  .character-roster-grid .char-card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+  }
+}
+
+@media (max-width: 560px) {
+  #panel-character .char-panel-topnote {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .character-roster-column {
+    padding: 9px;
+  }
+
+  .character-roster-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .character-roster-grid .char-card {
+    padding: 7px 6px;
+  }
+
+  .character-roster-grid .char-card-head {
+    align-items: center;
+    gap: 6px;
+  }
+
+  .character-roster-grid .char-card-name { font-size: 10px; }
+  .character-roster-grid .char-card-role { font-size: 8px; }
+  .character-roster-grid .char-card-avatar { width: 42px; height: 42px; }
+
+  .character-detail-column .character-detail-panel {
+    padding: 9px;
+  }
+
+  .character-detail-column .char-detail-header {
+    align-items: flex-start;
+  }
+
+  .character-detail-column .char-detail-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .character-detail-column .char-detail-actions .ds-btn {
+    flex: 1 1 auto;
+  }
+
+  .character-detail-column .char-star-track-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .character-detail-column .char-stats-compare {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #panel-character .stats-list li {
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  #panel-character .stats-list li b {
+    max-width: 100%;
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .character-filter-btn,
+  .character-roster-grid .char-card {
+    transition: none;
+  }
+
+  .character-roster-grid .char-card.state-unlockable {
+    animation: none;
+  }
+}
