@@ -218,7 +218,7 @@
       const [loadedAssets, progRes, mobRes, dropRes, charRes, starRes, fragRes, combatRes, skillRes, trainRes, balanceRes, pacingRes, zonesRes, mapThemesRes, craftSetsRes, craftRecipesRes, craftMatsRes, areasIndexRes, talentCfgRes] = await Promise.all([
         loadAllAssetsProgressively(),
         fetch("data/progression.json?v=20261125-mkt1").then((r) => r.ok ? r.json() : null).catch(() => null),
-        fetch("data/monsters.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
+        fetch("data/monsters.json?v=20261126-compact1").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/drops.json?v=20261125-mkt1").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/characters.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/stars.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
@@ -228,12 +228,12 @@
         fetch("data/training.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/balance.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/pacing.json?v=20261125-mkt1").then((r) => r.ok ? r.json() : null).catch(() => null),
-        fetch("data/zones.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
+        fetch("data/zones.json?v=20261126-compact1").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/maps/theme.json?v=20261123aj").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/craft_sets.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/craft_recipes.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/craft_materials.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
-        fetch("data/areas/index.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
+        fetch("data/areas/index.json?v=20261126-compact1").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/talents/config.json?v=20261125-tal3").then((r) => r.ok ? r.json() : null).catch(() => null)
       ]);
       // Descoberta 100% data-driven: carrega automaticamente data/talents/<charId>.json para cada personagem
@@ -258,7 +258,7 @@
       if (areasIndexRes && Array.isArray(areasIndexRes.areas) && window.WorldMaps && window.WorldMaps.applyAreaConfigs) {
         const areaEntries = await Promise.all(
           areasIndexRes.areas.map((a) =>
-            fetch(`data/areas/${a.file}?v=20261122ax`).then((r) => r.ok ? r.json() : null).catch(() => null)
+            fetch(`data/areas/${a.file}?v=20261126-compact1`).then((r) => r.ok ? r.json() : null).catch(() => null)
           )
         );
         const areaCfgMap = {};
