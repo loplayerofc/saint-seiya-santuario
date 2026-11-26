@@ -79,8 +79,8 @@ window.GameEngine = (function () {
   // A folha usa células 48×48; as folhas antigas continuam suportadas como fallback.
   const SAINT_SPRITE_ROWS = Object.freeze({ pegasus: 0, dragon: 1, cygnus: 2, andromeda: 3, phoenix: 4 });
   function getSaintSpriteFrame(sheet, saintId, direction, column) {
-    const isUnifiedAtlas = Boolean(sheet && sheet.width === 192 && sheet.height >= 960);
-    const cellSize = isUnifiedAtlas ? 48 : 96;
+    const isUnifiedAtlas = Boolean(sheet && sheet.width === 128 && sheet.height >= 640);
+    const cellSize = isUnifiedAtlas ? 32 : 96;
     const dir = Math.max(0, Math.min(3, Math.floor(Number(direction) || 0)));
     const col = Math.max(0, Math.min(3, Math.floor(Number(column) || 0)));
     const row = isUnifiedAtlas ? ((SAINT_SPRITE_ROWS[saintId] || 0) * 4 + dir) : dir;
