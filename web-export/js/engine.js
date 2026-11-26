@@ -426,6 +426,49 @@ window.GameEngine = (function () {
     targetCtx.lineCap = "square";
     targetCtx.lineJoin = "miter";
 
+    // Ataque em três tempos: preparação, impacto e recuperação.
+    // A camada é puramente visual e não interfere no cálculo de dano.
+    const prep = Math.max(0, 1 - progress / 0.2);
+    const strike = Math.max(0, 1 - Math.abs(progress - 0.48) / 0.3);
+    const recovery = Math.max(0, (progress - 0.72) / 0.28);
+    if (prep > 0) {
+      targetCtx.globalAlpha = prep * 0.72;
+      targetCtx.strokeStyle = colors[0];
+      targetCtx.lineWidth = 2;
+      targetCtx.beginPath();
+      targetCtx.moveTo(-15, -9);
+      targetCtx.lineTo(-7, 0);
+      targetCtx.lineTo(-15, 9);
+      targetCtx.stroke();
+      targetCtx.fillStyle = colors[1];
+      targetCtx.fillRect(-20, -2, 3, 3);
+      targetCtx.fillRect(-16, 5, 2, 2);
+    }
+    if (strike > 0) {
+      const impactX = 24 + Math.round(strike * (8 + combo * 0.35));
+      targetCtx.globalAlpha = strike * 0.88;
+      targetCtx.fillStyle = colors[0];
+      targetCtx.fillRect(impactX, -2, 5, 4);
+      targetCtx.fillRect(impactX + 5, -7, 3, 3);
+      targetCtx.fillRect(impactX + 5, 4, 3, 3);
+      targetCtx.strokeStyle = colors[1];
+      targetCtx.lineWidth = 2;
+      targetCtx.beginPath();
+      targetCtx.moveTo(impactX - 5, -10);
+      targetCtx.lineTo(impactX + 5, 0);
+      targetCtx.lineTo(impactX - 5, 10);
+      targetCtx.stroke();
+    }
+    if (recovery > 0) {
+      targetCtx.globalAlpha = Math.min(0.42, recovery * 0.42);
+      targetCtx.strokeStyle = colors[0];
+      targetCtx.lineWidth = 1;
+      targetCtx.beginPath();
+      targetCtx.arc(0, 0, 17 + recovery * 18, -0.72, 0.72);
+      targetCtx.stroke();
+    }
+    targetCtx.globalAlpha = envelope * (0.62 + Math.min(0.28, combo * 0.025));
+
     // Cada Cavaleiro tem uma assinatura visual legível mesmo em escala reduzida.
     if (saintId === "dragon") {
       targetCtx.strokeStyle = colors[0];
