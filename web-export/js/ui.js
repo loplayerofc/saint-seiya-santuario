@@ -368,7 +368,7 @@ window.GameUI = (function () {
           <span class="char-roster-rank" style="color:${rank.color}">${cs.unlocked ? rankDisp.label : "Bloqueado"}</span>
         `;
         const avatarCanvas = card.querySelector("canvas");
-        drawSpriteThumb(avatarCanvas, ch.portraitUrl || ch.spriteUrl, 54);
+        drawSpriteThumb(avatarCanvas, ch.portraitUrl || ch.spriteUrl, 44);
         card.addEventListener("click", () => {
           hideTooltip();
           selectedCharId = ch.id;
@@ -391,7 +391,6 @@ window.GameUI = (function () {
       const tierDef = C.ARMOR_TIERS[state.tier || 0] || C.ARMOR_TIERS[0];
       const computedSel = CM.computeCharacterStats(state, selCh.id, tierDef, C.SLOTS, {});
       const selSkills = CM.getCharacterSkills(state, selCh.id, computedSel.maxCosmo);
-      const sources = FS.getCharacterSourcesSummary(selCh.id);
       const switchCheck = CM.canSwitchCharacter(state, selCh.id, Date.now(), window.GameEngine.getLastCombatAt ? window.GameEngine.getLastCombatAt() : 0);
 
       let actionBtnsHtml = "";
@@ -424,36 +423,7 @@ window.GameUI = (function () {
         }
       }
 
-      const bCur = computedSel.starBonus;
-      const tierStartStep = selRank.id === "gold" ? 15 : (selRank.id === "silver" ? 8 : 1);
-      const starTrackHtml = [0, 1, 2, 3, 4, 5, 6].map((offset) => {
-        const sNum = tierStartStep + offset;
-        const msDef = SS.getConfig()?.starBonuses?.[String(sNum)]?.milestoneBonus;
-        const b = SS.getStarBonus(sNum, selCh.id);
-        const lit = selCs.unlocked && (selCs.stars || 1) >= sNum;
-        const disp = SS.getRankDisplay ? SS.getRankDisplay(sNum) : { rank: SS.getRankForStars(sNum), tierStars: offset + 1, label: `★${offset + 1}` };
-        return `
-          <div class="char-star-step ${lit ? "lit" : ""}" title="${disp.label}: +${Math.round(b.dmgPct * 100)}% DMG, +${Math.round(b.hpPct * 100)}% HP${msDef ? ` • ${msDef.label}` : ""}">
-            <b>${disp.tierStars}★</b>
-            <div style="color:${disp.rank.color};font-weight:700;">${disp.rank.name}</div>
-            <div style="font-size:9px;color:#b8c9eb;">${msDef ? msDef.label : `+${Math.round(b.dmgPct * 100)}%`}</div>
-          </div>`;
-      }).join("");
-
-      const secCls = (k) => (collapsedSections[k] ? " collapsed" : "");
       const hkList = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "="];
-      const skillsGridHtml = selSkills.map((sk, idx) => {
-        const hk = hkList[sk.slot] || String(sk.slot + 1);
-        const imgSrc = sk.iconUrl || `assets/ui/skill_${Math.min(3, idx)}.png`;
-        const isMainBar = idx < 4;
-        return `
-          <button type="button" class="char-skill-tile ${sk.unlocked ? "" : "locked"} ${isMainBar ? "equipped-hotbar" : ""}" data-char-skill-idx="${idx}">
-            <span class="char-skill-key">${hk}</span>
-            ${isMainBar ? `<span class="char-skill-bar-tag" title="Habilidade principal na barra">●</span>` : ""}
-            <img src="${imgSrc}" alt="${escapeHtml(sk.name)}" />
-            <span class="char-skill-cost">${sk.unlocked ? sk.cost : `Nv.${sk.unlockLevel}`}</span>
-          </button>`;
-      }).join("");
 
       const metaConfig = window.MetaBonus && window.MetaBonus.getConfig ? window.MetaBonus.getConfig() : null;
       const awakeningCfg = metaConfig && metaConfig.awakening ? metaConfig.awakening : null;
@@ -547,7 +517,7 @@ window.GameUI = (function () {
           ${isSelectedActive && activeBuff
             ? `<div class="char-combat-status"><span id="char-buff-orb" class="char-status-orb ${activeBuff.active ? "active" : ""}">✦</span><div><b id="char-buff-name">${escapeHtml(activeBuff.name)}</b><small id="char-buff-desc">${escapeHtml(activeBuff.desc)}</small></div><strong id="char-buff-timer">${activeBuff.active ? Math.ceil(activeBuff.remainingSec) + "s" : activeBuff.cooldownSec > 0 ? "Recarga " + Math.ceil(activeBuff.cooldownSec) + "s" : "Pronto"}</strong></div>`
             : activeBuffHtml}
-          ${isSelectedActive && activeBuff && !activeBuff.active ? `<button type="button" id="btn-char-buff" class="character-secondary-action" ${activeBuff.cooldownSec > 0 ? "disabled" : ""}>Ativar aura cósmica</button>` : ""}
+          ${isSelectedActive && activeBuff && !activeBuff.active ? `<button type="button" id="btn-char-buff" class="character-secondary-action" ${activeBuff.active || activeBuff.cooldownSec > 0 ? "disabled" : ""}>${activeBuff.active ? "Aura ativa" : activeBuff.cooldownSec > 0 ? "Aura em recarga" : "Ativar aura cósmica"}</button>` : ""}
           ${isSelectedActive && comboState
             ? `<div class="char-combo-card"><div class="char-combo-head"><span>COMBO DE HABILIDADES</span><b>x<span id="char-skill-combo-count">${comboState.count || 0}</span><small>/${comboState.maxCount || 12}</small></b></div><div class="char-combo-track"><i id="char-skill-combo-fill" style="width:${comboPct}%"></i></div><p id="char-skill-combo-note">${comboState.count > 1 ? "Sequência ativa · +" + Math.round(((comboState.chainMult || 1) - 1) * 100) + "% de dano" : "Use habilidades diferentes em até 4,5s."}</p></div>
               <div class="char-combo-card cosmic"><div class="char-combo-head"><span>COMBO CÓSMICO · ATAQUES</span><b>x<span id="char-cosmic-combo-count">${comboState.cosmicCount || 0}</span><small>/${comboState.cosmicMaxCount || 30}</small></b></div><div class="char-combo-track"><i id="char-cosmic-combo-fill" style="width:${cosmicPct}%"></i></div><p id="char-cosmic-combo-note">${comboState.cosmicSurgeReady ? "Surto cósmico alcançado! +16% no golpe." : "A cada 5 acertos: surto de dano e chance de ativar sua aura."}</p></div>`
