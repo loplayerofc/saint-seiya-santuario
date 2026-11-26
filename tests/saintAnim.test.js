@@ -90,7 +90,7 @@ console.log("PASS: interpolação entre pacotes, previsão curta e teleporte");
   assert.ok(maxJump < 9, `salto máximo por quadro ${maxJump.toFixed(2)} px`);
   assert.strictEqual(Math.round(peer.x), 570, "para exatamente onde o jogador parou");
   assert.strictEqual(peer.moving, false);
-  assert.ok(peer.walkTime > 40, "passos acompanham a distância percorrida");
+  assert.ok(Math.abs(peer.walkTime - 570 / SA.STEP_PX) < 2, "passos acompanham a distância percorrida");
   assert.ok(tr.delay >= SA.INTERP_DELAY_MS && tr.delay <= SA.MAX_DELAY_MS);
 }
 console.log("PASS: movimento remoto contínuo com rede oscilando");
@@ -145,3 +145,71 @@ console.log("PASS: servidor repassa golpes e mantém o anti-spam");
   assert.strictEqual(r.self.buff, 0);
 }
 console.log("PASS: buff do cavaleiro sincronizado para os outros jogadores");
+
+// 8) Andar sem "deslizar": ritmo das pernas, golpe andando e direção estável.
+{
+  // ritmo: 6..10 trocas de quadro por segundo andando (152 px/s) e correndo (x1,38)
+  for (const v of [152, 152 * 1.38]) {
+    const perSec = v / SA.STEP_PX;
+    assert.ok(perSec >= 6 && perSec <= 10, `ritmo das pernas ${perSec.toFixed(1)}/s a ${v.toFixed(0)} px/s`);
+  }
+  // golpe parado mostra a pose de ataque; andando, as pernas continuam no passo
+  const still = SA.frameFor({ facing: 3, attackAnim: 0.2, attackAnimDur: 0.28, moving: false, walkTime: 1 });
+  assert.strictEqual(still.col, 3);
+  const walking = SA.frameFor({ facing: 3, attackAnim: 0.2, attackAnimDur: 0.28, moving: true, walkTime: 0 });
+  assert.deepStrictEqual(walking, { col: SA.walkColumn(0), row: 3, dx: 0, dy: 0 });
+  // direção: retas, diagonal mantém o lado anterior, diagonal nova = perfil
+  assert.strictEqual(SA.facingFor(1, 0, 0), 3);
+  assert.strictEqual(SA.facingFor(-1, 0.2, 0), 2);
+  assert.strictEqual(SA.facingFor(0, -1, 3), 1);
+  assert.strictEqual(SA.facingFor(0.7071, -0.7071, 1), 1, "diagonal cima-direita andando para cima continua de costas");
+  assert.strictEqual(SA.facingFor(0.7071, -0.7071, 3), 3, "... e andando para a direita continua de perfil");
+  assert.strictEqual(SA.facingFor(0.7071, 0.7071, 2), 3, "diagonal nova vira perfil");
+  assert.strictEqual(SA.facingFor(0, 0, 2), 2, "parado mantém");
+  // joystick oscilando perto de 45°: nenhuma troca de direção
+  let flips = 0, f = 3;
+  for (let i = 0; i < 120; i++) {
+    const a = Math.PI / 4 + Math.sin(i * 0.7) * 0.12;
+    const nf = SA.facingFor(Math.cos(a), Math.sin(a), f);
+    if (nf !== f) flips++;
+    f = nf;
+  }
+  assert.strictEqual(flips, 0, "sem piscar entre perfil e frente na diagonal");
+}
+console.log("PASS: pernas no ritmo, golpe andando sem congelar e direção estável");
+
+// 9) Quina: andando reto contra a ponta de um bloco, contorna em vez de travar.
+{
+  const TS = 64, R = 18;
+  // corredor vertical de 1 tile (x 64..128) entre paredes; o jogador chega por baixo, desalinhado
+  const grid = [
+    [1, 0, 1],
+    [1, 0, 1],
+    [0, 0, 0]
+  ];
+  const canOcc = (px, py) => {
+    for (let ty = Math.floor((py - R) / TS); ty <= Math.floor((py + R) / TS); ty++) {
+      for (let tx = Math.floor((px - R) / TS); tx <= Math.floor((px + R) / TS); tx++) {
+        if (ty < 0 || tx < 0 || ty >= 3 || tx >= 3 || grid[ty][tx] === 1) return false;
+      }
+    }
+    return true;
+  };
+  // centro x=78 (corredor livre só para x em 82..110): subindo direto trava
+  let x = 78, y = 160;
+  const step = 3.5;
+  let stuck = 0;
+  for (let i = 0; i < 60 && y > 60; i++) {
+    if (canOcc(x, y - step)) { y -= step; continue; }
+    const n = SA.cornerAssist(canOcc, x, y, 0, -step, SA.CORNER_PX);
+    if (!n) { stuck++; continue; }
+    x += n.dx; y += n.dy;
+  }
+  assert.strictEqual(stuck, 0, "não trava na entrada do corredor");
+  assert.ok(y < 100 && x >= 82 && x <= 110, `entrou no corredor (x=${x}, y=${y})`);
+  // parede inteira (sem quina por perto): não empurra
+  assert.strictEqual(SA.cornerAssist(() => false, 0, 0, 3, 0, 22), null);
+  // diagonal não usa o contorno
+  assert.strictEqual(SA.cornerAssist(canOcc, 78, 160, 2.5, -2.5, 22), null);
+}
+console.log("PASS: contorna quinas de 1 tile sem travar");

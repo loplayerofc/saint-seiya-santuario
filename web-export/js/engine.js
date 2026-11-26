@@ -1521,6 +1521,27 @@ window.GameEngine = (function () {
     }
   }
 
+  /**
+   * Passo do jogador: desliza na parede, encosta até o contato quando o passo
+   * inteiro bateria (sem ficar parado a alguns px da parede) e contorna quinas
+   * de bloco andando quase reto (não trava na entrada de portas/corredores).
+   */
+  function movePlayerStep(dx, dy) {
+    const x0 = player.x;
+    const y0 = player.y;
+    moveWithSlide(player, dx, dy);
+    for (let k = 0.5; dx !== 0 && player.x === x0 && k >= 0.125; k *= 0.5) {
+      if (canOccupy(player.x + dx * k, player.y, player.radius)) { player.x += dx * k; break; }
+    }
+    for (let k = 0.5; dy !== 0 && player.y === y0 && k >= 0.125; k *= 0.5) {
+      if (canOccupy(player.x, player.y + dy * k, player.radius)) { player.y += dy * k; break; }
+    }
+    if (SA && SA.cornerAssist && Math.hypot(player.x - x0, player.y - y0) < Math.hypot(dx, dy) * 0.5) {
+      const n = SA.cornerAssist((x, y) => canOccupy(x, y, player.radius), player.x, player.y, dx, dy, SA.CORNER_PX);
+      if (n) moveWithSlide(player, n.dx, n.dy);
+    }
+  }
+
   function ensureFreePosition() {
     // Saves antigos (mapas grandes) podem apontar para fora dos mapas compactos:
     // volta para a entrada do mapa.
@@ -2815,6 +2836,9 @@ window.GameEngine = (function () {
   }
 
   function faceTarget(tx, ty) {
+    // Andando, o boneco olha para onde anda; o golpe sai na direção do alvo
+    // mesmo assim (projéteis/feixes usam a posição do alvo).
+    if (player.moving) return;
     const dx = tx - player.x;
     const dy = ty - player.y;
     if (Math.abs(dx) > Math.abs(dy)) player.facing = dx >= 0 ? 3 : 2;
@@ -4013,7 +4037,7 @@ window.GameEngine = (function () {
       const prevX = player.x;
       const prevY = player.y;
       const spd = stats.speed * (sprint ? 1.38 : 1.0) * dt;
-      moveWithSlide(player, nx * spd, ny * spd);
+      movePlayerStep(nx * spd, ny * spd);
       // Anti-encroachment deslizante: se o Bot travou em uma quina de 1 tile, desliza perpendicular ao centro do tile livre
       if (botMoveTarget && Math.hypot(player.x - prevX, player.y - prevY) < 0.25) {
         const curTileCx = Math.floor(player.x / TS) * TS + 32;
@@ -4031,13 +4055,24 @@ window.GameEngine = (function () {
       state.posX = Math.round(player.x);
       state.posY = Math.round(player.y);
 
-      if (Math.abs(nx) > Math.abs(ny)) player.facing = nx >= 0 ? 3 : 2;
-      else player.facing = ny >= 0 ? 0 : 1;
+      // Direção: segue a entrada, mas na diagonal contra a parede vale o eixo
+      // em que o boneco de fato anda (sem "andar de costas" deslizando).
+      const mvx = player.x - prevX;
+      const mvy = player.y - prevY;
+      let fx = nx;
+      let fy = ny;
+      if (Math.abs(nx) > 0.2 && Math.abs(ny) > 0.2) {
+        if (Math.abs(mvx) < 0.01 && Math.abs(mvy) > 0.01) fx = 0;
+        else if (Math.abs(mvy) < 0.01 && Math.abs(mvx) > 0.01) fy = 0;
+      }
+      if (SA && SA.facingFor) player.facing = SA.facingFor(fx, fy, player.facing);
+      else if (Math.abs(fx) > Math.abs(fy)) player.facing = fx >= 0 ? 3 : 2;
+      else player.facing = fy >= 0 ? 0 : 1;
 
       // Só anima passos quando o personagem realmente se desloca.
-      const distanceMoved = Math.hypot(player.x - prevX, player.y - prevY);
+      const distanceMoved = Math.hypot(mvx, mvy);
       player.moving = distanceMoved > 0.01;
-      if (player.moving) player.walkTime += distanceMoved / 12;
+      if (player.moving) player.walkTime += distanceMoved / ((SA && SA.STEP_PX) || 22);
     } else {
       player.moving = false;
       player.sprinting = false;
@@ -4378,6 +4413,10 @@ window.GameEngine = (function () {
     // Snap inteiro quando câmera parada/lenta reduz subpixel seam bleeding
     const camSnapX = Math.round(camera.x + shakeX);
     const camSnapY = Math.round(camera.y + shakeY);
+    // Posição do jogador arredondada RELATIVA à câmera: com a câmera seguindo
+    // suave, arredondar os dois separados fazia o boneco tremer 1 px andando.
+    const playerPx = camSnapX + Math.round(player.x - (camera.x + shakeX));
+    const playerPy = camSnapY + Math.round(player.y - (camera.y + shakeY));
     ctx.translate(-camSnapX, -camSnapY);
 
     const halfW = (vw * 0.5) / camera.zoom;
@@ -5160,12 +5199,12 @@ window.GameEngine = (function () {
         const spritesheetAuraVisible = hasSpritesheetAura && (player.charBuffTimer > 0 || player.charBuffFadeTimer > 0);
 
         ctx.beginPath();
-        ctx.ellipse(player.x, player.y + 4, 16, 7, 0, 0, Math.PI * 2);
+        ctx.ellipse(playerPx, playerPy + 4, 16, 7, 0, 0, Math.PI * 2);
         ctx.fillStyle = "rgba(0,0,0,0.38)";
         ctx.fill();
 
-        const playerDrawX = Math.round(player.x - 44);
-        const playerDrawY = Math.round(player.y - 81);
+        const playerDrawX = playerPx - 44;
+        const playerDrawY = playerPy - 81;
         const playerBody = spriteBodyAnchor(playerDrawX, playerDrawY, 88);
         const playerBodyCx = playerBody.x;
         const playerBodyCy = playerBody.y;
@@ -5176,12 +5215,12 @@ window.GameEngine = (function () {
         const newBuffP = Boolean(atlasP && buffOnP && BAF.EFFECTS[buffFxId] != null);
         const envP = newBuffP ? BAF.envelope(player.charBuffElapsed, player.charBuffTimer, player.charBuffFadeTimer) : null;
         const statusP = atlasP ? playerStatusFx() : null;
-        const buffOptsP = newBuffP ? { cx: player.x, feetY: player.y, size: 88, t: player.charBuffElapsed, alpha: envP.alpha, scale: envP.scale } : null;
+        const buffOptsP = newBuffP ? { cx: playerPx, feetY: playerPy, size: 88, t: player.charBuffElapsed, alpha: envP.alpha, scale: envP.scale } : null;
         if (newBuffP) BAF.draw(ctx, atlasP, "back", buffFxId, buffOptsP);
         else if (spritesheetAuraVisible) {
           drawCosmoAuraPass("back", saint.id, playerBodyCx, playerBodyCy, 88, player.charBuffElapsed, player.charBuffTimer, player.charBuffFadeTimer);
         }
-        if (statusP) BAF.draw(ctx, atlasP, "back", statusP.id, { cx: player.x, feetY: player.y, size: 80, t: envTime, alpha: statusP.alpha * 0.9 });
+        if (statusP) BAF.draw(ctx, atlasP, "back", statusP.id, { cx: playerPx, feetY: playerPy, size: 80, t: envTime, alpha: statusP.alpha * 0.9 });
         const awakenAuraLevel = (window.AwakeningSystem && typeof window.AwakeningSystem.getAuraLevel === "function")
           ? window.AwakeningSystem.getAuraLevel(state) : 0;
         if (awakenAuraLevel > 0) {
@@ -5220,7 +5259,7 @@ window.GameEngine = (function () {
         else if (spritesheetAuraVisible) {
           drawCosmoAuraPass("front", saint.id, playerBodyCx, playerBodyCy, 88, player.charBuffElapsed, player.charBuffTimer, player.charBuffFadeTimer);
         }
-        if (statusP) BAF.draw(ctx, atlasP, "front", statusP.id, { cx: player.x, feetY: player.y, size: 80, t: envTime, alpha: statusP.alpha * 0.9 });
+        if (statusP) BAF.draw(ctx, atlasP, "front", statusP.id, { cx: playerPx, feetY: playerPy, size: 80, t: envTime, alpha: statusP.alpha * 0.9 });
         if (awakenAuraLevel > 0) {
           drawAwakeningAuraPass("front", awakenAuraLevel, playerBodyCx, playerBodyCy, 88, envTime);
         }
@@ -5237,14 +5276,14 @@ window.GameEngine = (function () {
 
         const accountLabel = getInvokerLabel(state);
         if (accountLabel) {
-          drawWorldLabel(accountLabel, player.x, player.y - 109, "#ffd54f", { fontSize: 9, weight: 800 });
+          drawWorldLabel(accountLabel, playerPx, playerPy - 109, "#ffd54f", { fontSize: 9, weight: 800 });
         }
-        drawWorldLabel(`${state.playerName} [${state.level}]`, player.x, player.y - 92, "#b9f6ca");
+        drawWorldLabel(`${state.playerName} [${state.level}]`, playerPx, playerPy - 92, "#b9f6ca");
         const bw = 48;
         ctx.fillStyle = "rgba(0,0,0,0.85)";
-        ctx.fillRect(player.x - bw / 2, player.y - 89, bw, 4);
+        ctx.fillRect(playerPx - bw / 2, playerPy - 89, bw, 4);
         ctx.fillStyle = "#66bb6a";
-        ctx.fillRect(player.x - bw / 2 + 1, player.y - 88, (bw - 2) * (player.hp / Math.max(1, player.maxHp)), 2);
+        ctx.fillRect(playerPx - bw / 2 + 1, playerPy - 88, (bw - 2) * (player.hp / Math.max(1, player.maxHp)), 2);
       }
     }
 
