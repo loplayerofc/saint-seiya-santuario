@@ -2932,6 +2932,10 @@
           .filter((m) => m.regionId === "twelve_houses" && Number(m.level || 1) >= levelRange[0] - 8 && Number(m.level || 1) <= levelRange[1] + 8)
           .sort((a, b) => a.level - b.level);
         const houseSpawns = [];
+        if (housePool.length === 0) {
+          map.spawners = [];
+          continue;
+        }
         for (const z of map.areaZones) {
           if (!z.center) continue;
           const rad = Math.max(4, Number(z.radius || 8));
