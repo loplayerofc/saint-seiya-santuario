@@ -405,11 +405,11 @@ window.GameEngine = (function () {
   // Não altera dano, custo de Cosmo ou duração de buffs.
   function drawSaintAttackFx(targetCtx, x, y, facing, saintId, attackRemaining, comboCount) {
     const palette = {
-      pegasus: ["#8be9ff", "#247bff"],
-      dragon: ["#8ef0ad", "#178c58"],
-      cygnus: ["#d7f7ff", "#59b8ff"],
-      andromeda: ["#ff9de2", "#b84dcb"],
-      phoenix: ["#ffd27a", "#ff5a24"]
+      pegasus: ["#b7f3ff", "#247bff"],
+      dragon: ["#a6ffd0", "#138b57"],
+      cygnus: ["#f1fcff", "#58bfff"],
+      andromeda: ["#ffd0f0", "#c34be0"],
+      phoenix: ["#ffe3a0", "#ff5728"]
     };
     const colors = palette[saintId] || palette.pegasus;
     const progress = Math.max(0, Math.min(1, 1 - attackRemaining / 0.35));
@@ -417,28 +417,116 @@ window.GameEngine = (function () {
     if (envelope < 0.08) return;
     const directionAngle = [Math.PI / 2, -Math.PI / 2, Math.PI, 0][facing] || 0;
     const combo = Math.max(1, Math.min(12, comboCount || 1));
+    const reach = 28 + Math.min(12, combo * 1.05);
     targetCtx.save();
     targetCtx.translate(Math.round(x), Math.round(y - 39));
     targetCtx.rotate(directionAngle);
     targetCtx.globalCompositeOperation = "lighter";
-    targetCtx.globalAlpha = envelope * (0.58 + Math.min(0.28, combo * 0.025));
+    targetCtx.globalAlpha = envelope * (0.62 + Math.min(0.28, combo * 0.025));
     targetCtx.lineCap = "square";
-    targetCtx.strokeStyle = colors[0];
-    targetCtx.lineWidth = combo >= 5 ? 4 : 3;
-    targetCtx.beginPath();
-    targetCtx.arc(0, 0, 29 + Math.min(7, combo * 0.6), -1.05, 1.05);
-    targetCtx.stroke();
-    targetCtx.globalAlpha *= 0.72;
-    targetCtx.strokeStyle = colors[1];
-    targetCtx.lineWidth = 2;
-    targetCtx.beginPath();
-    targetCtx.arc(0, 0, 36 + Math.min(5, combo * 0.4), -0.82, 0.82);
-    targetCtx.stroke();
-    if (combo >= 4) {
-      targetCtx.globalAlpha *= 0.8;
+    targetCtx.lineJoin = "miter";
+
+    // Cada Cavaleiro tem uma assinatura visual legível mesmo em escala reduzida.
+    if (saintId === "dragon") {
+      targetCtx.strokeStyle = colors[0];
+      targetCtx.lineWidth = combo >= 5 ? 4 : 3;
+      targetCtx.beginPath();
+      targetCtx.moveTo(-8, 30);
+      targetCtx.bezierCurveTo(18, 18, -14, -4, 18, -18);
+      targetCtx.bezierCurveTo(30, -24, 33, -12, 27, -5);
+      targetCtx.stroke();
+      targetCtx.strokeStyle = colors[1];
+      targetCtx.lineWidth = 2;
+      targetCtx.beginPath();
+      targetCtx.moveTo(0, 34);
+      targetCtx.quadraticCurveTo(34, 4, 20, -28);
+      targetCtx.stroke();
       targetCtx.fillStyle = colors[0];
-      targetCtx.fillRect(25, -2, 8 + Math.min(8, combo), 3);
-      targetCtx.fillRect(-33, -1, 7 + Math.min(6, combo), 2);
+      targetCtx.fillRect(24, -24, 4, 4);
+      targetCtx.fillRect(29, -16, 3, 3);
+    } else if (saintId === "cygnus") {
+      targetCtx.strokeStyle = colors[0];
+      targetCtx.lineWidth = 2;
+      for (let i = 0; i < 3 + Math.floor(combo / 4); i++) {
+        const px = 18 + i * 7;
+        const py = -16 + (i % 2) * 14;
+        targetCtx.beginPath();
+        targetCtx.moveTo(px, py - 7);
+        targetCtx.lineTo(px + 4, py);
+        targetCtx.lineTo(px, py + 7);
+        targetCtx.lineTo(px - 4, py);
+        targetCtx.closePath();
+        targetCtx.stroke();
+      }
+      targetCtx.strokeStyle = colors[1];
+      targetCtx.lineWidth = 3;
+      targetCtx.beginPath();
+      targetCtx.arc(0, 0, reach, -0.95, 0.95);
+      targetCtx.stroke();
+    } else if (saintId === "andromeda") {
+      targetCtx.strokeStyle = colors[0];
+      targetCtx.lineWidth = 2;
+      targetCtx.beginPath();
+      targetCtx.moveTo(3, 22);
+      targetCtx.bezierCurveTo(34, 8, 6, -7, 34, -24);
+      targetCtx.bezierCurveTo(46, -32, 42, -5, 24, -7);
+      targetCtx.stroke();
+      targetCtx.strokeStyle = colors[1];
+      targetCtx.lineWidth = 1.5;
+      for (let i = 0; i < 6 + combo; i++) {
+        const px = 8 + i * 4;
+        const py = Math.sin(i * 0.9 + progress * 5) * 13;
+        targetCtx.strokeRect(px, py, 3, 3);
+      }
+    } else if (saintId === "phoenix") {
+      targetCtx.strokeStyle = colors[0];
+      targetCtx.lineWidth = combo >= 5 ? 4 : 3;
+      targetCtx.beginPath();
+      targetCtx.arc(3, 0, reach, -1.18, 0.15);
+      targetCtx.stroke();
+      targetCtx.beginPath();
+      targetCtx.moveTo(4, 2);
+      targetCtx.quadraticCurveTo(20, -24, 39, -31);
+      targetCtx.moveTo(8, 5);
+      targetCtx.quadraticCurveTo(26, 1, 39, 12);
+      targetCtx.stroke();
+      targetCtx.strokeStyle = colors[1];
+      targetCtx.lineWidth = 2;
+      targetCtx.beginPath();
+      targetCtx.moveTo(8, 1);
+      targetCtx.lineTo(34, -18);
+      targetCtx.moveTo(12, 5);
+      targetCtx.lineTo(38, 3);
+      targetCtx.stroke();
+    } else {
+      // Pégaso: meteoro em arco com rastro duplo.
+      targetCtx.strokeStyle = colors[0];
+      targetCtx.lineWidth = combo >= 5 ? 4 : 3;
+      targetCtx.beginPath();
+      targetCtx.arc(0, 0, reach, -1.05, 1.05);
+      targetCtx.stroke();
+      targetCtx.globalAlpha *= 0.72;
+      targetCtx.strokeStyle = colors[1];
+      targetCtx.lineWidth = 2;
+      targetCtx.beginPath();
+      targetCtx.arc(0, 0, reach + 7, -0.82, 0.82);
+      targetCtx.stroke();
+    }
+
+    if (combo >= 4) {
+      targetCtx.globalAlpha = envelope * Math.min(0.9, 0.35 + combo * 0.035);
+      targetCtx.fillStyle = colors[0];
+      for (let i = 0; i < Math.min(5, combo - 2); i++) {
+        targetCtx.fillRect(22 + i * 4, -3 + (i % 2) * 6, 3, 3);
+      }
+    }
+    if (combo >= 8) {
+      targetCtx.globalAlpha = envelope * 0.42;
+      targetCtx.strokeStyle = colors[0];
+      targetCtx.lineWidth = 1;
+      targetCtx.beginPath();
+      targetCtx.arc(0, 0, reach + 13, -0.9, 0.9);
+      targetCtx.stroke();
     }
     targetCtx.restore();
   }
