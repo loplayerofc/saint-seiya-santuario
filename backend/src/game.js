@@ -67,6 +67,10 @@ OfflineSystem.init({
   BalanceSystem
 });
 
+// Etapa 5 do cálculo de atributos: regras de PvP (balance.json → "pvp")
+const StatPipeline = require(path.join(STATIC_ROOT, "js", "statPipeline.js"));
+StatPipeline.init(BALANCE_DATA);
+
 const AwakeningSystem = require(path.join(STATIC_ROOT, "js", "awakeningSystem.js"));
 const AWAKENING_DATA = loadGameJson("meta/awakening.json", { reqLevel: 600, maxAwakeningLevel: 20 });
 /** Lê missões e estado inicial de js/config.js (arquivo do navegador). */
@@ -142,5 +146,6 @@ module.exports = {
   WorldMaps,
   OfflineSystem,
   AwakeningSystem,
+  StatPipeline,
   loadAllTalentsFromDisk
 };

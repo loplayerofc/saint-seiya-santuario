@@ -261,6 +261,23 @@ async function freePort() {
       assert.ok(hit.body.damage < 100000, `dano ${hit.body.damage}`);
     });
 
+    await test("HTTP: PvP nunca passa de 25% do HP do alvo e o alvo não encolhe o HP para apanhar menos", async () => {
+      const common = { mapId: "death_forest", channel: 4, x: 300, y: 300 };
+      await call("POST", "/api/world/sync", { ...common, hp: 9e6, maxHp: 9e6 }, a);
+      const sb = await call("POST", "/api/world/sync", { ...common, hp: 9e6, maxHp: 9e6 }, b);
+      const victimMax = sb.body.self.maxHp;
+      await new Promise((r) => setTimeout(r, 260));
+      const big = await call("POST", "/api/world/attack", { targetKey: "honesto", damage: 500000 }, a);
+      assert.strictEqual(big.status, 200, JSON.stringify(big.body));
+      assert.ok(big.body.damage <= Math.ceil(victimMax * 0.25), `dano ${big.body.damage} > 25% de ${victimMax}`);
+      // Alvo mente HP máximo 1: o teto usa o HP calculado no servidor, então o golpe não vira 1.
+      await call("POST", "/api/world/sync", { ...common, hp: 1, maxHp: 1 }, b);
+      await new Promise((r) => setTimeout(r, 260));
+      const liar = await call("POST", "/api/world/attack", { targetKey: "honesto", damage: 40 }, a);
+      assert.strictEqual(liar.status, 200, JSON.stringify(liar.body));
+      assert.ok(liar.body.damage > 1, `dano ${liar.body.damage}`);
+    });
+
     await test("HTTP: token forjado/sem validade é recusado; renovação e troca de senha encerram sessões antigas", async () => {
       const forged = Buffer.from(JSON.stringify({ u: "Honesto", iat: Date.now() })).toString("base64url") + ".assinatura";
       assert.strictEqual((await call("GET", "/api/save", undefined, forged)).status, 401);

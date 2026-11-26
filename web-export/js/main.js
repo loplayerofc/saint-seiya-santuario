@@ -211,7 +211,7 @@
         fetch("data/combat.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/skills.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/training.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
-        fetch("data/balance.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
+        fetch("data/balance.json?v=20261126-p1").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/pacing.json?v=20261126-mob1").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/zones.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/maps/theme.json?v=20261123aj").then((r) => r.ok ? r.json() : null).catch(() => null),
@@ -254,6 +254,7 @@
       }
       if (window.BalanceSystem && balanceRes) {
         window.BalanceSystem.init(balanceRes);
+        if (window.StatPipeline) window.StatPipeline.init(balanceRes);
       }
       if (window.ProgressionSystem) {
         window.ProgressionSystem.init(progRes, mobRes, dropRes, pacingRes);

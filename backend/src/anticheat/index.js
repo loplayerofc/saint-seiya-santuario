@@ -128,7 +128,7 @@ const combatCapsCache = new Map();
 function getCombatCaps(username) {
   const entry = db.saves[username];
   const sd = entry && entry.saveData;
-  if (!sd) return { level: 1, stars: 1, saintId: "pegasus", maxHp: 1500, maxHit: 600 };
+  if (!sd) return { level: 1, stars: 1, saintId: "pegasus", maxHp: 1500, maxHit: 600, pvpAtk: 30, pvpDef: 0, pvpDr: 0, pvpMaxHp: 300 };
   const cached = combatCapsCache.get(username);
   if (cached && cached.key === entry.serverTime) return cached;
   let st = null;
@@ -139,8 +139,21 @@ function getCombatCaps(username) {
   const lv = Math.max(1, Math.floor(Number(sd.level) || 1));
   const baseHp = st && st.maxHp > 0 ? st.maxHp : 240 + lv * 220;
   const baseAtk = st && st.atk > 0 ? st.atk : 24 + lv * 26;
+  // Perfil de PvP calculado no servidor (com sets e talentos): o cliente não
+  // consegue inflar a própria DEF nem a redução de dano.
+  let full = null;
+  try {
+    const tier = ARMOR_TIER_DEFS[Math.max(0, Math.min(3, Math.floor(Number(sd.tier) || 0)))];
+    full = CharacterManager.computeCharacterStats(sd, sd.saintId, tier, COMBAT_CAP_SLOTS, {}, null, undefined, {
+      ProgressionSystem, StarSystem, TalentSystem, CraftManager, TrainingSystem: G.TrainingSystem
+    });
+  } catch (_) {}
   const caps = {
     key: entry.serverTime,
+    pvpAtk: Math.max(1, Math.round((full && full.atk) || baseAtk)),
+    pvpDef: Math.max(0, Math.round((full && full.def) || (st && st.def) || 0)),
+    pvpDr: Math.max(0, Number((full && full.dmgReductionPct) || 0)),
+    pvpMaxHp: Math.max(1, Math.round((full && full.maxHp) || baseHp)),
     level: lv,
     stars: Math.max(1, Math.min(21, Math.floor(Number(sd.stars) || 1))),
     saintId: String(sd.saintId || "pegasus").slice(0, 24),

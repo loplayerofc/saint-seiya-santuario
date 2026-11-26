@@ -1434,44 +1434,75 @@ window.GameEngine = (function () {
       });
     }
 
-    // Bônus permanentes dos sistemas meta (Despertar, Atlas, Casas, Sagas, Armadura
-    // Renascida): sempre ADITIVOS ao resultado do pipeline existente.
+    // Etapa 2 (StatPipeline): Despertar, Constelações, Casas, Sagas, Armadura Renascida.
+    // Guardamos o resultado ANTES dela para recalcular no PvP com pesos por fonte.
+    computedStatsCache.preMeta = res;
     if (window.MetaBonus && typeof window.MetaBonus.getBonus === "function") {
-      const meta = window.MetaBonus.getBonus(state);
-      if (meta) {
-        const bAtk = 1 + (meta.atkPct || 0);
-        const bHp = 1 + (meta.hpPct || 0);
-        const bDef = 1 + (meta.defPct || 0) * 0.6; // defesa acompanha 60% do bônus físico
-        const brokenPenalty = 1 - Math.min(0.6, brokenGearPenaltyPct(state));
-        res = Object.assign({}, res, {
-          atk: Math.round((res.atk || 10) * bAtk * brokenPenalty),
-          def: Math.round((res.def || 5) * bDef * brokenPenalty),
-          maxHp: Math.round((res.maxHp || 100) * bHp * brokenPenalty),
-          maxCosmo: Math.round((res.maxCosmo || 100) * (1 + (meta.cosmoPct || 0))),
-          critChance: Math.min(0.85, (res.critChance || 0.08) + (meta.critChancePct || 0)),
-          critDmgBonus: (res.critDmgBonus || 0) + (meta.critDmgPct || 0),
-          dodgeBonus: (res.dodgeBonus || 0) + (meta.dodgePct || 0),
-          attackSpeedMult: Math.max(0.5, (res.attackSpeedMult || 1) * (1 + (meta.attackSpeedPct || 0))),
-          lifeStealPct: (res.lifeStealPct || 0) + (meta.lifeDrainPct || 0),
-          freezeChancePct: (res.freezeChancePct || 0) + (meta.freezeChancePct || 0),
-          cosmoRegenPerSec: Number((((res.cosmoRegenPerSec || 5) * (1 + (meta.cosmoRegenPct || 0)))).toFixed(2))
-        });
-      }
+      res = applyMetaBonus(res, window.MetaBonus.getBonus(state));
     }
-    // Buffs temporários de skill (velocidade de ataque, janela de crítico)
-    if (SE) {
-      const tm = SE.statMods(player);
-      if (tm.atkSpeedPct > 0 || tm.critPct > 0) {
-        res = Object.assign({}, res, {
-          critChance: Math.min(0.85, (res.critChance || 0.08) + tm.critPct),
-          attackSpeedMult: Math.max(0.5, (res.attackSpeedMult || 1) * (1 + tm.atkSpeedPct))
-        });
-      }
-    }
+    res = applySkillTempBuffs(res);
     computedStatsCache.sig = sig;
     computedStatsCache.at = nowMs;
     computedStatsCache.val = res;
+    computedStatsCache.pvp = null;
     return res;
+  }
+
+  /** Etapa 2 sobre o resultado das etapas 1+3+4 (sempre multiplicativa, como antes). */
+  function applyMetaBonus(res, meta) {
+    if (!meta) return res;
+    const bAtk = 1 + (meta.atkPct || 0);
+    const bHp = 1 + (meta.hpPct || 0);
+    const bDef = 1 + (meta.defPct || 0) * 0.6; // defesa acompanha 60% do bônus físico
+    const brokenPenalty = 1 - Math.min(0.6, brokenGearPenaltyPct(state));
+    return Object.assign({}, res, {
+      atk: Math.round((res.atk || 10) * bAtk * brokenPenalty),
+      def: Math.round((res.def || 5) * bDef * brokenPenalty),
+      maxHp: Math.round((res.maxHp || 100) * bHp * brokenPenalty),
+      maxCosmo: Math.round((res.maxCosmo || 100) * (1 + (meta.cosmoPct || 0))),
+      critChance: Math.min(0.85, (res.critChance || 0.08) + (meta.critChancePct || 0)),
+      critDmgBonus: (res.critDmgBonus || 0) + (meta.critDmgPct || 0),
+      dodgeBonus: (res.dodgeBonus || 0) + (meta.dodgePct || 0),
+      attackSpeedMult: Math.max(0.5, (res.attackSpeedMult || 1) * (1 + (meta.attackSpeedPct || 0))),
+      lifeStealPct: (res.lifeStealPct || 0) + (meta.lifeDrainPct || 0),
+      freezeChancePct: (res.freezeChancePct || 0) + (meta.freezeChancePct || 0),
+      cosmoRegenPerSec: Number((((res.cosmoRegenPerSec || 5) * (1 + (meta.cosmoRegenPct || 0)))).toFixed(2))
+    });
+  }
+
+  /** Buffs temporários de skill (velocidade de ataque, janela de crítico). */
+  function applySkillTempBuffs(res) {
+    if (!SE) return res;
+    const tm = SE.statMods(player);
+    if (!(tm.atkSpeedPct > 0 || tm.critPct > 0)) return res;
+    return Object.assign({}, res, {
+      critChance: Math.min(0.85, (res.critChance || 0.08) + tm.critPct),
+      attackSpeedMult: Math.max(0.5, (res.attackSpeedMult || 1) * (1 + tm.atkSpeedPct))
+    });
+  }
+
+  /**
+   * Atributos para golpes PvP (etapa 5): a etapa 2 entra com os pesos de
+   * balance.json → pvp.metaSourceWeights (ex.: Saga = 0, Despertar = 50%).
+   */
+  function getPvpStats() {
+    const pve = getComputedStats();
+    const SP = window.StatPipeline;
+    const MB = window.MetaBonus;
+    if (!SP || !MB || typeof MB.getBonus !== "function" || !computedStatsCache.preMeta) return pve;
+    if (computedStatsCache.pvp) return computedStatsCache.pvp;
+    const pvp = applySkillTempBuffs(applyMetaBonus(computedStatsCache.preMeta, MB.getBonus(state, SP.metaWeights("pvp"))));
+    computedStatsCache.pvp = pvp;
+    return pvp;
+  }
+
+  /** Dano enviado num golpe PvP: ATQ de PvP + fatores da etapa 5. */
+  function pvpOutgoingDamage(pveDmg, isAoe) {
+    const SP = window.StatPipeline;
+    if (!SP) return Math.max(1, Math.round(pveDmg));
+    const pveAtk = Math.max(1, getComputedStats().atk || 1);
+    const ratio = Math.max(0, (getPvpStats().atk || pveAtk) / pveAtk);
+    return SP.outgoingPvp(pveDmg * ratio, { isAoe: Boolean(isAoe) });
   }
 
   function getActiveSkills() {
@@ -2941,7 +2972,7 @@ window.GameEngine = (function () {
         faceTarget(peerTarget.x, peerTarget.y);
         if (window.WorldSync.markPvpCombat) window.WorldSync.markPvpCombat(10000);
         if (window.NetworkSync && window.NetworkSync.attackPeer) {
-          window.NetworkSync.attackPeer({ targetKey: peerTarget.key, damage: Math.round(stats.atk), isSkill: false }).then((res) => {
+          window.NetworkSync.attackPeer({ targetKey: peerTarget.key, damage: pvpOutgoingDamage(stats.atk, false), isSkill: false }).then((res) => {
             if (res && res.ok) {
               spawnFloatingText(peerTarget.x, peerTarget.y - 44, `-${res.damage}`, "#ff7043", 0.96);
               if (res.killed && window.GameLog) {
@@ -3156,7 +3187,8 @@ window.GameEngine = (function () {
         const dPeer = Math.hypot(peerTgt.x - player.x, peerTgt.y - player.y);
         if (dPeer <= (skill.range || 240) + 60) {
           if (window.WorldSync.markPvpCombat) window.WorldSync.markPvpCombat(10000);
-          const skDmg = Math.round(stats.atk * effMult * chainMult * skillMapScale);
+          // Etapa 5: skill em área (círculo/linha) tem eficácia reduzida no PvP
+          const skDmg = pvpOutgoingDamage(stats.atk * effMult * chainMult * skillMapScale, effShape !== "single");
           if (window.NetworkSync.attackPeer) {
             window.NetworkSync.attackPeer({
               targetKey: peerTgt.key, damage: skDmg, isSkill: true, skillName: skill.name

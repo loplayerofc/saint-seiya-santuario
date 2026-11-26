@@ -7,6 +7,7 @@ const { sendJson, readBody, checkIpRateLimit, getClientIp } = require("../http")
 const { getAuthUser } = require("../auth");
 const { WORLD, WorldInstancesModule, activePresence, lastIpByAccount } = require("../state");
 const { getCombatCaps, PVP_GUARD } = require("../anticheat");
+const { StatPipeline } = require("../game");
 const { worldPayload, displayNameOf } = require("../players");
 
 module.exports = [
@@ -83,10 +84,24 @@ module.exports = [
       // Dano limitado pelo que o personagem consegue causar segundo o servidor.
       const caps = getCombatCaps(account);
       const victimPeer = WORLD.players.get(String(body.targetKey || "").toLowerCase()) || null;
+      // Etapa 5 (PvP): multiplicador, mitigação pela DEF/redução do alvo (calculadas
+      // no servidor, com teto) e teto por golpe em % do HP máximo do alvo.
+      const victimCaps = victimPeer && victimPeer.account ? getCombatCaps(victimPeer.account) : null;
+      const pvpHit = StatPipeline.resolvePvpHit({
+        rawDamage: Math.min(caps.maxHit, Math.max(1, Number(body.damage) || 1)),
+        attackerAtk: caps.pvpAtk,
+        defenderDef: victimCaps ? victimCaps.pvpDef : 0,
+        defenderDr: victimCaps ? victimCaps.pvpDr : 0,
+        // HP informado pelo alvo, mas nunca abaixo do calculado no servidor (alvo não
+        // pode "encolher" o HP para receber golpes menores) nem acima do teto anti-cheat.
+        targetMaxHp: victimCaps
+          ? Math.min(Number(victimCaps.maxHp) || Infinity, Math.max(Number(victimCaps.pvpMaxHp) || 1, Number(victimPeer && victimPeer.maxHp) || 0))
+          : (Number(victimPeer && victimPeer.maxHp) || 1)
+      });
       const result = WORLD.attackPeer({
         attackerAccount: account,
         targetKey: body.targetKey,
-        rawDamage: Math.min(caps.maxHit, Math.max(1, Number(body.damage) || 1)),
+        rawDamage: pvpHit.damage,
         isSkill: Boolean(body.isSkill),
         skillName: body.skillName || ""
       });
