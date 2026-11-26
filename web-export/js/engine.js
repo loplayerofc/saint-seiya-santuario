@@ -1449,7 +1449,8 @@ window.GameEngine = (function () {
       }
       const zid = sp.zoneId || "__default";
       const cur = perZoneCounts[zid] || 0;
-      if (cur < 18 && spawnersList.length < cap) {
+      const perZoneCap = currentMap.id === "sanctuary_athena" ? 20 : 18;
+      if (cur < perZoneCap && spawnersList.length < cap) {
         perZoneCounts[zid] = cur + 1;
         spawnersList.push(sp);
       }
