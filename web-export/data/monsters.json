@@ -8,7 +8,7 @@
       "minLevel": 1,
       "maxLevel": 15,
       "recommendedExitLevel": 15,
-      "maxActiveMonsters": 240,
+      "maxActiveMonsters": 100,
       "respawnMultiplier": 1
     },
     "death_forest": {
@@ -17,7 +17,7 @@
       "minLevel": 15,
       "maxLevel": 35,
       "recommendedExitLevel": 35,
-      "maxActiveMonsters": 240,
+      "maxActiveMonsters": 100,
       "respawnMultiplier": 1
     },
     "asgard": {
@@ -26,7 +26,7 @@
       "minLevel": 35,
       "maxLevel": 60,
       "recommendedExitLevel": 60,
-      "maxActiveMonsters": 240,
+      "maxActiveMonsters": 100,
       "respawnMultiplier": 1
     },
     "queen_island": {
@@ -35,7 +35,7 @@
       "minLevel": 60,
       "maxLevel": 100,
       "recommendedExitLevel": 100,
-      "maxActiveMonsters": 240,
+      "maxActiveMonsters": 100,
       "respawnMultiplier": 1
     },
     "secret_cavern": {
@@ -44,7 +44,7 @@
       "minLevel": 100,
       "maxLevel": 250,
       "recommendedExitLevel": 250,
-      "maxActiveMonsters": 240,
+      "maxActiveMonsters": 100,
       "respawnMultiplier": 1
     },
     "twelve_houses": {
@@ -53,7 +53,7 @@
       "minLevel": 250,
       "maxLevel": 450,
       "recommendedExitLevel": 450,
-      "maxActiveMonsters": 240,
+      "maxActiveMonsters": 100,
       "respawnMultiplier": 1
     },
     "elysium": {
@@ -62,7 +62,7 @@
       "minLevel": 450,
       "maxLevel": 600,
       "recommendedExitLevel": 600,
-      "maxActiveMonsters": 240,
+      "maxActiveMonsters": 100,
       "respawnMultiplier": 1
     }
   },

@@ -10,8 +10,14 @@ const dropsCfg = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "web-expo
 const pacingCfg = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "web-export", "data", "pacing.json"), "utf8"));
 const zonesCfg = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "web-export", "data", "zones.json"), "utf8"));
 const balanceCfg = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "web-export", "data", "balance.json"), "utf8"));
+const areaIndex = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "web-export", "data", "areas", "index.json"), "utf8"));
+const areaConfigs = Object.fromEntries(areaIndex.areas.map((area) => [
+  area.id,
+  JSON.parse(fs.readFileSync(path.join(__dirname, "..", "web-export", "data", "areas", area.file), "utf8"))
+]));
 
 PS.init(progCfg, monstersCfg, dropsCfg, pacingCfg);
+WorldMaps.applyAreaConfigs(areaConfigs);
 
 let passed = 0;
 function test(name, fn) {
@@ -65,36 +71,33 @@ test("3. Ritmo de horas por faixa e sub-janelas do pacing.json (0 alertas)", () 
   assert.strictEqual(rep.warnings.length, 0, `Alertas inesperados: ${rep.warnings.join("; ")}`);
 });
 
-test("4. Cobertura contínua de mapas (1-600) e zonas densas (40-100 mobs/zona) 100% alcançáveis", () => {
+test("4. Cobertura contínua de mapas (1-600) e zonas compactas (18-24 mobs/zona) 100% alcançáveis", () => {
   assert.ok(monstersCfg.monsters.length >= 50);
   assert.ok(monstersCfg.monsters.some((m) => m.level === 1), "Deve existir monstro nível 1");
   assert.ok(monstersCfg.monsters.some((m) => m.level === 600), "Deve existir monstro nível 600");
 
   WorldMaps.hydrateSpawnersFromData(monstersCfg, balanceCfg, zonesCfg);
-  const startPoints = {
-    sanctuary_athena: [19, 20],
-    death_forest: [4, 20],
-    asgard: [4, 19],
-    queen_island: [4, 19],
-    secret_cavern: [4, 33],
-    twelve_houses: [44, 66],
-    elysium: [4, 19]
-  };
 
   for (const [regionId, mapCfg] of Object.entries(zonesCfg.maps)) {
     assert.ok(mapCfg.zones.length >= 3, `${regionId} precisa de >= 3 zonas`);
     const map = WorldMaps.getMap(regionId);
-    assert.ok(map.spawners.length >= 120, `${regionId} deve ter spawns densos (${map.spawners.length})`);
+    assert.ok(map.width <= 64 && map.height <= 64, `${regionId} deve permanecer compacto (${map.width}x${map.height})`);
+    assert.ok(map.spawners.length >= mapCfg.zones.length * 18, `${regionId} deve manter 18+ spawns por zona (${map.spawners.length})`);
 
-    // Verifica que todas as zonas tem 40-100 monstros
     for (const z of mapCfg.zones) {
       const zSpawns = map.spawners.filter((s) => s.zoneId === z.id);
-      assert.ok(zSpawns.length >= 40 && zSpawns.length <= 100, `Zona ${z.id} com ${zSpawns.length} monstros (esperado 40-100)`);
-      assert.ok(zSpawns.every((s) => s.respawn >= 15 && s.respawn <= 40), `Respawn fora de 15-40s em ${z.id}`);
+      assert.ok(zSpawns.length >= 18 && zSpawns.length <= 24, `Zona ${z.id} com ${zSpawns.length} monstros (esperado 18-24)`);
+      for (const spawn of zSpawns) {
+        if (spawn.isBoss || spawn.isMiniBoss) {
+          assert.ok(spawn.respawn >= 30 && spawn.respawn <= 45, `Respawn especial fora de 30-45s em ${z.id}`);
+        } else {
+          assert.ok(spawn.respawn >= 14 && spawn.respawn <= 24, `Respawn comum fora de 14-24s em ${z.id}`);
+        }
+      }
     }
 
-    // BFS de alcançabilidade a partir da entrada do mapa
-    const [sx, sy] = startPoints[regionId];
+    // BFS de alcançabilidade a partir do ponto inicial real já compactado.
+    const sx = map.defaultSpawn.x, sy = map.defaultSpawn.y;
     const visited = new Set([`${sx},${sy}`]);
     const queue = [[sx, sy]];
     let head = 0;

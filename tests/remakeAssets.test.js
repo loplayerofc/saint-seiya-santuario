@@ -12,6 +12,11 @@ function pngSize(p) {
 }
 
 (async () => {
+  const spritePipeline = fs.readFileSync(path.join(root, "scripts/build_openworld_assets.py"), "utf8");
+  assert.match(spritePipeline, /tight\.resize\(\(nw, nh\), Image\.Resampling\.NEAREST\)/,
+    "o pipeline de sprites deve usar nearest-neighbor para não borrar pixels");
+  assert.doesNotMatch(spritePipeline, /tight\.resize\(\(nw, nh\), Image\.Resampling\.LANCZOS\)/,
+    "o pipeline de sprites não pode suavizar as bordas da pixel art");
   for (const n of ["pegasus", "dragon", "cygnus", "andromeda", "phoenix"]) {
     assert.deepStrictEqual(pngSize(`web-export/assets/remake/personagens/${n}.png`), [384, 384]);
     assert.deepStrictEqual(pngSize(`web-export/assets/remake/auras/${n}.png`), [1024, 1024]);
