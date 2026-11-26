@@ -16,7 +16,8 @@ function pngSize(p) {
     // Folha única dos Cavaleiros: 4×4 quadros de 96 px (a cópia antiga do remake foi removida).
     assert.deepStrictEqual(pngSize(`web-export/assets/sprites/saints/${n}.png`), [384, 384]);
     assert.ok(!fs.existsSync(path.join(root, `web-export/assets/remake/personagens/${n}.png`)), `sprite antigo de ${n} deveria ter sido removido`);
-    assert.deepStrictEqual(pngSize(`web-export/assets/remake/auras/${n}.png`), [1024, 1024]);
+    // auras antigas substituídas pelo atlas único de buffs
+    assert.ok(!fs.existsSync(path.join(root, `web-export/assets/remake/auras/${n}.png`)), `aura antiga de ${n} deveria ter sido removida`);
   }
   for (const n of ["seiya", "dragon", "cygnus", "andromeda", "phoenix"]) {
     assert.deepStrictEqual(pngSize(`web-export/assets/remake/habilidades/${n}.png`), pngSize(`web-export/assets/sprites/${n}_fx_sheet.png`));
@@ -27,6 +28,8 @@ function pngSize(p) {
   assert.deepStrictEqual(pngSize("web-export/assets/remake/mapa/mercado.png"), [256, 256]);
   assert.deepStrictEqual(pngSize("web-export/assets/remake/mapa/relogio.png"), [256, 256]);
   assert.deepStrictEqual(pngSize("web-export/assets/remake/mapa/templos.png"), [1536, 768]);
+  // atlas de buffs: 2 colunas × 5 linhas de efeitos, 4 quadros de 96 px (anel 192 + partículas 128)
+  assert.deepStrictEqual(pngSize("web-export/assets/fx/buff_auras.png"), [768, 1600]);
   console.log("PASS: grades das folhas do remake usadas pelo jogo");
 
   const code = read("web-export/js/main.js").toString().replace(
@@ -55,14 +58,14 @@ function pngSize(p) {
   const modern = await run(false);
   assert.ok(modern.loaded.saints.pegasus);
   assert.ok(modern.loaded.fxSheets.dragon);
-  assert.ok(modern.urls.includes("assets/sprites/saints/pegasus.png?v=20261126-s1"));
+  assert.ok(modern.urls.includes("assets/sprites/saints/pegasus.png?v=20261126-b1"));
   assert.ok(!modern.urls.some((u) => u.includes("remake/personagens")));
   const fallback = await run(true);
   assert.ok(fallback.loaded.saints.pegasus);
   assert.ok(fallback.loaded.fxSheets.dragon);
   assert.ok(fallback.loaded.landmarks.zodiac_temple_facade);
   assert.ok(fallback.urls.some((u) => u.startsWith("assets/landmarks/zodiac_temple_facade.png")));
-  assert.ok(fallback.urls.includes("assets/sprites/saints/pegasus.png?v=20261126-s1"));
+  assert.ok(fallback.urls.includes("assets/sprites/saints/pegasus.png?v=20261126-b1"));
   assert.ok(fallback.urls.some((u) => u.startsWith("assets/tiles/terrain_atlas_64.png")));
   console.log("PASS: carregamento dos novos assets e fallback para os originais");
 })().catch((err) => { console.error(err); process.exitCode = 1; });

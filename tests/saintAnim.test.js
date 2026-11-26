@@ -133,3 +133,15 @@ console.log("PASS: golpe remoto sincronizado com a posição, tocado uma vez");
   assert.strictEqual(w.attackPeer({ attackerAccount: "a", targetKey: r.self.key, rawDamage: 10 }).throttled, true);
 }
 console.log("PASS: servidor repassa golpes e mantém o anti-spam");
+
+// 7) Buff do cavaleiro chega aos outros jogadores (só visual, limitado a 0..30 s).
+{
+  const w = new WorldInstances({ now: () => 5000 });
+  w.sync({ account: "a", name: "A", mapId: "m", channel: 1, x: 10, y: 10, buff: 24.4, hp: 1, maxHp: 1 });
+  w.sync({ account: "c", name: "C", mapId: "m", channel: 1, x: 12, y: 10, buff: 9999, hp: 1, maxHp: 1 });
+  const r = w.sync({ account: "b", name: "B", mapId: "m", channel: 1, x: 20, y: 10, hp: 1, maxHp: 1 });
+  assert.strictEqual(r.players.find((p) => p.account === "a").buff, 24);
+  assert.strictEqual(r.players.find((p) => p.account === "c").buff, 30);
+  assert.strictEqual(r.self.buff, 0);
+}
+console.log("PASS: buff do cavaleiro sincronizado para os outros jogadores");

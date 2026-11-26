@@ -6,11 +6,11 @@
     { key: "biomeTiles", url: "assets/tiles/biome_tiles_64.png?v=20261122ax", label: "Biomas Temáticos 64x64" },
     { key: "terrainTiles", url: "assets/tiles/terrain_atlas_64.png?v=20261122ax", label: "Terrenos Sem Emendas 64x64" },
     { key: "propTiles", url: "assets/tiles/props_atlas_64.png?v=20261122ax", label: "Cenário & Objetos 64x64" },
-    { key: "saint_pegasus", url: "assets/sprites/saints/pegasus.png?v=20261126-s1", label: "Spritesheet Pégaso (4 direções)" },
-    { key: "saint_dragon", url: "assets/sprites/saints/dragon.png?v=20261126-s1", label: "Spritesheet Dragão (4 direções)" },
-    { key: "saint_cygnus", url: "assets/sprites/saints/cygnus.png?v=20261126-s1", label: "Spritesheet Cisne (4 direções)" },
-    { key: "saint_andromeda", url: "assets/sprites/saints/andromeda.png?v=20261126-s1", label: "Spritesheet Andrômeda (4 direções)" },
-    { key: "saint_phoenix", url: "assets/sprites/saints/phoenix.png?v=20261126-s1", label: "Spritesheet Fênix (4 direções)" },
+    { key: "saint_pegasus", url: "assets/sprites/saints/pegasus.png?v=20261126-b1", label: "Spritesheet Pégaso (4 direções)" },
+    { key: "saint_dragon", url: "assets/sprites/saints/dragon.png?v=20261126-b1", label: "Spritesheet Dragão (4 direções)" },
+    { key: "saint_cygnus", url: "assets/sprites/saints/cygnus.png?v=20261126-b1", label: "Spritesheet Cisne (4 direções)" },
+    { key: "saint_andromeda", url: "assets/sprites/saints/andromeda.png?v=20261126-b1", label: "Spritesheet Andrômeda (4 direções)" },
+    { key: "saint_phoenix", url: "assets/sprites/saints/phoenix.png?v=20261126-b1", label: "Spritesheet Fênix (4 direções)" },
     { key: "enemies", url: "assets/sprites/enemies_sheet.png", label: "Spritesheet de Monstros e Chefes" },
     { key: "mob_black_knight", url: "assets/sprites/monsters/black_knight.png", label: "Cavaleiro Negro (4 direções)" },
     { key: "npcs", url: "assets/sprites/npcs_sheet.png", label: "Spritesheet de NPCs do Santuário" },
@@ -40,12 +40,8 @@
     { key: "lm_valhalla_palace", url: "assets/landmarks/valhalla_palace_giant.png?v=20261122ax", label: "Marco: Palácio Valhalla" },
     { key: "lm_poseidon_pillar", url: "assets/landmarks/poseidon_main_pillar.png?v=20261122ax", label: "Marco: Pilar Principal" },
     { key: "lm_hades_castle", url: "assets/landmarks/hades_castle_giant.png?v=20261122ax", label: "Marco: Castelo de Hades" },
-    { key: "aura_pegasus", url: "assets/fx/aura-seiya-meteoro-de-pegaso.png?v=20261122ax", label: "Aura do Cosmo: Seiya de Pégaso" },
-    { key: "aura_dragon", url: "assets/fx/aura-shiryu-escudo-do-dragao.png?v=20261122ax", label: "Aura do Cosmo: Shiryu de Dragão" },
-    { key: "aura_cygnus", url: "assets/fx/aura-hyoga-po-de-diamante.png?v=20261122ax", label: "Aura do Cosmo: Hyoga de Cisne" },
-    { key: "aura_andromeda", url: "assets/fx/aura-shun-corrente-nebulosa.png?v=20261122ax", label: "Aura do Cosmo: Shun de Andrômeda" },
-    { key: "aura_phoenix", url: "assets/fx/aura-ikki-asas-da-fenix.png?v=20261122ax", label: "Aura do Cosmo: Ikki de Fênix" },
-    { key: "aura_awakening", url: "assets/fx/aura-ikki-asas-da-fenix.png?v=20261122ax", label: "Aura do Oitavo Sentido" }
+    { key: "buffAuras", url: "assets/fx/buff_auras.png?v=20261126-b1", label: "Auras de Buff dos Cavaleiros" },
+    { key: "aura_awakening", url: "assets/fx/awakening_auras.png?v=20261126-b1", label: "Aura do Oitavo Sentido" }
   ];
 
   // As folhas de remake são opcionais: o jogo original continua sendo o fallback.
@@ -54,11 +50,7 @@
     lm_fire_clock: "mapa/relogio.png", lm_zodiac_temple: "mapa/templos.png", lm_rodorio_market: "mapa/mercado.png",
     seiyaFx: "habilidades/seiya.png", dragonFx: "habilidades/dragon.png",
     cygnusFx: "habilidades/cygnus.png", andromedaFx: "habilidades/andromeda.png",
-    phoenixFx: "habilidades/phoenix.png",
-    aura_pegasus: "auras/pegasus.png", aura_dragon: "auras/dragon.png",
-    aura_cygnus: "auras/cygnus.png", aura_andromeda: "auras/andromeda.png",
-    aura_phoenix: "auras/phoenix.png",
-    aura_awakening: "auras/awakening_auras_v3.png"
+    phoenixFx: "habilidades/phoenix.png"
   };
 
   function updateLoaderUI(percent, text) {
@@ -155,13 +147,9 @@
       },
       fx: raw.fx,
       auras: {
-        pegasus: raw.aura_pegasus,
-        dragon: raw.aura_dragon,
-        cygnus: raw.aura_cygnus,
-        andromeda: raw.aura_andromeda,
-        phoenix: raw.aura_phoenix,
         awakening: raw.aura_awakening
       },
+      buffAuras: raw.buffAuras || null,
       seiyaFx: raw.seiyaFx,
       dragonFx: raw.dragonFx,
       cygnusFx: raw.cygnusFx,
@@ -230,7 +218,7 @@
         fetch("data/craft_sets.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/craft_recipes.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/craft_materials.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
-        fetch("data/areas/index.json?v=20261126-s1").then((r) => r.ok ? r.json() : null).catch(() => null),
+        fetch("data/areas/index.json?v=20261126-b1").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/talents/config.json?v=20261125-tal3").then((r) => r.ok ? r.json() : null).catch(() => null)
       ]);
       // Descoberta 100% data-driven: carrega automaticamente data/talents/<charId>.json para cada personagem
@@ -255,7 +243,7 @@
       if (areasIndexRes && Array.isArray(areasIndexRes.areas) && window.WorldMaps && window.WorldMaps.applyAreaConfigs) {
         const areaEntries = await Promise.all(
           areasIndexRes.areas.map((a) =>
-            fetch(`data/areas/${a.file}?v=20261126-s1`).then((r) => r.ok ? r.json() : null).catch(() => null)
+            fetch(`data/areas/${a.file}?v=20261126-b1`).then((r) => r.ok ? r.json() : null).catch(() => null)
           )
         );
         const areaCfgMap = {};
@@ -300,9 +288,9 @@
       // Spawn por pontos: data/spawns/<mapa>.json (mapas sem arquivo usam zones.json)
       if (window.WorldMaps && window.WorldMaps.setSpawnFiles) {
         try {
-          const idx = await fetch("data/spawns/index.json?v=20261126-s1").then((r) => r.ok ? r.json() : null).catch(() => null);
+          const idx = await fetch("data/spawns/index.json?v=20261126-b1").then((r) => r.ok ? r.json() : null).catch(() => null);
           const files = (idx && Array.isArray(idx.files)) ? idx.files : [];
-          const loaded = await Promise.all(files.map((f) => fetch(`data/spawns/${f}?v=20261126-s1`)
+          const loaded = await Promise.all(files.map((f) => fetch(`data/spawns/${f}?v=20261126-b1`)
             .then((r) => r.ok ? r.json() : null)
             .catch((err) => { console.warn(`[Spawns] ${f}: falha ao carregar`, err); return null; })));
           const byMap = {};

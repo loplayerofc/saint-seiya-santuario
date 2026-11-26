@@ -113,7 +113,7 @@ window.GameUI = (function () {
       const img = new Image();
       img.onload = () => draw(img);
       // Folha única dos Cavaleiros (assets/sprites/saints); versão quebra o cache antigo.
-      img.src = /^assets\/sprites\/saints\/[a-z]+\.png$/.test(spriteUrl) ? `${spriteUrl}?v=20261126-s1` : spriteUrl;
+      img.src = /^assets\/sprites\/saints\/[a-z]+\.png$/.test(spriteUrl) ? `${spriteUrl}?v=20261126-b1` : spriteUrl;
       saintSpriteCache[spriteUrl] = img;
     }
   }

@@ -70,6 +70,7 @@ function publicPlayer(entry) {
     moving: entry.moving,
     atkSeq: entry.atkSeq || 0,
     atkDur: entry.atkDur || 280,
+    buff: entry.buff || 0,
     updatedAt: entry.updatedAt
   };
 }
@@ -133,7 +134,8 @@ class WorldInstances {
       maxHp: Math.round(clampNum(raw.maxHp, 1, 10000000, 100)),
       moving: Boolean(raw.moving),
       atkSeq: Math.floor(clampNum(raw.atkSeq, 0, 2147483647, 0)),
-      atkDur: Math.round(clampNum(raw.atkDur, 80, 600, 280))
+      atkDur: Math.round(clampNum(raw.atkDur, 80, 600, 280)),
+      buff: Math.round(clampNum(raw.buff, 0, 30, 0))
     };
   }
 
