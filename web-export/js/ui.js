@@ -2439,6 +2439,17 @@ window.GameUI = (function () {
     el("m-btn-autoloot")?.addEventListener("click", () => { setMobileMoreMenu(false); window.AutoLootUI?.toggleWindow?.(); });
     el("m-btn-settings")?.addEventListener("click", () => { setMobileMoreMenu(false); el("modal-settings")?.classList.remove("hidden"); });
     el("m-btn-account")?.addEventListener("click", () => { setMobileMoreMenu(false); updateAccountModal(); el("modal-account")?.classList.remove("hidden"); });
+
+    // ---- Sistemas meta (Despertar, Atlas, Campanha, Armadura) no mobile ----
+    // O menu superior é ocultado no layout mobile, então os acessos ficam aqui no "Mais".
+    const openMeta = (key) => {
+      setMobileMoreMenu(false);
+      if (window.MetaUI && typeof window.MetaUI.toggleWindow === "function") window.MetaUI.toggleWindow(key);
+    };
+    el("m-btn-awakening")?.addEventListener("click", () => openMeta("awakening"));
+    el("m-btn-atlas")?.addEventListener("click", () => openMeta("atlas"));
+    el("m-btn-campaign")?.addEventListener("click", () => openMeta("campaign"));
+    el("m-btn-armor")?.addEventListener("click", () => openMeta("armor"));
     el("m-btn-chat")?.addEventListener("click", () => { setMobileMoreMenu(false); toggleDockedChat(); });
 
     // No mobile o chat inicia recolhido (não cobre o joystick) e fecha ao trocar para o layout mobile

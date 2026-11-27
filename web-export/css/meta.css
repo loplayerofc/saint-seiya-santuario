@@ -56,6 +56,78 @@
 
 .meta-win-tabs { display: flex; gap: 6px; padding: 8px 14px 0; border-bottom: 1px solid rgba(130, 178, 255, 0.18); }
 
+/* ---------- Barra de navegação entre abas (mobile + desktop) ---------- */
+.meta-win-nav {
+  flex-shrink: 0;
+  display: flex;
+  gap: 4px;
+  padding: 6px 10px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  background: linear-gradient(180deg, rgba(16, 38, 96, 0.9), rgba(10, 24, 64, 0.92));
+  border-bottom: 1px solid rgba(245, 200, 76, 0.28);
+  -webkit-overflow-scrolling: touch;
+}
+.meta-win-nav::-webkit-scrollbar { height: 4px; }
+.meta-win-nav::-webkit-scrollbar-thumb { background: rgba(245, 200, 76, 0.45); border-radius: 4px; }
+
+.meta-nav-tab {
+  flex: 1 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: var(--ds-radius-sm);
+  border: 1px solid rgba(130, 178, 255, 0.28);
+  background: rgba(20, 42, 100, 0.55);
+  color: var(--ds-text-secondary);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.14s ease;
+}
+.meta-nav-tab:hover { background: rgba(40, 76, 150, 0.6); color: var(--ds-text-primary); border-color: rgba(245, 200, 76, 0.5); }
+.meta-nav-tab.active {
+  background: linear-gradient(180deg, rgba(245, 200, 76, 0.92), rgba(190, 140, 30, 0.92));
+  color: #1a1206;
+  border-color: var(--ds-gold);
+  box-shadow: 0 0 14px rgba(245, 200, 76, 0.45), inset 0 1px 0 rgba(255, 240, 200, 0.5);
+}
+.meta-nav-icon { font-size: 15px; line-height: 1; }
+
+/* ---------- Barra de ações fixa (mobile + desktop) ---------- */
+.meta-win-foot {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 14px;
+  background: linear-gradient(0deg, rgba(8, 20, 58, 0.99), rgba(10, 26, 72, 0.97));
+  border-top: 1.5px solid rgba(245, 200, 76, 0.38);
+}
+.meta-foot-info {
+  display: flex;
+  gap: 12px;
+  flex: 1;
+  color: var(--ds-text-secondary);
+  font-size: 12.5px;
+}
+.meta-foot-info b { color: var(--ds-gold); }
+.meta-foot-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: var(--ds-radius-md);
+  font-weight: 800;
+  font-size: 14px;
+  cursor: pointer;
+}
+.meta-foot-btn.is-disabled { opacity: 0.5; cursor: not-allowed; }
+
 /* ---------- Topo comum ---------- */
 .meta-awaken-top {
   display: flex;
