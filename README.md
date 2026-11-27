@@ -17,7 +17,7 @@ MMORPG 2D de **mundo aberto top-down** exclusivo para navegadores web via HTTPS 
 
 2. **Movimentação em 8 Direções & Colisões (`js/engine.js`)**:
    - **Desktop**: `WASD` ou `Setas` (8 direções normalizadas), `Shift` para correr, `Espaço` para atacar, `1–9`/`0`/`-`/`=` habilidades (editáveis nas Configurações), `Tab` para alternar alvo, `F` para interagir com NPCs/portais.
-   - **Mobile**: **Joystick Virtual Analógico** suave no canto inferior esquerdo + botões grandes de ataque e habilidades no canto inferior direito.
+   - **Mobile**: **Joystick Virtual Analógico** suave no canto inferior esquerdo + botões grandes de ataque e habilidades no canto inferior direito. O menu **☰ Mais** centraliza os sistemas meta (**✦ Despertar**, 🌌 Atlas, 🏛️ Campanha e 🛡️ Armadura), com janelas e o modal de confirmação do ritual adaptados para touch. As janelas meta ganharam **barra de navegação entre abas** (Despertar/Atlas/Campanha/Armadura, com aba ativa destacada) e **barra de ações fixa** na base (o botão **🔮 REALIZAR DESPERTAR 🔮** fica sempre à vista, em mobile e desktop). Correção do **`renderWindow`**: o dispatch que gera o corpo das janelas meta era chamado pelo `toggleWindow` mas não existia, o que deixava o **Despertar travado** (janela sem conteúdo e sem o botão); agora está definido e o fluxo funciona.
    - Colisão deslizante contra paredes, árvores, rios, montanhas, estátuas e colunas, com câmera suave seguindo o jogador.
 
 3. **Spritesheets Reais em 4 Direções (`assets/sprites/saints/*.png`)**:
@@ -37,7 +37,7 @@ MMORPG 2D de **mundo aberto top-down** exclusivo para navegadores web via HTTPS 
    - Preços data-driven em `drops.json#sellPrices` (consumíveis por id, materiais por tier 1–5, override por id para itens raros como Sangue de Cavaleiro, fragmentos padrão 40💰). Calibração: vender nunca supera farmar/kill de ouro (T1 10 → T5 650💰), e a venda manual é explícita (ignora proteção de craft, mostrada com ⚠).
 
 7. **Balanceamento médio/hard (`data/progression.json`, `data/pacing.json`, `data/drops.json`, `data/fragment_drops.json`)**:
-   - **XP**: requerimento +33% (`baseXp` 30 → 40). 101→400 agora ~314h (era 235h); 501→600 ~521h (era 390h); início do jogo ainda suave (~16 min até Nv.10).
+   - **XP**: curva base com `baseXp` 40 (requerimento +33% vs. o antigo 30) e **taxa de ganho melhorada: `XP_RATE_MULT` 1,0 → 1,5** (+50% de XP em monstros, missões e offline). Com o multiplicador, o leveling cai para ~209h em 101→400, ~347h em 501→600 e o início fica ainda mais suave (~10 min até Nv.10). A zona PvP mantém 2× o XP padrão.
    - **Drops**: consumíveis ×0.75 (poção P ~2,7% em mob lv1), materiais de craft ×0.72 (T1 25,9% → T5 1,25%), fragmentos de personagem ×0.70 (região ~0,95%, boss ~9,6%). **Pity intacto** (65 kills mob / 12 kills boss) para nunca ficar impossível.
    - **Zona PvP mantém 2× XP/drop** — com a economia mais dura, segue como opção equilibrada de alto risco/alta recompensa.
    - **Renascimento (Despertar)**: o 1º Despertar exige **derrotar o Grande Mestre** nos Elísios (vença as 12 Casas). A cada renascimento o **ganho de XP cai** (`1/(1+0,15×N)`, piso ×0,50 — configurável em `data/meta/awakening.json#progression`) e o Cavaleiro fica **permanentemente mais forte** (+8% ATK, +8% HP, +6% Cosmo por renascimento, somando com árvore/Casas/Atlas). Sem bônus de drop/ouro — não quebra a economia. Paridade online/offline (mesmo fator).

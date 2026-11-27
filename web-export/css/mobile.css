@@ -195,6 +195,7 @@ body.layout-mobile .mobile-menu-strip {
 }
 
 body.layout-mobile .m-pill {
+  position: relative;
   width: 40px;
   height: 38px;
   font-size: 17px;
@@ -229,7 +230,7 @@ body.layout-mobile .mobile-more-menu {
   transform: translateX(-50%);
   z-index: 40;
   display: grid;
-  grid-template-columns: repeat(4, 44px);
+  grid-template-columns: repeat(5, 42px);
   gap: 8px;
   padding: 10px;
   border-radius: 14px;
@@ -306,5 +307,270 @@ body.layout-mobile.orientation-portrait .touch-skill-btn {
   height: 44px;
 }
 body.layout-mobile.orientation-portrait .mobile-more-menu {
-  grid-template-columns: repeat(4, 42px);
+  grid-template-columns: repeat(5, 42px);
+}
+
+/* ============================================================================
+   MOBILE — SISTEMAS META (Despertar, Atlas Celeste, Campanha, Armadura)
+   As janelas meta são acessadas pelo menu "☰ Mais". Neste layout elas ocupam
+   a tela quase toda, com toques grandes e uma única coluna para caber em
+   360px. O modal de confirmação do ritual vira coluna única com botões largos.
+   ============================================================================ */
+
+/* ---------- Janela meta ---------- */
+body.layout-mobile .meta-window {
+  width: min(560px, 96vw) !important;
+  max-height: 90dvh;
+  border-radius: var(--ds-radius-lg);
+  border-width: 2px;
+}
+body.layout-mobile .meta-win-head {
+  padding: 12px 12px;
+  gap: 6px;
+}
+body.layout-mobile .meta-win-title {
+  font-size: 14px;
+  gap: 6px;
+}
+body.layout-mobile .meta-crest {
+  font-size: 15px;
+}
+body.layout-mobile .meta-win-controls .close-drawer-btn {
+  width: 32px;
+  height: 32px;
+  font-size: 16px;
+  line-height: 1;
+}
+body.layout-mobile .meta-win-body {
+  padding: 12px;
+  font-size: 13px;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+/* ---------- Topo / marcas / pílulas ---------- */
+body.layout-mobile .meta-awaken-top {
+  padding: 9px 10px;
+  gap: 8px;
+}
+body.layout-mobile .meta-awaken-level {
+  font-size: 14px;
+  gap: 8px;
+}
+body.layout-mobile .meta-awaken-star {
+  width: 26px;
+  height: 26px;
+}
+body.layout-mobile .meta-marks-balance {
+  padding: 5px 10px;
+}
+body.layout-mobile .meta-marks-balance b {
+  font-size: 14px;
+}
+body.layout-mobile .meta-section-title {
+  font-size: 12.5px;
+  margin-top: 14px;
+}
+body.layout-mobile .meta-bonus-strip div {
+  font-size: 11px;
+  padding: 3px 8px;
+}
+
+/* ---------- Árvore do Despertar (1 coluna, botões grandes) ---------- */
+body.layout-mobile .meta-tree-grid {
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+body.layout-mobile .meta-node {
+  padding: 10px;
+  gap: 8px;
+}
+body.layout-mobile .meta-node-icon {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+}
+body.layout-mobile .meta-node-info b {
+  font-size: 13px;
+}
+body.layout-mobile .meta-node-info .muted-note {
+  font-size: 11px;
+}
+body.layout-mobile .meta-node-rank {
+  font-size: 11px;
+}
+body.layout-mobile .meta-node .meta-btn {
+  min-height: 40px;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+/* ---------- Botões meta ---------- */
+body.layout-mobile .meta-btn {
+  padding: 9px 14px;
+  font-size: 13px;
+}
+body.layout-mobile .meta-awaken-actions {
+  gap: 8px;
+}
+body.layout-mobile .meta-awaken-actions .muted-note {
+  font-size: 11px;
+}
+body.layout-mobile .meta-awaken-hint {
+  padding: 8px 4px 4px;
+}
+body.layout-mobile .meta-awaken-hint .muted-note {
+  font-size: 11px;
+}
+body.layout-mobile .meta-btn.awaken-big {
+  width: 100%;
+  padding: 14px;
+  font-size: 17px;
+  letter-spacing: 1px;
+}
+
+/* ---------- Barra de navegação entre abas (mobile) ---------- */
+body.layout-mobile .meta-win-nav {
+  padding: 6px 8px;
+  gap: 4px;
+}
+body.layout-mobile .meta-nav-tab {
+  flex: 1 1 auto;
+  justify-content: center;
+  padding: 8px 10px;
+  font-size: 12px;
+  border-radius: var(--ds-radius-sm);
+}
+body.layout-mobile .meta-nav-icon {
+  font-size: 14px;
+}
+
+/* ---------- Barra de ações fixa (mobile) ---------- */
+body.layout-mobile .meta-win-foot {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 12px;
+}
+body.layout-mobile .meta-foot-info {
+  flex: 1 1 100%;
+  justify-content: center;
+  gap: 10px;
+  font-size: 11.5px;
+}
+body.layout-mobile .meta-foot-btn {
+  flex: 1 1 auto;
+  justify-content: center;
+  padding: 12px 14px;
+  font-size: 14px;
+  min-height: 44px;
+}
+body.layout-mobile .meta-foot-btn.meta-foot-awaken {
+  flex: 1 1 100%;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* ---------- Auras ---------- */
+body.layout-mobile .meta-aura-list {
+  gap: 6px;
+}
+body.layout-mobile .meta-aura-chip {
+  padding: 5px 9px;
+  font-size: 11px;
+}
+
+/* ---------- Modal de confirmação do ritual ---------- */
+body.layout-mobile .meta-confirm-panel {
+  width: min(440px, 94vw);
+  padding: 14px;
+  border-radius: var(--ds-radius-lg);
+}
+body.layout-mobile .meta-confirm-panel h3 {
+  font-size: 15px;
+}
+body.layout-mobile .meta-confirm-body p {
+  font-size: 12.5px;
+}
+body.layout-mobile .meta-preview-cols {
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+body.layout-mobile .meta-preview-col {
+  padding: 8px 10px;
+}
+body.layout-mobile .meta-preview-col ul {
+  font-size: 11px;
+}
+body.layout-mobile .meta-confirm-actions {
+  flex-direction: column-reverse;
+  gap: 8px;
+  margin-top: 14px;
+}
+body.layout-mobile .meta-confirm-actions .meta-btn {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px;
+  font-size: 14px;
+}
+
+/* ---------- Atlas Celeste ---------- */
+body.layout-mobile .meta-atlas-layout {
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+body.layout-mobile .meta-atlas-list {
+  max-height: 30dvh;
+}
+body.layout-mobile #atlas-sky-canvas {
+  width: 100%;
+  height: auto;
+  max-height: 38dvh;
+}
+body.layout-mobile .meta-atlas-tooltip {
+  min-width: 0;
+  width: 100%;
+}
+
+/* ---------- Campanha (Casas & Sagas) ---------- */
+body.layout-mobile .meta-houses-grid {
+  grid-template-columns: 1fr;
+}
+body.layout-mobile .meta-gm-panel {
+  flex-wrap: wrap;
+}
+body.layout-mobile .meta-gm-panel .meta-btn {
+  width: 100%;
+}
+
+/* ---------- Armadura ---------- */
+body.layout-mobile .meta-dur-row {
+  flex-wrap: wrap;
+}
+body.layout-mobile .meta-dur-name {
+  width: auto;
+  flex: 1 1 40%;
+}
+body.layout-mobile .meta-dur-track {
+  flex: 1 1 100%;
+  order: 3;
+}
+body.layout-mobile .meta-dur-val,
+body.layout-mobile .meta-dur-reborn {
+  width: auto;
+  flex: 1 1 30%;
+}
+body.layout-mobile .meta-repair-panel {
+  flex-direction: column;
+  align-items: stretch;
+}
+body.layout-mobile .meta-repair-panel .meta-btn {
+  width: 100%;
+  min-height: 44px;
+}
+
+/* ---------- Botões meta no menu "Mais" ---------- */
+body.layout-mobile .m-pill-meta {
+  border-color: rgba(245, 200, 76, 0.6);
 }

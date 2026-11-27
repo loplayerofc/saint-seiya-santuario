@@ -58,6 +58,25 @@ window.MetaUI = (function () {
     return String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
   }
   function fmt(n) { return Math.floor(Number(n) || 0).toLocaleString("pt-BR"); }
+
+  /* Selo de Marcas no botão mobile do Despertar (☰ → ✦). */
+  function updateMobileBadges() {
+    try {
+      const badge = document.getElementById("m-awakening-badge");
+      if (!badge) return;
+      const marks = Math.floor(Number((state && state.awakening && state.awakening.marks) || 0));
+      const count = Number((state && state.awakening && state.awakening.count) || 0);
+      if (marks > 0 || count > 0) {
+        badge.textContent = String(marks > 0 ? marks : count);
+        badge.classList.remove("hidden");
+        badge.title = `${marks} Marcas · ${count} Despertares`;
+      } else {
+        badge.textContent = "";
+        badge.classList.add("hidden");
+        badge.title = "";
+      }
+    } catch (_) { /* badge opcional; não bloqueia o render */ }
+  }
   function pct(v, digits = 0) { return `+${(Number(v) || 0 * 1).toFixed(digits).replace(".", ",")}%`.replace("++", "+"); }
   function pctOf(v, digits = 0) {
     const val = (Number(v) || 0) * 100;
@@ -105,11 +124,62 @@ window.MetaUI = (function () {
           <button class="close-drawer-btn" data-meta-close="${key}" title="Fechar">✕</button>
         </div>
       </div>
-      <div class="meta-win-body" data-meta-body="${key}"></div>`;
+      <div class="meta-win-nav" data-meta-nav="${key}">
+        ${Object.entries(WINDOWS_DEFS).map(([k, w]) => `
+          <button class="meta-nav-tab" data-meta-tab="${k}">
+            <span class="meta-nav-icon">${w.icon}</span><span class="meta-nav-label">${w.label || w.title}</span>
+          </button>`).join("")}
+      </div>
+      <div class="meta-win-body" data-meta-body="${key}"></div>
+      <div class="meta-win-foot" data-meta-foot="${key}"></div>`;
     document.body.appendChild(root);
     makeDraggable(root, root.querySelector(".meta-win-head"));
-    windows[key] = { root, body: root.querySelector("[data-meta-body]") };
+    windows[key] = {
+      root,
+      body: root.querySelector("[data-meta-body]"),
+      foot: root.querySelector("[data-meta-foot]")
+    };
+    // Atalhos da barra de navegação: trocam de aba (fecha as demais e abre a clicada)
+    root.querySelectorAll("[data-meta-tab]").forEach((btn) => {
+      btn.onclick = () => switchMetaTab(btn.dataset.metaTab);
+    });
+    syncMetaNav(key);
     return windows[key];
+  }
+
+  /* Seleciona a aba ativa na barra de navegação de todas as janelas meta abertas. */
+  function syncMetaNav(activeKey) {
+    document.querySelectorAll(".meta-nav-tab").forEach((btn) => {
+      const isActive = btn.dataset.metaTab === activeKey;
+      btn.classList.toggle("active", isActive);
+      if (isActive && btn.scrollIntoView) {
+        try { btn.scrollIntoView({ block: "nearest", inline: "center" }); } catch (e) { /* noop */ }
+      }
+    });
+  }
+
+  /* Renderiza a barra de ações fixa (abaixo do conteúdo, sempre visível em mobile/desktop). */
+  function renderActionFoot(key, html) {
+    const win = windows[key];
+    if (win && win.foot) win.foot.innerHTML = html || "";
+  }
+
+  /* Troca entre as abas meta: fecha as demais e abre a indicada. */
+  function switchMetaTab(key) {
+    if (!WINDOWS_DEFS[key]) return;
+    Object.keys(windows).forEach((k) => {
+      if (k !== key && windows[k]) windows[k].root.classList.add("hidden");
+    });
+    toggleWindow(key, true);
+    syncMetaNav(key);
+  }
+
+  /* Dispatch: renderiza a janela correspondente ao key (evita ReferenceError). */
+  function renderWindow(key) {
+    if (key === "awakening") renderAwakening();
+    else if (key === "atlas") renderAtlas();
+    else if (key === "campaign") renderCampaign();
+    else if (key === "armor") renderArmor();
   }
 
   function toggleWindow(key, force) {
@@ -119,7 +189,7 @@ window.MetaUI = (function () {
     win.root.classList.toggle("hidden", !show);
     if (show) {
       renderWindow(key);
-      if (key === "campaign") renderCampaign();
+      syncMetaNav(key);
     }
   }
 
@@ -172,6 +242,7 @@ window.MetaUI = (function () {
     const gate = aw.canAwaken(state, awCfg);
     const awState = state.awakening;
     const marks = awState.marks;
+    updateMobileBadges();
     const treeBonus = aw.getTreeBonus(state, awCfg);
 
     const gateHtml = gate.ok
@@ -244,12 +315,17 @@ window.MetaUI = (function () {
       <div class="meta-tree-grid">${treeHtml}</div>
       <h4 class="meta-section-title">Auras do Despertar (${auraLevel}/${awCfg.auraMaxLevel})</h4>
       <div class="meta-aura-list">${auraHtml}</div>
-      <div class="meta-awaken-actions">
-        <button class="meta-btn awaken-big ${gate.ok && !gate.maxed ? "primary" : ""}" id="btn-awaken-now" ${gate.ok && !gate.maxed ? "" : "disabled"}>
-          ✦ DESPERTAR ✦
-        </button>
+      <div class="meta-awaken-hint">
         <span class="muted-note">Disponível no nível ${awCfg.reqLevel}. Consome todo o progresso atual em troca de Marcas e poder permanente.</span>
       </div>`;
+
+    // Botão primário fixo na barra de ações da janela (à vista em mobile e desktop)
+    renderActionFoot("awakening", `
+      <button class="meta-foot-btn meta-btn meta-btn-primary meta-foot-awaken ${gate.ok && !gate.maxed ? "" : "is-disabled"}"
+              id="btn-awaken-now" ${gate.ok && !gate.maxed ? "" : "disabled"}>
+        ${gate.maxed ? "✦ DESPERTAR MAXIMIZADO ✦" : "🔮 REALIZAR DESPERTAR 🔮"}
+      </button>
+    `);
 
     win.body.querySelectorAll("[data-buy-node]").forEach((btn) => {
       btn.onclick = () => {
@@ -262,7 +338,7 @@ window.MetaUI = (function () {
       };
     });
 
-    const awakenBtn = win.body.querySelector("#btn-awaken-now");
+    const awakenBtn = win.root.querySelector("#btn-awaken-now");
     if (awakenBtn) {
       awakenBtn.onclick = () => {
         const preview = aw.previewAwaken(state, awCfg);
@@ -496,6 +572,17 @@ window.MetaUI = (function () {
         Estrelas acesas: <b class="meta-desc-num">${Math.min(have, need)}/${need}</b> — Estilhaços: <b class="meta-desc-num">${have}/${need}</b><br>
         Bônus ao completar: <b class="meta-desc-num">${esc(k.bonusLabel || "—")}</b>${completed ? " <span class='meta-pill ok'>COMPLETA ✓</span>" : ""}`;
     }
+
+    // Barra de ações fixa com o resumo do Atlas
+    renderActionFoot("atlas", `
+      <div class="meta-foot-info">
+        <span><b>${done}</b>/${(atlasCfg.constellations || []).length} constelações</span>
+        <span><b>${fmt(totalShards)}</b>/${fmt(needed)} estilhaços</span>
+      </div>
+      <button class="meta-foot-btn meta-btn" id="btn-atlas-travel">🌌 Viajar para o Santuário</button>
+    `);
+    const at = win.root.querySelector("#btn-atlas-travel");
+    if (at) at.onclick = () => travelToRegion("sanctuary_athena");
   }
 
   /* ---------------- Janela: CAMPANHA (Casas + Sagas) ---------------- */
@@ -525,6 +612,19 @@ window.MetaUI = (function () {
       body.innerHTML = `<p class="muted-note">⚠️ Não foi possível renderizar a campanha: ${esc(String((err && err.message) || err))}</p>`;
       if (window.GameLog) window.GameLog(`⚠️ Erro na Campanha: ${err && err.message}`, "warn");
     }
+
+    // Barra de ações fixa (à vista em mobile e desktop)
+    const cleared = (state.houses && state.houses.cleared || []).length;
+    const gmDone = !!(state.houses && state.houses.grandMaster && state.houses.grandMaster.defeated);
+    renderActionFoot("campaign", `
+      <div class="meta-foot-info">
+        <span><b>${cleared}/12</b> Casas</span>
+        <span>${gmDone ? "👑 GM derrotado" : "👑 GM pendente"}</span>
+      </div>
+      <button class="meta-foot-btn meta-btn" id="btn-camp-travel">🧭 Viajar para o Santuário</button>
+    `);
+    const ct = win.root.querySelector("#btn-camp-travel");
+    if (ct) ct.onclick = () => travelToRegion("sanctuary_athena");
   }
 
   function renderHouses(body, housesCfg) {
@@ -739,43 +839,53 @@ window.MetaUI = (function () {
       </div>
       <p class="muted-note">"Armadura Renascida": cada reparo deixa a armadura mais forte (+${((armorCfg.reborn.bonusPerRepairPct || 0) * 100).toFixed(1)}% por reparo, até ${pctOf(armorCfg.reborn.maxBonusPctPerPiece, 0)} por peça). Repare com ${esc(armorCfg.repair.remoteNpcName || "Mu de Áries")} em Jamiel ou no Santuário.</p>`;
 
+    const doRepair = () => {
+      const cost2 = as.getRepairCost(state, armorCfg, { nearMu });
+      if ((state.gold || 0) < cost2.gold) { if (window.GameLog) window.GameLog("⚠️ Ouro insuficiente para reparar.", "warn"); return; }
+      if (((state.materials || {})[armorCfg.material.id] || 0) < cost2.blood) {
+        if (window.GameLog) window.GameLog(`⚠️ Precisa de ${cost2.blood}x ${armorCfg.material.name} (vença chefes ou loot semanal das Casas).`, "warn"); return;
+      }
+      state.gold -= cost2.gold;
+      if (window.CraftManager) window.CraftManager.addMaterial(state, armorCfg.material.id, -cost2.blood);
+      else if (state.materials) state.materials[armorCfg.material.id] = Math.max(0, (state.materials[armorCfg.material.id] || 0) - cost2.blood);
+      const res = as.applyRepair(state, armorCfg, {});
+      if (window.GameLog) window.GameLog(res.ok
+        ? `🔨 Armadura reparada por ${fmt(cost2.gold)} Ouro + ${cost2.blood}x ${armorCfg.material.name}. "Renascida" +${pctOf(as.getRebornBonusPct(state, armorCfg), 1)} acumulado.`
+        : "Nada a reparar.", "loot");
+      renderArmor();
+      if (window.GameUI && window.GameUI.renderAll) window.GameUI.renderAll();
+    };
+    const doEvolve = () => {
+      closeAll();
+      if (window.GameUI && window.GameUI.openPanel) window.GameUI.openPanel("character");
+      else if (window.GameEngine && window.GameEngine.isNearNpc) { /* fallback: tecla C */ }
+      if (window.GameLog) window.GameLog("Use a tela Herói [C] para evoluir estrelas/tier com fragmentos e ouro.", "info");
+    };
     const btn = win.body.querySelector("#btn-armor-repair");
-    if (btn) {
-      btn.onclick = () => {
-        const cost2 = as.getRepairCost(state, armorCfg, { nearMu });
-        if ((state.gold || 0) < cost2.gold) { if (window.GameLog) window.GameLog("⚠️ Ouro insuficiente para reparar.", "warn"); return; }
-        if (((state.materials || {})[armorCfg.material.id] || 0) < cost2.blood) {
-          if (window.GameLog) window.GameLog(`⚠️ Precisa de ${cost2.blood}x ${armorCfg.material.name} (vença chefes ou loot semanal das Casas).`, "warn"); return;
-        }
-        state.gold -= cost2.gold;
-        if (window.CraftManager) window.CraftManager.addMaterial(state, armorCfg.material.id, -cost2.blood);
-        else if (state.materials) state.materials[armorCfg.material.id] = Math.max(0, (state.materials[armorCfg.material.id] || 0) - cost2.blood);
-        const res = as.applyRepair(state, armorCfg, {});
-        if (window.GameLog) window.GameLog(res.ok
-          ? `🔨 Armadura reparada por ${fmt(cost2.gold)} Ouro + ${cost2.blood}x ${armorCfg.material.name}. "Renascida" +${pctOf(as.getRebornBonusPct(state, armorCfg), 1)} acumulado.`
-          : "Nada a reparar.", "loot");
-        renderArmor();
-        if (window.GameUI && window.GameUI.renderAll) window.GameUI.renderAll();
-      };
-    }
+    if (btn) btn.onclick = doRepair;
     const evolveBtn = win.body.querySelector("#btn-armor-evolve");
-    if (evolveBtn) {
-      evolveBtn.onclick = () => {
-        closeAll();
-        if (window.GameUI && window.GameUI.openPanel) window.GameUI.openPanel("character");
-        else if (window.GameEngine && window.GameEngine.isNearNpc) { /* fallback: tecla C */ }
-        if (window.GameLog) window.GameLog("Use a tela Herói [C] para evoluir estrelas/tier com fragmentos e ouro.", "info");
-      };
-    }
+    if (evolveBtn) evolveBtn.onclick = doEvolve;
+
+    // Barra de ações fixa (à vista em mobile e desktop)
+    renderActionFoot("armor", `
+      <button class="meta-foot-btn meta-btn meta-btn-primary" id="btn-armor-repair-foot" ${anyMissing && canPay ? "" : "disabled"}>
+        ${anyMissing ? "🔨 Reparar" : "✓ Armadura íntegra"}
+      </button>
+      <button class="meta-foot-btn meta-btn" id="btn-armor-evolve-foot">✦ Evoluir</button>
+    `);
+    const btn2 = win.root.querySelector("#btn-armor-repair-foot");
+    if (btn2) btn2.onclick = doRepair;
+    const evolve2 = win.root.querySelector("#btn-armor-evolve-foot");
+    if (evolve2) evolve2.onclick = doEvolve;
   }
 
   /* ---------------- Toolbar / teclas / boot ---------------- */
 
   const WINDOWS_DEFS = {
-    awakening: { title: "Despertar do Oitavo Sentido", icon: "✦", width: 720 },
-    atlas: { title: "Atlas Celeste — Constelações", icon: "🌌", width: 780 },
-    campaign: { title: "Campanha: Casas & Sagas", icon: "🏛️", width: 820 },
-    armor: { title: "Armadura — Durabilidade & Reparo", icon: "🛡️", width: 640 }
+    awakening: { title: "Despertar do Oitavo Sentido", label: "Despertar", icon: "✦", width: 720 },
+    atlas: { title: "Atlas Celeste — Constelações", label: "Atlas", icon: "🌌", width: 780 },
+    campaign: { title: "Campanha: Casas & Sagas", label: "Campanha", icon: "🏛️", width: 820 },
+    armor: { title: "Armadura — Durabilidade & Reparo", label: "Armadura", icon: "🛡️", width: 640 }
   };
 
   const BONUS_LABELS = {
@@ -842,10 +952,19 @@ window.MetaUI = (function () {
     });
     refreshTimer = setInterval(() => {
       try {
-        if (isOpen("awakening") && !confirmEl) renderAwakening();
-        if (isOpen("atlas")) renderAtlas();
-        if (isOpen("campaign")) renderCampaign();
-        if (isOpen("armor")) renderArmor();
+        updateMobileBadges();
+        // Re-render periódico: preserva a posição do scroll para o botão
+        // "✦ DESPERTAR ✦" não sair da vista (e o scroll não voltar ao topo) no mobile.
+        const rerender = (key, fn) => {
+          const body = windows[key] && windows[key].body;
+          const top = body ? body.scrollTop : 0;
+          fn();
+          if (body) body.scrollTop = top;
+        };
+        if (isOpen("awakening") && !confirmEl) rerender("awakening", renderAwakening);
+        if (isOpen("atlas")) rerender("atlas", renderAtlas);
+        if (isOpen("campaign")) rerender("campaign", renderCampaign);
+        if (isOpen("armor")) rerender("armor", renderArmor);
       } catch (_) { /* render precisa do jogo pronto; a próxima passada tenta de novo */ }
     }, 4000);
   }
