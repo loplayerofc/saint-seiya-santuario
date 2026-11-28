@@ -6315,18 +6315,37 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
     canvas.addEventListener("pointerup", rel);
     canvas.addEventListener("pointercancel", rel);
 
+    // Zoom pela rodinha: acumula o delta (mouse ou trackpad, que manda dezenas de
+    // eventos pequenos por gesto) e aplica no máximo 1 passo a cada ~90 ms.
+    let wheelAcc = 0;
+    let wheelLastStep = 0;
     canvas.addEventListener("wheel", (e) => {
       e.preventDefault();
-      stepPixelZoom(e.deltaY > 0 ? -1 : 1);
+      const unit = e.deltaMode === 1 ? 33 : (e.deltaMode === 2 ? 100 : 1);
+      wheelAcc += e.deltaY * unit;
+      const now = performance.now();
+      if (Math.abs(wheelAcc) < 60 || now - wheelLastStep < 90) return;
+      const dir = wheelAcc > 0 ? -1 : 1;
+      wheelAcc = 0;
+      wheelLastStep = now;
+      stepPixelZoom(dir);
     }, { passive: false });
   }
 
   function stepPixelZoom(direction) {
     const current = Math.round(camera.zoom * effectiveDpr);
-    pixelScale = Math.max(1, Math.min(8, current + direction));
+    const next = Math.max(1, Math.min(8, current + direction));
+    if (next === current && pixelScale === next) return; // já no limite: nada muda
+    pixelScale = next;
     resizeCanvas();
   }
 
+  /**
+   * Ajusta o canvas ao viewport/zoom. Atribuir canvas.width/height APAGA o canvas
+   * (preto, contexto sem alpha) — por isso: (1) só atribui quando o tamanho muda de
+   * verdade e (2) redesenha na mesma hora, antes de o navegador pintar a tela.
+   * Sem isso, cada passo da rodinha (ou Ctrl+rodinha / redimensionar) piscava preto.
+   */
   function resizeCanvas() {
     if (!canvas) return;
     const info = window.ResponsiveAdapter.getInfo();
@@ -6334,13 +6353,22 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
     const size = window.PixelScale.layout(info.viewportWidth, info.viewportHeight, rawDpr, pixelScale);
     effectiveDpr = size.dpr;
     camera.zoom = size.zoom;
-    canvas.width = size.canvasWidth;
-    canvas.height = size.canvasHeight;
-    canvas.style.width = size.cssWidth + "px";
-    canvas.style.height = size.cssHeight + "px";
-    canvas.style.marginLeft = (Math.floor((Math.floor(info.viewportWidth * effectiveDpr) - size.canvasWidth) / 2) / effectiveDpr) + "px";
-    canvas.style.marginTop = (Math.floor((Math.floor(info.viewportHeight * effectiveDpr) - size.canvasHeight) / 2) / effectiveDpr) + "px";
+    const sizeChanged = canvas.width !== size.canvasWidth || canvas.height !== size.canvasHeight;
+    if (sizeChanged) {
+      canvas.width = size.canvasWidth;
+      canvas.height = size.canvasHeight;
+    }
+    const css = (el, prop, val) => { if (el.style[prop] !== val) el.style[prop] = val; };
+    css(canvas, "width", size.cssWidth + "px");
+    css(canvas, "height", size.cssHeight + "px");
+    css(canvas, "marginLeft", (Math.floor((Math.floor(info.viewportWidth * effectiveDpr) - size.canvasWidth) / 2) / effectiveDpr) + "px");
+    css(canvas, "marginTop", (Math.floor((Math.floor(info.viewportHeight * effectiveDpr) - size.canvasHeight) / 2) / effectiveDpr) + "px");
     ctx.imageSmoothingEnabled = false;
+    // Redesenha já (mesmo com tamanho igual o zoom pode ter mudado): o quadro novo
+    // substitui o canvas apagado antes da próxima pintura do navegador.
+    if (currentMap && state) {
+      try { render(); } catch (err) { console.error("[resizeCanvas] render imediato falhou:", err); }
+    }
   }
 
   function init(canvasEl, miniEl, initialState, loadedAssets, callbacks) {
