@@ -157,6 +157,7 @@ function createEnginePlayerAttacker({ state, pStats, charId, mob, rng = Math.ran
     chain: 0,
     chainT: 0,
     cosmic: 0,
+    heavyExhaust: 0,
     buff: phase < 30 ? 30 - phase : 0,
     buffCd: phase < 30 ? 0 : 90 - phase
   };

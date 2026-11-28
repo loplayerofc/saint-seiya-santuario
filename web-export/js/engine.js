@@ -973,6 +973,57 @@ window.GameEngine = (function () {
   const beamArcs = [];
   const fxBursts = [];
   const skillCooldowns = Array(6).fill(0);
+  // State machine de lançamento (ETAPA 2): PREPARAÇÃO -> IMPACTO -> RECUPERAÇÃO
+  // Um slot com cast ativo bloqueia disparos repetidos; heavy em andamento bloqueia outros heavies.
+  const skillCasts = Array(6).fill(null);
+
+  // Multiplicadores de buff (ETAPA 3): Cosmo Ardente (charBuff) e Sétimo Sentido.
+  function getBuffRuntime() {
+    const stats = getComputedStats();
+    const timing = window.SkillSystem ? (window.SkillSystem.getConfig() && window.SkillSystem.getConfig().timing) : null;
+    const bm = (timing && timing.buffMults) || { attackSpeed: 0.2, cooldownReduction: 0.2 };
+    let atkSpeedMult = Math.max(0.5, Number(stats.attackSpeedMult || 1));
+    let cdMult = 1;
+    const ssOn = player.seventhSenseTimer > 0;
+    const cbOn = player.charBuffTimer > 0;
+    if (ssOn) {
+      atkSpeedMult *= Number(player.seventhSenseSpeedMult || 1.25);
+      cdMult *= 1 - Number(bm.cooldownReduction || 0.2);
+    }
+    if (cbOn) {
+      atkSpeedMult *= 1 + Number(bm.attackSpeed || 0.2);
+      cdMult *= 1 - Number(bm.cooldownReduction || 0.2);
+    }
+    return { cdMult, atkSpeedMult };
+  }
+
+  function isHeavyCastActive() {
+    for (const c of skillCasts) {
+      if (c && c.isHeavy && (c.phase === "windup" || c.phase === "impact" || c.phase === "recovery")) return true;
+    }
+    return false;
+  }
+
+  // Processa a sequência de lançamento: PREPARAÇÃO -> IMPACTO -> RECUPERAÇÃO.
+  // O dano/efeito é aplicado apenas no frame de IMPACTO (após a preparação).
+  function updateSkillCasts(dt) {
+    for (let i = 0; i < skillCasts.length; i++) {
+      const c = skillCasts[i];
+      if (!c) continue;
+      c.timer -= dt;
+      if (c.timer <= 0) {
+        if (c.phase === "windup") {
+          applySkillImpact(c.idx, c.skill, c.chainMult, c.skillMapScale);
+          recordSkillTimeline({ idx: c.idx, phase: "impact", type: c.timing.type });
+          c.phase = "recovery";
+          c.timer = c.timing.effectDur;
+        } else if (c.phase === "recovery") {
+          recordSkillTimeline({ idx: c.idx, phase: "recovery-end", type: c.timing.type });
+          skillCasts[i] = null;
+        }
+      }
+    }
+  }
 
   // Apenas linhas cujo sprite na folha é um projétil horizontal apontando para a direita (angle = 0)
   const DIRECTIONAL_FX_ROWS = {
@@ -1376,14 +1427,17 @@ window.GameEngine = (function () {
       });
       return;
     }
-    // Reserva sem módulo do Bot: primeira magia pronta em ordem, senão ataque básico
+    // Reserva sem módulo do Bot: prioridade ultimate > especial > burst > fast.
+    // O ataque físico só roda quando nenhuma skill (nem fast) está disponível.
     const skills = getActiveSkills();
     const SkSys = window.SkillSystem;
-    for (let i = 0; i < skills.length; i++) {
-      const sk = skills[i];
-      if (!sk || !sk.unlocked) continue;
-      // AUTO global / por-skill: impede disparo automático (ex.: guardar ultimate)
-      if (!isAutoSkillAllowed(i, sk)) continue;
+    const slotTypes = SkSys && typeof SkSys.getSlotTypes === "function" ? SkSys.getSlotTypes() : null;
+    const typeRank = { ultimate: 0, special: 1, burst: 2, fast: 3 };
+    const order = skills
+      .map((sk, i) => ({ sk, i, rank: slotTypes ? typeRank[slotTypes[i]] : 3 }))
+      .filter((o) => o.sk && o.sk.unlocked && isAutoSkillAllowed(o.i, o.sk))
+      .sort((a, b) => a.rank - b.rank);
+    for (const { i, sk } of order) {
       const ready = SkSys ? SkSys.canCastSkill(i, sk, player.cosmo) : (skillCooldowns[i] <= 0 && player.cosmo >= sk.cost);
       if (ready && dist <= Math.max(245, (sk.range || 240) + 48) && triggerSkill(i)) return;
     }
@@ -2987,6 +3041,8 @@ window.GameEngine = (function () {
 
   function performBasicAttack(explicitTarget = null) {
     if (player.attackTimer > 0) return false;
+    const pauseBasic = window.SkillSystem && window.SkillSystem.getConfig() && window.SkillSystem.getConfig().timing && window.SkillSystem.getConfig().timing.pauseBasicDuringHeavy;
+    if (pauseBasic && isHeavyCastActive()) return false;
     const stats = getComputedStats();
     const peerTarget = (!explicitTarget && selectedPeerKey && window.WorldSync && window.WorldSync.isPvp && window.WorldSync.isPvp())
       ? peerPlayers.find((p) => p.key === selectedPeerKey && p.hp > 0)
@@ -3072,6 +3128,222 @@ window.GameEngine = (function () {
     return true;
   }
 
+  function applySkillImpact(idx, skill, chainMult, skillMapScale) {
+    const saint = getSaintDef();
+    const stats = getComputedStats();
+    const selTarget = monsters.find((m) => m.id === selectedMonsterId && m.state !== "dead") || null;
+    const hasCharFx = Boolean(skill.fxSheet && assets.fxSheets && assets.fxSheets[skill.fxSheet] && typeof skill.fxRow === "number");
+    const fxSheet = hasCharFx ? skill.fxSheet : "fx";
+    const fxRow = hasCharFx ? skill.fxRow : 1;
+    const effShape = (!skill.shape || skill.shape === "self") ? "circle" : skill.shape;
+    const effMult = Math.max(0.70, Number(skill.mult || 0.85));
+    const slowInfo = (skill.slowPct > 0 && skill.slowDuration > 0)
+      ? { slowPct: skill.slowPct, slowDuration: skill.slowDuration }
+      : null;
+    const dType = skill.damageType || "cosmic";
+    const fxCol = skill.fxColor || saint.color || "#52c4ff";
+    const SkSys = window.SkillSystem;
+
+const guidedTarget = selTarget || findBestTarget(Math.max(270, (skill.range || 240) + 68));
+const fxMode = skill.fxMode || (effShape === "line" ? "beam" : "default");
+const rotateProj = isDirectionalFx(fxSheet, fxRow, skill);
+const isUltimate = fxMode === "ultimate" || skill.slot >= 5;
+
+if (guidedTarget && (effShape === "single" || effShape === "circle" || effShape === "line")) {
+  markCombat();
+  faceTarget(guidedTarget.x, guidedTarget.y);
+  spawnFloatingText(player.x, player.y - 52, skill.name.toUpperCase() + "!", fxCol, 1.05);
+  const isLine = effShape === "line";
+  const isAoe = effShape === "circle";
+  const projDmg = Math.round(stats.atk * effMult * chainMult * skillMapScale);
+  const aoeRad = isAoe ? Math.max(135, skill.radiusPx || 185) : (isLine ? Math.max(92, (skill.lineWidthPx || 72) * 1.45) : 0);
+
+  if (rotateProj) {
+    // Projétil horizontal direcional (ex: Meteoro, Cometa, Cólera, Pó de Diamante, Corrente, Esfera/Penas)
+    const startX = player.x;
+    const startY = player.y - 24;
+    const aimY = guidedTarget.y - 24;
+    projectiles.push({
+      x: startX,
+      y: startY,
+      prevX: startX,
+      prevY: startY,
+      angle: Math.atan2(aimY - startY, guidedTarget.x - startX),
+      rotateByAngle: true,
+      animTime: 0,
+      targetId: guidedTarget.id,
+      homing: true,
+      speed: isLine ? 820 : 740,
+      dmg: projDmg,
+      color: fxCol,
+      isSkill: true,
+      damageType: dType,
+      slowInfo,
+      aoeRadiusPx: aoeRad,
+      shatterBonus: skill.shatterBonus || 0,
+      healOnHitPct: skill.healOnHitPct || 0,
+      healPct: skill.healPct || 0,
+      skillIdx: idx,
+      fxMode,
+      fxSheet: hasCharFx ? skill.fxSheet : "fx",
+      fxRow: hasCharFx ? skill.fxRow : 0
+    });
+  } else {
+    // Efeitos verticais / radiais / anéis / chuvas / prisões: conectam instantaneamente do Cavaleiro ao mob e explodem eretos!
+    spawnBeamArc(player.x, player.y - 26, guidedTarget.x, guidedTarget.y - 24, fxCol, isUltimate ? 8 : 5, 0.24);
+    const hitList = [];
+    for (const m of monsters) {
+      if (m.state === "dead") continue;
+      if (m.id === guidedTarget.id || (aoeRad > 0 && Math.hypot(m.x - guidedTarget.x, m.y - guidedTarget.y) <= aoeRad)) {
+        damageMonster(m, projDmg, true, fxCol, slowInfo, dType, hasCharFx, {
+          shatterBonus: skill.shatterBonus || 0
+        });
+        hitList.push(m);
+      }
+    }
+    if (hitList.length > 0 && skill.healOnHitPct > 0) {
+      const healVal = Math.round(stats.maxHp * skill.healOnHitPct * Math.min(3, hitList.length));
+      player.hp = Math.min(stats.maxHp, player.hp + healVal);
+      spawnFloatingText(player.x, player.y - 62, `+${healVal} HP`, "#ff9ec8", 0.95);
+    } else if (skill.healPct > 0) {
+      const healVal = Math.round(stats.maxHp * skill.healPct);
+      player.hp = Math.min(stats.maxHp, player.hp + healVal);
+      spawnFloatingText(player.x, player.y - 62, `+${healVal} HP`, "#ff9ec8", 0.98);
+    }
+    if (hasCharFx) {
+      const burstYOff = fxMode === "ring" ? -8 : (fxMode === "rain" ? -34 : -24);
+      const burstSize = isUltimate ? 172 : (fxMode === "ring" ? 156 : (fxMode === "pillar" || fxMode === "prison" ? 142 : 134));
+      const maxF = (assets.fxSheets[skill.fxSheet] && Math.floor((assets.fxSheets[skill.fxSheet].width || 896) / 128)) || 8;
+      const fxTargets = hitList.length > 0 ? hitList.slice(0, 6) : [guidedTarget];
+      for (let ti = 0; ti < fxTargets.length; ti++) {
+        const tm = fxTargets[ti];
+        const sz = ti === 0 ? burstSize : Math.round(burstSize * 0.86);
+        spawnFxBurst(tm.x, tm.y + burstYOff, skill.fxRow, skill.fxSheet, sz, {
+          startFrame: 0,
+          maxFrames: maxF,
+          angle: 0,
+          frameDuration: isUltimate ? 0.068 : 0.056,
+          scaleStart: fxMode === "ring" || fxMode === "vortex" ? 0.78 : 0.88,
+          scaleEnd: isUltimate ? 1.24 : 1.12,
+          shockwaveColor: ti === 0 ? fxCol : null,
+          shockwaveRadius: ti === 0 ? (isUltimate ? 118 : (fxMode === "ring" ? 105 : 64)) : 0
+        });
+      }
+      if (isUltimate) {
+        triggerCameraShake(isUltimate ? 5.0 : 2.8, 0.20);
+      }
+      emitParticles(guidedTarget.x, guidedTarget.y - 20, fxCol, isUltimate ? 22 : 10);
+    }
+  }
+  const baseSigDrain = (saint.passive && saint.passive.lifestealOnSig && idx === 0) ? saint.passive.lifestealOnSig : (saint.id === "andromeda" && idx === 0 ? 0.12 : 0);
+  const drainPct = baseSigDrain + (idx === 0 ? Number(stats.lifestealOnSigBonus || 0) : 0);
+  if (drainPct > 0) {
+    player.hp = Math.min(stats.maxHp, player.hp + Math.round(stats.maxHp * drainPct));
+  }
+  return true;
+}
+
+// Fallback sem alvo próximo: Linha ou Círculo ao redor do jogador
+const targets = SkSys
+  ? SkSys.getTargetsInShape({
+      shape: effShape,
+      originX: player.x,
+      originY: player.y,
+      facing: player.facing,
+      target: selTarget,
+      monsters,
+      rangePx: skill.range || 200,
+      radiusPx: skill.radiusPx || skill.range || 195,
+      lineWidthPx: skill.lineWidthPx || 58,
+      map: currentMap,
+      requireLoS: Boolean(skill.requireLoS),
+      hasLoS: window.CombatManager ? window.CombatManager.hasLineOfSight : null
+    })
+  : monsters.filter((m) => m.state !== "dead" && Math.hypot(m.x - player.x, m.y - player.y) <= (skill.range || 190));
+
+let hits = 0;
+const perTargetFx = fxMode === "prison" || fxMode === "rain" || fxMode === "burst_targets";
+const maxTargetFx = perTargetFx ? 6 : 3;
+for (const m of targets) {
+  damageMonster(m, Math.round(stats.atk * effMult * chainMult * skillMapScale), true, fxCol, slowInfo, dType, hasCharFx, {
+    shatterBonus: skill.shatterBonus || 0
+  });
+  if (hasCharFx && hits < maxTargetFx) {
+    const maxF = (assets.fxSheets[skill.fxSheet] && Math.floor((assets.fxSheets[skill.fxSheet].width || 896) / 128)) || 8;
+    spawnFxBurst(m.x, m.y - (fxMode === "rain" ? 32 : 22), skill.fxRow, skill.fxSheet, perTargetFx ? 128 : 118, {
+      startFrame: 0,
+      maxFrames: maxF,
+      angle: 0,
+      frameDuration: 0.058,
+      scaleStart: fxMode === "rain" ? 0.90 : 0.84,
+      scaleEnd: 1.14,
+      shockwaveColor: fxCol,
+      shockwaveRadius: perTargetFx ? 52 : 46
+    });
+  }
+  hits++;
+}
+if (hits > 0 && saint.passive && saint.passive.lifestealOnSig && idx === 0) {
+  const sigPct = Number(saint.passive.lifestealOnSig || 0) + Number(stats.lifestealOnSigBonus || 0);
+  player.hp = Math.min(stats.maxHp, player.hp + Math.round(stats.maxHp * sigPct));
+}
+if (hits > 0 && skill.healOnHitPct > 0) {
+  const healCount = Math.min(3, hits);
+  const healVal = Math.round(stats.maxHp * skill.healOnHitPct * healCount);
+  player.hp = Math.min(stats.maxHp, player.hp + healVal);
+  spawnFloatingText(player.x, player.y - 62, `+${healVal} HP`, "#ff9ec8", 0.95);
+} else if (skill.type !== "buff" && skill.healPct > 0) {
+  const healVal = Math.round(stats.maxHp * skill.healPct);
+  player.hp = Math.min(stats.maxHp, player.hp + healVal);
+  spawnFloatingText(player.x, player.y - 62, `+${healVal} HP`, "#ff9ec8", 0.98);
+}
+if (hasCharFx) {
+  const dirs = [[0, 1], [0, -1], [-1, 0], [1, 0]];
+  const [dxF, dyF] = dirs[player.facing] || [0, 1];
+  let ang = Math.atan2(dyF, dxF);
+  let vx = 0;
+  let vy = 0;
+  let fxPosX = player.x + (rotateProj ? dxF * 44 : dxF * 64);
+  let fxPosY = player.y - 22 + (rotateProj ? dyF * 44 : dyF * 64);
+  if (rotateProj) {
+    if (selTarget) {
+      ang = Math.atan2(selTarget.y - 22 - (player.y - 22), selTarget.x - player.x);
+      fxPosX = player.x + Math.cos(ang) * 44;
+      fxPosY = player.y - 22 + Math.sin(ang) * 44;
+    }
+    vx = Math.cos(ang) * 320;
+    vy = Math.sin(ang) * 320;
+  } else {
+    ang = 0;
+  }
+  const fxSz = fxMode === "ultimate" ? 176 : (isUltimate ? 158 : (skill.slot >= 4 ? 144 : 132));
+  const maxF = (assets.fxSheets[skill.fxSheet] && Math.floor((assets.fxSheets[skill.fxSheet].width || 896) / 128)) || 8;
+  if (!perTargetFx || hits === 0) {
+    spawnFxBurst(fxPosX, fxPosY, skill.fxRow, skill.fxSheet, fxSz, {
+      vx,
+      vy,
+      startFrame: 0,
+      maxFrames: maxF,
+      angle: rotateProj ? ang : 0,
+      frameDuration: isUltimate ? 0.068 : 0.056,
+      scaleStart: fxMode === "vortex" || fxMode === "ring" ? 0.78 : 0.86,
+      scaleEnd: isUltimate ? 1.24 : 1.14,
+      shockwaveColor: fxCol,
+      shockwaveRadius: isUltimate ? 124 : (fxMode === "ring" ? 110 : 72)
+    });
+  }
+  if (isUltimate) {
+    triggerCameraShake(fxMode === "ultimate" ? 5.2 : 3.0, 0.20);
+  }
+  if (fxMode === "ultimate") emitParticles(fxPosX, fxPosY, fxCol, 28);
+} else {
+  spawnFxBurst(player.x, player.y - 16, 0, "fx", 80);
+}
+emitParticles(player.x, player.y - 16, fxCol, 22);
+if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 50, skill.name + "!", fxCol, 1.0);
+  }
+
+
   function triggerSkill(idx) {
     const saint = getSaintDef();
     const stats = getComputedStats();
@@ -3133,11 +3405,22 @@ window.GameEngine = (function () {
       }
     }
 
-    const cosmoBeforeCast = player.cosmo;
+    const buffRun = getBuffRuntime();
+    const timing = SkSys ? SkSys.getSkillTiming(idx, skill, buffRun) : { type: "special", cooldown: skill.cooldown, windup: 0.35, effectDur: 0.36, isHeavy: true };
+    const isHeavy = Boolean(timing.isHeavy);
+
+    // Bloquear novo heavy se outro heavy já está em preparação/impacto/recuperação
+    if (isHeavy && isHeavyCastActive()) {
+      spawnFloatingText(player.x, player.y - 44, "Aguardando efeito anterior", "#ffb74d", 0.8);
+      return false;
+    }
+
+    // Custo de Cosmo preservado do original (com multiplicador do rift)
     player.cosmo -= Math.ceil(skill.cost * (rift ? rift.cosmoCostMult() : 1));
-    if (SkSys) SkSys.markSkillCast(idx, skill);
-    skillCooldowns[idx] = skill.cooldown;
-    startAttackAnim(0.35, null);
+    if (SkSys) SkSys.markSkillCast(idx, skill, buffRun);
+    skillCooldowns[idx] = timing.cooldown;
+    // Pose de ataque: duração da preparação (heavy) ou curta (fast)
+    startAttackAnim(isHeavy ? timing.windup : 0.35, isHeavy ? timing.windup : null);
 
     // Efeitos configuráveis da skill (skillEffects.js)
     const skEffects = SE ? SE.list(skill) : [];
@@ -3254,211 +3537,15 @@ window.GameEngine = (function () {
       }
     }
 
-    const guidedTarget = selTarget || findBestTarget(Math.max(270, (skill.range || 240) + 68));
-    const fxMode = skill.fxMode || (effShape === "line" ? "beam" : "default");
-    const rotateProj = isDirectionalFx(fxSheet, fxRow, skill);
-    const isUltimate = fxMode === "ultimate" || skill.slot >= 5;
-
-    if (guidedTarget && (effShape === "single" || effShape === "circle" || effShape === "line")) {
-      markCombat();
-      faceTarget(guidedTarget.x, guidedTarget.y);
-      spawnFloatingText(player.x, player.y - 52, skill.name.toUpperCase() + "!", fxCol, 1.05);
-      const isLine = effShape === "line";
-      const isAoe = effShape === "circle";
-      const projDmg = Math.round(stats.atk * effMult * chainMult * skillMapScale);
-      const aoeRad = isAoe ? Math.max(135, skill.radiusPx || 185) : (isLine ? Math.max(92, (skill.lineWidthPx || 72) * 1.45) : 0);
-
-      if (rotateProj) {
-        // Projétil horizontal direcional (ex: Meteoro, Cometa, Cólera, Pó de Diamante, Corrente, Esfera/Penas)
-        const startX = player.x;
-        const startY = player.y - 24;
-        const aimY = guidedTarget.y - 24;
-        projectiles.push({
-          x: startX,
-          y: startY,
-          prevX: startX,
-          prevY: startY,
-          angle: Math.atan2(aimY - startY, guidedTarget.x - startX),
-          rotateByAngle: true,
-          animTime: 0,
-          targetId: guidedTarget.id,
-          homing: true,
-          speed: isLine ? 820 : 740,
-          dmg: projDmg,
-          color: fxCol,
-          isSkill: true,
-          damageType: dType,
-          slowInfo,
-          aoeRadiusPx: aoeRad,
-          shatterBonus: skill.shatterBonus || 0,
-          healOnHitPct: skill.healOnHitPct || 0,
-          healPct: skill.healPct || 0,
-          effects: skEffects,
-          skillIdx: idx,
-          fxMode,
-          fxSheet: hasCharFx ? skill.fxSheet : "fx",
-          fxRow: hasCharFx ? skill.fxRow : 0
-        });
-      } else {
-        // Efeitos verticais / radiais / anéis / chuvas / prisões: conectam instantaneamente do Cavaleiro ao mob e explodem eretos!
-        spawnBeamArc(player.x, player.y - 26, guidedTarget.x, guidedTarget.y - 24, fxCol, isUltimate ? 8 : 5, 0.24);
-        const hitList = [];
-        for (const m of monsters) {
-          if (m.state === "dead") continue;
-          if (m.id === guidedTarget.id || (aoeRad > 0 && Math.hypot(m.x - guidedTarget.x, m.y - guidedTarget.y) <= aoeRad)) {
-            damageMonster(m, projDmg, true, fxCol, slowInfo, dType, hasCharFx, {
-              shatterBonus: skill.shatterBonus || 0,
-              effects: skEffects
-            });
-            hitList.push(m);
-          }
-        }
-        if (hitList.length > 0 && skill.healOnHitPct > 0) {
-          const healVal = Math.round(stats.maxHp * skill.healOnHitPct * Math.min(3, hitList.length));
-          player.hp = Math.min(stats.maxHp, player.hp + healVal);
-          spawnFloatingText(player.x, player.y - 62, `+${healVal} HP`, "#ff9ec8", 0.95);
-        } else if (skill.healPct > 0) {
-          const healVal = Math.round(stats.maxHp * skill.healPct);
-          player.hp = Math.min(stats.maxHp, player.hp + healVal);
-          spawnFloatingText(player.x, player.y - 62, `+${healVal} HP`, "#ff9ec8", 0.98);
-        }
-        if (hasCharFx) {
-          const burstYOff = fxMode === "ring" ? -8 : (fxMode === "rain" ? -34 : -24);
-          const burstSize = isUltimate ? 172 : (fxMode === "ring" ? 156 : (fxMode === "pillar" || fxMode === "prison" ? 142 : 134));
-          const maxF = (assets.fxSheets[skill.fxSheet] && Math.floor((assets.fxSheets[skill.fxSheet].width || 896) / 128)) || 8;
-          const fxTargets = hitList.length > 0 ? hitList.slice(0, 6) : [guidedTarget];
-          for (let ti = 0; ti < fxTargets.length; ti++) {
-            const tm = fxTargets[ti];
-            const sz = ti === 0 ? burstSize : Math.round(burstSize * 0.86);
-            spawnFxBurst(tm.x, tm.y + burstYOff, skill.fxRow, skill.fxSheet, sz, {
-              startFrame: 0,
-              maxFrames: maxF,
-              angle: 0,
-              frameDuration: isUltimate ? 0.068 : 0.056,
-              scaleStart: fxMode === "ring" || fxMode === "vortex" ? 0.78 : 0.88,
-              scaleEnd: isUltimate ? 1.24 : 1.12,
-              shockwaveColor: ti === 0 ? fxCol : null,
-              shockwaveRadius: ti === 0 ? (isUltimate ? 118 : (fxMode === "ring" ? 105 : 64)) : 0
-            });
-          }
-          if (isUltimate) {
-            triggerCameraShake(isUltimate ? 5.0 : 2.8, 0.20);
-          }
-          emitParticles(guidedTarget.x, guidedTarget.y - 20, fxCol, isUltimate ? 22 : 10);
-        }
-      }
-      const baseSigDrain = (saint.passive && saint.passive.lifestealOnSig && idx === 0) ? saint.passive.lifestealOnSig : (saint.id === "andromeda" && idx === 0 ? 0.12 : 0);
-      const drainPct = baseSigDrain + (idx === 0 ? Number(stats.lifestealOnSigBonus || 0) : 0);
-      if (drainPct > 0) {
-        player.hp = Math.min(stats.maxHp, player.hp + Math.round(stats.maxHp * drainPct));
-      }
+    if (isHeavy) {
+      skillCasts[idx] = { phase: "windup", timer: timing.windup, idx, skill, timing, chainMult, skillMapScale };
       return true;
     }
-
-    // Fallback sem alvo próximo: Linha ou Círculo ao redor do jogador
-    const targets = SkSys
-      ? SkSys.getTargetsInShape({
-          shape: effShape,
-          originX: player.x,
-          originY: player.y,
-          facing: player.facing,
-          target: selTarget,
-          monsters,
-          rangePx: skill.range || 200,
-          radiusPx: skill.radiusPx || skill.range || 195,
-          lineWidthPx: skill.lineWidthPx || 58,
-          map: currentMap,
-          requireLoS: Boolean(skill.requireLoS),
-          hasLoS: window.CombatManager ? window.CombatManager.hasLineOfSight : null
-        })
-      : monsters.filter((m) => m.state !== "dead" && Math.hypot(m.x - player.x, m.y - player.y) <= (skill.range || 190));
-
-    let hits = 0;
-    const perTargetFx = fxMode === "prison" || fxMode === "rain" || fxMode === "burst_targets";
-    const maxTargetFx = perTargetFx ? 6 : 3;
-    for (const m of targets) {
-      damageMonster(m, Math.round(stats.atk * effMult * chainMult * skillMapScale), true, fxCol, slowInfo, dType, hasCharFx, {
-        shatterBonus: skill.shatterBonus || 0,
-        effects: skEffects
-      });
-      if (hasCharFx && hits < maxTargetFx) {
-        const maxF = (assets.fxSheets[skill.fxSheet] && Math.floor((assets.fxSheets[skill.fxSheet].width || 896) / 128)) || 8;
-        spawnFxBurst(m.x, m.y - (fxMode === "rain" ? 32 : 22), skill.fxRow, skill.fxSheet, perTargetFx ? 128 : 118, {
-          startFrame: 0,
-          maxFrames: maxF,
-          angle: 0,
-          frameDuration: 0.058,
-          scaleStart: fxMode === "rain" ? 0.90 : 0.84,
-          scaleEnd: 1.14,
-          shockwaveColor: fxCol,
-          shockwaveRadius: perTargetFx ? 52 : 46
-        });
-      }
-      hits++;
-    }
-    if (hits > 0 && saint.passive && saint.passive.lifestealOnSig && idx === 0) {
-      const sigPct = Number(saint.passive.lifestealOnSig || 0) + Number(stats.lifestealOnSigBonus || 0);
-      player.hp = Math.min(stats.maxHp, player.hp + Math.round(stats.maxHp * sigPct));
-    }
-    if (hits > 0 && skill.healOnHitPct > 0) {
-      const healCount = Math.min(3, hits);
-      const healVal = Math.round(stats.maxHp * skill.healOnHitPct * healCount);
-      player.hp = Math.min(stats.maxHp, player.hp + healVal);
-      spawnFloatingText(player.x, player.y - 62, `+${healVal} HP`, "#ff9ec8", 0.95);
-    } else if (skill.type !== "buff" && skill.healPct > 0) {
-      const healVal = Math.round(stats.maxHp * skill.healPct);
-      player.hp = Math.min(stats.maxHp, player.hp + healVal);
-      spawnFloatingText(player.x, player.y - 62, `+${healVal} HP`, "#ff9ec8", 0.98);
-    }
-    if (hasCharFx) {
-      const dirs = [[0, 1], [0, -1], [-1, 0], [1, 0]];
-      const [dxF, dyF] = dirs[player.facing] || [0, 1];
-      let ang = Math.atan2(dyF, dxF);
-      let vx = 0;
-      let vy = 0;
-      let fxPosX = player.x + (rotateProj ? dxF * 44 : dxF * 64);
-      let fxPosY = player.y - 22 + (rotateProj ? dyF * 44 : dyF * 64);
-      if (rotateProj) {
-        if (selTarget) {
-          ang = Math.atan2(selTarget.y - 22 - (player.y - 22), selTarget.x - player.x);
-          fxPosX = player.x + Math.cos(ang) * 44;
-          fxPosY = player.y - 22 + Math.sin(ang) * 44;
-        }
-        vx = Math.cos(ang) * 320;
-        vy = Math.sin(ang) * 320;
-      } else {
-        ang = 0;
-      }
-      const fxSz = fxMode === "ultimate" ? 176 : (isUltimate ? 158 : (skill.slot >= 4 ? 144 : 132));
-      const maxF = (assets.fxSheets[skill.fxSheet] && Math.floor((assets.fxSheets[skill.fxSheet].width || 896) / 128)) || 8;
-      if (!perTargetFx || hits === 0) {
-        spawnFxBurst(fxPosX, fxPosY, skill.fxRow, skill.fxSheet, fxSz, {
-          vx,
-          vy,
-          startFrame: 0,
-          maxFrames: maxF,
-          angle: rotateProj ? ang : 0,
-          frameDuration: isUltimate ? 0.068 : 0.056,
-          scaleStart: fxMode === "vortex" || fxMode === "ring" ? 0.78 : 0.86,
-          scaleEnd: isUltimate ? 1.24 : 1.14,
-          shockwaveColor: fxCol,
-          shockwaveRadius: isUltimate ? 124 : (fxMode === "ring" ? 110 : 72)
-        });
-      }
-      if (isUltimate) {
-        triggerCameraShake(fxMode === "ultimate" ? 5.2 : 3.0, 0.20);
-      }
-      if (fxMode === "ultimate") emitParticles(fxPosX, fxPosY, fxCol, 28);
-    } else {
-      spawnFxBurst(player.x, player.y - 16, 0, "fx", 80);
-    }
-    emitParticles(player.x, player.y - 16, fxCol, 22);
-    if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 50, skill.name + "!", fxCol, 1.0);
+    applySkillImpact(idx, skill, chainMult, skillMapScale);
     // hook para interface (flash curto na barra ao disparar)
     if (window.SkillBar && typeof window.SkillBar.onSkillCast === "function") {
       try { window.SkillBar.onSkillCast(idx); } catch (e) { /* noop */ }
-    }
-    return true;
+    }    return true;
   }
 
   function readSignpost(sign) {
@@ -4205,6 +4292,7 @@ window.GameEngine = (function () {
     for (let i = 0; i < skillCooldowns.length; i++) {
       if (skillCooldowns[i] > 0) skillCooldowns[i] = Math.max(0, skillCooldowns[i] - dt);
     }
+    updateSkillCasts(dt);
     if (window.SkillSystem) window.SkillSystem.tick(dt);
 
     // Vetor 8 direções (Teclado + Joystick Virtual Mobile)
@@ -6551,6 +6639,9 @@ window.GameEngine = (function () {
     getCurrentMap: () => currentMap,
     isPlayerInSafeZone: () => isInSafeZone(player.x, player.y),
     getSkillCooldowns: () => (window.SkillSystem ? window.SkillSystem.getCooldowns() : skillCooldowns),
+    getSkillCasts: () => skillCasts.slice(),
+    getSkillCastState: (idx) => (skillCasts[idx] ? { phase: skillCasts[idx].phase, timer: skillCasts[idx].timer, isHeavy: skillCasts[idx].isHeavy } : null),
+    isHeavyCastActive: () => isHeavyCastActive(),
     getPotionCooldowns: () => ({ hp: hpPotionCd, cosmo: cosmoPotionCd }),
     getRegionReqLevel,
     getRift: () => rift,
