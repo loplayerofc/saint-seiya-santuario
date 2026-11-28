@@ -972,7 +972,7 @@ window.GameEngine = (function () {
   const projectiles = [];
   const beamArcs = [];
   const fxBursts = [];
-  const skillCooldowns = Array(12).fill(0);
+  const skillCooldowns = Array(6).fill(0);
 
   // Apenas linhas cujo sprite na folha é um projétil horizontal apontando para a direita (angle = 0)
   const DIRECTIONAL_FX_ROWS = {
@@ -1299,6 +1299,18 @@ window.GameEngine = (function () {
   const AUTO_COMBO_RANGE = 300;
   let autoComboAccum = 0;
 
+  // AUTO global / por-skill: controla se uma skill pode disparar automaticamente
+  function isAutoSkillAllowed(idx, sk) {
+    const s = state || {};
+    if (s.skillAutoEnabled === false) return false;
+    const per = s.skillAutoPerSkill;
+    if (per && typeof per === "object") {
+      const key = String(sk && sk.id != null ? sk.id : idx);
+      if (key in per && per[key] === false) return false;
+    }
+    return true;
+  }
+
   function pickAutoComboTarget() {
     const playerSafe = isInSafeZone(player.x, player.y);
     const sel = selectedMonsterId ? monsters.find((m) => m.id === selectedMonsterId && m.state !== "dead") : null;
@@ -1370,6 +1382,8 @@ window.GameEngine = (function () {
     for (let i = 0; i < skills.length; i++) {
       const sk = skills[i];
       if (!sk || !sk.unlocked) continue;
+      // AUTO global / por-skill: impede disparo automático (ex.: guardar ultimate)
+      if (!isAutoSkillAllowed(i, sk)) continue;
       const ready = SkSys ? SkSys.canCastSkill(i, sk, player.cosmo) : (skillCooldowns[i] <= 0 && player.cosmo >= sk.cost);
       if (ready && dist <= Math.max(245, (sk.range || 240) + 48) && triggerSkill(i)) return;
     }
@@ -3243,7 +3257,7 @@ window.GameEngine = (function () {
     const guidedTarget = selTarget || findBestTarget(Math.max(270, (skill.range || 240) + 68));
     const fxMode = skill.fxMode || (effShape === "line" ? "beam" : "default");
     const rotateProj = isDirectionalFx(fxSheet, fxRow, skill);
-    const isUltimate = fxMode === "ultimate" || skill.slot >= 10;
+    const isUltimate = fxMode === "ultimate" || skill.slot >= 5;
 
     if (guidedTarget && (effShape === "single" || effShape === "circle" || effShape === "line")) {
       markCombat();
@@ -3327,7 +3341,7 @@ window.GameEngine = (function () {
               shockwaveRadius: ti === 0 ? (isUltimate ? 118 : (fxMode === "ring" ? 105 : 64)) : 0
             });
           }
-          if (isUltimate || skill.slot >= 7) {
+          if (isUltimate) {
             triggerCameraShake(isUltimate ? 5.0 : 2.8, 0.20);
           }
           emitParticles(guidedTarget.x, guidedTarget.y - 20, fxCol, isUltimate ? 22 : 10);
@@ -3415,7 +3429,7 @@ window.GameEngine = (function () {
       } else {
         ang = 0;
       }
-      const fxSz = fxMode === "ultimate" ? 176 : (skill.slot >= 9 ? 158 : (skill.slot >= 7 ? 144 : 132));
+      const fxSz = fxMode === "ultimate" ? 176 : (isUltimate ? 158 : (skill.slot >= 4 ? 144 : 132));
       const maxF = (assets.fxSheets[skill.fxSheet] && Math.floor((assets.fxSheets[skill.fxSheet].width || 896) / 128)) || 8;
       if (!perTargetFx || hits === 0) {
         spawnFxBurst(fxPosX, fxPosY, skill.fxRow, skill.fxSheet, fxSz, {
@@ -3431,7 +3445,7 @@ window.GameEngine = (function () {
           shockwaveRadius: isUltimate ? 124 : (fxMode === "ring" ? 110 : 72)
         });
       }
-      if (isUltimate || skill.slot >= 7) {
+      if (isUltimate) {
         triggerCameraShake(fxMode === "ultimate" ? 5.2 : 3.0, 0.20);
       }
       if (fxMode === "ultimate") emitParticles(fxPosX, fxPosY, fxCol, 28);
@@ -3440,6 +3454,10 @@ window.GameEngine = (function () {
     }
     emitParticles(player.x, player.y - 16, fxCol, 22);
     if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 50, skill.name + "!", fxCol, 1.0);
+    // hook para interface (flash curto na barra ao disparar)
+    if (window.SkillBar && typeof window.SkillBar.onSkillCast === "function") {
+      try { window.SkillBar.onSkillCast(idx); } catch (e) { /* noop */ }
+    }
     return true;
   }
 
@@ -6159,6 +6177,7 @@ window.GameEngine = (function () {
     assets.auras = loadedAssets.auras || {};
     assets.buffAuras = loadedAssets.buffAuras || null;
     assets.seiyaFx = loadedAssets.seiyaFx || null;
+    assets.iconFxSheets = loadedAssets.iconFxSheets || {};
     assets.fxSheets = Object.assign(
       { seiya: loadedAssets.seiyaFx || null, dragon: loadedAssets.dragonFx || null },
       loadedAssets.fxSheets || {}
@@ -6518,6 +6537,9 @@ window.GameEngine = (function () {
     setAmbientAudioEnabled,
     getComputedStats,
     getActiveSkills,
+    getFxSheet: (name) => (assets.fxSheets && assets.fxSheets[name]) || null,
+    getIconFxSheet: (name) => (assets.iconFxSheets && assets.iconFxSheets[name]) || null,
+    getState: () => state,
     getInstanceBonuses,
     switchActiveCharacter,
     isInCombat,

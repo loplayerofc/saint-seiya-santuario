@@ -24,14 +24,30 @@
           "name": "Punho de Pégaso",
           "roleHint": "Base ofensiva e acerto",
           "desc": "Concentra o Cosmo nos punhos, aumentando o Ataque Total em +{atkPct}% e a Precisão (Hit) em +{hitBonus}%.",
-          "icon": { "sheetRow": 0, "sheetCol": 0, "fallback": "☄️" },
+          "icon": {
+            "sheetRow": 0,
+            "sheetCol": 0,
+            "fallback": "☄️"
+          },
           "tier": 1,
           "prereq": null,
           "maxRanks": 3,
-          "goldCostByRank": [250000, 500000, 1000000],
+          "goldCostByRank": [
+            250000,
+            500000,
+            1000000
+          ],
           "effects": [
-            { "type": "attribute", "stat": "atkPct", "perRank": 0.025 },
-            { "type": "attribute", "stat": "hitBonus", "perRank": 0.015 }
+            {
+              "type": "attribute",
+              "stat": "atkPct",
+              "perRank": 0.025
+            },
+            {
+              "type": "attribute",
+              "stat": "hitBonus",
+              "perRank": 0.015
+            }
           ]
         },
         {
@@ -39,13 +55,29 @@
           "name": "Rajada Supersônica",
           "roleHint": "Aprimora Meteoro de Pégaso",
           "desc": "Intensifica a cadência do Meteoro de Pégaso, concedendo +{skillDmg}% de Dano e -{skillCd}% de Tempo de Recarga.",
-          "icon": { "sheetRow": 0, "sheetCol": 1, "fallback": "☄️" },
+          "icon": {
+            "sheetRow": 0,
+            "sheetCol": 1,
+            "fallback": "☄️"
+          },
           "tier": 2,
-          "prereq": { "nodeId": "peg_meteor_1", "minRank": 3 },
+          "prereq": {
+            "nodeId": "peg_meteor_1",
+            "minRank": 3
+          },
           "maxRanks": 3,
-          "goldCostByRank": [1500000, 2500000, 4000000],
+          "goldCostByRank": [
+            1500000,
+            2500000,
+            4000000
+          ],
           "effects": [
-            { "type": "skill_modifier", "skillId": "pegasus_meteor", "dmgPct": 0.07, "cooldownReductionPct": 0.05 }
+            {
+              "type": "skill_modifier",
+              "skillId": "pegasus_meteor",
+              "dmgPct": 0.07,
+              "cooldownReductionPct": 0.05
+            }
           ]
         },
         {
@@ -53,14 +85,33 @@
           "name": "Chuva de Meteoros",
           "roleHint": "Amplifica todas as técnicas e AoE",
           "desc": "Expande a pressão estelar sobre múltiplos inimigos: +{skillDmgPct}% Dano Global de Skills e +{aoeDmgPct}% Dano em Área.",
-          "icon": { "sheetRow": 0, "sheetCol": 2, "fallback": "🌠" },
+          "icon": {
+            "sheetRow": 0,
+            "sheetCol": 2,
+            "fallback": "🌠"
+          },
           "tier": 3,
-          "prereq": { "nodeId": "peg_meteor_2", "minRank": 3 },
+          "prereq": {
+            "nodeId": "peg_meteor_2",
+            "minRank": 3
+          },
           "maxRanks": 3,
-          "goldCostByRank": [6000000, 9000000, 13000000],
+          "goldCostByRank": [
+            6000000,
+            9000000,
+            13000000
+          ],
           "effects": [
-            { "type": "attribute", "stat": "skillDmgPct", "perRank": 0.04 },
-            { "type": "attribute", "stat": "aoeDmgPct", "perRank": 0.03 }
+            {
+              "type": "attribute",
+              "stat": "skillDmgPct",
+              "perRank": 0.04
+            },
+            {
+              "type": "attribute",
+              "stat": "aoeDmgPct",
+              "perRank": 0.03
+            }
           ]
         },
         {
@@ -68,14 +119,28 @@
           "name": "Impacto do Cometa",
           "roleHint": "Perfuração e alcance estendido",
           "desc": "Foca os meteoros num ponto único: Cometa de Pégaso e Impacto Meteórico ganham +{skillDmg}% de Dano e +{skillRange}% de Alcance.",
-          "icon": { "sheetRow": 0, "sheetCol": 3, "fallback": "💫" },
+          "icon": {
+            "sheetRow": 0,
+            "sheetCol": 3,
+            "fallback": "💫"
+          },
           "tier": 4,
-          "prereq": { "nodeId": "peg_meteor_3", "minRank": 3 },
+          "prereq": {
+            "nodeId": "peg_meteor_3",
+            "minRank": 3
+          },
           "maxRanks": 2,
-          "goldCostByRank": [20000000, 30000000],
+          "goldCostByRank": [
+            20000000,
+            30000000
+          ],
           "effects": [
-            { "type": "skill_modifier", "skillId": "pegasus_comet", "dmgPct": 0.14, "rangePct": 0.10 },
-            { "type": "skill_modifier", "skillId": "pegasus_flash_lance", "dmgPct": 0.14, "rangePct": 0.10 }
+            {
+              "type": "skill_modifier",
+              "skillId": "pegasus_comet",
+              "dmgPct": 0.14,
+              "rangePct": 0.1
+            }
           ]
         },
         {
@@ -83,15 +148,27 @@
           "name": "Fúria da Constelação de Pégaso",
           "roleHint": "Talento Final • Técnicas Supremas",
           "desc": "Desperta o poder máximo de Pégaso: +8% Ataque Total permanente, e Constelação Divina de Pégaso + Chama de Sagitário ganham +25% Dano e -15% Recarga.",
-          "icon": { "sheetRow": 0, "sheetCol": 4, "fallback": "🐎" },
+          "icon": {
+            "sheetRow": 0,
+            "sheetCol": 4,
+            "fallback": "🐎"
+          },
           "tier": 5,
-          "prereq": { "nodeId": "peg_meteor_4", "minRank": 2, "minPathPoints": 11 },
+          "prereq": {
+            "nodeId": "peg_meteor_4",
+            "minRank": 2,
+            "minPathPoints": 11
+          },
           "maxRanks": 1,
-          "goldCostByRank": [65000000],
+          "goldCostByRank": [
+            65000000
+          ],
           "effects": [
-            { "type": "attribute", "stat": "atkPct", "perRank": 0.08 },
-            { "type": "skill_modifier", "skillId": "pegasus_divine_constellation", "dmgPct": 0.25, "cooldownReductionPct": 0.15 },
-            { "type": "skill_modifier", "skillId": "sagittarius_flame", "dmgPct": 0.25, "cooldownReductionPct": 0.15 }
+            {
+              "type": "attribute",
+              "stat": "atkPct",
+              "perRank": 0.08
+            }
           ]
         }
       ]
@@ -109,14 +186,30 @@
           "name": "Passos Alados",
           "roleHint": "Mobilidade e cadência de golpes",
           "desc": "Acelera o deslocamento pelo mapa e o ritmo de combate: +{speedPct}% Velocidade de Movimento e +{attackSpeedPct}% Velocidade de Ataque.",
-          "icon": { "sheetRow": 1, "sheetCol": 0, "fallback": "🪽" },
+          "icon": {
+            "sheetRow": 1,
+            "sheetCol": 0,
+            "fallback": "🪽"
+          },
           "tier": 1,
           "prereq": null,
           "maxRanks": 3,
-          "goldCostByRank": [250000, 500000, 1000000],
+          "goldCostByRank": [
+            250000,
+            500000,
+            1000000
+          ],
           "effects": [
-            { "type": "attribute", "stat": "speedPct", "perRank": 0.03 },
-            { "type": "attribute", "stat": "attackSpeedPct", "perRank": 0.03 }
+            {
+              "type": "attribute",
+              "stat": "speedPct",
+              "perRank": 0.03
+            },
+            {
+              "type": "attribute",
+              "stat": "attackSpeedPct",
+              "perRank": 0.03
+            }
           ]
         },
         {
@@ -124,14 +217,33 @@
           "name": "Impulso Relâmpago",
           "roleHint": "Golpes críticos e evasão",
           "desc": "Ataca os pontos vitais antes da reação inimiga, concedendo +{critBonus}% de Chance Crítica e +{dodgeBonus}% de Esquiva.",
-          "icon": { "sheetRow": 1, "sheetCol": 1, "fallback": "⚡" },
+          "icon": {
+            "sheetRow": 1,
+            "sheetCol": 1,
+            "fallback": "⚡"
+          },
           "tier": 2,
-          "prereq": { "nodeId": "peg_speed_1", "minRank": 3 },
+          "prereq": {
+            "nodeId": "peg_speed_1",
+            "minRank": 3
+          },
           "maxRanks": 3,
-          "goldCostByRank": [1500000, 2500000, 4000000],
+          "goldCostByRank": [
+            1500000,
+            2500000,
+            4000000
+          ],
           "effects": [
-            { "type": "attribute", "stat": "critBonus", "perRank": 0.02 },
-            { "type": "attribute", "stat": "dodgeBonus", "perRank": 0.015 }
+            {
+              "type": "attribute",
+              "stat": "critBonus",
+              "perRank": 0.02
+            },
+            {
+              "type": "attribute",
+              "stat": "dodgeBonus",
+              "perRank": 0.015
+            }
           ]
         },
         {
@@ -139,14 +251,33 @@
           "name": "Miragem Supersônica",
           "roleHint": "Sinergia com a Passiva de Seiya",
           "desc": "Aprimora a Determinação de Pégaso: cada acerto Crítico restaura +{critCosmoBonus} de Cosmo extra e causa +{critDmgBonus}% de Dano Crítico.",
-          "icon": { "sheetRow": 1, "sheetCol": 2, "fallback": "💨" },
+          "icon": {
+            "sheetRow": 1,
+            "sheetCol": 2,
+            "fallback": "💨"
+          },
           "tier": 3,
-          "prereq": { "nodeId": "peg_speed_2", "minRank": 3 },
+          "prereq": {
+            "nodeId": "peg_speed_2",
+            "minRank": 3
+          },
           "maxRanks": 3,
-          "goldCostByRank": [6000000, 9000000, 13000000],
+          "goldCostByRank": [
+            6000000,
+            9000000,
+            13000000
+          ],
           "effects": [
-            { "type": "passive", "passiveKey": "critCosmoBonus", "perRank": 2 },
-            { "type": "attribute", "stat": "critDmgBonus", "perRank": 0.05 }
+            {
+              "type": "passive",
+              "passiveKey": "critCosmoBonus",
+              "perRank": 2
+            },
+            {
+              "type": "attribute",
+              "stat": "critDmgBonus",
+              "perRank": 0.05
+            }
           ]
         },
         {
@@ -154,14 +285,32 @@
           "name": "Punho na Velocidade da Luz",
           "roleHint": "Redução global de recarga",
           "desc": "Rompe a barreira do som: reduz a Recarga de todas as habilidades em -{allCd}% e aumenta a Velocidade de Ataque em +{attackSpeedPct}%.",
-          "icon": { "sheetRow": 1, "sheetCol": 3, "fallback": "👊" },
+          "icon": {
+            "sheetRow": 1,
+            "sheetCol": 3,
+            "fallback": "👊"
+          },
           "tier": 4,
-          "prereq": { "nodeId": "peg_speed_3", "minRank": 3 },
+          "prereq": {
+            "nodeId": "peg_speed_3",
+            "minRank": 3
+          },
           "maxRanks": 2,
-          "goldCostByRank": [20000000, 30000000],
+          "goldCostByRank": [
+            20000000,
+            30000000
+          ],
           "effects": [
-            { "type": "skill_modifier", "skillId": "all", "cooldownReductionPct": 0.04 },
-            { "type": "attribute", "stat": "attackSpeedPct", "perRank": 0.05 }
+            {
+              "type": "skill_modifier",
+              "skillId": "all",
+              "cooldownReductionPct": 0.04
+            },
+            {
+              "type": "attribute",
+              "stat": "attackSpeedPct",
+              "perRank": 0.05
+            }
           ]
         },
         {
@@ -169,17 +318,37 @@
           "name": "Asas da Velocidade da Luz",
           "roleHint": "Talento Final • Crítico & Asas Douradas",
           "desc": "Domínio da Velocidade da Luz: +8% Chance Crítica, +22% Dano Crítico, +10% Vel. de Ataque, e +24% Dano em Asas de Pégaso e Chuva Estelar Dourada.",
-          "icon": { "sheetRow": 1, "sheetCol": 4, "fallback": "🌟" },
+          "icon": {
+            "sheetRow": 1,
+            "sheetCol": 4,
+            "fallback": "🌟"
+          },
           "tier": 5,
-          "prereq": { "nodeId": "peg_speed_4", "minRank": 2, "minPathPoints": 11 },
+          "prereq": {
+            "nodeId": "peg_speed_4",
+            "minRank": 2,
+            "minPathPoints": 11
+          },
           "maxRanks": 1,
-          "goldCostByRank": [65000000],
+          "goldCostByRank": [
+            65000000
+          ],
           "effects": [
-            { "type": "attribute", "stat": "critBonus", "perRank": 0.08 },
-            { "type": "attribute", "stat": "critDmgBonus", "perRank": 0.22 },
-            { "type": "attribute", "stat": "attackSpeedPct", "perRank": 0.10 },
-            { "type": "skill_modifier", "skillId": "pegasus_wings", "dmgPct": 0.24 },
-            { "type": "skill_modifier", "skillId": "pegasus_star_rain", "dmgPct": 0.24 }
+            {
+              "type": "attribute",
+              "stat": "critBonus",
+              "perRank": 0.08
+            },
+            {
+              "type": "attribute",
+              "stat": "critDmgBonus",
+              "perRank": 0.22
+            },
+            {
+              "type": "attribute",
+              "stat": "attackSpeedPct",
+              "perRank": 0.1
+            }
           ]
         }
       ]
@@ -197,14 +366,30 @@
           "name": "Centelha do Cosmo",
           "roleHint": "Reserva e regeneração de Cosmo",
           "desc": "Expande a queima interior do Cosmo, garantindo +{cosmoPct}% de Cosmo Máximo e +{cosmoRegenPct}% de Regeneração de Cosmo por segundo.",
-          "icon": { "sheetRow": 2, "sheetCol": 0, "fallback": "✨" },
+          "icon": {
+            "sheetRow": 2,
+            "sheetCol": 0,
+            "fallback": "✨"
+          },
           "tier": 1,
           "prereq": null,
           "maxRanks": 3,
-          "goldCostByRank": [250000, 500000, 1000000],
+          "goldCostByRank": [
+            250000,
+            500000,
+            1000000
+          ],
           "effects": [
-            { "type": "attribute", "stat": "cosmoPct", "perRank": 0.05 },
-            { "type": "attribute", "stat": "cosmoRegenPct", "perRank": 0.0025 }
+            {
+              "type": "attribute",
+              "stat": "cosmoPct",
+              "perRank": 0.05
+            },
+            {
+              "type": "attribute",
+              "stat": "cosmoRegenPct",
+              "perRank": 0.0025
+            }
           ]
         },
         {
@@ -212,14 +397,33 @@
           "name": "Espírito Inabalável",
           "roleHint": "Vida máxima e resistência física",
           "desc": "Mesmo com a armadura trincada, Seiya sempre se ergue: concede +{hpPct}% de HP Máximo e +{defPct}% de Defesa Total.",
-          "icon": { "sheetRow": 2, "sheetCol": 1, "fallback": "🛡️" },
+          "icon": {
+            "sheetRow": 2,
+            "sheetCol": 1,
+            "fallback": "🛡️"
+          },
           "tier": 2,
-          "prereq": { "nodeId": "peg_resolve_1", "minRank": 3 },
+          "prereq": {
+            "nodeId": "peg_resolve_1",
+            "minRank": 3
+          },
           "maxRanks": 3,
-          "goldCostByRank": [1500000, 2500000, 4000000],
+          "goldCostByRank": [
+            1500000,
+            2500000,
+            4000000
+          ],
           "effects": [
-            { "type": "attribute", "stat": "hpPct", "perRank": 0.05 },
-            { "type": "attribute", "stat": "defPct", "perRank": 0.05 }
+            {
+              "type": "attribute",
+              "stat": "hpPct",
+              "perRank": 0.05
+            },
+            {
+              "type": "attribute",
+              "stat": "defPct",
+              "perRank": 0.05
+            }
           ]
         },
         {
@@ -227,14 +431,33 @@
           "name": "Chama da Determinação",
           "roleHint": "Economia de Cosmo e mitigação",
           "desc": "Controla o fluxo vital do Cosmo: reduz o custo de Cosmo de todas as skills em -{allCost}% e reduz todo o Dano Recebido em +{dmgReductionPct}%.",
-          "icon": { "sheetRow": 2, "sheetCol": 2, "fallback": "🔥" },
+          "icon": {
+            "sheetRow": 2,
+            "sheetCol": 2,
+            "fallback": "🔥"
+          },
           "tier": 3,
-          "prereq": { "nodeId": "peg_resolve_2", "minRank": 3 },
+          "prereq": {
+            "nodeId": "peg_resolve_2",
+            "minRank": 3
+          },
           "maxRanks": 3,
-          "goldCostByRank": [6000000, 9000000, 13000000],
+          "goldCostByRank": [
+            6000000,
+            9000000,
+            13000000
+          ],
           "effects": [
-            { "type": "skill_modifier", "skillId": "all", "costReductionPct": 0.04 },
-            { "type": "attribute", "stat": "dmgReductionPct", "perRank": 0.02 }
+            {
+              "type": "skill_modifier",
+              "skillId": "all",
+              "costReductionPct": 0.04
+            },
+            {
+              "type": "attribute",
+              "stat": "dmgReductionPct",
+              "perRank": 0.02
+            }
           ]
         },
         {
@@ -242,14 +465,34 @@
           "name": "Luz do Sétimo Sentido",
           "roleHint": "Cura ao atingir com técnicas sagradas",
           "desc": "Bênção da Deusa: Escudo de Atena e Chama do Sétimo Sentido causam +{skillDmg}% de Dano e curam +{skillHeal}% do HP Máximo ao acertar.",
-          "icon": { "sheetRow": 2, "sheetCol": 3, "fallback": "🌟" },
+          "icon": {
+            "sheetRow": 2,
+            "sheetCol": 3,
+            "fallback": "🌟"
+          },
           "tier": 4,
-          "prereq": { "nodeId": "peg_resolve_3", "minRank": 3 },
+          "prereq": {
+            "nodeId": "peg_resolve_3",
+            "minRank": 3
+          },
           "maxRanks": 2,
-          "goldCostByRank": [20000000, 30000000],
+          "goldCostByRank": [
+            20000000,
+            30000000
+          ],
           "effects": [
-            { "type": "skill_modifier", "skillId": "athena_shield", "dmgPct": 0.15, "healOnHitPctBonus": 0.03 },
-            { "type": "skill_modifier", "skillId": "seventh_sense_pegasus", "dmgPct": 0.15, "healOnHitPctBonus": 0.03 }
+            {
+              "type": "skill_modifier",
+              "skillId": "athena_shield",
+              "dmgPct": 0.15,
+              "healOnHitPctBonus": 0.03
+            },
+            {
+              "type": "skill_modifier",
+              "skillId": "seventh_sense_pegasus",
+              "dmgPct": 0.15,
+              "healOnHitPctBonus": 0.03
+            }
           ]
         },
         {
@@ -257,16 +500,42 @@
           "name": "Milagre da Armadura Divina",
           "roleHint": "Talento Final • Renascimento em Combate",
           "desc": "Concede +12% HP Máximo, +3% Roubo de Vida, +0.45% Regen HP/s em combate e o Milagre de Atena: ao sofrer dano fatal, renasce com 25% de HP e Cosmo.",
-          "icon": { "sheetRow": 2, "sheetCol": 4, "fallback": "👼" },
+          "icon": {
+            "sheetRow": 2,
+            "sheetCol": 4,
+            "fallback": "👼"
+          },
           "tier": 5,
-          "prereq": { "nodeId": "peg_resolve_4", "minRank": 2, "minPathPoints": 11 },
+          "prereq": {
+            "nodeId": "peg_resolve_4",
+            "minRank": 2,
+            "minPathPoints": 11
+          },
           "maxRanks": 1,
-          "goldCostByRank": [65000000],
+          "goldCostByRank": [
+            65000000
+          ],
           "effects": [
-            { "type": "attribute", "stat": "hpPct", "perRank": 0.12 },
-            { "type": "attribute", "stat": "lifeStealPct", "perRank": 0.03 },
-            { "type": "attribute", "stat": "combatHpRegenPct", "perRank": 0.0045 },
-            { "type": "passive", "passiveKey": "phoenixRevivePct", "perRank": 0.25 }
+            {
+              "type": "attribute",
+              "stat": "hpPct",
+              "perRank": 0.12
+            },
+            {
+              "type": "attribute",
+              "stat": "lifeStealPct",
+              "perRank": 0.03
+            },
+            {
+              "type": "attribute",
+              "stat": "combatHpRegenPct",
+              "perRank": 0.0045
+            },
+            {
+              "type": "passive",
+              "passiveKey": "phoenixRevivePct",
+              "perRank": 0.25
+            }
           ]
         }
       ]

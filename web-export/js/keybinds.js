@@ -10,8 +10,8 @@
  */
 window.SkillKeybinds = (function () {
   const STORAGE_KEY = "ss_skill_hotkeys_v1";
-  const SLOT_COUNT = 12;
-  const DEFAULT_CODES = ["Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6", "Digit7", "Digit8", "Digit9", "Digit0", "Minus", "Equal"];
+  const SLOT_COUNT = 6;
+  const DEFAULT_CODES = ["Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6"];
 
   const LABEL_OVERRIDES = {
     Minus: "-",

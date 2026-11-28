@@ -262,11 +262,11 @@ test("7. CharacterManager out-of-combat + cooldown switch & independent mode", (
   const okBack = CM.switchCharacter(state, "pegasus", now + 16000, 0);
   assert.strictEqual(okBack.ok, true);
 
-  // Unique skills per character (12 for all 5 saints with standardized unlock levels)
-  const expectedUnlocks = [1, 1, 1, 5, 10, 18, 28, 42, 65, 100, 150, 220];
+  // Unique skills per character (6 for all 5 saints with standardized unlock levels)
+  const expectedUnlocks = [1, 1, 1, 5, 10, 18];
   for (const chId of ["pegasus", "dragon", "cygnus", "andromeda", "phoenix"]) {
     const sks = CM.getCharacterSkills(state, chId, 200);
-    assert.strictEqual(sks.length, 12, `${chId} must have 12 skills`);
+    assert.strictEqual(sks.length, 6, `${chId} must have 6 skills`);
     assert.deepStrictEqual(sks.map((s) => s.unlockLevel), expectedUnlocks, `${chId} unlock levels must be standardized`);
   }
 
@@ -274,19 +274,18 @@ test("7. CharacterManager out-of-combat + cooldown switch & independent mode", (
   const shiryuSkills = CM.getCharacterSkills(state, "dragon", 200);
   const shunSkills = CM.getCharacterSkills(state, "andromeda", 200);
   const ikkiSkills = CM.getCharacterSkills(state, "phoenix", 200);
-  assert.strictEqual(hyogaSkills[11].iconUrl, "assets/ui/cygnus_skill_11.png");
-  assert.strictEqual(hyogaSkills[11].fxSheet, "cygnus");
+  assert.strictEqual(hyogaSkills[5].iconUrl, "assets/ui/cygnus_skill_5.png");
+  assert.strictEqual(hyogaSkills[5].fxSheet, "cygnus");
   assert.strictEqual(hyogaSkills[4].fxMode, "prison");
   assert.ok(hyogaSkills[4].shatterBonus > 0, "Hyoga Freezing Coffin should have shatterBonus");
-  assert.strictEqual(shiryuSkills[11].iconUrl, "assets/ui/dragon_skill_11.png");
-  assert.strictEqual(shunSkills[11].iconUrl, "assets/ui/andromeda_skill_11.png");
-  assert.strictEqual(shunSkills[11].fxSheet, "andromeda");
-  assert.ok(shunSkills[8].healOnHitPct > 0, "Shun Chain Rain should heal on hit");
-  assert.strictEqual(ikkiSkills[11].iconUrl, "assets/ui/phoenix_skill_11.png");
-  assert.strictEqual(ikkiSkills[11].fxSheet, "phoenix");
-  assert.strictEqual(ikkiSkills[11].fxRow, 11);
+  assert.strictEqual(shiryuSkills[5].iconUrl, "assets/ui/dragon_skill_5.png");
+  assert.strictEqual(shunSkills[5].iconUrl, "assets/ui/andromeda_skill_5.png");
+  assert.strictEqual(shunSkills[5].fxSheet, "andromeda");
+  assert.ok(shunSkills[3].healOnHitPct > 0, "Shun Andromeda Flare should heal on hit");
+  assert.strictEqual(ikkiSkills[5].iconUrl, "assets/ui/phoenix_skill_5.png");
+  assert.strictEqual(ikkiSkills[5].fxSheet, "phoenix");
+  assert.strictEqual(ikkiSkills[5].fxRow, 5);
   assert.ok(ikkiSkills[1].slowPct > 0, "Ikki Phoenix Illusion should slow targets");
-  assert.ok(ikkiSkills[10].healOnHitPct > 0, "Ikki Anel do Renascimento should heal on hit");
   assert.notStrictEqual(hyogaSkills[0].name, shiryuSkills[0].name);
   assert.notStrictEqual(ikkiSkills[0].name, hyogaSkills[0].name);
   assert.ok(hyogaSkills[0].slowPct > 0, "Hyoga should apply ice slow");

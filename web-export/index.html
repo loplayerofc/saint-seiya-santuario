@@ -10,6 +10,7 @@
   <link rel="manifest" href="manifest.webmanifest?v=20261120y" />
   <link rel="stylesheet" href="css/tokens.css?v=20261123af" />
   <link rel="stylesheet" href="css/base.css?v=20261126-b1" />
+  <link rel="stylesheet" href="css/skillbar.css?v=20261126-skillbar1" />
   <link rel="stylesheet" href="css/desktop.css?v=20261123af" />
   <link rel="stylesheet" href="css/mobile.css?v=20261125-mob1" />
   <link rel="stylesheet" href="css/drawer.css?v=20261123af" />
@@ -240,6 +241,9 @@
           <span class="dchat-badge hidden" id="docked-chat-badge">!</span>
         </button>
       </section>
+
+      <!-- BARRA DE SKILLS (6 SLOTS) — HUD sempre visível -->
+      <div id="skillbar-host" class="skillbar-host"></div>
 
       <!-- BARRA INFERIOR ORNAMENTADA PRÓPRIA DE CADA CAVALEIRO -->
       <footer id="desktop-bottom-bar" class="desktop-bottom-bar desktop-only saint-pegasus">
@@ -586,6 +590,7 @@
             <span class="sec-arrow">▾</span>
           </button>
           <div class="ds-section-content">
+            <div id="skillbar-roster-list" class="skillbar-roster-list"></div>
             <div id="training-skills-list" class="training-skills-list" style="margin-bottom:10px;"></div>
             <ul class="stats-list" id="character-stats-list"></ul>
           </div>
@@ -1174,7 +1179,8 @@
   <script src="js/craftUI.js?v=20261125-tal3"></script>
   <script src="js/talentUI.js?v=20261125-tal3"></script>
   <script src="js/tutorialUI.js?v=20261122ax"></script>
-  <script src="js/ui.js?v=20261126-r2"></script>
+  <script src="js/skillBar.js?v=20261126-skillbar1"></script>
+  <script src="js/ui.js?v=20261126-b1"></script>
   <script src="js/ui-animations.js?v=20261122ax"></script>
   <script src="js/metaUI.js?v=20261125-v4"></script>
   <script src="js/versionSync.js?v=20261123af"></script>

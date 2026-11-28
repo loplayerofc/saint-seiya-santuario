@@ -24,14 +24,30 @@
           "name": "Punho Incandescente",
           "roleHint": "Base ofensiva e queima de skills",
           "desc": "Inflama os punhos com o calor vulcânico, aumentando o Ataque Total em +{atkPct}% e o Dano Global de Skills em +{skillDmgPct}%.",
-          "icon": { "sheetRow": 0, "sheetCol": 0, "fallback": "🔥" },
+          "icon": {
+            "sheetRow": 0,
+            "sheetCol": 0,
+            "fallback": "🔥"
+          },
           "tier": 1,
           "prereq": null,
           "maxRanks": 3,
-          "goldCostByRank": [250000, 500000, 1000000],
+          "goldCostByRank": [
+            250000,
+            500000,
+            1000000
+          ],
           "effects": [
-            { "type": "attribute", "stat": "atkPct", "perRank": 0.03 },
-            { "type": "attribute", "stat": "skillDmgPct", "perRank": 0.02 }
+            {
+              "type": "attribute",
+              "stat": "atkPct",
+              "perRank": 0.03
+            },
+            {
+              "type": "attribute",
+              "stat": "skillDmgPct",
+              "perRank": 0.02
+            }
           ]
         },
         {
@@ -39,14 +55,29 @@
           "name": "Asas Ardentes",
           "roleHint": "Aprimora Ave Fênix e Penas Ardentes",
           "desc": "Intensifica a rajada de fogo: Ave Fênix e Rajada de Penas Ardentes ganham +{skillDmg}% de Dano e -{skillCd}% de Tempo de Recarga.",
-          "icon": { "sheetRow": 0, "sheetCol": 1, "fallback": "🪶" },
+          "icon": {
+            "sheetRow": 0,
+            "sheetCol": 1,
+            "fallback": "🪶"
+          },
           "tier": 2,
-          "prereq": { "nodeId": "phx_flame_1", "minRank": 3 },
+          "prereq": {
+            "nodeId": "phx_flame_1",
+            "minRank": 3
+          },
           "maxRanks": 3,
-          "goldCostByRank": [1500000, 2500000, 4000000],
+          "goldCostByRank": [
+            1500000,
+            2500000,
+            4000000
+          ],
           "effects": [
-            { "type": "skill_modifier", "skillId": "hoyoku_tensho", "dmgPct": 0.07, "cooldownReductionPct": 0.05 },
-            { "type": "skill_modifier", "skillId": "phoenix_feather_lance", "dmgPct": 0.07, "cooldownReductionPct": 0.05 }
+            {
+              "type": "skill_modifier",
+              "skillId": "hoyoku_tensho",
+              "dmgPct": 0.07,
+              "cooldownReductionPct": 0.05
+            }
           ]
         },
         {
@@ -54,14 +85,33 @@
           "name": "Erupção da Ilha da Rainha",
           "roleHint": "Amplifica explosões em área",
           "desc": "Libera o magma da Ilha da Rainha da Morte sobre hordas inteiras: +{aoeDmgPct}% de Dano em Área e +{atkPct}% de Ataque Total.",
-          "icon": { "sheetRow": 0, "sheetCol": 2, "fallback": "🌋" },
+          "icon": {
+            "sheetRow": 0,
+            "sheetCol": 2,
+            "fallback": "🌋"
+          },
           "tier": 3,
-          "prereq": { "nodeId": "phx_flame_2", "minRank": 3 },
+          "prereq": {
+            "nodeId": "phx_flame_2",
+            "minRank": 3
+          },
           "maxRanks": 3,
-          "goldCostByRank": [6000000, 9000000, 13000000],
+          "goldCostByRank": [
+            6000000,
+            9000000,
+            13000000
+          ],
           "effects": [
-            { "type": "attribute", "stat": "aoeDmgPct", "perRank": 0.05 },
-            { "type": "attribute", "stat": "atkPct", "perRank": 0.03 }
+            {
+              "type": "attribute",
+              "stat": "aoeDmgPct",
+              "perRank": 0.05
+            },
+            {
+              "type": "attribute",
+              "stat": "atkPct",
+              "perRank": 0.03
+            }
           ]
         },
         {
@@ -69,14 +119,37 @@
           "name": "Voo Incinerador",
           "roleHint": "Expande alcance e raio de fogo",
           "desc": "Voo da Fênix e Inferno da Ilha da Rainha incineram tudo pelo caminho com +{skillDmg}% de Dano, +{skillRadius}% de Raio e +{skillRange}% de Alcance.",
-          "icon": { "sheetRow": 0, "sheetCol": 3, "fallback": "🦅" },
+          "icon": {
+            "sheetRow": 0,
+            "sheetCol": 3,
+            "fallback": "🦅"
+          },
           "tier": 4,
-          "prereq": { "nodeId": "phx_flame_3", "minRank": 3 },
+          "prereq": {
+            "nodeId": "phx_flame_3",
+            "minRank": 3
+          },
           "maxRanks": 2,
-          "goldCostByRank": [20000000, 30000000],
+          "goldCostByRank": [
+            20000000,
+            30000000
+          ],
           "effects": [
-            { "type": "skill_modifier", "skillId": "phoenix_flight", "dmgPct": 0.14, "rangePct": 0.10, "radiusPct": 0.10 },
-            { "type": "skill_modifier", "skillId": "phoenix_queen_inferno", "dmgPct": 0.14, "rangePct": 0.10, "radiusPct": 0.10 }
+            {
+              "type": "skill_modifier",
+              "skillId": "phoenix_illusion",
+              "dmgPct": 0.1
+            },
+            {
+              "type": "skill_modifier",
+              "skillId": "phoenix_illusion",
+              "radiusPct": 0.1
+            },
+            {
+              "type": "skill_modifier",
+              "skillId": "phoenix_illusion",
+              "rangePct": 0.08
+            }
           ]
         },
         {
@@ -84,16 +157,38 @@
           "name": "Hoyoku Tensho Solar",
           "roleHint": "Talento Final • Tempestade Solar Suprema",
           "desc": "Apogeu da Constelação de Fênix: +10% Ataque Total, +12% Dano em Área, e Hoyoku Tensho Supremo + Círculo Solar da Fênix ganham +26% Dano e -15% Recarga.",
-          "icon": { "sheetRow": 0, "sheetCol": 4, "fallback": "☀️" },
+          "icon": {
+            "sheetRow": 0,
+            "sheetCol": 4,
+            "fallback": "☀️"
+          },
           "tier": 5,
-          "prereq": { "nodeId": "phx_flame_4", "minRank": 2, "minPathPoints": 11 },
+          "prereq": {
+            "nodeId": "phx_flame_4",
+            "minRank": 2,
+            "minPathPoints": 11
+          },
           "maxRanks": 1,
-          "goldCostByRank": [65000000],
+          "goldCostByRank": [
+            65000000
+          ],
           "effects": [
-            { "type": "attribute", "stat": "atkPct", "perRank": 0.10 },
-            { "type": "attribute", "stat": "aoeDmgPct", "perRank": 0.12 },
-            { "type": "skill_modifier", "skillId": "phoenix_divine_hoyoku", "dmgPct": 0.26, "cooldownReductionPct": 0.15 },
-            { "type": "skill_modifier", "skillId": "phoenix_wings", "dmgPct": 0.26, "cooldownReductionPct": 0.15 }
+            {
+              "type": "attribute",
+              "stat": "atkPct",
+              "perRank": 0.1
+            },
+            {
+              "type": "attribute",
+              "stat": "aoeDmgPct",
+              "perRank": 0.12
+            },
+            {
+              "type": "skill_modifier",
+              "skillId": "phoenix_wings",
+              "dmgPct": 0.26,
+              "cooldownReductionPct": 0.15
+            }
           ]
         }
       ]
@@ -111,14 +206,30 @@
           "name": "Olhar do Predador",
           "roleHint": "Crítico letal e precisão absoluta",
           "desc": "Enxerga a fraqueza da mente inimiga, concedendo +{critBonus}% de Chance Crítica e +{hitBonus}% de Precisão (Hit).",
-          "icon": { "sheetRow": 1, "sheetCol": 0, "fallback": "👁️" },
+          "icon": {
+            "sheetRow": 1,
+            "sheetCol": 0,
+            "fallback": "👁️"
+          },
           "tier": 1,
           "prereq": null,
           "maxRanks": 3,
-          "goldCostByRank": [250000, 500000, 1000000],
+          "goldCostByRank": [
+            250000,
+            500000,
+            1000000
+          ],
           "effects": [
-            { "type": "attribute", "stat": "critBonus", "perRank": 0.025 },
-            { "type": "attribute", "stat": "hitBonus", "perRank": 0.02 }
+            {
+              "type": "attribute",
+              "stat": "critBonus",
+              "perRank": 0.025
+            },
+            {
+              "type": "attribute",
+              "stat": "hitBonus",
+              "perRank": 0.02
+            }
           ]
         },
         {
@@ -126,14 +237,33 @@
           "name": "Estilhaça-Armaduras",
           "roleHint": "Multiplicador crítico e cadência",
           "desc": "Destrói defesas no primeiro impacto: +{critDmgBonus}% de Dano Crítico e +{attackSpeedPct}% de Velocidade de Ataque.",
-          "icon": { "sheetRow": 1, "sheetCol": 1, "fallback": "💥" },
+          "icon": {
+            "sheetRow": 1,
+            "sheetCol": 1,
+            "fallback": "💥"
+          },
           "tier": 2,
-          "prereq": { "nodeId": "phx_illu_1", "minRank": 3 },
+          "prereq": {
+            "nodeId": "phx_illu_1",
+            "minRank": 3
+          },
           "maxRanks": 3,
-          "goldCostByRank": [1500000, 2500000, 4000000],
+          "goldCostByRank": [
+            1500000,
+            2500000,
+            4000000
+          ],
           "effects": [
-            { "type": "attribute", "stat": "critDmgBonus", "perRank": 0.06 },
-            { "type": "attribute", "stat": "attackSpeedPct", "perRank": 0.03 }
+            {
+              "type": "attribute",
+              "stat": "critDmgBonus",
+              "perRank": 0.06
+            },
+            {
+              "type": "attribute",
+              "stat": "attackSpeedPct",
+              "perRank": 0.03
+            }
           ]
         },
         {
@@ -141,14 +271,36 @@
           "name": "Pesadelo Demoníaco",
           "roleHint": "Aprimora Golpe Fantasma e Espiral",
           "desc": "Paralisa o espírito do alvo: Golpe Fantasma da Fênix e Espiral Flamejante ganham +{skillDmg}% de Dano, -{skillCd}% de Recarga e +{skillSlow}% de Lentidão.",
-          "icon": { "sheetRow": 1, "sheetCol": 2, "fallback": "💀" },
+          "icon": {
+            "sheetRow": 1,
+            "sheetCol": 2,
+            "fallback": "💀"
+          },
           "tier": 3,
-          "prereq": { "nodeId": "phx_illu_2", "minRank": 3 },
+          "prereq": {
+            "nodeId": "phx_illu_2",
+            "minRank": 3
+          },
           "maxRanks": 3,
-          "goldCostByRank": [6000000, 9000000, 13000000],
+          "goldCostByRank": [
+            6000000,
+            9000000,
+            13000000
+          ],
           "effects": [
-            { "type": "skill_modifier", "skillId": "phoenix_illusion", "dmgPct": 0.08, "cooldownReductionPct": 0.05, "slowPctBonus": 0.06 },
-            { "type": "skill_modifier", "skillId": "phoenix_spiral", "dmgPct": 0.08, "cooldownReductionPct": 0.05 }
+            {
+              "type": "skill_modifier",
+              "skillId": "phoenix_illusion",
+              "dmgPct": 0.08,
+              "cooldownReductionPct": 0.05,
+              "slowPctBonus": 0.06
+            },
+            {
+              "type": "skill_modifier",
+              "skillId": "phoenix_spiral",
+              "dmgPct": 0.08,
+              "cooldownReductionPct": 0.05
+            }
           ]
         },
         {
@@ -156,14 +308,32 @@
           "name": "Execução Carmesim",
           "roleHint": "Recarga global e explosão crítica",
           "desc": "Acelera combos mortais: reduz a Recarga de todas as habilidades em -{allCd}% e aumenta o Dano Crítico em +{critDmgBonus}%.",
-          "icon": { "sheetRow": 1, "sheetCol": 3, "fallback": "✴️" },
+          "icon": {
+            "sheetRow": 1,
+            "sheetCol": 3,
+            "fallback": "✴️"
+          },
           "tier": 4,
-          "prereq": { "nodeId": "phx_illu_3", "minRank": 3 },
+          "prereq": {
+            "nodeId": "phx_illu_3",
+            "minRank": 3
+          },
           "maxRanks": 2,
-          "goldCostByRank": [20000000, 30000000],
+          "goldCostByRank": [
+            20000000,
+            30000000
+          ],
           "effects": [
-            { "type": "skill_modifier", "skillId": "all", "cooldownReductionPct": 0.04 },
-            { "type": "attribute", "stat": "critDmgBonus", "perRank": 0.08 }
+            {
+              "type": "skill_modifier",
+              "skillId": "all",
+              "cooldownReductionPct": 0.04
+            },
+            {
+              "type": "attribute",
+              "stat": "critDmgBonus",
+              "perRank": 0.08
+            }
           ]
         },
         {
@@ -171,16 +341,37 @@
           "name": "Terror Absoluto de Fênix",
           "roleHint": "Talento Final • Ilusão Letal",
           "desc": "Domínio psíquico implacável: +9% Chance Crítica, +26% Dano Crítico, e Golpe Fantasma da Fênix + Chuva de Cinzas causam +25% de Dano.",
-          "icon": { "sheetRow": 1, "sheetCol": 4, "fallback": "🔮" },
+          "icon": {
+            "sheetRow": 1,
+            "sheetCol": 4,
+            "fallback": "🔮"
+          },
           "tier": 5,
-          "prereq": { "nodeId": "phx_illu_4", "minRank": 2, "minPathPoints": 11 },
+          "prereq": {
+            "nodeId": "phx_illu_4",
+            "minRank": 2,
+            "minPathPoints": 11
+          },
           "maxRanks": 1,
-          "goldCostByRank": [65000000],
+          "goldCostByRank": [
+            65000000
+          ],
           "effects": [
-            { "type": "attribute", "stat": "critBonus", "perRank": 0.09 },
-            { "type": "attribute", "stat": "critDmgBonus", "perRank": 0.26 },
-            { "type": "skill_modifier", "skillId": "phoenix_illusion", "dmgPct": 0.25 },
-            { "type": "skill_modifier", "skillId": "phoenix_ember_rain", "dmgPct": 0.25 }
+            {
+              "type": "attribute",
+              "stat": "critBonus",
+              "perRank": 0.09
+            },
+            {
+              "type": "attribute",
+              "stat": "critDmgBonus",
+              "perRank": 0.26
+            },
+            {
+              "type": "skill_modifier",
+              "skillId": "phoenix_illusion",
+              "dmgPct": 0.25
+            }
           ]
         }
       ]
@@ -198,14 +389,30 @@
           "name": "Chama Vital",
           "roleHint": "Reserva de vida e cosmo ardente",
           "desc": "Alimenta a centelha imortal no peito de Ikki, concedendo +{hpPct}% de HP Máximo e +{cosmoPct}% de Cosmo Máximo.",
-          "icon": { "sheetRow": 2, "sheetCol": 0, "fallback": "❤️‍🔥" },
+          "icon": {
+            "sheetRow": 2,
+            "sheetCol": 0,
+            "fallback": "❤️‍🔥"
+          },
           "tier": 1,
           "prereq": null,
           "maxRanks": 3,
-          "goldCostByRank": [250000, 500000, 1000000],
+          "goldCostByRank": [
+            250000,
+            500000,
+            1000000
+          ],
           "effects": [
-            { "type": "attribute", "stat": "hpPct", "perRank": 0.05 },
-            { "type": "attribute", "stat": "cosmoPct", "perRank": 0.05 }
+            {
+              "type": "attribute",
+              "stat": "hpPct",
+              "perRank": 0.05
+            },
+            {
+              "type": "attribute",
+              "stat": "cosmoPct",
+              "perRank": 0.05
+            }
           ]
         },
         {
@@ -213,14 +420,33 @@
           "name": "Corpo Forjado nas Cinzas",
           "roleHint": "Blindagem contra golpes letais",
           "desc": "Cada derrota torna a Armadura de Fênix mais forte: +{defPct}% de Defesa Total e +{dmgReductionPct}% de Redução de Dano.",
-          "icon": { "sheetRow": 2, "sheetCol": 1, "fallback": "🛡️" },
+          "icon": {
+            "sheetRow": 2,
+            "sheetCol": 1,
+            "fallback": "🛡️"
+          },
           "tier": 2,
-          "prereq": { "nodeId": "phx_reb_1", "minRank": 3 },
+          "prereq": {
+            "nodeId": "phx_reb_1",
+            "minRank": 3
+          },
           "maxRanks": 3,
-          "goldCostByRank": [1500000, 2500000, 4000000],
+          "goldCostByRank": [
+            1500000,
+            2500000,
+            4000000
+          ],
           "effects": [
-            { "type": "attribute", "stat": "defPct", "perRank": 0.05 },
-            { "type": "attribute", "stat": "dmgReductionPct", "perRank": 0.025 }
+            {
+              "type": "attribute",
+              "stat": "defPct",
+              "perRank": 0.05
+            },
+            {
+              "type": "attribute",
+              "stat": "dmgReductionPct",
+              "perRank": 0.025
+            }
           ]
         },
         {
@@ -228,14 +454,33 @@
           "name": "Sangue Ardente",
           "roleHint": "Roubo de vida e economia de Cosmo",
           "desc": "Absorve a energia consumida pelas chamas: +{lifeStealPct}% de Roubo de Vida e -{allCost}% de Custo de Cosmo em todas as skills.",
-          "icon": { "sheetRow": 2, "sheetCol": 2, "fallback": "🩸" },
+          "icon": {
+            "sheetRow": 2,
+            "sheetCol": 2,
+            "fallback": "🩸"
+          },
           "tier": 3,
-          "prereq": { "nodeId": "phx_reb_2", "minRank": 3 },
+          "prereq": {
+            "nodeId": "phx_reb_2",
+            "minRank": 3
+          },
           "maxRanks": 3,
-          "goldCostByRank": [6000000, 9000000, 13000000],
+          "goldCostByRank": [
+            6000000,
+            9000000,
+            13000000
+          ],
           "effects": [
-            { "type": "attribute", "stat": "lifeStealPct", "perRank": 0.015 },
-            { "type": "skill_modifier", "skillId": "all", "costReductionPct": 0.04 }
+            {
+              "type": "attribute",
+              "stat": "lifeStealPct",
+              "perRank": 0.015
+            },
+            {
+              "type": "skill_modifier",
+              "skillId": "all",
+              "costReductionPct": 0.04
+            }
           ]
         },
         {
@@ -243,14 +488,28 @@
           "name": "Pluma da Eternidade",
           "roleHint": "Cura ao incinerar inimigos",
           "desc": "Pira da Ressurreição e Anel do Renascimento causam +{skillDmg}% de Dano e curam +{skillHeal}% do HP Máximo ao acertar.",
-          "icon": { "sheetRow": 2, "sheetCol": 3, "fallback": "🪶" },
+          "icon": {
+            "sheetRow": 2,
+            "sheetCol": 3,
+            "fallback": "🪶"
+          },
           "tier": 4,
-          "prereq": { "nodeId": "phx_reb_3", "minRank": 3 },
+          "prereq": {
+            "nodeId": "phx_reb_3",
+            "minRank": 3
+          },
           "maxRanks": 2,
-          "goldCostByRank": [20000000, 30000000],
+          "goldCostByRank": [
+            20000000,
+            30000000
+          ],
           "effects": [
-            { "type": "skill_modifier", "skillId": "phoenix_rebirth_pyre", "dmgPct": 0.14, "healOnHitPctBonus": 0.04 },
-            { "type": "skill_modifier", "skillId": "phoenix_immortal_ring", "dmgPct": 0.14, "healOnHitPctBonus": 0.04 }
+            {
+              "type": "skill_modifier",
+              "skillId": "phoenix_rebirth_pyre",
+              "dmgPct": 0.14,
+              "healOnHitPctBonus": 0.04
+            }
           ]
         },
         {
@@ -258,15 +517,37 @@
           "name": "Renascimento Imortal da Fênix",
           "roleHint": "Talento Final • Ressurreição Aprimorada",
           "desc": "A ave que jamais morre: eleva o Renascer da Fênix para 55% de HP e Cosmo ao sofrer golpe fatal, além de +12% HP Máximo e +3% Roubo de Vida.",
-          "icon": { "sheetRow": 2, "sheetCol": 4, "fallback": "🔥" },
+          "icon": {
+            "sheetRow": 2,
+            "sheetCol": 4,
+            "fallback": "🔥"
+          },
           "tier": 5,
-          "prereq": { "nodeId": "phx_reb_4", "minRank": 2, "minPathPoints": 11 },
+          "prereq": {
+            "nodeId": "phx_reb_4",
+            "minRank": 2,
+            "minPathPoints": 11
+          },
           "maxRanks": 1,
-          "goldCostByRank": [65000000],
+          "goldCostByRank": [
+            65000000
+          ],
           "effects": [
-            { "type": "passive", "passiveKey": "phoenixRevivePct", "perRank": 0.55 },
-            { "type": "attribute", "stat": "hpPct", "perRank": 0.12 },
-            { "type": "attribute", "stat": "lifeStealPct", "perRank": 0.03 }
+            {
+              "type": "passive",
+              "passiveKey": "phoenixRevivePct",
+              "perRank": 0.55
+            },
+            {
+              "type": "attribute",
+              "stat": "hpPct",
+              "perRank": 0.12
+            },
+            {
+              "type": "attribute",
+              "stat": "lifeStealPct",
+              "perRank": 0.03
+            }
           ]
         }
       ]

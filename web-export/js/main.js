@@ -44,7 +44,12 @@
     { key: "lm_poseidon_pillar", url: "assets/landmarks/poseidon_main_pillar.png?v=20261122ax", label: "Marco: Pilar Principal" },
     { key: "lm_hades_castle", url: "assets/landmarks/hades_castle_giant.png?v=20261122ax", label: "Marco: Castelo de Hades" },
     { key: "buffAuras", url: "assets/fx/buff_auras.png?v=20261126-b1", label: "Auras de Buff dos Cavaleiros" },
-    { key: "aura_awakening", url: "assets/fx/awakening_auras.png?v=20261126-b1", label: "Aura do Oitavo Sentido" }
+    { key: "aura_awakening", url: "assets/fx/awakening_auras.png?v=20261126-b1", label: "Aura do Oitavo Sentido" },
+    { key: "iconFx_seiya", url: "assets/fx/icons/seiya_fx_sheet.png?v=20261126-skillbar2", label: "Folha de Ícones de Skills — Pégaso" },
+    { key: "iconFx_dragon", url: "assets/fx/icons/dragon_fx_sheet.png?v=20261126-skillbar2", label: "Folha de Ícones de Skills — Dragão" },
+    { key: "iconFx_cygnus", url: "assets/fx/icons/cygnus_fx_sheet.png?v=20261126-skillbar2", label: "Folha de Ícones de Skills — Cisne" },
+    { key: "iconFx_andromeda", url: "assets/fx/icons/andromeda_fx_sheet.png?v=20261126-skillbar2", label: "Folha de Ícones de Skills — Andrômeda" },
+    { key: "iconFx_phoenix", url: "assets/fx/icons/phoenix_fx_sheet.png?v=20261126-skillbar2", label: "Folha de Ícones de Skills — Fênix" }
   ];
 
   // As folhas de remake são opcionais: o jogo original continua sendo o fallback.
@@ -161,6 +166,13 @@
       cygnusFx: raw.cygnusFx,
       andromedaFx: raw.andromedaFx,
       phoenixFx: raw.phoenixFx,
+      iconFxSheets: {
+        seiya: raw.iconFx_seiya,
+        dragon: raw.iconFx_dragon,
+        cygnus: raw.iconFx_cygnus,
+        andromeda: raw.iconFx_andromeda,
+        phoenix: raw.iconFx_phoenix
+      },
       fxSheets: {
         seiya: raw.seiyaFx,
         dragon: raw.dragonFx,
@@ -324,6 +336,9 @@
       let state = await window.NetworkSync.initializeProgress() || C.createInitialState();
       if (!state.regionId) state = Object.assign(C.createInitialState(), state);
       if (!state.consumables) state.consumables = C.createInitialState().consumables;
+      // migração: toggles de AUTO das skills (saves antigos não têm os campos)
+      if (state.skillAutoEnabled === undefined) state.skillAutoEnabled = true;
+      if (!state.skillAutoPerSkill || typeof state.skillAutoPerSkill !== "object") state.skillAutoPerSkill = {};
       const activeAccount = window.NetworkSync.getAuthState();
       if (activeAccount.username) state.accountName = activeAccount.username;
 
@@ -395,6 +410,7 @@
         window.VersionSync.init(state).catch(() => {});
       }
       window.GameUI.init(state);
+      if (window.SkillBar) window.SkillBar.init();
       if (window.CraftUI) window.CraftUI.init(state);
       if (window.TalentUI) window.TalentUI.init(state);
       window.BotUI.init(state);
