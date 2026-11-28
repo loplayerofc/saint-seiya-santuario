@@ -141,3 +141,5 @@ No disco efêmero do Render, copie o arquivo de backup para fora antes de reinic
 
 Backup automático antes de apagar: no PostgreSQL vai para a tabela `world_resets` (coluna `backup`) do próprio banco; no JSON vai para `DATA_DIR/reset-backups/`. Se algo falhar no meio, a transação é desfeita e nada é apagado. Valores diferentes dos dois acima são ignorados com um aviso no log.
 
+Saves antigos guardados no navegador: o servidor informa a data do último reset (carregada do banco em todo boot, mesmo depois de remover a variável) e o jogo descarta automaticamente o save local anterior a ela (fica só uma cópia para exportação). Se um cliente desatualizado reenviar mesmo assim, o anti-trapaça conta o tempo a partir do reset/da primeira carga — o progresso aceito é o de uma conta nova. Isso vale também para `RESETAR-PERSONAGENS`, em que as contas são antigas.
+

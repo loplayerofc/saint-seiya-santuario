@@ -4,7 +4,8 @@ const assert = require("assert");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { execFileSync } = require("child_process");
+const net = require("net");
+const { execFileSync, spawn } = require("child_process");
 
 const ROOT = path.join(__dirname, "..");
 const WR = require(path.join(ROOT, "backend/src/worldReset.js"));
@@ -144,6 +145,98 @@ function boot(tmp, resetValue) {
       assert.strictEqual(pool.state.tables.users.length, 1);
       assert.strictEqual(pool.state.tables.player_saves.length, 1);
     } finally { console.error = origErr; }
+  });
+
+  await test("JSON: a data do último reset é carregada em todo boot (mesmo sem RESET_MUNDO)", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "reset-boot-"));
+    fs.writeFileSync(path.join(tmp, "db.json"), JSON.stringify(Object.assign(seed(), { meta: { worldResets: [{ id: "RESETAR-TUDO", at: 1234567 }, { id: "RESETAR-TUDO-2", at: 7654321 }] } })));
+    const env = Object.assign({}, process.env, { DATA_DIR: tmp, DATABASE_URL: "", RESET_MUNDO: "", TOKEN_SECRET: "teste-reset-boot-1234567890" });
+    const code = `require(${JSON.stringify(path.join(ROOT, "backend/src/storage.js"))}); console.log("EPOCH=" + require(${JSON.stringify(path.join(ROOT, "backend/src/worldReset.js"))}).getWorldEpoch());`;
+    const out = execFileSync(process.execPath, ["-e", code], { env, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+    assert.ok(/EPOCH=7654321/.test(out), out);
+  });
+
+  // ===== HTTP: RESETAR-PERSONAGENS (contas antigas) não pode reviver o save antigo do navegador =====
+  async function freePort() {
+    const srv = net.createServer();
+    await new Promise((r) => srv.listen(0, "127.0.0.1", r));
+    const port = srv.address().port;
+    await new Promise((r) => srv.close(r));
+    return port;
+  }
+  async function startServer(dir, resetValue) {
+    const port = await freePort();
+    const env = { ...process.env, PORT: String(port), HOST: "127.0.0.1", DATA_DIR: dir, TOKEN_SECRET: "teste-reset-http-0123456789abc", RESET_MUNDO: resetValue || "" };
+    delete env.DATABASE_URL;
+    delete env.NODE_ENV;
+    const proc = spawn(process.execPath, [path.join(ROOT, "backend", "server.js")], { env, stdio: ["ignore", "pipe", "pipe"] });
+    let logs = "";
+    proc.stdout.on("data", (d) => { logs += d; });
+    proc.stderr.on("data", (d) => { logs += d; });
+    const base = `http://127.0.0.1:${port}`;
+    for (let i = 0; i < 160; i++) {
+      if (proc.exitCode !== null) throw Error("Servidor encerrou: " + logs);
+      try { if ((await fetch(base + "/api/health")).ok) break; } catch (_) {}
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    const call = async (method, endpoint, body, token) => {
+      const res = await fetch(base + endpoint, {
+        method,
+        headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        body: body === undefined ? undefined : JSON.stringify(body)
+      });
+      return { status: res.status, body: await res.json().catch(() => ({})) };
+    };
+    const stop = async () => { proc.kill("SIGTERM"); await new Promise((r) => proc.once("exit", r)); };
+    return { call, stop, logs: () => logs };
+  }
+
+  await test("HTTP: depois de RESETAR-PERSONAGENS o save antigo do navegador é descartado/cortado", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "reset-http-"));
+    let s1 = await startServer(dir, "");
+    let token;
+    try {
+      token = (await s1.call("POST", "/api/auth/register", { username: "Malandrinho", password: "senha-teste" })).body.token;
+      assert.ok(token);
+    } finally { await s1.stop(); }
+    // Conta "antiga" (criada há 30 dias), com save alto no servidor
+    const dbFile = path.join(dir, "db.json");
+    const db = JSON.parse(fs.readFileSync(dbFile, "utf8"));
+    const old = Date.now() - 30 * 86400000;
+    db.users.Malandrinho.createdAt = old;
+    db.saves.Malandrinho = { saveData: { level: 415, saintId: "pegasus" }, serverTime: old + 1000 };
+    fs.writeFileSync(dbFile, JSON.stringify(db));
+
+    const s2 = await startServer(dir, "RESETAR-PERSONAGENS");
+    try {
+      assert.ok(/APLICADO/.test(s2.logs()), s2.logs());
+      const login = await s2.call("POST", "/api/auth/login", { username: "Malandrinho", password: "senha-teste" });
+      assert.strictEqual(login.status, 200, JSON.stringify(login.body));
+      token = login.body.token;
+      const cloud = (await s2.call("GET", "/api/save", undefined, token)).body;
+      assert.strictEqual(cloud.saveData, null);
+      // Cliente: save local de antes do reset é "velho" -> não volta
+      const win = { location: { href: "http://x/play" }, SSConfig: { TOKEN_STORAGE_KEY: "token", SAVE_STORAGE_KEY: "save", BACKEND_URL_KEY: "backend" } };
+      const mem = new Map();
+      require("vm").runInNewContext(fs.readFileSync(path.join(ROOT, "web-export/js/network.js"), "utf8"), {
+        window: win, document: { getElementById: () => null },
+        localStorage: { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: (k) => mem.delete(k) },
+        fetch: () => Promise.reject(Error("offline")), AbortController, setTimeout, clearTimeout, setInterval: () => 0, Date, JSON, URL, console
+      });
+      const NS = win.NetworkSync;
+      assert.ok(NS && NS.isStaleLocal);
+      {
+        assert.strictEqual(NS.isStaleLocal({ level: 415, lastSavedAt: Date.now() - 3600000 }, cloud.accountCreatedAt), true, "save local antigo descartado");
+        assert.strictEqual(NS.isStaleLocal({ level: 3, lastSavedAt: Date.now() + 1000 }, cloud.accountCreatedAt), false, "save novo mantido");
+      }
+      assert.ok(cloud.accountCreatedAt > old, "servidor informa a data do reset, não a da conta");
+      // Servidor: mesmo que um cliente antigo reenvie o save, o progresso é cortado ao possível desde agora
+      const up = await s2.call("POST", "/api/save", { saveData: { level: 415, gold: 6950000, saintId: "pegasus", characters: { pegasus: { unlocked: true, level: 415 } } }, expectedServerTime: null }, token);
+      assert.strictEqual(up.status, 200, JSON.stringify(up.body));
+      const saved = (await s2.call("GET", "/api/save", undefined, token)).body.saveData;
+      assert.ok(saved.level <= 25, `nível aceito ${saved.level}`); // teto de uma conta nova (antes: ~254)
+      assert.ok(saved.gold < 1000000, `ouro aceito ${saved.gold}`);
+    } finally { await s2.stop(); }
   });
 
   console.log(`\n${passed} testes passaram.`);

@@ -28,6 +28,41 @@ const SEED_CHAT = () => [
 let lastReset = null;
 
 /**
+ * "Época" do mundo: momento do reset mais recente (0 = nunca houve). Carregada
+ * do banco em TODA inicialização (mesmo sem RESET_MUNDO), porque com
+ * RESETAR-PERSONAGENS as contas continuam antigas: sem isso o navegador
+ * achava que o save local (de antes do reset) era válido e o reenviava.
+ */
+let worldEpoch = 0;
+function noteEpoch(at) {
+  const t = Number(at) || 0;
+  if (t > worldEpoch) worldEpoch = t;
+}
+function getWorldEpoch() {
+  return worldEpoch;
+}
+
+/** Banco JSON: lê a época de db.meta.worldResets. */
+function loadJsonEpoch(db) {
+  const history = db && db.meta && Array.isArray(db.meta.worldResets) ? db.meta.worldResets : [];
+  for (const r of history) if (r) noteEpoch(r.at);
+  return worldEpoch;
+}
+
+/** PostgreSQL: lê a época da tabela world_resets (se existir). */
+async function loadPostgresEpoch(pool) {
+  try {
+    const exists = await pool.query("SELECT to_regclass('public.world_resets') AS t");
+    if (!exists.rows[0] || !exists.rows[0].t) return worldEpoch;
+    const r = await pool.query("SELECT MAX(applied_at) AS at FROM world_resets");
+    if (r.rows[0]) noteEpoch(r.rows[0].at);
+  } catch (err) {
+    console.warn("[Reset do mundo] Não foi possível ler a data do último reset:", err.message);
+  }
+  return worldEpoch;
+}
+
+/**
  * Lê o pedido de reset. Retorna null se não houver pedido ou se o valor for
  * inválido (valor errado nunca apaga nada).
  */
@@ -83,6 +118,7 @@ function applyJsonReset(db, dataDir, rawValue) {
   db.saves = {};
   db.chat = SEED_CHAT();
   history.push({ id: req.id, at, onlySaves: req.onlySaves, counts, backup: path.basename(backupFile) });
+  noteEpoch(at);
   db.meta.worldResets = history;
   lastReset = { id: req.id, at, applied: true, counts };
   logApplied(req, counts, backupFile);
@@ -133,6 +169,7 @@ async function applyPostgresReset(pool, rawValue) {
       [req.id, at, req.onlySaves, JSON.stringify(counts), JSON.stringify(backup)]
     );
     await client.query("COMMIT");
+    noteEpoch(at);
     lastReset = { id: req.id, at, applied: true, counts };
     logApplied(req, counts, `tabela world_resets (reset_id = '${req.id}')`);
     return { applied: true, counts };
@@ -147,7 +184,8 @@ async function applyPostgresReset(pool, rawValue) {
 }
 
 function getLastReset() {
-  return lastReset ? Object.assign({}, lastReset) : null;
+  if (lastReset) return Object.assign({ epoch: worldEpoch || null }, lastReset);
+  return worldEpoch ? { epoch: worldEpoch } : null;
 }
 
-module.exports = { ENV_VAR, SEED_CHAT, parseResetRequest, applyJsonReset, applyPostgresReset, getLastReset };
+module.exports = { ENV_VAR, SEED_CHAT, parseResetRequest, applyJsonReset, applyPostgresReset, getLastReset, getWorldEpoch, loadJsonEpoch, loadPostgresEpoch };

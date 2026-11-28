@@ -109,10 +109,13 @@ window.NetworkSync = (function () {
     }
   }
 
+  // `accountCreatedAt` vem do servidor como o mais recente entre a criação da
+  // conta e o último reset geral do mundo: save local anterior a isso (ou sem
+  // data) é de antes do reset e não pode voltar como progresso.
   function isStaleLocal(local, accountCreatedAt) {
     const created = Number(accountCreatedAt) || 0;
     const savedAt = Number(local && local.lastSavedAt) || 0;
-    return Boolean(local && created > 0 && savedAt > 0 && savedAt < created);
+    return Boolean(local && created > 0 && savedAt < created);
   }
 
   function loadLocal() {
