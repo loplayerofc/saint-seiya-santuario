@@ -189,8 +189,13 @@
           if (!window.GameEngine.isInCombat()) return;
           // o motor decide se dispara ou não (sem cosmo / em recarga / bloqueado)
           var ok = window.GameEngine.triggerSkill(idx);
-          if (ok === false && window.UI && window.UI.flashSkillBar) {
-            window.UI.flashSkillBar(idx);
+          // flash curto ao disparar
+          if (ok !== false) {
+            btn.classList.remove("flash");
+            // força reflow para reiniciar a animação
+            void btn.offsetWidth;
+            btn.classList.add("flash");
+            setTimeout(function () { btn.classList.remove("flash"); }, 240);
           }
         });
       })(j);
@@ -306,6 +311,18 @@
   var bar = null;
   var targetEl = null;
 
+  // flash curto no slot ao disparar (manual ou automático)
+  function flashSlot(idx) {
+    var b = ensureMounted();
+    if (!b) return;
+    var btn = b.element.querySelector('.skillbar-slot[data-slot="' + idx + '"]');
+    if (!btn) return;
+    btn.classList.remove("flash");
+    void btn.offsetWidth;
+    btn.classList.add("flash");
+    setTimeout(function () { btn.classList.remove("flash"); }, 240);
+  }
+
   function ensureMounted() {
     if (bar && bar.element && bar.element.isConnected) return bar;
     var host = document.getElementById("skillbar-host");
@@ -329,6 +346,7 @@
   window.SkillBar = {
     init: init,
     update: update,
+    onSkillCast: flashSlot,
     SLOT_TYPES: SLOT_TYPES
   };
 })();

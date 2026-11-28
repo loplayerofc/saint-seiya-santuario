@@ -63,13 +63,15 @@ function makeEl(tag) {
     },
     toDataURL() { return "data:image/png;base64,RECORTADO"; },
     querySelector(sel) {
-      // busca recursiva por classe/id
+      // busca recursiva por classe/id/atributo
       const wantClass = sel.startsWith(".") ? sel.slice(1) : null;
       const wantId = sel.startsWith("#") ? sel.slice(1) : null;
+      const wantAttr = sel.match(/\[data-slot="(\d+)"\]/);
       const walk = (el) => {
         const cls = String(el.className || "").split(/\s+/);
         if (wantClass && cls.indexOf(wantClass) >= 0) return el;
         if (wantId && el.id === wantId) return el;
+        if (wantAttr && String(el.dataset && el.dataset.slot) === wantAttr[1]) return el;
         for (const c of el.children) {
           const found = walk(c);
           if (found) return found;

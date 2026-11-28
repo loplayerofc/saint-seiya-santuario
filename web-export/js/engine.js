@@ -3270,6 +3270,10 @@ window.GameEngine = (function () {
     }
     emitParticles(player.x, player.y - 16, fxCol, 22);
     if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 50, skill.name + "!", fxCol, 1.0);
+    // hook para interface (flash curto na barra ao disparar)
+    if (window.SkillBar && typeof window.SkillBar.onSkillCast === "function") {
+      try { window.SkillBar.onSkillCast(idx); } catch (e) { /* noop */ }
+    }
     return true;
   }
 
