@@ -122,19 +122,19 @@ test("3. SkillSystem merges skills, keeps skills independent (zero group cooldow
     fragments: {}
   };
   const lv1Skills = SkS.getMergedSkills(lv1State, "pegasus", 100);
-  assert.strictEqual(lv1Skills.length, 12);
+  assert.strictEqual(lv1Skills.length, 6);
   assert.strictEqual(lv1Skills.filter((s) => s.unlocked).length, 3, "At Lv 1, slots 0, 1, 2 unlocked");
-  assert.strictEqual(lv1Skills[11].unlocked, false, "Slot 11 locked until Lv 220");
+  assert.strictEqual(lv1Skills[5].unlocked, false, "Slot 5 locked until Lv 18");
 
   const skills = SkS.getMergedSkills(skillState, "pegasus", 200);
-  assert.strictEqual(skills.length, 12);
+  assert.strictEqual(skills.length, 6);
   assert.strictEqual(skills[0].group, "attack");
-  assert.strictEqual(skills[6].unlocked, true, "Slot 6 unlocked at Lv 30");
-  assert.strictEqual(skills[11].fxRow, 11);
-  assert.strictEqual(skills[11].iconUrl, "assets/ui/seiya_skill_11.png");
+  assert.strictEqual(skills[5].unlocked, true, "Slot 5 unlocked at Lv 30");
+  assert.strictEqual(skills[5].fxRow, 5);
+  assert.strictEqual(skills[5].iconUrl, "assets/ui/seiya_skill_5.png");
 
   const lv250Skills = SkS.getMergedSkills(Object.assign({}, skillState, { level: 250 }), "pegasus", 400);
-  assert.strictEqual(lv250Skills.every((s) => s.unlocked), true, "All 12 Seiya skills unlocked at Lv 250");
+  assert.strictEqual(lv250Skills.every((s) => s.unlocked), true, "All 6 Seiya skills unlocked at Lv 250");
 
   SkS.resetCooldowns();
   // Cast slot 0 -> only slot 0 goes on cooldown; slots 1..11 stay ready for seamless chaining
@@ -340,16 +340,17 @@ test("7. Resistência dos monstros: TTK real (modelo fiel ao engine) e XP/ouro c
     assert.ok(f.xpMult >= f.killFactor * reb.xpCompensation - 0.05, `${m.id}: XP não compensa a queda de kills/h`);
   }
   // Amostra de regulares: nenhum morre "instantâneo" (antes 1–3s) nem vira esponja
+  // (com 6 skills o DPS cai vs os 12 originais, então a faixa foi recalibrada)
   for (const id of ["m_map1_01", "m_map1_05", "m_map2_02", "m_map3_04", "m_map4_06", "m_map5_06", "m_map6_05", "m_map7_08"]) {
     const m = regulars.find((x) => x.id === id);
     const r = simulateRealisticTtk({ level: m.level, mob: m, runs: 40, seed: 42 });
-    assert.ok(r.ttk >= 5 && r.ttk <= 12, `${m.name} Nv.${m.level}: TTK real ${r.ttk.toFixed(1)}s fora de 5–12s`);
+    assert.ok(r.ttk >= 5 && r.ttk <= 16, `${m.name} Nv.${m.level}: TTK real ${r.ttk.toFixed(1)}s fora de 5–16s`);
   }
-  // Bosses aguentam mais que os regulares, mas sem virar parede (<= 25s)
+  // Bosses aguentam mais que os regulares, mas sem virar parede (<= 30s)
   for (const id of ["m_map2_08", "m_map4_09", "m_map7_09"]) {
     const m = mobData.monsters.find((x) => x.id === id);
     const r = simulateRealisticTtk({ level: m.level, mob: m, runs: 30, seed: 7 });
-    assert.ok(r.ttk >= 12 && r.ttk <= 25, `${m.name}: TTK real ${r.ttk.toFixed(1)}s`);
+    assert.ok(r.ttk >= 12 && r.ttk <= 30, `${m.name}: TTK real ${r.ttk.toFixed(1)}s`);
   }
 });
 

@@ -922,7 +922,7 @@ window.GameEngine = (function () {
   const projectiles = [];
   const beamArcs = [];
   const fxBursts = [];
-  const skillCooldowns = Array(12).fill(0);
+  const skillCooldowns = Array(6).fill(0);
 
   // Apenas linhas cujo sprite na folha é um projétil horizontal apontando para a direita (angle = 0)
   const DIRECTIONAL_FX_ROWS = {
@@ -3090,7 +3090,7 @@ window.GameEngine = (function () {
     const guidedTarget = selTarget || findBestTarget(Math.max(270, (skill.range || 240) + 68));
     const fxMode = skill.fxMode || (effShape === "line" ? "beam" : "default");
     const rotateProj = isDirectionalFx(fxSheet, fxRow, skill);
-    const isUltimate = fxMode === "ultimate" || skill.slot >= 10;
+    const isUltimate = fxMode === "ultimate" || skill.slot >= 5;
 
     if (guidedTarget && (effShape === "single" || effShape === "circle" || effShape === "line")) {
       markCombat();
@@ -3172,7 +3172,7 @@ window.GameEngine = (function () {
               shockwaveRadius: ti === 0 ? (isUltimate ? 118 : (fxMode === "ring" ? 105 : 64)) : 0
             });
           }
-          if (isUltimate || skill.slot >= 7) {
+          if (isUltimate) {
             triggerCameraShake(isUltimate ? 5.0 : 2.8, 0.20);
           }
           emitParticles(guidedTarget.x, guidedTarget.y - 20, fxCol, isUltimate ? 22 : 10);
@@ -3259,7 +3259,7 @@ window.GameEngine = (function () {
       } else {
         ang = 0;
       }
-      const fxSz = fxMode === "ultimate" ? 176 : (skill.slot >= 9 ? 158 : (skill.slot >= 7 ? 144 : 132));
+      const fxSz = fxMode === "ultimate" ? 176 : (isUltimate ? 158 : (skill.slot >= 4 ? 144 : 132));
       const maxF = (assets.fxSheets[skill.fxSheet] && Math.floor((assets.fxSheets[skill.fxSheet].width || 896) / 128)) || 8;
       if (!perTargetFx || hits === 0) {
         spawnFxBurst(fxPosX, fxPosY, skill.fxRow, skill.fxSheet, fxSz, {
@@ -3275,7 +3275,7 @@ window.GameEngine = (function () {
           shockwaveRadius: isUltimate ? 124 : (fxMode === "ring" ? 110 : 72)
         });
       }
-      if (isUltimate || skill.slot >= 7) {
+      if (isUltimate) {
         triggerCameraShake(fxMode === "ultimate" ? 5.2 : 3.0, 0.20);
       }
       if (fxMode === "ultimate") emitParticles(fxPosX, fxPosY, fxCol, 28);

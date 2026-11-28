@@ -24,14 +24,30 @@
           "name": "Guarda de Bronze",
           "roleHint": "Base sólida de defesa e vida",
           "desc": "Ergue o lendário Escudo do Dragão, aumentando a Defesa Total em +{defPct}% e o HP Máximo em +{hpPct}%.",
-          "icon": { "sheetRow": 0, "sheetCol": 0, "fallback": "🛡️" },
+          "icon": {
+            "sheetRow": 0,
+            "sheetCol": 0,
+            "fallback": "🛡️"
+          },
           "tier": 1,
           "prereq": null,
           "maxRanks": 3,
-          "goldCostByRank": [250000, 500000, 1000000],
+          "goldCostByRank": [
+            250000,
+            500000,
+            1000000
+          ],
           "effects": [
-            { "type": "attribute", "stat": "defPct", "perRank": 0.06 },
-            { "type": "attribute", "stat": "hpPct", "perRank": 0.04 }
+            {
+              "type": "attribute",
+              "stat": "defPct",
+              "perRank": 0.06
+            },
+            {
+              "type": "attribute",
+              "stat": "hpPct",
+              "perRank": 0.04
+            }
           ]
         },
         {
@@ -39,15 +55,34 @@
           "name": "Escudo dos Cinco Picos",
           "roleHint": "Bloqueio extra e técnicas defensivas",
           "desc": "Concede +{blockMitigationBonus}% de Mitigação de Escudo, e Escudo do Dragão + Escamas Douradas ganham +{skillDmg}% Dano e -{skillCd}% Recarga.",
-          "icon": { "sheetRow": 0, "sheetCol": 1, "fallback": "🔰" },
+          "icon": {
+            "sheetRow": 0,
+            "sheetCol": 1,
+            "fallback": "🔰"
+          },
           "tier": 2,
-          "prereq": { "nodeId": "drg_shd_1", "minRank": 3 },
+          "prereq": {
+            "nodeId": "drg_shd_1",
+            "minRank": 3
+          },
           "maxRanks": 3,
-          "goldCostByRank": [1500000, 2500000, 4000000],
+          "goldCostByRank": [
+            1500000,
+            2500000,
+            4000000
+          ],
           "effects": [
-            { "type": "passive", "passiveKey": "blockMitigationBonus", "perRank": 0.02 },
-            { "type": "skill_modifier", "skillId": "dragon_shield", "dmgPct": 0.08, "cooldownReductionPct": 0.06 },
-            { "type": "skill_modifier", "skillId": "dragon_golden_scales", "dmgPct": 0.08, "cooldownReductionPct": 0.06 }
+            {
+              "type": "passive",
+              "passiveKey": "blockMitigationBonus",
+              "perRank": 0.02
+            },
+            {
+              "type": "skill_modifier",
+              "skillId": "dragon_shield",
+              "dmgPct": 0.08,
+              "cooldownReductionPct": 0.06
+            }
           ]
         },
         {
@@ -55,14 +90,33 @@
           "name": "Cúpula Esmeralda",
           "roleHint": "Mitigação contínua e regeneração",
           "desc": "O Cosmo esmeralda envolve Shiryu em combate: +{dmgReductionPct}% de Redução de Dano e +{combatHpRegenPct}% de Regen de HP/s.",
-          "icon": { "sheetRow": 0, "sheetCol": 2, "fallback": "💚" },
+          "icon": {
+            "sheetRow": 0,
+            "sheetCol": 2,
+            "fallback": "💚"
+          },
           "tier": 3,
-          "prereq": { "nodeId": "drg_shd_2", "minRank": 3 },
+          "prereq": {
+            "nodeId": "drg_shd_2",
+            "minRank": 3
+          },
           "maxRanks": 3,
-          "goldCostByRank": [6000000, 9000000, 13000000],
+          "goldCostByRank": [
+            6000000,
+            9000000,
+            13000000
+          ],
           "effects": [
-            { "type": "attribute", "stat": "dmgReductionPct", "perRank": 0.025 },
-            { "type": "attribute", "stat": "combatHpRegenPct", "perRank": 0.004 }
+            {
+              "type": "attribute",
+              "stat": "dmgReductionPct",
+              "perRank": 0.025
+            },
+            {
+              "type": "attribute",
+              "stat": "combatHpRegenPct",
+              "perRank": 0.004
+            }
           ]
         },
         {
@@ -70,14 +124,32 @@
           "name": "Escamas Imperiais",
           "roleHint": "Fortaleza inabalável em chefes",
           "desc": "Endurece cada escama da Armadura de Dragão com +{defPct}% de Defesa Total e +{hpPct}% de HP Máximo.",
-          "icon": { "sheetRow": 0, "sheetCol": 3, "fallback": "🐉" },
+          "icon": {
+            "sheetRow": 0,
+            "sheetCol": 3,
+            "fallback": "🐉"
+          },
           "tier": 4,
-          "prereq": { "nodeId": "drg_shd_3", "minRank": 3 },
+          "prereq": {
+            "nodeId": "drg_shd_3",
+            "minRank": 3
+          },
           "maxRanks": 2,
-          "goldCostByRank": [20000000, 30000000],
+          "goldCostByRank": [
+            20000000,
+            30000000
+          ],
           "effects": [
-            { "type": "attribute", "stat": "defPct", "perRank": 0.08 },
-            { "type": "attribute", "stat": "hpPct", "perRank": 0.06 }
+            {
+              "type": "attribute",
+              "stat": "defPct",
+              "perRank": 0.08
+            },
+            {
+              "type": "attribute",
+              "stat": "hpPct",
+              "perRank": 0.06
+            }
           ]
         },
         {
@@ -85,16 +157,37 @@
           "name": "Égide Eterna do Dragão",
           "roleHint": "Talento Final • Fortaleza Imortal",
           "desc": "O escudo mais forte entre todas as constelações: +15% Defesa Total, +12% HP Máximo, +8% Mitigação de Escudo e +8% Cura em Anel Cósmico de Libra.",
-          "icon": { "sheetRow": 0, "sheetCol": 4, "fallback": "🛡️" },
+          "icon": {
+            "sheetRow": 0,
+            "sheetCol": 4,
+            "fallback": "🛡️"
+          },
           "tier": 5,
-          "prereq": { "nodeId": "drg_shd_4", "minRank": 2, "minPathPoints": 11 },
+          "prereq": {
+            "nodeId": "drg_shd_4",
+            "minRank": 2,
+            "minPathPoints": 11
+          },
           "maxRanks": 1,
-          "goldCostByRank": [65000000],
+          "goldCostByRank": [
+            65000000
+          ],
           "effects": [
-            { "type": "attribute", "stat": "defPct", "perRank": 0.15 },
-            { "type": "attribute", "stat": "hpPct", "perRank": 0.12 },
-            { "type": "passive", "passiveKey": "blockMitigationBonus", "perRank": 0.08 },
-            { "type": "skill_modifier", "skillId": "libra_cosmic_ring", "dmgPct": 0.20, "healOnHitPctBonus": 0.08 }
+            {
+              "type": "attribute",
+              "stat": "defPct",
+              "perRank": 0.15
+            },
+            {
+              "type": "attribute",
+              "stat": "hpPct",
+              "perRank": 0.12
+            },
+            {
+              "type": "passive",
+              "passiveKey": "blockMitigationBonus",
+              "perRank": 0.08
+            }
           ]
         }
       ]
@@ -112,14 +205,30 @@
           "name": "Punho do Dragão Nascente",
           "roleHint": "Força bruta e firmeza no golpe",
           "desc": "Canaliza a correnteza dos Cinco Picos nos punhos: +{atkPct}% de Ataque Total e +{hitBonus}% de Precisão (Hit).",
-          "icon": { "sheetRow": 1, "sheetCol": 0, "fallback": "👊" },
+          "icon": {
+            "sheetRow": 1,
+            "sheetCol": 0,
+            "fallback": "👊"
+          },
           "tier": 1,
           "prereq": null,
           "maxRanks": 3,
-          "goldCostByRank": [250000, 500000, 1000000],
+          "goldCostByRank": [
+            250000,
+            500000,
+            1000000
+          ],
           "effects": [
-            { "type": "attribute", "stat": "atkPct", "perRank": 0.03 },
-            { "type": "attribute", "stat": "hitBonus", "perRank": 0.015 }
+            {
+              "type": "attribute",
+              "stat": "atkPct",
+              "perRank": 0.03
+            },
+            {
+              "type": "attribute",
+              "stat": "hitBonus",
+              "perRank": 0.015
+            }
           ]
         },
         {
@@ -127,14 +236,35 @@
           "name": "Cachoeira Invertida",
           "roleHint": "Aprimora Cólera e Dragão Ascendente",
           "desc": "Golpe capaz de inverter a Cachoeira de Rozan: Cólera do Dragão e Dragão Ascendente ganham +{skillDmg}% de Dano e -{skillCd}% de Recarga.",
-          "icon": { "sheetRow": 1, "sheetCol": 1, "fallback": "🌊" },
+          "icon": {
+            "sheetRow": 1,
+            "sheetCol": 1,
+            "fallback": "🌊"
+          },
           "tier": 2,
-          "prereq": { "nodeId": "drg_wrt_1", "minRank": 3 },
+          "prereq": {
+            "nodeId": "drg_wrt_1",
+            "minRank": 3
+          },
           "maxRanks": 3,
-          "goldCostByRank": [1500000, 2500000, 4000000],
+          "goldCostByRank": [
+            1500000,
+            2500000,
+            4000000
+          ],
           "effects": [
-            { "type": "skill_modifier", "skillId": "dragon_fury", "dmgPct": 0.08, "cooldownReductionPct": 0.05 },
-            { "type": "skill_modifier", "skillId": "rising_dragon", "dmgPct": 0.08, "cooldownReductionPct": 0.05 }
+            {
+              "type": "skill_modifier",
+              "skillId": "dragon_fury",
+              "dmgPct": 0.08,
+              "cooldownReductionPct": 0.05
+            },
+            {
+              "type": "skill_modifier",
+              "skillId": "rising_dragon",
+              "dmgPct": 0.08,
+              "cooldownReductionPct": 0.05
+            }
           ]
         },
         {
@@ -142,14 +272,33 @@
           "name": "Fúria Ascendente",
           "roleHint": "Amplifica skills e varredura em área",
           "desc": "O rugido do Dragão ecoa pelo campo de batalha: +{skillDmgPct}% de Dano Global de Skills e +{aoeDmgPct}% de Dano em Área.",
-          "icon": { "sheetRow": 1, "sheetCol": 2, "fallback": "🐲" },
+          "icon": {
+            "sheetRow": 1,
+            "sheetCol": 2,
+            "fallback": "🐲"
+          },
           "tier": 3,
-          "prereq": { "nodeId": "drg_wrt_2", "minRank": 3 },
+          "prereq": {
+            "nodeId": "drg_wrt_2",
+            "minRank": 3
+          },
           "maxRanks": 3,
-          "goldCostByRank": [6000000, 9000000, 13000000],
+          "goldCostByRank": [
+            6000000,
+            9000000,
+            13000000
+          ],
           "effects": [
-            { "type": "attribute", "stat": "skillDmgPct", "perRank": 0.04 },
-            { "type": "attribute", "stat": "aoeDmgPct", "perRank": 0.035 }
+            {
+              "type": "attribute",
+              "stat": "skillDmgPct",
+              "perRank": 0.04
+            },
+            {
+              "type": "attribute",
+              "stat": "aoeDmgPct",
+              "perRank": 0.035
+            }
           ]
         },
         {
@@ -157,15 +306,33 @@
           "name": "Fio Sagrado de Excalibur",
           "roleHint": "Herança de Capricórnio e alcance",
           "desc": "Herança de Shura no braço direito: +{critBonus}% Crítico, e Excalibur Sagrada + Último Dragão ganham +{skillDmg}% de Dano e +{skillRange}% de Alcance.",
-          "icon": { "sheetRow": 1, "sheetCol": 3, "fallback": "⚔️" },
+          "icon": {
+            "sheetRow": 1,
+            "sheetCol": 3,
+            "fallback": "⚔️"
+          },
           "tier": 4,
-          "prereq": { "nodeId": "drg_wrt_3", "minRank": 3 },
+          "prereq": {
+            "nodeId": "drg_wrt_3",
+            "minRank": 3
+          },
           "maxRanks": 2,
-          "goldCostByRank": [20000000, 30000000],
+          "goldCostByRank": [
+            20000000,
+            30000000
+          ],
           "effects": [
-            { "type": "attribute", "stat": "critBonus", "perRank": 0.04 },
-            { "type": "skill_modifier", "skillId": "excalibur_slash", "dmgPct": 0.15, "rangePct": 0.10 },
-            { "type": "skill_modifier", "skillId": "final_dragon", "dmgPct": 0.15, "rangePct": 0.10 }
+            {
+              "type": "attribute",
+              "stat": "critBonus",
+              "perRank": 0.04
+            },
+            {
+              "type": "skill_modifier",
+              "skillId": "excalibur_slash",
+              "dmgPct": 0.15,
+              "rangePct": 0.1
+            }
           ]
         },
         {
@@ -173,16 +340,32 @@
           "name": "Cólera dos Cem Dragões de Rozan",
           "roleHint": "Talento Final • Técnica Suprema de Libra",
           "desc": "Libera a técnica suprema do Mestre Ancião: +10% Ataque Total, +18% Dano Crítico, e Cólera dos Cem Dragões + Chama de Libra ganham +26% Dano e -15% Recarga.",
-          "icon": { "sheetRow": 1, "sheetCol": 4, "fallback": "🐉" },
+          "icon": {
+            "sheetRow": 1,
+            "sheetCol": 4,
+            "fallback": "🐉"
+          },
           "tier": 5,
-          "prereq": { "nodeId": "drg_wrt_4", "minRank": 2, "minPathPoints": 11 },
+          "prereq": {
+            "nodeId": "drg_wrt_4",
+            "minRank": 2,
+            "minPathPoints": 11
+          },
           "maxRanks": 1,
-          "goldCostByRank": [65000000],
+          "goldCostByRank": [
+            65000000
+          ],
           "effects": [
-            { "type": "attribute", "stat": "atkPct", "perRank": 0.10 },
-            { "type": "attribute", "stat": "critDmgBonus", "perRank": 0.18 },
-            { "type": "skill_modifier", "skillId": "hundred_dragons", "dmgPct": 0.26, "cooldownReductionPct": 0.15 },
-            { "type": "skill_modifier", "skillId": "rozan_emerald_flame", "dmgPct": 0.26, "cooldownReductionPct": 0.15 }
+            {
+              "type": "attribute",
+              "stat": "atkPct",
+              "perRank": 0.1
+            },
+            {
+              "type": "attribute",
+              "stat": "critDmgBonus",
+              "perRank": 0.18
+            }
           ]
         }
       ]
@@ -200,14 +383,30 @@
           "name": "Coração de Jade",
           "roleHint": "Reserva e fluxo sereno de Cosmo",
           "desc": "Meditação sob a cachoeira de Rozan: +{cosmoPct}% de Cosmo Máximo e +{cosmoRegenPct}% de Regeneração de Cosmo por segundo.",
-          "icon": { "sheetRow": 2, "sheetCol": 0, "fallback": "💚" },
+          "icon": {
+            "sheetRow": 2,
+            "sheetCol": 0,
+            "fallback": "💚"
+          },
           "tier": 1,
           "prereq": null,
           "maxRanks": 3,
-          "goldCostByRank": [250000, 500000, 1000000],
+          "goldCostByRank": [
+            250000,
+            500000,
+            1000000
+          ],
           "effects": [
-            { "type": "attribute", "stat": "cosmoPct", "perRank": 0.05 },
-            { "type": "attribute", "stat": "cosmoRegenPct", "perRank": 0.0025 }
+            {
+              "type": "attribute",
+              "stat": "cosmoPct",
+              "perRank": 0.05
+            },
+            {
+              "type": "attribute",
+              "stat": "cosmoRegenPct",
+              "perRank": 0.0025
+            }
           ]
         },
         {
@@ -215,14 +414,33 @@
           "name": "Postura da Montanha",
           "roleHint": "Equilíbrio entre força e velocidade",
           "desc": "Une serenidade e explosão marcial, concedendo +{atkPct}% de Ataque Total e +{attackSpeedPct}% de Velocidade de Ataque.",
-          "icon": { "sheetRow": 2, "sheetCol": 1, "fallback": "⛰️" },
+          "icon": {
+            "sheetRow": 2,
+            "sheetCol": 1,
+            "fallback": "⛰️"
+          },
           "tier": 2,
-          "prereq": { "nodeId": "drg_spt_1", "minRank": 3 },
+          "prereq": {
+            "nodeId": "drg_spt_1",
+            "minRank": 3
+          },
           "maxRanks": 3,
-          "goldCostByRank": [1500000, 2500000, 4000000],
+          "goldCostByRank": [
+            1500000,
+            2500000,
+            4000000
+          ],
           "effects": [
-            { "type": "attribute", "stat": "atkPct", "perRank": 0.03 },
-            { "type": "attribute", "stat": "attackSpeedPct", "perRank": 0.03 }
+            {
+              "type": "attribute",
+              "stat": "atkPct",
+              "perRank": 0.03
+            },
+            {
+              "type": "attribute",
+              "stat": "attackSpeedPct",
+              "perRank": 0.03
+            }
           ]
         },
         {
@@ -230,14 +448,33 @@
           "name": "Harmonia do Mestre Ancião",
           "roleHint": "Economia de Cosmo e roubo de vida",
           "desc": "Controla os batimentos vitais como Dohko: -{allCost}% Custo de Cosmo em todas as skills e +{lifeStealPct}% de Roubo de Vida.",
-          "icon": { "sheetRow": 2, "sheetCol": 2, "fallback": "🍃" },
+          "icon": {
+            "sheetRow": 2,
+            "sheetCol": 2,
+            "fallback": "🍃"
+          },
           "tier": 3,
-          "prereq": { "nodeId": "drg_spt_2", "minRank": 3 },
+          "prereq": {
+            "nodeId": "drg_spt_2",
+            "minRank": 3
+          },
           "maxRanks": 3,
-          "goldCostByRank": [6000000, 9000000, 13000000],
+          "goldCostByRank": [
+            6000000,
+            9000000,
+            13000000
+          ],
           "effects": [
-            { "type": "skill_modifier", "skillId": "all", "costReductionPct": 0.04 },
-            { "type": "attribute", "stat": "lifeStealPct", "perRank": 0.015 }
+            {
+              "type": "skill_modifier",
+              "skillId": "all",
+              "costReductionPct": 0.04
+            },
+            {
+              "type": "attribute",
+              "stat": "lifeStealPct",
+              "perRank": 0.015
+            }
           ]
         },
         {
@@ -245,14 +482,29 @@
           "name": "Ensinamento de Dohko",
           "roleHint": "Cura e recarga no Sétimo Sentido",
           "desc": "Sétimo Sentido de Rozan e Turbilhão de Rozan causam +{skillDmg}% de Dano, têm -{skillCd}% Recarga e curam +{skillHeal}% do HP Máx.",
-          "icon": { "sheetRow": 2, "sheetCol": 3, "fallback": "⚖️" },
+          "icon": {
+            "sheetRow": 2,
+            "sheetCol": 3,
+            "fallback": "⚖️"
+          },
           "tier": 4,
-          "prereq": { "nodeId": "drg_spt_3", "minRank": 3 },
+          "prereq": {
+            "nodeId": "drg_spt_3",
+            "minRank": 3
+          },
           "maxRanks": 2,
-          "goldCostByRank": [20000000, 30000000],
+          "goldCostByRank": [
+            20000000,
+            30000000
+          ],
           "effects": [
-            { "type": "skill_modifier", "skillId": "seventh_sense_dragon", "dmgPct": 0.14, "cooldownReductionPct": 0.06, "healOnHitPctBonus": 0.04 },
-            { "type": "skill_modifier", "skillId": "rozan_whirlpool", "dmgPct": 0.14, "cooldownReductionPct": 0.06, "healOnHitPctBonus": 0.04 }
+            {
+              "type": "skill_modifier",
+              "skillId": "seventh_sense_dragon",
+              "dmgPct": 0.14,
+              "cooldownReductionPct": 0.06,
+              "healOnHitPctBonus": 0.04
+            }
           ]
         },
         {
@@ -260,16 +512,42 @@
           "name": "Despertar da Tatuagem do Dragão",
           "roleHint": "Talento Final • Cosmo Supremo de Rozan",
           "desc": "A tatuagem nas costas de Shiryu brilha ao limite: +8% Ataque Total, +8% Dano de Skills, -8% Recarga Global e +1% Regen de HP/s em Combate.",
-          "icon": { "sheetRow": 2, "sheetCol": 4, "fallback": "🌟" },
+          "icon": {
+            "sheetRow": 2,
+            "sheetCol": 4,
+            "fallback": "🌟"
+          },
           "tier": 5,
-          "prereq": { "nodeId": "drg_spt_4", "minRank": 2, "minPathPoints": 11 },
+          "prereq": {
+            "nodeId": "drg_spt_4",
+            "minRank": 2,
+            "minPathPoints": 11
+          },
           "maxRanks": 1,
-          "goldCostByRank": [65000000],
+          "goldCostByRank": [
+            65000000
+          ],
           "effects": [
-            { "type": "attribute", "stat": "atkPct", "perRank": 0.08 },
-            { "type": "attribute", "stat": "skillDmgPct", "perRank": 0.08 },
-            { "type": "skill_modifier", "skillId": "all", "cooldownReductionPct": 0.08 },
-            { "type": "attribute", "stat": "combatHpRegenPct", "perRank": 0.01 }
+            {
+              "type": "attribute",
+              "stat": "atkPct",
+              "perRank": 0.08
+            },
+            {
+              "type": "attribute",
+              "stat": "skillDmgPct",
+              "perRank": 0.08
+            },
+            {
+              "type": "skill_modifier",
+              "skillId": "all",
+              "cooldownReductionPct": 0.08
+            },
+            {
+              "type": "attribute",
+              "stat": "combatHpRegenPct",
+              "perRank": 0.01
+            }
           ]
         }
       ]

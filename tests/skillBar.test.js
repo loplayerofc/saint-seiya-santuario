@@ -170,7 +170,7 @@ vm.runInContext(src, sandbox);
 
 const SkillBar = sandbox.window.SkillBar;
 assert.ok(SkillBar, "SkillBar deve ser exportado");
-assert.strictEqual(JSON.stringify(SkillBar.SLOT_TYPES), JSON.stringify(["fast", "burst", "burst", "special", "special", "ultimate"]), "ordem fixa dos 6 slots");
+assert.strictEqual(JSON.stringify(SkillBar.SLOT_TYPES), JSON.stringify(["fast", "burst", "burst", "special", "special", "special"]), "ordem fixa dos 6 slots (1 Fast, 2 Burst, 3 Especiais)");
 
 // init monta a barra
 SkillBar.init();

@@ -32,16 +32,16 @@ function test(name, fn) {
   passed += 1;
 }
 
-test("1. Atalhos padrão numeram 1–9, 0, - e = (12 slots)", () => {
+test("1. Atalhos padrão numeram 1–6 (6 slots)", () => {
   const { keybinds } = loadModule();
   const labels = keybinds.getSnapshot().map((k) => k.label);
-  assert.deepStrictEqual(Array.from(labels), ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "="]);
-  assert.strictEqual(keybinds.getSlotCount(), 12);
+  assert.deepStrictEqual(Array.from(labels), ["1", "2", "3", "4", "5", "6"]);
+  assert.strictEqual(keybinds.getSlotCount(), 6);
 });
 
 test("2. A numeração exibida corresponde à tecla real de disparo", () => {
   const { keybinds } = loadModule();
-  for (let slot = 0; slot < 12; slot++) {
+  for (let slot = 0; slot < 6; slot++) {
     const code = keybinds.getCode(slot);
     const evt = { code, key: keybinds.getLabel(slot) };
     assert.strictEqual(keybinds.resolve(evt), slot, `slot ${slot} (${code}) deveria resolver`);
@@ -86,9 +86,9 @@ test("6. Restaurar padrão devolve a numeração original", () => {
   assert.strictEqual(keybinds.getLabel(3), "Z");
   keybinds.resetKeys();
   assert.strictEqual(keybinds.getLabel(3), "4");
-  keybinds.setCode(9, "KeyX");
-  keybinds.resetSlot(9);
-  assert.strictEqual(keybinds.getLabel(9), "0");
+  keybinds.setCode(5, "KeyX");
+  keybinds.resetSlot(5);
+  assert.strictEqual(keybinds.getLabel(5), "6");
 });
 
 test("7. Leitura de teclas para o editor ignora Tab e modificadores puros", () => {

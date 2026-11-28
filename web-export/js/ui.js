@@ -1597,7 +1597,7 @@ window.GameUI = (function () {
 
   let renderedSkillsCharKey = "";
   let mobileSkillPage = 0;
-  const SKILL_HOTKEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "="];
+  const SKILL_HOTKEYS = ["1", "2", "3", "4", "5", "6"];
 
   function getSkillVisualMeta(sk, idx, saint) {
     const slotNum = typeof sk.slot === "number" ? sk.slot : idx;
@@ -1621,18 +1621,14 @@ window.GameUI = (function () {
       tier = "buff";
       glyph = "✦";
       tierLabel = "Despertar do Cosmo";
-    } else if (slotNum >= 11 || sk.fxMode === "ultimate") {
+    } else if (slotNum === 5 || sk.fxMode === "ultimate") {
       tier = "ultimate";
       glyph = "♛";
       tierLabel = "Técnica Suprema";
-    } else if (slotNum === 10 || sk.fxMode === "ring") {
-      tier = "ring";
-      glyph = "◎";
-      tierLabel = "Anel Cósmico";
-    } else if (slotNum === 9) {
-      tier = "gold";
+    } else if (slotNum >= 3) {
+      tier = "special";
       glyph = "⚜";
-      tierLabel = "Legado Dourado";
+      tierLabel = "Especial";
     } else if (shape === "line" || sk.fxMode === "beam") {
       tier = "line";
       glyph = "➤";

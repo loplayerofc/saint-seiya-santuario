@@ -11,7 +11,8 @@
   "use strict";
 
   // ---------- tipos visuais por posição fixa ----------
-  var SLOT_TYPES = ["fast", "burst", "burst", "special", "special", "ultimate"];
+  // 1 Fast + 2 Burst + 3 Especiais (6 slots; slots 6-11 do JSON foram removidos)
+  var SLOT_TYPES = ["fast", "burst", "burst", "special", "special", "special"];
 
   var TYPE_CLASS = {
     fast: "sk-type-fast",

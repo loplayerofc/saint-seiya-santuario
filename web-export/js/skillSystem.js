@@ -23,7 +23,7 @@
     characterSkillMeta: {}
   };
 
-  const MAX_SLOTS = 12;
+  const MAX_SLOTS = 6;
   let skillsCfg = JSON.parse(JSON.stringify(DEFAULT_SKILLS_CFG));
   let indivCooldowns = Array(MAX_SLOTS).fill(0);
   let indivTotals = Array(MAX_SLOTS).fill(1);
