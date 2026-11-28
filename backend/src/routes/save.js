@@ -10,6 +10,18 @@ const { OfflineSystem } = require("../game");
 const { WORLD, WorldInstancesModule, WorldInstances, saveLocks } = require("../state");
 const { sanitizeIncomingSave, KILL_LEDGER, mergeLedger, levelAfterXp } = require("../anticheat");
 const { isNameTakenBy } = require("../players");
+const { getWorldEpoch } = require("../worldReset");
+
+// Contas sem save (novas ou zeradas por um reset): quando o jogo carregou a
+// nuvem vazia. O "relógio" do anti-trapaça começa no mais recente entre a
+// criação da conta, o último reset do mundo e essa carga — assim um save
+// antigo do navegador reenviado depois de um reset não passa como progresso.
+const emptyLoadAt = new Map();
+function progressSince(username) {
+  const user = db.users[username];
+  const created = user && Number(user.createdAt) ? Number(user.createdAt) : 0;
+  return Math.max(created, getWorldEpoch() || 0, emptyLoadAt.get(username) || 0) || null;
+}
 
 module.exports = [
   {
@@ -20,11 +32,15 @@ module.exports = [
       if (!username) return sendJson(res, 401, { error: "Não autenticado." });
       const entry = db.saves[username];
       const user = db.users[username];
+      const created = user && Number(user.createdAt) ? Number(user.createdAt) : 0;
+      if (!entry && !emptyLoadAt.has(username)) emptyLoadAt.set(username, Date.now());
       return sendJson(res, 200, {
         saveData: entry ? entry.saveData : null,
         serverTime: entry ? entry.serverTime : Date.now(),
-        // Para o cliente descartar save local de uma conta antiga com o mesmo nome (reset geral)
-        accountCreatedAt: user && Number(user.createdAt) ? Number(user.createdAt) : null
+        // Para o cliente descartar save local anterior à conta OU ao último reset
+        // do mundo (com RESETAR-PERSONAGENS a conta é antiga, mas o save local também).
+        accountCreatedAt: Math.max(created, getWorldEpoch() || 0) || null,
+        worldResetAt: getWorldEpoch() || null
       });
     }
   },
@@ -51,7 +67,7 @@ module.exports = [
         const guarded = sanitizeIncomingSave(body.saveData, oldEntry && oldEntry.saveData, {
           now: Date.now(),
           prevServerTime: oldEntry ? Number(oldEntry.serverTime) : null,
-          accountCreatedAt: db.users[username] ? Number(db.users[username].createdAt) : null,
+          accountCreatedAt: oldEntry ? (db.users[username] ? Number(db.users[username].createdAt) : null) : progressSince(username),
           accountName: username,
           isNameTaken: (name) => isNameTakenBy(username, name)
         });
@@ -73,6 +89,7 @@ module.exports = [
             throw err;
           }
         }
+        emptyLoadAt.delete(username);
         return { serverTime: now, corrections: guarded.corrections };
       });
       saveLocks.set(username, task);

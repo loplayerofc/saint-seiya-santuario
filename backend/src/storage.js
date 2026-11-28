@@ -98,6 +98,7 @@ if (!pgPool && process.env[WORLD_RESET.ENV_VAR]) {
     console.error("[Reset do mundo] Falhou; o servidor segue com os dados atuais:", err.message);
   }
 }
+if (!pgPool) WORLD_RESET.loadJsonEpoch(db);
 
 async function initPostgresIfConfigured() {
   if (!pgPool) return;
@@ -112,6 +113,7 @@ async function initPostgresIfConfigured() {
       // é desfeita e o servidor sobe normalmente com os dados intactos.
       await WORLD_RESET.applyPostgresReset(pgPool, process.env[WORLD_RESET.ENV_VAR]).catch(() => {});
     }
+    await WORLD_RESET.loadPostgresEpoch(pgPool);
     const uRes = await pgPool.query("SELECT username, email, password_hash, created_at FROM users");
     for (const r of uRes.rows) {
       db.users[r.username] = {
