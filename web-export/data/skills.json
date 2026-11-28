@@ -300,5 +300,52 @@
         "rangeTiles": 3.8
       }
     }
+  },
+  "timing": {
+    "version": "1.0.0",
+    "slotTypes": [
+      "fast",
+      "burst",
+      "burst",
+      "special",
+      "special",
+      "ultimate"
+    ],
+    "pauseBasicDuringHeavy": true,
+    "min": {
+      "fastInterval": 0.6,
+      "cooldownFloorPct": 0.5
+    },
+    "fast": {
+      "interval": 1.5,
+      "multiHitGap": 0.08,
+      "effectFrames": 4,
+      "effectFrameMs": 50
+    },
+    "burst": {
+      "cooldown": 8.0,
+      "exhaust": 2.0,
+      "windup": 0.25,
+      "effectFrames": 4,
+      "effectFrameMs": 90
+    },
+    "special": {
+      "cooldown": 25.0,
+      "exhaust": 2.0,
+      "windup": 0.4,
+      "effectFrames": 4,
+      "effectFrameMs": 130
+    },
+    "ultimate": {
+      "cooldown": 75.0,
+      "exhaust": 3.0,
+      "windup": 0.6,
+      "effectFrames": 4,
+      "effectFrameMs": 180
+    },
+    "buffMults": {
+      "attackSpeed": 0.2,
+      "cooldownReduction": 0.2
+    }
   }
 }
