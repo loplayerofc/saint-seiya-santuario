@@ -20,6 +20,15 @@
     ultimate: "sk-type-ultimate"
   };
 
+  // escapa HTML para o tooltip
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
   // cosmo necessário para o slot (em %), 0 = grátis
   function slotCost(sk) {
     return (sk && sk.cosmoPct != null) ? Number(sk.cosmoPct) : 0;
@@ -119,6 +128,8 @@
 
   function mount(container) {
     var root = mk("div", "skillbar-wrap");
+    var tooltipEl = mk("div", "skillbar-tooltip hidden");
+    root.appendChild(tooltipEl);
     var frame = mk("div", "skillbar-frame");
     var charBox = mk("div", "skillbar-character");
     var nameEl = mk("span", "skillbar-char-name");
@@ -246,6 +257,68 @@
           }
         });
       })(j);
+
+      // tooltip (mouse + toque): dados do sistema, nunca texto copiado
+      (function (idx, slot) {
+        var btn = slot.el;
+        var shown = false;
+
+        function buildHtml(sk) {
+          if (!sk) return "";
+          var typeLabel = { fast: "Fast", burst: "Burst", special: "Especial", ultimate: "Ultimate" }[SLOT_TYPES[idx]] || "Skill";
+          var dmg = sk.mult != null ? Number(sk.mult).toFixed(2) + "x" : "-";
+          var cost = slotCost(sk);
+          var cd = sk.cooldown != null ? sk.cooldown + "s" : "-";
+          var extra = [];
+          if (sk.type === "shield" || sk.type === "buff" || sk.shape === "self") extra.push("Buff/Defesa");
+          var desc = sk.desc || "";
+          var autoBlocked = false;
+          var engine = window.GameEngine;
+          if (engine && engine.getState) {
+            var st = engine.getState();
+            var key = String(sk.id != null ? sk.id : idx);
+            autoBlocked = !!(st.skillAutoPerSkill && st.skillAutoPerSkill[key] === false);
+          }
+          return '<div class="sk-tt-name">' + esc(sk.name || "Skill") +
+            ' <span class="sk-tt-type">' + esc(typeLabel) + '</span></div>' +
+            '<div class="sk-tt-stats">Cosmo ' + cost + '% • CD ' + esc(cd) + ' • Dano ' + esc(dmg) + '</div>' +
+            (extra.length ? '<div class="sk-tt-extra">' + esc(extra.join(" • ")) + '</div>' : "") +
+            '<div class="sk-tt-desc">' + esc(desc) + '</div>' +
+            (autoBlocked ? '<div class="sk-tt-warn">Automático: impedido</div>' : '');
+        }
+
+        function show(e) {
+          var engine = window.GameEngine;
+          if (!engine) return;
+          var skills = engine.getActiveSkills ? engine.getActiveSkills() : [];
+          var sk = skills[idx];
+          tooltipEl.innerHTML = buildHtml(sk);
+          tooltipEl.classList.remove("hidden");
+          shown = true;
+          // posiciona acima do slot
+          var r = btn.getBoundingClientRect();
+          var hostRect = root.getBoundingClientRect();
+          var left = r.left - hostRect.left + (r.width / 2) - (tooltipEl.offsetWidth || 130) / 2;
+          left = Math.max(4, Math.min(left, (hostRect.width || 300) - (tooltipEl.offsetWidth || 130) - 4));
+          tooltipEl.style.left = left + "px";
+          tooltipEl.style.top = (r.top - hostRect.top - (tooltipEl.offsetHeight || 120) - 6) + "px";
+        }
+
+        function hide() {
+          if (!shown) return;
+          tooltipEl.classList.add("hidden");
+          shown = false;
+        }
+
+        btn.addEventListener("mouseenter", show);
+        btn.addEventListener("mouseleave", hide);
+        btn.addEventListener("touchstart", function (e) {
+          if (shown) { hide(); return; }
+          show(e);
+        }, { passive: true });
+        slot.auto.addEventListener("mouseenter", show);
+        slot.auto.addEventListener("mouseleave", hide);
+      })(j, slotEls[j]);
     }
 
     var lastKey = "";
@@ -411,6 +484,7 @@
     init: init,
     update: update,
     onSkillCast: flashSlot,
+    getSkillIcon: getSkillIcon,
     SLOT_TYPES: SLOT_TYPES
   };
 })();

@@ -613,6 +613,47 @@ window.GameUI = (function () {
       `).join("");
     }
 
+    // Lista das 6 skills da barra (slots 0..5), agrupadas por tipo
+    const rosterSkills = el("skillbar-roster-list");
+    if (rosterSkills && window.SkillSystem && window.SkillBar) {
+      const maxCosmo = (window.GameEngine.getComputedStats && window.GameEngine.getComputedStats().maxCosmo) || 100;
+      const charSkills = window.SkillSystem.getMergedSkills(state, selectedCharId, maxCosmo);
+      const top6 = charSkills.slice(0, 6);
+      const TYPE_LABEL = { fast: "Fast", burst: "Burst", special: "Especial", ultimate: "Ultimate" };
+      const pRun = window.GameEngine.getPlayerRuntime ? window.GameEngine.getPlayerRuntime() : null;
+      const cosmoCur = pRun ? pRun.cosmo : 0;
+      const groups = [
+        { type: "fast", label: "Fast", items: [] },
+        { type: "burst", label: "Burst", items: [] },
+        { type: "special", label: "Especiais", items: [] },
+        { type: "ultimate", label: "Ultimate", items: [] }
+      ];
+      top6.forEach((sk, idx) => {
+        const type = window.SkillBar.SLOT_TYPES[idx];
+        const g = groups.find((x) => x.type === type);
+        if (g) g.items.push({ sk: sk, idx: idx });
+      });
+      rosterSkills.innerHTML = groups
+        .filter((g) => g.items.length > 0)
+        .map((g) => {
+          var itemsHtml = g.items.map(function (o) {
+            var sk = o.sk;
+            var idx = o.idx;
+            var stt = window.SkillSystem.getSkillState(idx, sk, cosmoCur);
+            var stateLabel = stt.locked ? "Bloqueada" : (stt.noCosmo ? "Sem Cosmo" : (stt.ready ? "Pronta" : "Em Recarga"));
+            var stateClass = stt.locked ? "locked" : (stt.noCosmo ? "nocosmo" : (stt.ready ? "ready" : "cooldown"));
+            var iconSrc = window.SkillBar.getSkillIcon(sk, idx);
+            return '<div class="sk-roster-item ' + stateClass + '" title="' + escapeHtml(sk.desc || "") + '">' +
+              '<img class="sk-roster-icon" src="' + (iconSrc || "") + '" alt="' + escapeHtml(sk.name || "") + '" />' +
+              '<div class="sk-roster-meta">' +
+                '<div class="sk-roster-name">' + escapeHtml(sk.name || "") + '</div>' +
+                '<div class="sk-roster-sub">' + (sk.cost || 0) + '% Cosmo • CD ' + (sk.cooldown || "-") + 's • ' + stateLabel + '</div>' +
+              '</div></div>';
+          }).join("");
+          return '<div class="sk-roster-group"><div class="sk-roster-group-label">' + (TYPE_LABEL[g.type] || g.label) + '</div>' + itemsHtml + '</div>';
+        }).join("");
+    }
+
     const st = window.GameEngine.getComputedStats();
     const tierDef = C.ARMOR_TIERS[state.tier || 0];
     const maxLv = PS ? PS.getMaxLevel() : 600;

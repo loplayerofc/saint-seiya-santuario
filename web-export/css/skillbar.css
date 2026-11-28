@@ -320,6 +320,132 @@
   border-color: #ff6b6b;
 }
 
+/* ---------- tooltip ---------- */
+.skillbar-tooltip {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  z-index: 60;
+  min-width: 150px;
+  max-width: 240px;
+  padding: 8px 10px;
+  background: linear-gradient(180deg, rgba(14, 18, 38, 0.98), rgba(8, 11, 26, 0.98));
+  border: 2px solid var(--skillbar-accent, #52c4ff);
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+  color: #e8eefc;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.skillbar-tooltip.hidden {
+  display: none;
+}
+.sk-tt-name {
+  font-weight: 800;
+  font-size: 13px;
+  color: #fff;
+  margin-bottom: 2px;
+}
+.sk-tt-type {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--skillbar-accent, #52c4ff);
+  color: #0a0d1c;
+}
+.sk-tt-stats {
+  font-size: 11px;
+  color: #9fb0d8;
+  margin-bottom: 4px;
+}
+.sk-tt-extra {
+  font-size: 10px;
+  color: #ffd34d;
+  margin-bottom: 4px;
+}
+.sk-tt-desc {
+  font-size: 11px;
+  color: #c4d0ec;
+}
+.sk-tt-warn {
+  margin-top: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #ff8a80;
+}
+
+/* ---------- lista de skills na aba Personagens ---------- */
+.skillbar-roster-list {
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sk-roster-group {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+  padding: 6px 8px;
+  background: rgba(12, 16, 32, 0.6);
+}
+
+.sk-roster-group-label {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--skillbar-accent, #52c4ff);
+  margin-bottom: 4px;
+}
+
+.sk-roster-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.sk-roster-item:last-child { border-bottom: none; }
+
+.sk-roster-icon {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  image-rendering: pixelated;
+  -webkit-image-rendering: pixelated;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 4px;
+}
+
+.sk-roster-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sk-roster-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sk-roster-sub {
+  font-size: 10px;
+  color: #9fb0d8;
+}
+
+.sk-roster-item.ready .sk-roster-name { color: #8be9a0; }
+.sk-roster-item.cooldown .sk-roster-name { color: #ffd34d; }
+.sk-roster-item.nocosmo .sk-roster-name { color: #ff8a80; }
+.sk-roster-item.locked { opacity: 0.55; }
+.sk-roster-item.locked .sk-roster-icon { filter: brightness(0.4) grayscale(0.5); }
+
 /* ---------- cores de destaque por personagem ---------- */
 .saint-pegasus .skillbar-frame,
 #skillbar-host.saint-pegasus .skillbar-frame { --skillbar-accent: #52c4ff; }
