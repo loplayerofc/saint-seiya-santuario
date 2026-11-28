@@ -1011,7 +1011,7 @@ window.GameUI = (function () {
           <button type="button" class="ds-btn primary" id="btn-detail-open-craft">⚒ Abrir Ferraria</button>
         </div>
       `;
-      el("btn-detail-open-craft").onclick = () => { if (window.CraftUI) window.CraftUI.open({ viaNpc: false }); };
+      el("btn-detail-open-craft").onclick = () => { if (window.CraftUI) window.CraftUI.open({ viaNpc: false, setId: mat.setId }); };
       return;
     }
 
@@ -1291,7 +1291,7 @@ window.GameUI = (function () {
         });
         btn.addEventListener("mouseleave", hideTooltip);
         btn.addEventListener("click", () => { selectedInvKey = entry.key; renderInventory(); });
-        btn.addEventListener("dblclick", () => { hideTooltip(); if (window.CraftUI) window.CraftUI.open({ viaNpc: false }); });
+        btn.addEventListener("dblclick", () => { hideTooltip(); if (window.CraftUI) window.CraftUI.open({ viaNpc: false, setId: mat.setId }); });
       } else {
         const item = entry.item;
         const idx = entry.invIndex;

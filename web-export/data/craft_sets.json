@@ -9,6 +9,11 @@
     "rare": 25,
     "epic": 5
   },
+  "surplus": {
+    "convertRatio": 4,
+    "convertGoldPerTier": 600,
+    "convertMinGold": 300
+  },
   "muDialogues": {
     "greeting": "Bem-vindo à Ferraria de Áries! Traga os materiais de cada constelação e restaurarei armaduras lendárias para sua jornada.",
     "success": "O pó estelar respondeu ao martelo! Sua nova armadura brilha com o Cosmo da constelação.",

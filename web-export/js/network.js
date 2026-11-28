@@ -772,6 +772,14 @@ window.NetworkSync = (function () {
     });
   }
 
+  async function craftSurplusRemote(setId, mode) {
+    if (!onlineMode || !token) return null;
+    return apiFetch("/craft/surplus", {
+      method: "POST",
+      body: JSON.stringify({ setId, mode })
+    });
+  }
+
   async function confirmTalentsRemote(charId, draftAdditions) {
     if (!onlineMode || !token) return null;
     const res = await apiFetch("/talents/confirm", {
@@ -867,6 +875,7 @@ window.NetworkSync = (function () {
     upgradeRarityRemote,
     enhanceItemRemote,
     transmuteMaterialRemote,
+    craftSurplusRemote,
     confirmTalentsRemote,
     resetTalentsRemote,
     exportJson,
