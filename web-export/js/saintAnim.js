@@ -25,6 +25,15 @@
   // correndo. Com 12 px eram 17 quadros/s: em 30-40 fps as pernas "pulavam"
   // quadros e o boneco parecia deslizar.
   const STEP_PX = 22;
+  // Teto da cadência: no máximo ~8 tempos de caminhada por segundo (2 ciclos
+  // completos). Acima disso o passo fica mais longo em vez de mais rápido, e
+  // as pernas não "metralham" a folha.
+  const MAX_STEPS_PER_SEC = 8;
+  /** Comprimento de um tempo da caminhada (px) para quem anda a `speedPx` px/s. */
+  function stepLengthFor(speedPx) {
+    const v = Number(speedPx);
+    return Math.max(STEP_PX, Number.isFinite(v) && v > 0 ? v / MAX_STEPS_PER_SEC : STEP_PX);
+  }
   const DIAGONAL_RATIO = 0.6; // eixo menor ≥ 60% do maior = diagonal
   const CORNER_PX = 22; // até quanto o boneco é empurrado para contornar uma quina
   const INTERP_DELAY_MS = 160;
@@ -237,7 +246,13 @@
     peer.y = pos.y;
     peer.moving = moved > 0.05 || (pos.moving && moved > 0);
     if (pos.dir != null && !(peer.attackAnim > 0)) peer.facing = pos.dir;
-    if (moved > 0.05 && moved < SNAP_DIST) peer.walkTime = (peer.walkTime || 0) + moved / STEP_PX;
+    if (moved > 0.05 && moved < SNAP_DIST) {
+      // velocidade suavizada (a do quadro oscila com as correções de rede)
+      const inst = moved / fdt;
+      const a = 1 - Math.exp(-fdt * 5);
+      track.speedEst = track.speedEst > 0 ? track.speedEst + (inst - track.speedEst) * a : inst;
+      peer.walkTime = (peer.walkTime || 0) + moved / stepLengthFor(track.speedEst);
+    }
     if (peer.attackAnim > 0) peer.attackAnim = Math.max(0, peer.attackAnim - (Number(dt) || 0));
     // Golpe recebido entra no mesmo instante (atrasado) da posição: corpo e golpe juntos.
     if (peer.pendingAtk && renderT >= peer.pendingAtk.t) {
@@ -269,6 +284,8 @@
     CELL,
     WALK_CYCLE,
     STEP_PX,
+    MAX_STEPS_PER_SEC,
+    stepLengthFor,
     INTERP_DELAY_MS,
     MAX_EXTRAP_MS,
     MAX_DELAY_MS,

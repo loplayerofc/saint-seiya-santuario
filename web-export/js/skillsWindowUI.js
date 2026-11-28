@@ -170,6 +170,7 @@ window.SkillsWindowUI = (function () {
     const magicDmgPct = Math.round(((stats.skillDmgMult || 1) - 1) * 100);
     const speedVal = Math.round(stats.speed || 215);
     const speedTierBonus = Number(stats.speedTierBonus || 0);
+    const movePxVal = window.ProgressionSystem && window.ProgressionSystem.getMoveSpeedPx ? Math.round(window.ProgressionSystem.getMoveSpeedPx(speedVal)) : speedVal;
     const nextSpeedLv = (Math.floor((prog.level || 1) / 50) + 1) * 50;
 
     const coreHtml = `
@@ -180,7 +181,7 @@ window.SkillsWindowUI = (function () {
       </div>
       <div class="sk-tibia-row"><span>Hit Points</span><b class="sk-hp-num">${formatNum(runtime.hp)} / ${formatNum(runtime.maxHp || stats.maxHp)}</b></div>
       <div class="sk-tibia-row"><span>Cosmo</span><b class="sk-mp-num">${formatNum(runtime.cosmo)} / ${formatNum(runtime.maxCosmo || stats.maxCosmo)}</b></div>
-      <div class="sk-tibia-row" title="Ganha +18 de Velocidade a cada 50 níveis (próximo bônus no Nv.${nextSpeedLv <= 600 ? nextSpeedLv : "MAX"})"><span>Speed</span><b>${speedVal}${speedTierBonus > 0 ? ` <small style="color:#8be9ff;">(+${speedTierBonus})</small>` : ""}</b></div>
+      <div class="sk-tibia-row" title="Ganha +10 de Velocidade a cada 50 níveis (próximo bônus no Nv.${nextSpeedLv <= 600 ? nextSpeedLv : "MAX"}). No mapa: ${movePxVal} px/s (teto suave de 260; Shift corre +20%)."><span>Speed</span><b>${speedVal}${speedTierBonus > 0 ? ` <small style="color:#8be9ff;">(+${speedTierBonus})</small>` : ""}</b></div>
       <div class="sk-tibia-subgrid">
         <span title="Bônus total de Velocidade de Ataque Básico">⚡ Vel. Atk: <b>+${atkSpdPct}%</b></span>
         <span title="Bônus total de Dano das Magias (Magic Level)">✨ Magia: <b>+${magicDmgPct}%</b></span>

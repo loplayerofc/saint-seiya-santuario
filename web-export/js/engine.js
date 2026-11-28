@@ -2216,13 +2216,13 @@ window.GameEngine = (function () {
 
   function emitParticles(x, y, color, count) {
     if (fastForwardActive) return;
-    const cap = qualityMode === "eco" ? Math.ceil(count * 0.4) : count;
+    const cap = Math.ceil(count * (qualityMode === "eco" ? 0.3 : 0.55));
     let spawned = 0;
     for (let i = 0; i < MAX_PARTICLES && spawned < cap; i++) {
       const p = particlePool[i];
       if (!p.active) {
         const ang = Math.random() * Math.PI * 2;
-        const spd = 35 + Math.random() * 120;
+        const spd = 25 + Math.random() * 80;
         p.active = true;
         p.x = x;
         p.y = y;
@@ -2230,7 +2230,7 @@ window.GameEngine = (function () {
         p.vy = Math.sin(ang) * spd;
         p.life = 0.35 + Math.random() * 0.3;
         p.maxLife = p.life;
-        p.size = 2 + Math.random() * 3.5;
+        p.size = 1.5 + Math.random() * 2;
         p.color = color;
         spawned++;
       }
@@ -2253,6 +2253,24 @@ window.GameEngine = (function () {
         return;
       }
     }
+  }
+
+  // Brilho radial suave usado no lugar da folha genérica fx_sheet.png.
+  const softGlowCache = {};
+  function softGlowSprite(kind) {
+    if (softGlowCache[kind] !== undefined) return softGlowCache[kind];
+    if (typeof document === "undefined") return (softGlowCache[kind] = null);
+    const c = document.createElement("canvas");
+    c.width = c.height = 64;
+    const g = c.getContext("2d");
+    const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    const [core, mid] = kind === "gold" ? ["rgba(255,244,200,0.95)", "rgba(255,196,64,0.45)"] : ["rgba(220,246,255,0.9)", "rgba(90,190,255,0.4)"];
+    grad.addColorStop(0, core);
+    grad.addColorStop(0.35, mid);
+    grad.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 64, 64);
+    return (softGlowCache[kind] = c);
   }
 
   function spawnFxBurst(x, y, row = 0, sheet = "fx", size = 80, opts = {}) {
@@ -3211,7 +3229,9 @@ if (guidedTarget && (effShape === "single" || effShape === "circle" || effShape 
     });
   } else {
     // Efeitos verticais / radiais / anéis / chuvas / prisões: conectam instantaneamente do Cavaleiro ao mob e explodem eretos!
-    spawnBeamArc(player.x, player.y - 26, guidedTarget.x, guidedTarget.y - 24, fxCol, isUltimate ? 8 : 5, 0.24);
+    // A arte da magia já liga o golpe ao alvo; a linha reta com núcleo branco
+    // só fica para magias sem folha própria (senão vira um risco por cima do combo).
+    if (!hasCharFx) spawnBeamArc(player.x, player.y - 26, guidedTarget.x, guidedTarget.y - 24, fxCol, isUltimate ? 8 : 5, 0.24);
     const hitList = [];
     for (const m of monsters) {
       if (m.state === "dead") continue;
@@ -4373,12 +4393,16 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
     if (mag > 0.05) {
       const nx = ix / (mag > 1 ? mag : 1);
       const ny = iy / (mag > 1 ? mag : 1);
-      const sprint = keys.has("ShiftLeft") || keys.has("ShiftRight") || mag > 0.88;
+      // Corrida só segurando Shift. Antes "mag > 0.88" ligava a corrida sempre
+      // (clique, Bot e teclado têm vetor 1) e o boneco andava 38% mais rápido o tempo todo.
+      const sprint = keys.has("ShiftLeft") || keys.has("ShiftRight");
       player.sprinting = sprint;
       player.moving = true;
       const prevX = player.x;
       const prevY = player.y;
-      const spd = stats.speed * (sprint ? 1.38 : 1.0) * dt;
+      const PS = window.ProgressionSystem;
+      const movePx = (PS && PS.getMoveSpeedPx ? PS.getMoveSpeedPx(stats.speed) : Math.min(260, stats.speed)) * (sprint ? 1.2 : 1.0);
+      const spd = movePx * dt;
       movePlayerStep(nx * spd, ny * spd);
       // Anti-encroachment deslizante: se o Bot travou em uma quina de 1 tile, desliza perpendicular ao centro do tile livre
       if (botMoveTarget && Math.hypot(player.x - prevX, player.y - prevY) < 0.25) {
@@ -4414,7 +4438,7 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
       // Só anima passos quando o personagem realmente se desloca.
       const distanceMoved = Math.hypot(mvx, mvy);
       player.moving = distanceMoved > 0.01;
-      if (player.moving) player.walkTime += distanceMoved / ((SA && SA.STEP_PX) || 22);
+      if (player.moving) player.walkTime += distanceMoved / (SA && SA.stepLengthFor ? SA.stepLengthFor(movePx) : 22);
     } else {
       player.moving = false;
       player.sprinting = false;
@@ -5742,7 +5766,8 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
     }
 
     for (const pr of projectiles) {
-      if (pr.isSkill && pr.prevX !== undefined) {
+      const hasFlightArt = Boolean(pr.isSkill && pr.fxSheet && assets.fxSheets && assets.fxSheets[pr.fxSheet] && typeof pr.fxRow === "number");
+      if (pr.isSkill && pr.prevX !== undefined && !hasFlightArt) {
         ctx.save();
         ctx.strokeStyle = pr.color || "#52c4ff";
         ctx.globalAlpha = 0.52;
@@ -5803,12 +5828,19 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
         ctx.globalAlpha = fadeAlpha;
         ctx.drawImage(sheetImg, b.frame * 128, b.row * 128, 128, 128, -sz * 0.5, -sz * 0.5, sz, sz);
         ctx.restore();
-      } else if (assets.fx) {
-        const sz = b.size || 80;
-        ctx.save();
-        ctx.globalAlpha = fadeAlpha;
-        ctx.drawImage(assets.fx, b.frame * 64, b.row * 64, 64, 64, b.x - sz * 0.5, b.y - sz * 0.5, sz, sz);
-        ctx.restore();
+      } else {
+        // Antes: assets.fx (fx_sheet.png), cuja linha 1 é uma MIRA (círculo + cruz)
+        // e a 0 uma bolha azul — apareciam como riscos/cruzes no personagem no
+        // meio do combo. Agora: brilho suave, sem linhas.
+        const glow = softGlowSprite(b.row === 1 ? "gold" : "cosmo");
+        if (glow) {
+          const sz = (b.size || 80) * (0.55 + 0.6 * prog);
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          ctx.globalAlpha = 0.55 * (1 - prog);
+          ctx.drawImage(glow, Math.round(b.x - sz * 0.5), Math.round(b.y - sz * 0.5), Math.round(sz), Math.round(sz));
+          ctx.restore();
+        }
       }
     }
 
@@ -5816,9 +5848,10 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
       const p = particlePool[i];
       if (!p.active) continue;
       if (p.x < viewLeft - 10 || p.x > viewRight + 10 || p.y < viewTop - 10 || p.y > viewBottom + 10) continue;
-      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      const lifeK = Math.max(0, p.life / p.maxLife);
+      ctx.globalAlpha = lifeK * 0.85;
       ctx.fillStyle = p.color;
-      const sz = Math.max(2, Math.round(p.size * 1.6));
+      const sz = Math.max(1, Math.round(p.size * (0.6 + 0.6 * lifeK)));
       ctx.fillRect(Math.round(p.x - sz * 0.5), Math.round(p.y - sz * 0.5), sz, sz);
     }
     ctx.globalAlpha = 1;
@@ -6589,7 +6622,8 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
         if (!ev || !ev.id || seenPeerFxIds.has(ev.id)) continue;
         seenPeerFxIds.add(ev.id);
         if (seenPeerFxIds.size > 120) seenPeerFxIds.delete(seenPeerFxIds.values().next().value);
-        spawnBeamArc(ev.x, ev.y - 24, ev.tx, ev.ty - 24, ev.color || "#52c4ff", 4, 0.22);
+        const peerHasArt = Boolean(ev.fxSheet && assets.fxSheets && assets.fxSheets[ev.fxSheet]);
+        if (!peerHasArt) spawnBeamArc(ev.x, ev.y - 24, ev.tx, ev.ty - 24, ev.color || "#52c4ff", 4, 0.22);
         if (assets.fxSheets && assets.fxSheets[ev.fxSheet || "fx"]) {
           spawnFxBurst(ev.tx, ev.ty - 22, ev.fxRow || 0, ev.fxSheet || "fx", 124, {
             startFrame: 0, maxFrames: 7, frameDuration: 0.06, shockwaveColor: ev.color || "#52c4ff", shockwaveRadius: 48
