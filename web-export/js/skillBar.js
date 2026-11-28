@@ -126,11 +126,16 @@
     charBox.appendChild(nameEl);
     charBox.appendChild(lvEl);
     var slotsEl = mk("div", "skillbar-slots", "skillbar-slots");
+    var autoGlobalBtn = mk("button", "skillbar-auto-global", "skillbar-auto-global");
+    autoGlobalBtn.type = "button";
+    autoGlobalBtn.title = "Disparo automático (global)";
+    autoGlobalBtn.textContent = "AUTO";
     var collapseBtn = mk("button", "skillbar-collapse", "skillbar-collapse");
     collapseBtn.type = "button";
     collapseBtn.title = "Recolher barra";
     collapseBtn.textContent = "–";
     frame.appendChild(charBox);
+    frame.appendChild(autoGlobalBtn);
     frame.appendChild(slotsEl);
     frame.appendChild(collapseBtn);
     root.appendChild(frame);
@@ -143,6 +148,13 @@
       btn.type = "button";
       btn.dataset.slot = String(i);
 
+      // toggle AUTO por skill (impede disparo automático deste slot)
+      var autoPerSlot = mk("button", "skillbar-auto-slot", "skillbar-auto-slot-" + i);
+      autoPerSlot.type = "button";
+      autoPerSlot.title = "Impedir disparo automático (guardar)";
+      autoPerSlot.textContent = "A";
+      autoPerSlot.dataset.slot = String(i);
+
       var iconWrap = mk("span", "sk-icon-wrap");
       var icon = mk("img", "sk-icon");
       icon.alt = "";
@@ -154,6 +166,7 @@
       var lock = mk("span", "sk-state-lock");
       lock.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14"><path d="M4 7V5a4 4 0 0 1 8 0v2h1v8H3V7h1zm2 0h4V5a2 2 0 0 0-4 0v2z" fill="currentColor"/></svg>';
 
+      btn.appendChild(autoPerSlot);
       btn.appendChild(iconWrap);
       btn.appendChild(cost);
       btn.appendChild(sweep);
@@ -163,6 +176,7 @@
 
       slotEls.push({
         el: btn,
+        auto: autoPerSlot,
         icon: icon,
         cost: cost,
         sweep: sweep,
@@ -179,6 +193,39 @@
       root.classList.toggle("collapsed", collapsed);
       collapseBtn.textContent = collapsed ? "+" : "–";
     });
+
+    // AUTO global: alterna disparo automático de todas as skills
+    autoGlobalBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var engine = window.GameEngine;
+      if (!engine || !engine.getState) return;
+      var state = engine.getState();
+      state.skillAutoEnabled = !state.skillAutoEnabled;
+      saveState(state);
+      autoGlobalBtn.classList.toggle("active", !!state.skillAutoEnabled);
+      autoGlobalBtn.title = state.skillAutoEnabled ? "Disparo automático: ATIVADO" : "Disparo automático: DESATIVADO";
+    });
+
+    // AUTO por skill: impede disparo automático deste slot
+    for (var ai = 0; ai < slotEls.length; ai++) {
+      (function (idx, aBtn) {
+        aBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          var engine = window.GameEngine;
+          if (!engine || !engine.getState) return;
+          var state = engine.getState();
+          var skills = engine.getActiveSkills ? engine.getActiveSkills() : [];
+          var sk = skills[idx];
+          var key = String(sk && sk.id != null ? sk.id : idx);
+          if (!state.skillAutoPerSkill) state.skillAutoPerSkill = {};
+          // bloqueia quando o valor não é explicitamente true
+          state.skillAutoPerSkill[key] = (state.skillAutoPerSkill[key] === false) ? true : false;
+          saveState(state);
+          aBtn.classList.toggle("blocked", !state.skillAutoPerSkill[key]);
+          aBtn.title = state.skillAutoPerSkill[key] ? "Automático: permitido" : "Automático: impedido (guardar)";
+        });
+      })(ai, slotEls[ai].auto);
+    }
 
     // clique/toque para disparar manualmente (se permitido)
     for (var j = 0; j < slotEls.length; j++) {
@@ -294,7 +341,18 @@
 
         // bloqueado: cadeado visível
         slot.lock.style.display = (s && s.locked) ? "" : "none";
+
+        // estado do toggle AUTO por skill
+        var skKey = String(sk && sk.id != null ? sk.id : i);
+        var blocked = !!(state.skillAutoPerSkill && state.skillAutoPerSkill[skKey] === false);
+        var wantBlocked = !state.skillAutoEnabled ? true : blocked;
+        slot.auto.classList.toggle("blocked", wantBlocked);
       }
+
+      // estado do AUTO global
+      var autoOn = state.skillAutoEnabled !== false;
+      autoGlobalBtn.classList.toggle("active", autoOn);
+      autoGlobalBtn.title = autoOn ? "Disparo automático: ATIVADO" : "Disparo automático: DESATIVADO";
 
       if (st !== lastState) {
         lastState = st;
@@ -310,6 +368,12 @@
   // ---------- singleton + integração ----------
   var bar = null;
   var targetEl = null;
+
+  function saveState(state) {
+    if (window.NetworkSync && typeof window.NetworkSync.saveLocal === "function") {
+      try { window.NetworkSync.saveLocal(state); } catch (e) { /* noop */ }
+    }
+  }
 
   // flash curto no slot ao disparar (manual ou automático)
   function flashSlot(idx) {

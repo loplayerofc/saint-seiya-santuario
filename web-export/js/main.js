@@ -323,6 +323,9 @@
       let state = await window.NetworkSync.initializeProgress() || C.createInitialState();
       if (!state.regionId) state = Object.assign(C.createInitialState(), state);
       if (!state.consumables) state.consumables = C.createInitialState().consumables;
+      // migração: toggles de AUTO das skills (saves antigos não têm os campos)
+      if (state.skillAutoEnabled === undefined) state.skillAutoEnabled = true;
+      if (!state.skillAutoPerSkill || typeof state.skillAutoPerSkill !== "object") state.skillAutoPerSkill = {};
       const activeAccount = window.NetworkSync.getAuthState();
       if (activeAccount.username) state.accountName = activeAccount.username;
 

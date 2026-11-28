@@ -269,6 +269,57 @@
   background: rgba(255, 255, 255, 0.18);
 }
 
+/* ---------- controles AUTO ---------- */
+.skillbar-auto-global {
+  flex: 0 0 auto;
+  min-width: 38px;
+  height: 30px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #8fa8d8;
+  background: rgba(255, 255, 255, 0.06);
+  border: 2px solid rgba(255, 255, 255, 0.24);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.skillbar-auto-global:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+}
+.skillbar-auto-global.active {
+  color: #0a0d1c;
+  background: var(--skillbar-accent, #52c4ff);
+  border-color: var(--skillbar-accent, #52c4ff);
+  box-shadow: 0 0 8px var(--skillbar-accent, #52c4ff);
+}
+
+.skillbar-auto-slot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  color: #8fa8d8;
+  background: rgba(10, 14, 30, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 0 0 3px 0;
+  cursor: pointer;
+  z-index: 2;
+}
+.skillbar-auto-slot:hover {
+  color: #fff;
+  border-color: #fff;
+}
+.skillbar-auto-slot.blocked {
+  color: #0a0d1c;
+  background: #ff6b6b;
+  border-color: #ff6b6b;
+}
+
 /* ---------- cores de destaque por personagem ---------- */
 .saint-pegasus .skillbar-frame,
 #skillbar-host.saint-pegasus .skillbar-frame { --skillbar-accent: #52c4ff; }

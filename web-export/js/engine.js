@@ -1249,6 +1249,18 @@ window.GameEngine = (function () {
   const AUTO_COMBO_RANGE = 300;
   let autoComboAccum = 0;
 
+  // AUTO global / por-skill: controla se uma skill pode disparar automaticamente
+  function isAutoSkillAllowed(idx, sk) {
+    const s = state || {};
+    if (s.skillAutoEnabled === false) return false;
+    const per = s.skillAutoPerSkill;
+    if (per && typeof per === "object") {
+      const key = String(sk && sk.id != null ? sk.id : idx);
+      if (key in per && per[key] === false) return false;
+    }
+    return true;
+  }
+
   function pickAutoComboTarget() {
     const playerSafe = isInSafeZone(player.x, player.y);
     const sel = selectedMonsterId ? monsters.find((m) => m.id === selectedMonsterId && m.state !== "dead") : null;
@@ -1320,6 +1332,8 @@ window.GameEngine = (function () {
     for (let i = 0; i < skills.length; i++) {
       const sk = skills[i];
       if (!sk || !sk.unlocked) continue;
+      // AUTO global / por-skill: impede disparo automático (ex.: guardar ultimate)
+      if (!isAutoSkillAllowed(i, sk)) continue;
       const ready = SkSys ? SkSys.canCastSkill(i, sk, player.cosmo) : (skillCooldowns[i] <= 0 && player.cosmo >= sk.cost);
       if (ready && dist <= Math.max(245, (sk.range || 240) + 48) && triggerSkill(i)) return;
     }

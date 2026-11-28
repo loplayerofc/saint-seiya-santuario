@@ -446,6 +446,8 @@ window.SSConfig = {
       ascension: 0,
       autoAssist: true,
       autoCombo: false,
+      skillAutoEnabled: true,
+      skillAutoPerSkill: {},
       tutorialCompleted: false,
       openedChests: [],
       upgrades: {

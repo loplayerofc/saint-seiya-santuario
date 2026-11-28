@@ -123,6 +123,8 @@ for (let i = 0; i < 6; i++) {
 const state = {
   saintId: "pegasus",
   level: 7,
+  skillAutoEnabled: true,
+  skillAutoPerSkill: {},
   characters: { pegasus: { unlocked: true, level: 7, stars: 2 } },
 };
 
@@ -219,4 +221,40 @@ triggerResult = true;
 slots[0]._listeners.click[0]();
 assert.strictEqual(triggerResult, true, "click dispara triggerSkill");
 
-console.log("PASS: skillBar (6 slots, tipos fixos, estados, custo, clique)");
+// toggle AUTO global
+sandbox.window.NetworkSync = { saveLocal: () => { saveCalled = true; } };
+let saveCalled = false;
+// pega o botão AUTO global
+function findById(root, id) {
+  const walk = (el) => {
+    if (el.id === id) return el;
+    for (const c of el.children) { const f = walk(c); if (f) return f; }
+    return null;
+  };
+  for (const c of root.children) { const f = walk(c); if (f) return f; }
+  return null;
+}
+const autoGlobal = findById(host, "skillbar-auto-global");
+assert.ok(autoGlobal, "botão AUTO global existe");
+assert.strictEqual(state.skillAutoEnabled, true, "AUTO global inicial ligado");
+autoGlobal._listeners.click[0]({ stopPropagation() {} });
+assert.strictEqual(state.skillAutoEnabled, false, "AUTO global desliga ao clicar");
+assert.ok(saveCalled, "toggle AUTO salva o state");
+autoGlobal._listeners.click[0]({ stopPropagation() {} });
+assert.strictEqual(state.skillAutoEnabled, true, "AUTO global liga novamente");
+
+// toggle AUTO por skill
+const autoSlot = slots[5].querySelector ? null : null;
+const slot5auto = (function () {
+  const walk = (el) => {
+    if (el.id && String(el.id).indexOf("skillbar-auto-slot") === 0) return el;
+    for (const c of el.children) { const f = walk(c); if (f) return f; }
+    return null;
+  };
+  return walk(slots[5]);
+})();
+assert.ok(slot5auto, "botão AUTO por skill existe no slot 5");
+slot5auto._listeners.click[0]({ stopPropagation() {} });
+assert.strictEqual(state.skillAutoPerSkill["sk5"], false, "AUTO por skill impede slot 5");
+
+console.log("PASS: skillBar (6 slots, tipos fixos, estados, custo, clique, AUTO)");
