@@ -382,6 +382,7 @@
         window.VersionSync.init(state).catch(() => {});
       }
       window.GameUI.init(state);
+      if (window.SkillBar) window.SkillBar.init();
       if (window.CraftUI) window.CraftUI.init(state);
       if (window.TalentUI) window.TalentUI.init(state);
       window.BotUI.init(state);

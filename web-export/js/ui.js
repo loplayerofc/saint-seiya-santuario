@@ -1774,6 +1774,9 @@ window.GameUI = (function () {
 
   function updateHudRuntime() {
     if (!state) return;
+    if (window.SkillBar && window.SkillBar.update) {
+      window.SkillBar.update();
+    }
     const p = window.GameEngine.getPlayerRuntime();
     const map = window.GameEngine.getCurrentMap();
     const CM = window.CharacterManager;
@@ -1802,7 +1805,7 @@ window.GameUI = (function () {
     }
     if (themeId !== lastHudThemeKey) {
       lastHudThemeKey = themeId;
-      [bottomBarEl, mobileClusterEl].forEach((node) => {
+      [bottomBarEl, mobileClusterEl, el("skillbar-host")].forEach((node) => {
         if (!node) return;
         node.classList.remove(...saintClasses);
         node.classList.add("saint-" + themeId);

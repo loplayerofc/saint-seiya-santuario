@@ -6239,6 +6239,8 @@ window.GameEngine = (function () {
     setAmbientAudioEnabled,
     getComputedStats,
     getActiveSkills,
+    getFxSheet: (name) => (assets.fxSheets && assets.fxSheets[name]) || null,
+    getState: () => state,
     getInstanceBonuses,
     switchActiveCharacter,
     isInCombat,
