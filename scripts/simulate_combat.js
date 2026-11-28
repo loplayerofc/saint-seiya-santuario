@@ -106,7 +106,7 @@ function buildBenchmarkState(level, stars = 1, charId = "pegasus") {
 // attackIntervalSec com um multiplicador médio de skills, o que subestimava o
 // dano real em ~3x (no jogo o ataque básico sai a cada ~0.9s e as magias são
 // encadeadas sem parar). Este modelo reproduz:
-//  - ataque básico: timer = clamp(0.22..0.90, interval*0.65/attackSpeedMult)
+//  - ataque básico: CombatManager.getBasicAttackIntervalSec (min(0.90, interval*0.65)/attackSpeedMult, piso 0.30)
 //  - rotação contínua das magias desbloqueadas (cooldown + custo de Cosmo,
 //    tick do bot de 0.08s), Combo em cadeia (+4%/magia) e skillMapScale
 //  - Cosmo: regen/s + reembolso por golpe básico + reembolso por crítico
@@ -146,7 +146,9 @@ function createEnginePlayerAttacker({ state, pStats, charId, mob, rng = Math.ran
   const mapScale = getSkillMapScale(mob.regionId);
   const resists = CM.getMonsterResistances ? CM.getMonsterResistances(mob, mob.regionId) : null;
   const stance = CM.getStance("balanced");
-  const basicTimer = Math.min(0.90, Math.max(0.22, (interval * 0.65) / Math.max(0.8, Number(pStats.attackSpeedMult || 1))));
+  const basicTimer = CM.getBasicAttackIntervalSec
+    ? CM.getBasicAttackIntervalSec(charId, Number(pStats.attackSpeedMult || 1))
+    : Math.min(0.90, Math.max(0.22, (interval * 0.65) / Math.max(0.8, Number(pStats.attackSpeedMult || 1))));
   const cds = skills.map(() => 0);
   const phase = rng() * 90; // fase do ciclo do buff (30s ativo + 60s recarga)
   const rt = {

@@ -6,6 +6,7 @@
   "maxBattleListRangeTiles": 12,
   "lineOfSightCheck": true,
   "defaultAttackIntervalSec": 2.0,
+  "basicAttack": { "intervalFactor": 0.65, "baseCapSec": 0.90, "minSec": 0.30 },
   "attackIntervalByCharacter": {
     "pegasus": 1.85,
     "dragon": 2.15,

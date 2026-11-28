@@ -167,6 +167,15 @@ window.SkillsWindowUI = (function () {
     const snaps = TS ? TS.getTrainingSkillsSnapshot(state, state.saintId) : [];
 
     const atkSpdPct = Math.round(((stats.attackSpeedMult || 1) - 1) * 100);
+    // Ritmo real (já com treino, talentos e buffs ativos): Golpe Básico e técnica Fast
+    const basicSec = window.GameEngine.getBasicAttackIntervalSec ? Number(window.GameEngine.getBasicAttackIntervalSec()) : 0;
+    let fastSec = 0;
+    if (window.SkillSystem && window.SkillSystem.getSkillTiming) {
+      const slotTypes = window.SkillSystem.getSlotTypes ? window.SkillSystem.getSlotTypes() : [];
+      const fastIdx = Math.max(0, slotTypes.indexOf("fast"));
+      const t = window.SkillSystem.getSkillTiming(fastIdx, {}, { atkSpeedMult: window.GameEngine.getAttackSpeedRuntimeMult ? window.GameEngine.getAttackSpeedRuntimeMult() : (stats.attackSpeedMult || 1) });
+      fastSec = Number(t && t.cooldown) || 0;
+    }
     const magicDmgPct = Math.round(((stats.skillDmgMult || 1) - 1) * 100);
     const speedVal = Math.round(stats.speed || 215);
     const speedTierBonus = Number(stats.speedTierBonus || 0);
@@ -186,6 +195,10 @@ window.SkillsWindowUI = (function () {
         <span title="Bônus total de Velocidade de Ataque Básico">⚡ Vel. Atk: <b>+${atkSpdPct}%</b></span>
         <span title="Bônus total de Dano das Magias (Magic Level)">✨ Magia: <b>+${magicDmgPct}%</b></span>
       </div>
+      ${basicSec > 0 ? `<div class="sk-tibia-subgrid" title="Ritmo atual. Cada nível de Vel. de Ataque deixa o Golpe Básico e a técnica Fast mais rápidos (pisos: 0,30 s e 0,40 s).">
+        <span>⚔️ Golpe: <b>${basicSec.toFixed(2)}s</b> <small>(${(1 / basicSec).toFixed(1)}/s)</small></span>
+        ${fastSec > 0 ? `<span>💥 Fast: <b>${fastSec.toFixed(2)}s</b></span>` : ""}
+      </div>` : ""}
     `;
     if (coreEl.dataset.lastHtml !== coreHtml) {
       coreEl.dataset.lastHtml = coreHtml;
@@ -223,7 +236,7 @@ window.SkillsWindowUI = (function () {
       const monsters = window.GameEngine.getMonsters ? window.GameEngine.getMonsters() : [];
       const nearTrainer = monsters.some((m) => m.isTrainer && Math.hypot(m.x - runtime.x, m.y - runtime.y) <= 260);
       const footHtml = nearTrainer
-        ? `<span class="sk-trainer-active">🎯 Nos Trainers: treine <b>Vel. Ataque</b>, <b>Shield (sparring)</b>, <b>Melee</b> e <b>Magic Level</b> muito mais rápido!</span>`
+        ? `<span class="sk-trainer-active">🎯 Nos Trainers: treine <b>Vel. Ataque</b>, <b>Shield (sparring)</b>, <b>Melee</b> e <b>Magic Level</b> muito mais rápido — e deslogar aqui continua o treino offline (até 12 h)!</span>`
         : `<button type="button" id="btn-go-trainers" class="mini-btn sk-trainer-btn">🎯 Ir aos Trainers (Santuário Esq.)</button>`;
       if (footEl.dataset.lastHtml !== footHtml) {
         footEl.dataset.lastHtml = footHtml;

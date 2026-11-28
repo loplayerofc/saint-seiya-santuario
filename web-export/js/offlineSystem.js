@@ -480,7 +480,11 @@
         const hits = Math.max(1, Math.floor(cappedSec / 0.9));
         recordSkillRes(Train.grantTrainingPoints(state, sid, "melee", hits * 2.6, state.level, "trainer"));
         recordSkillRes(Train.grantTrainingPoints(state, sid, "attackSpeed", hits * 3.2, state.level, "trainer"));
-        recordSkillRes(Train.grantTrainingPoints(state, sid, "cosmo", cappedSec * 1.1, state.level, "trainer"));
+        // Treino offline estilo Tibia (até 12 h): Magic Level sobe no ritmo das
+        // técnicas e o sparring dos Trainers também treina Defesa e Esquiva.
+        recordSkillRes(Train.grantTrainingPoints(state, sid, "cosmo", cappedSec * 2.4, state.level, "trainer"));
+        recordSkillRes(Train.grantTrainingPoints(state, sid, "shielding", hits * 1.5, state.level, "trainer"));
+        recordSkillRes(Train.grantTrainingPoints(state, sid, "dodge", hits * 0.8, state.level, "trainer"));
       }
       state.lastSavedAt = Date.now();
       return {

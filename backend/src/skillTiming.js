@@ -8,7 +8,7 @@
  * rede (`tolerance`). Assim um jogador honesto nunca recebe 429, e um cliente
  * adulterado continua sem disparar acima do ritmo possível.
  *
- *   fast      → min.fastInterval (0,6 s)
+ *   fast      → min.fastInterval (0,4 s)
  *   burst/... → cooldown × min.cooldownFloorPct (ex.: 8 s × 50% = 4 s)
  *   heavy     → exaustão de grupo (burst/especial/ultimate compartilham "heavy")
  *
@@ -30,7 +30,7 @@ function getSkillServerWindow(skillsData, slot, baseSkill, tolerance = DEFAULT_T
     let cdSec;
     if (!isHeavy) {
       const interval = Number(base.interval || 1.5);
-      cdSec = Math.min(interval, Number(min.fastInterval || 0.6));
+      cdSec = Math.min(interval, Number(min.fastInterval || 0.4));
     } else {
       const orig = Number(base.cooldown || 3);
       cdSec = orig * Math.max(0, Math.min(1, Number(min.cooldownFloorPct ?? 0.5)));

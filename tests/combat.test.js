@@ -71,7 +71,10 @@ test("1. TrainingSystem exponential curve, perCharacter storage, and compatibili
     trainingByChar: { pegasus: { melee: { level: 150, points: 0 }, cosmo: { level: 150, points: 0 }, attackSpeed: { level: 150, points: 0 }, shielding: { level: 150, points: 0 }, dodge: { level: 150, points: 0 } } }
   };
   const capB = TS.getTrainingSkillBonuses(capState, "pegasus");
-  assert.ok(capB.skillDmgMult <= 1.75 && capB.defMult <= 1.65 && capB.meleeDmgMult <= 1.55);
+  // v1.3.0: efeito quase linear (teto suave só no topo) — Lv.150 rende bem, mas limitado
+  assert.ok(capB.skillDmgMult >= 1.6 && capB.skillDmgMult <= 1.8, `magia ${capB.skillDmgMult}`);
+  assert.ok(capB.defMult >= 1.6 && capB.defMult <= 1.8, `defesa ${capB.defMult}`);
+  assert.ok(capB.meleeDmgMult >= 1.5 && capB.meleeDmgMult <= 1.7, `melee ${capB.meleeDmgMult}`);
 });
 
 test("2. TrainingSystem bonuses fold into CharacterManager.computeCharacterStats", () => {

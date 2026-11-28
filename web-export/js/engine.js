@@ -1008,6 +1008,22 @@ window.GameEngine = (function () {
     return { cdMult, atkSpeedMult };
   }
 
+  // Intervalo do Golpe Básico (s): progressivo com a Velocidade de Ataque total —
+  // skill de treino "Vel. de Ataque" × talentos/meta × buffs ativos (Cosmo Ardente,
+  // Sétimo Sentido). Mesma fórmula em CombatManager.getBasicAttackIntervalSec.
+  function getBasicAttackIntervalSec() {
+    const CM = window.CombatManager;
+    const mult = getBuffRuntime().atkSpeedMult;
+    if (CM && CM.getBasicAttackIntervalSec) return CM.getBasicAttackIntervalSec(state.saintId, mult);
+    return Math.max(0.30, 0.90 / Math.max(0.5, mult));
+  }
+
+  // Sobra do frame em que o golpe ficou pronto (timer já negativo): descontada do
+  // próximo intervalo para o ritmo real não perder ~meio frame a cada golpe.
+  function carryAttackOvershoot() {
+    return Math.max(-0.05, Math.min(0, Number(player.attackTimer) || 0));
+  }
+
   function isHeavyCastActive() {
     for (const c of skillCasts) {
       if (c && c.isHeavy && (c.phase === "windup" || c.phase === "impact" || c.phase === "recovery")) return true;
@@ -3090,10 +3106,8 @@ window.GameEngine = (function () {
       const distPeer = Math.hypot(peerTarget.x - player.x, peerTarget.y - player.y);
       if (distPeer <= 210) {
         const CM = window.CombatManager;
-        const atkInterval = CM ? CM.getAttackIntervalSec(state.saintId) : 0.65;
-        const atkSpdMult = Math.max(0.8, Number(stats.attackSpeedMult || 1.0));
-        player.attackTimer = Math.min(0.90, Math.max(0.22, (atkInterval * 0.65) / atkSpdMult));
-        if (CM) CM.resetAttackTimer(state.saintId);
+        player.attackTimer = getBasicAttackIntervalSec() + carryAttackOvershoot();
+        if (CM) CM.resetAttackTimer(state.saintId, player.attackTimer);
         startAttackAnim(0.28, player.attackTimer);
         faceTarget(peerTarget.x, peerTarget.y);
         if (window.WorldSync.markPvpCombat) window.WorldSync.markPvpCombat(10000);
@@ -3116,10 +3130,8 @@ window.GameEngine = (function () {
       return false;
     }
     const CM = window.CombatManager;
-    const atkInterval = CM ? CM.getAttackIntervalSec(state.saintId) : 0.65;
-    const atkSpdMult = Math.max(0.8, Number(stats.attackSpeedMult || 1.0));
-    player.attackTimer = Math.min(0.90, Math.max(0.22, (atkInterval * 0.65) / atkSpdMult));
-    if (CM) CM.resetAttackTimer(state.saintId);
+    player.attackTimer = getBasicAttackIntervalSec() + carryAttackOvershoot();
+    if (CM) CM.resetAttackTimer(state.saintId, player.attackTimer);
     startAttackAnim(0.28, player.attackTimer);
 
     if (target) {
@@ -6508,6 +6520,8 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
     spawnMap500Boss,
     loadRegion,
     performBasicAttack,
+    getBasicAttackIntervalSec,
+    getAttackSpeedRuntimeMult: () => getBuffRuntime().atkSpeedMult,
     triggerSkill,
     interactNearby,
     useConsumable,
