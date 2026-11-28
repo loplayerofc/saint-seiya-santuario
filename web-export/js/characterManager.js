@@ -516,6 +516,8 @@
         duration: Number(sk.duration || 0),
         slowPct: Number(sk.slowPct || (ch?.passive?.slowPct || 0)) + Number(skTal?.slowPctBonus || 0),
         slowDuration: Number(sk.slowDuration || (ch?.passive?.slowDuration || 0)) + Number(skTal?.slowDurationBonus || 0),
+        // Efeitos configuráveis em JSON (skillEffects.js): atordoar, marcas, avanço, escudo...
+        effects: Array.isArray(sk.effects) ? sk.effects : [],
         desc: sk.desc || ""
       };
     });

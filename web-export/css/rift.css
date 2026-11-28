@@ -1,0 +1,189 @@
+/* Torre do Abismo — painel de waves, modificadores e resultado (js/riftUI.js) */
+.rift-panel {
+  position: fixed;
+  top: calc(var(--safe-top, 0px) + 74px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(470px, 94vw);
+  z-index: 60;
+  padding: 10px 12px 10px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #f6e7c4 0%, #ead3a2 100%);
+  border: 3px solid #5a3a1e;
+  box-shadow: 0 0 0 2px #c79a4a inset, 0 6px 18px rgba(0, 0, 0, 0.55);
+  color: #3b2412;
+  font-family: inherit;
+  pointer-events: auto;
+  user-select: none;
+}
+.rift-panel.hidden { display: none; }
+.rift-head { display: flex; align-items: stretch; gap: 10px; }
+.rift-head-main { flex: 1; min-width: 0; }
+.rift-title { font-weight: 900; font-size: 22px; letter-spacing: 0.5px; color: #2a170a; line-height: 1.1; }
+.rift-counts { font-size: 13px; margin-top: 4px; color: #4a2e15; line-height: 1.35; }
+.rift-counts b { font-weight: 900; color: #2a170a; }
+.rift-counts i { font-style: normal; color: #8a6a3e; margin: 0 4px; }
+.rift-timer {
+  min-width: 128px;
+  padding: 5px 10px 6px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #1f4a37, #163628);
+  border: 2px solid #c9b07a;
+  color: #e8f5e9;
+  text-align: center;
+}
+.rift-timer.hidden { display: none; }
+.rift-timer-label { font-size: 10px; font-weight: 800; letter-spacing: 0.6px; color: #d9efcf; }
+.rift-timer-val { font-size: 24px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.05; }
+.rift-timer-bar { height: 4px; margin-top: 3px; background: rgba(255, 255, 255, 0.18); border-radius: 3px; overflow: hidden; }
+.rift-timer-bar i { display: block; height: 100%; width: 0; background: #9be37a; transition: width 0.2s linear; }
+.rift-min {
+  align-self: flex-start;
+  width: 28px; height: 28px;
+  border-radius: 6px;
+  border: 2px solid #c9b07a;
+  background: #1f4a37;
+  color: #f1e3c0;
+  font-weight: 900; font-size: 18px; line-height: 1;
+  cursor: pointer;
+}
+.rift-hint { font-size: 12px; margin: 7px 0 6px; color: #5a3a1e; min-height: 15px; }
+.rift-warn { color: #b71c1c; font-weight: 900; }
+.rift-boss { margin: 4px 0 6px; }
+.rift-boss.hidden { display: none; }
+.rift-boss-name { font-weight: 900; font-size: 13px; color: #7f1010; }
+.rift-boss-bar { position: relative; height: 14px; margin-top: 3px; background: #3b2412; border: 2px solid #5a3a1e; border-radius: 7px; overflow: hidden; }
+.rift-boss-bar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #d32f2f, #ff7043); transition: width 0.15s linear; }
+.rift-boss-bar span { position: absolute; inset: 0; font-size: 10px; font-weight: 800; color: #fff; text-align: center; line-height: 10px; text-shadow: 0 1px 1px #000; }
+.rift-dots {
+  display: flex; align-items: center; gap: 4px;
+  padding: 6px 8px; border-radius: 22px;
+  background: linear-gradient(180deg, #5a3a1e, #44290f);
+  box-shadow: inset 0 0 0 1px #c79a4a;
+}
+.rift-dot {
+  position: relative; flex: 0 0 auto;
+  width: 24px; height: 24px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: #e9d6ad; border: 2px solid #8a6a3e;
+  color: #5a3a1e; font-size: 11px; font-weight: 900;
+}
+.rift-dot b { font-size: 11px; }
+.rift-dot.skull { background: #6b1414; border-color: #c79a4a; color: #f3d9a4; font-size: 13px; }
+.rift-dot.skull b { position: absolute; bottom: -9px; right: -4px; font-size: 9px; color: #f3d9a4; text-shadow: 0 1px 1px #000; }
+.rift-dot.done { background: #2e6b3a; border-color: #9be37a; color: #e8f5e9; }
+.rift-dot.cur { box-shadow: 0 0 0 2px #ffd54f, 0 0 10px #ffd54f; transform: scale(1.12); }
+.rift-dot.boss {
+  width: auto; padding: 0 9px 0 6px; border-radius: 12px; gap: 3px;
+  display: flex; background: #3b2412; border-color: #ffd54f; color: #ffd54f; margin-left: auto;
+}
+.rift-dot.boss b { position: static; font-size: 11px; color: #ffd54f; }
+.rift-mods { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+.rift-chip { font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 9px; border: 1px solid; }
+.rift-chip.good { color: #1b5e20; background: #dcedc8; border-color: #7cb342; }
+.rift-chip.bad { color: #7f1010; background: #ffcdd2; border-color: #e57373; }
+.rift-panel.is-min .rift-hint,
+.rift-panel.is-min .rift-dots,
+.rift-panel.is-min .rift-mods { display: none; }
+.rift-panel.is-min .rift-title { font-size: 17px; }
+
+/* ---------- janelas ---------- */
+.rift-modal-backdrop {
+  position: fixed; inset: 0; z-index: 400;
+  display: grid; place-items: center;
+  background: rgba(5, 3, 2, 0.62);
+  padding: 12px;
+}
+.rift-modal {
+  width: min(640px, 100%);
+  max-height: calc(var(--app-height, 100vh) - 24px);
+  overflow: auto;
+  padding: 16px 18px 14px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #2b1a10, #1c110a);
+  border: 2px solid rgba(240, 194, 78, 0.7);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(255, 82, 82, 0.25);
+  color: #f3e6cc;
+}
+.rift-modal h2 { margin: 0 0 4px; color: #ffcf6b; font-size: 22px; }
+.rift-sub { margin: 0 0 10px; font-size: 13px; color: #d9c7a3; }
+.rift-mod-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.rift-mod {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  text-align: left; padding: 8px 10px; border-radius: 9px; cursor: pointer;
+  background: rgba(255, 255, 255, 0.04); border: 2px solid rgba(240, 194, 78, 0.25); color: inherit; font: inherit;
+}
+.rift-mod:hover:not(:disabled), .rift-mod:focus-visible { border-color: #ffcf6b; outline: none; }
+.rift-mod.on { background: rgba(183, 28, 28, 0.22); border-color: #ff5252; box-shadow: 0 0 10px rgba(255, 82, 82, 0.35); }
+.rift-mod:disabled { opacity: 0.45; cursor: not-allowed; }
+.rift-mod-name { font-weight: 900; color: #ffe1a6; font-size: 14px; }
+.rift-mod-bad { font-size: 12px; color: #ff8a80; }
+.rift-mod-good { font-size: 12px; color: #9be37a; }
+.rift-totals { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: rgba(0, 0, 0, 0.3); font-size: 13px; }
+.rift-totals .good { color: #9be37a; font-weight: 800; }
+.rift-rules { margin-top: 8px; font-size: 12px; color: #ffab91; }
+.rift-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.rift-btn { padding: 9px 14px; border-radius: 9px; font: inherit; font-weight: 900; cursor: pointer; border: 2px solid; }
+.rift-btn small { font-weight: 600; opacity: 0.75; }
+.rift-btn.go { background: linear-gradient(180deg, #c62828, #8e1515); border-color: #ffcf6b; color: #fff3d6; }
+.rift-btn.ghost { background: transparent; border-color: rgba(240, 194, 78, 0.45); color: #e6d3ad; }
+.rift-btn:focus-visible { outline: 2px solid #ffcf6b; outline-offset: 2px; }
+.rift-expire { margin-top: 6px; font-size: 11px; color: #bfa77a; text-align: right; }
+.rift-res-list { list-style: none; margin: 8px 0; padding: 0; }
+.rift-res-list li { display: flex; justify-content: space-between; padding: 6px 2px; border-bottom: 1px solid rgba(240, 194, 78, 0.15); }
+.rift-res-list b { color: #ffcf6b; }
+.rift-result.won h2 { color: #9be37a; }
+.rift-result.lost h2 { color: #ff8a80; }
+.rift-note { font-size: 12px; color: #d9c7a3; }
+
+@media (max-width: 560px) {
+  .rift-panel { top: calc(var(--safe-top, 0px) + 58px); padding: 7px 8px; }
+  .rift-title { font-size: 17px; }
+  .rift-counts { font-size: 11px; }
+  .rift-timer { min-width: 96px; padding: 3px 6px; }
+  .rift-timer-val { font-size: 18px; }
+  .rift-dot { width: 19px; height: 19px; font-size: 9px; }
+  .rift-dots { gap: 2px; padding: 5px 6px; }
+  .rift-mod-list { grid-template-columns: 1fr; }
+}
+
+/* ---------------- Relíquias da Torre (Talismã do Abismo) ---------------- */
+.rift-btn:not(.go):not(.ghost) { background: #3a2716; border-color: rgba(240, 194, 78, 0.55); color: #f3e2bd; }
+.rift-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.rift-relic-drop { display: flex; align-items: center; gap: 10px; margin: 8px 0 4px; padding: 10px 12px; border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04); border: 1px dashed rgba(240, 194, 78, 0.35); color: #e6d3ad; font-size: 13px; }
+.rift-relic-drop.pending { opacity: 0.75; }
+.rift-relic-drop.got { border: 2px solid var(--relic-color, #ffd54f); background: rgba(0, 0, 0, 0.25);
+  box-shadow: 0 0 18px -4px var(--relic-color, #ffd54f); animation: relicGlow 1.6s ease-in-out infinite alternate; }
+.rift-relic-drop small { color: #cdbb95; }
+@keyframes relicGlow { from { box-shadow: 0 0 10px -6px var(--relic-color, #ffd54f); } to { box-shadow: 0 0 22px -2px var(--relic-color, #ffd54f); } }
+
+.relic-ico { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 22px;
+  color: var(--relic-color, #ffd54f); background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.18), rgba(0, 0, 0, 0.55));
+  border: 2px solid var(--relic-color, #8a6a3e); text-shadow: 0 0 8px var(--relic-color, #ffd54f); }
+
+.relic-modal { width: min(720px, 94vw); max-height: 88vh; overflow: auto; }
+.relic-ess { margin: 6px 0 10px; color: #e1bee7; font-size: 14px; }
+.relic-ess b { color: #fff; }
+.relic-msg { margin-bottom: 8px; padding: 6px 10px; border-radius: 8px; background: rgba(129, 199, 132, 0.12); color: #c8e6c9; font-size: 13px; }
+.relic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.relic-card { display: flex; gap: 10px; padding: 10px; border-radius: 10px; background: rgba(0, 0, 0, 0.28);
+  border: 1.5px solid rgba(240, 194, 78, 0.25); }
+.relic-card.eq { border-color: var(--relic-color, #ffd54f); box-shadow: inset 0 0 14px -6px var(--relic-color, #ffd54f); }
+.relic-card.locked { opacity: 0.6; }
+.relic-card.locked .relic-ico { color: #8a7a5e; border-color: #5c4a33; text-shadow: none; }
+.relic-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.relic-body b { color: #fff3d6; }
+.relic-body small { color: #cdbb95; font-size: 12px; line-height: 1.35; }
+.relic-desc { color: #f3e2bd !important; }
+.relic-next { opacity: 0.8; }
+.relic-lv { font-size: 11px; color: #ffcf6b; margin-left: 4px; }
+.relic-btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+.relic-btns .rift-btn { padding: 5px 10px; font-size: 12px; }
+
+.gear-slot-box.abyss-slot { border-style: dashed; border-color: rgba(206, 147, 216, 0.55); background: radial-gradient(circle, rgba(74, 20, 90, 0.55), rgba(10, 4, 18, 0.8)); }
+.gear-slot-box.abyss-slot.equipped { border-style: solid; border-color: var(--relic-color, #ce93d8); box-shadow: 0 0 10px -3px var(--relic-color, #ce93d8); }
+.abyss-slot-ico { font-size: 24px; line-height: 1; color: var(--relic-color, #ce93d8); text-shadow: 0 0 8px var(--relic-color, #ce93d8); opacity: 0.9; }
+.abyss-slot:not(.equipped) .abyss-slot-ico { opacity: 0.4; filter: grayscale(0.6); }
+.abyss-slot-lv { position: absolute; top: 2px; right: 4px; font-size: 10px; font-weight: 900; color: #ffcf6b; }

@@ -1,3 +1,9 @@
+# Colaboradores
+
+Gilmar Vitor Soares de Oliveira
+Josue Texeira Ferraira Filho
+
+
 # Saint Seiya Open World MMORPG 2D — Edição Web (Estilo OT Tibia)
 
 MMORPG 2D de **mundo aberto top-down** exclusivo para navegadores web via HTTPS (Chrome, Edge, Firefox, Safari, Android e iOS), com **base única responsiva** para Desktop e Mobile e projeto modular para **GDevelop 5**.

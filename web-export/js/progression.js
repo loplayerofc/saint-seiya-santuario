@@ -352,7 +352,9 @@
         healPct: Number(sk.healPct || 0),
         mitigation: Number(sk.mitigation || 0),
         duration: Number(sk.duration || 0),
-        desc: idx === 0 && sig.desc ? sig.desc : sk.desc
+        desc: idx === 0 && sig.desc ? sig.desc : sk.desc,
+        // Efeitos configuráveis (skillEffects.js); a assinatura do personagem tem prioridade no slot 0
+        effects: idx === 0 && Array.isArray(sig.effects) ? sig.effects : (Array.isArray(sk.effects) ? sk.effects : [])
       };
     });
   }

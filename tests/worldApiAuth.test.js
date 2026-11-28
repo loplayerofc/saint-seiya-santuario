@@ -74,9 +74,16 @@ async function freePort() {
     assert.strictEqual(victim.body.incomingHits[0].damage, 17);
     assert.strictEqual((await post("/api/world/sync", common, b.body.token)).body.incomingHits.length, 0);
     // Etapa 3c: abate entre duas contas da mesma rede acontece, mas não pontua no ranking PvP.
-    await new Promise((resolve) => setTimeout(resolve, 260));
-    const kill = await post("/api/world/attack", { targetKey: "testerb", damage: 500000 }, a.body.token);
-    assert.strictEqual(kill.status, 200);
+    // Etapa 5 (PvP): nenhum golpe passa de 25% do HP máximo do alvo, então o abate leva vários golpes.
+    let kill = null;
+    let hits = 0;
+    for (; hits < 8; hits++) {
+      await new Promise((resolve) => setTimeout(resolve, 260));
+      kill = await post("/api/world/attack", { targetKey: "testerb", damage: 500000 }, a.body.token);
+      assert.strictEqual(kill.status, 200);
+      if (kill.body.killed) break;
+    }
+    assert.ok(hits + 1 >= 2, `sem golpe único: ${hits + 1} golpes`); // alvo com 83 HP, teto de 75 por golpe
     assert.strictEqual(kill.body.killed, true, "o abate acontece no jogo");
     assert.strictEqual(kill.body.counted, false, "contas da mesma rede não pontuam");
     assert.strictEqual(kill.body.countReason, "mesma rede");
