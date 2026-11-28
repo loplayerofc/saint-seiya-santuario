@@ -2812,11 +2812,18 @@ window.GameUI = (function () {
         el("auth-feedback").textContent = "Não foi possível carregar a nuvem: " + err.message;
       }
     });
-    el("btn-logout").addEventListener("click", () => {
-      window.NetworkSync.logout();
-      if (window.WorldSync) window.WorldSync.refreshIdentity();
-      updateAccountModal();
-      updateAccountIdentityUi();
+    el("btn-logout").addEventListener("click", async () => {
+      const btn = el("btn-logout");
+      if (btn) { btn.disabled = true; btn.textContent = "Saindo..."; }
+      // Salva o progresso e sai do mundo ANTES de encerrar a sessão; depois
+      // volta para a tela de login (não existe continuar como convidado).
+      const withTimeout = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), new Promise((r) => setTimeout(r, ms))]);
+      try {
+        await withTimeout(window.NetworkSync.saveProgress(state, true), 3500);
+        if (window.WorldSync && window.WorldSync.leave) await withTimeout(window.WorldSync.leave(), 1500);
+      } finally {
+        window.NetworkSync.endSession();
+      }
     });
     el("change-password-form")?.addEventListener("submit", async (ev) => {
       ev.preventDefault();
