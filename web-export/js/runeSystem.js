@@ -6,8 +6,8 @@
  * adiciona UM efeito de js/skillEffects.js àquela skill (atordoar, marcas,
  * escudo, avanço...). Regras:
  *  - uma runa por skill e cada runa só uma vez por personagem;
- *  - o slot só vale com o personagem no nível exigido (depois do Despertar a
- *    escolha fica guardada e volta a valer quando o nível é alcançado de novo);
+ *  - o slot vale pelo MAIOR entre o nível do personagem e o nível recorde do
+ *    Despertar (você renasce com as runas; aprovado em 2026-11-28);
  *  - os valores dos efeitos passam pelos limites de skillEffects.js.
  *
  * Estado: state.runesByChar[charId] = [{ runeId, skillId } | null, ...] (4 posições).
@@ -17,11 +17,16 @@
   if (typeof module === "object" && module.exports) {
     let SE = null;
     try { SE = require("./skillEffects.js"); } catch (_) { SE = null; }
-    module.exports = factory(() => SE);
+    let AW;
+    const getAW = () => {
+      if (AW === undefined) { AW = null; try { AW = require("./awakeningSystem.js"); } catch (_) { AW = null; } }
+      return AW;
+    };
+    module.exports = factory(() => SE, getAW);
   } else {
-    root.RuneSystem = factory(() => root.SkillEffects || null);
+    root.RuneSystem = factory(() => root.SkillEffects || null, () => root.AwakeningSystem || null);
   }
-}(typeof window !== "undefined" ? window : globalThis, function (getSE) {
+}(typeof window !== "undefined" ? window : globalThis, function (getSE, getAW) {
   "use strict";
 
   const DEFAULT_CFG = { version: 1, slotLevels: [300, 400, 500, 600], runes: [] };
@@ -57,6 +62,17 @@
     return req != null && Math.floor(Number(level) || 1) >= req;
   }
 
+  /** Nível que libera os slots: o do personagem ou o recorde do Despertar, o maior. */
+  function effectiveLevel(state, level) {
+    const lv = Math.max(1, Math.floor(Number(level) || 1));
+    let rec = 0;
+    try {
+      const AW = getAW();
+      rec = AW && typeof AW.getRecordLevel === "function" ? Math.floor(Number(AW.getRecordLevel(state)) || 0) : 0;
+    } catch (_) { rec = 0; }
+    return Math.max(lv, rec);
+  }
+
   function emptyLoadout() {
     return new Array(slotCount()).fill(null);
   }
@@ -90,7 +106,7 @@
   function setRune(state, charId, slotIdx, runeId, skillId, opts = {}) {
     const idx = Math.floor(Number(slotIdx));
     if (!(idx >= 0 && idx < slotCount())) return { ok: false, reason: "Slot inválido." };
-    if (!isSlotUnlocked(idx, opts.level)) return { ok: false, reason: `Slot liberado no nível ${cfg.slotLevels[idx]}.` };
+    if (!isSlotUnlocked(idx, effectiveLevel(state, opts.level))) return { ok: false, reason: `Slot liberado no nível ${cfg.slotLevels[idx]}.` };
     const rune = byId[runeId];
     if (!rune) return { ok: false, reason: "Runa desconhecida." };
     const skills = Array.isArray(opts.skillIds) ? opts.skillIds : null;
@@ -121,9 +137,10 @@
     const SE = getSE();
     const out = [];
     const load = getLoadout(state, charId);
+    const effLv = effectiveLevel(state, level);
     for (let i = 0; i < load.length; i++) {
       const s = load[i];
-      if (!s || s.skillId !== skillId || !isSlotUnlocked(i, level)) continue;
+      if (!s || s.skillId !== skillId || !isSlotUnlocked(i, effLv)) continue;
       const rune = byId[s.runeId];
       if (!rune) continue;
       const eff = Object.assign({}, rune.effect);
@@ -141,7 +158,7 @@
 
   /**
    * Servidor: remove runas/skills inválidas, duplicadas e slots extras. Não apaga
-   * escolhas de slots ainda bloqueados (voltam a valer depois do Despertar).
+   * escolhas de slots ainda bloqueados (passam a valer quando o nível é alcançado).
    * skillIdsByChar: { charId: [skillId...] } (opcional).
    */
   function sanitize(state, skillIdsByChar = null) {
@@ -180,6 +197,7 @@
     getSlotLevels,
     unlockedSlotCount,
     isSlotUnlocked,
+    effectiveLevel,
     ensureState,
     getLoadout,
     setRune,

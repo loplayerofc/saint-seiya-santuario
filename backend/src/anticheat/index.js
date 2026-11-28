@@ -78,6 +78,26 @@ function levelAfterXp(save, extraXp) {
   return lv;
 }
 
+/** Talentos (pontos pelo nível ou recorde) e runas válidas. */
+function validateTalentsAndRunes(sd) {
+  if (sd.talentsByChar && typeof sd.talentsByChar === "object") {
+    TalentSystem.ensureState(sd, { CharacterManager });
+    // Impede que um save editado manualmente aloque mais pontos do que o nível permite
+    for (const [cid, entry] of Object.entries(sd.talentsByChar)) {
+      if (!entry || typeof entry !== "object") continue;
+      const summary = TalentSystem.getCharacterPointsSummary(sd, cid, undefined, { CharacterManager });
+      if (entry.spentPoints > summary.totalPoints) {
+        entry.ranks = {};
+        entry.spentPoints = 0;
+      }
+    }
+  }
+  // Runas (Fase C): só runas/skills existentes, sem repetir runa nem skill por personagem
+  if (sd.runesByChar !== undefined && G.RuneSystem) {
+    G.RuneSystem.sanitize(sd, RUNE_SKILLS_BY_CHAR);
+  }
+}
+
 function sanitizeIncomingSave(incomingRaw, prevSave, meta = {}) {
   const sd = stripUnsafeKeys(incomingRaw);
   delete sd._srv; // estado da guarda: só o servidor escreve
@@ -100,24 +120,11 @@ function sanitizeIncomingSave(incomingRaw, prevSave, meta = {}) {
       }
     }
   }
-  if (sd.talentsByChar && typeof sd.talentsByChar === "object") {
-    TalentSystem.ensureState(sd, { CharacterManager });
-    // Impede que um save editado manualmente aloque mais pontos do que o nível permite
-    for (const [cid, entry] of Object.entries(sd.talentsByChar)) {
-      if (!entry || typeof entry !== "object") continue;
-      const summary = TalentSystem.getCharacterPointsSummary(sd, cid, undefined, { CharacterManager });
-      if (entry.spentPoints > summary.totalPoints) {
-        entry.ranks = {};
-        entry.spentPoints = 0;
-      }
-    }
-  }
-  // Runas (Fase C): só runas/skills existentes, sem repetir runa nem skill por personagem
-  if (sd.runesByChar !== undefined && G.RuneSystem) {
-    G.RuneSystem.sanitize(sd, RUNE_SKILLS_BY_CHAR);
-  }
   // Progresso só até o possível no tempo decorrido (ver backend/src/anticheat/saveGuard.js)
   const result = SAVE_GUARD.guard(sd, prevSave || null, meta);
+  // Talentos e runas DEPOIS da guarda: o nível recorde (que libera os pontos após o Despertar)
+  // já foi corrigido pelo servidor, então um recorde forjado não libera pontos.
+  validateTalentsAndRunes(result.save || sd);
   if (result.flags.length) {
     console.warn(`[AntiCheat] ${meta.accountName || "?"}: ${result.flags.join("; ")}`);
   }

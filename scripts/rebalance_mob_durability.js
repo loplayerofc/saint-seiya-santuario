@@ -27,6 +27,7 @@
  *   node scripts/rebalance_mob_durability.js --restore  (volta aos valores originais)
  *   node scripts/rebalance_mob_durability.js --force    (recalcula mesmo sobre a calibração v2)
  *   Depois de mudar HP: node scripts/rebalance_mob_damage.js (mantém o TTD mínimo)
+ * Desde 2026-11-28 a calibração final é scripts/rebalance_difficulty_tiers.js (dificuldade por fase).
  */
 const fs = require("fs");
 const path = require("path");

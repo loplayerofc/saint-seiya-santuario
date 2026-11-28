@@ -103,8 +103,8 @@
     "label": "Nível 40 → 70",
     "minLevel": 40,
     "maxLevel": 70,
-    "targetHoursMin": 8,
-    "targetHoursMax": 10.67,
+    "targetHoursMin": 9.5,
+    "targetHoursMax": 12.5,
     "warnThresholdMult": 2
    },
    {
@@ -139,8 +139,8 @@
     "label": "Nível 501 → 600 (Extrema)",
     "minLevel": 501,
     "maxLevel": 600,
-    "targetHoursMin": 400,
-    "targetHoursMax": 733.33,
+    "targetHoursMin": 300,
+    "targetHoursMax": 450,
     "warnThresholdMult": 2
    }
   ],
@@ -164,7 +164,8 @@
    "cullUpdateRadiusTiles": 24,
    "cullRenderRadiusTiles": 16,
    "globalActiveMonsterCap": 280
-  }
+  },
+  "windowsNote": "Janelas no modelo de 700 abates/h (simulate_combat). Ajustadas em 2026-11-28 à dificuldade por fase + progression.json > xpRequiredPacing (early um pouco mais lento, 500→600 sem parede)."
  },
  "levelDiffXpModifiers": [
   {
@@ -331,5 +332,210 @@
     "ttdSec": 26
    }
   ]
+ },
+ "difficultyTiers": {
+  "_doc": "Dificuldade por fase (aprovado em 2026-11-28: curva progressiva + ~260 h até o Nv600). Alvos contra o jogador de referência do MESMO nível (scripts/simulate_combat.js, sem talentos/Despertar): TTK = tempo para matar, TTD = tempo para morrer parado apanhando, deathPct = chance de perder para o chefe sem poção. Os valores são interpolados em linha reta entre os pontos [nível, valor]. Aplicado por scripts/rebalance_difficulty_tiers.js (HP pelo TTK, ATQ pelo TTD/derrota, XP/ouro compensados e ritmo de XP por faixa).",
+  "tiers": [
+   {
+    "id": "early",
+    "label": "Início (early game)",
+    "minLevel": 1,
+    "maxLevel": 99,
+    "desc": "Aprender o jogo: monstros resistentes, mas que batem pouco. Chefes vencíveis só com o básico."
+   },
+   {
+    "id": "mid",
+    "label": "Meio (mid game)",
+    "minLevel": 100,
+    "maxLevel": 399,
+    "desc": "Precisa de set, talentos e poções. Chefes exigem preparo."
+   },
+   {
+    "id": "end",
+    "label": "Fim (end game)",
+    "minLevel": 400,
+    "maxLevel": 600,
+    "desc": "Monstros perigosos. Chefes pedem talentos, set forte, runas e Despertares."
+   }
+  ],
+  "regular": {
+   "ttkSec": [
+    [
+     1,
+     14
+    ],
+    [
+     99,
+     14
+    ],
+    [
+     100,
+     14.5
+    ],
+    [
+     399,
+     15.5
+    ],
+    [
+     400,
+     16
+    ],
+    [
+     600,
+     18
+    ]
+   ],
+   "ttdSec": [
+    [
+     1,
+     45
+    ],
+    [
+     20,
+     32
+    ],
+    [
+     99,
+     30
+    ],
+    [
+     100,
+     28
+    ],
+    [
+     399,
+     24
+    ],
+    [
+     400,
+     22
+    ],
+    [
+     600,
+     18
+    ]
+   ]
+  },
+  "miniBoss": {
+   "ttkSec": [
+    [
+     1,
+     16
+    ],
+    [
+     99,
+     18
+    ],
+    [
+     100,
+     20
+    ],
+    [
+     399,
+     24
+    ],
+    [
+     400,
+     24
+    ],
+    [
+     600,
+     26
+    ]
+   ],
+   "deathPct": [
+    [
+     1,
+     0
+    ],
+    [
+     99,
+     10
+    ],
+    [
+     100,
+     15
+    ],
+    [
+     399,
+     25
+    ],
+    [
+     400,
+     30
+    ],
+    [
+     600,
+     50
+    ]
+   ]
+  },
+  "boss": {
+   "ttkSec": [
+    [
+     1,
+     18
+    ],
+    [
+     99,
+     22
+    ],
+    [
+     100,
+     26
+    ],
+    [
+     399,
+     30
+    ],
+    [
+     400,
+     30
+    ],
+    [
+     600,
+     34
+    ]
+   ],
+   "deathPct": [
+    [
+     1,
+     5
+    ],
+    [
+     99,
+     15
+    ],
+    [
+     100,
+     25
+    ],
+    [
+     399,
+     45
+    ],
+    [
+     400,
+     50
+    ],
+    [
+     600,
+     70
+    ]
+   ]
+  },
+  "xpPacing": {
+   "_doc": "Ritmo de subida: progression.json > xpRequiredPacing (XP exigido por nível). Aqui fica 1 (sem multiplicador extra de XP por abate).",
+   "bands": [
+    [
+     1,
+     1
+    ],
+    [
+     600,
+     1
+    ]
+   ]
+  }
  }
 }

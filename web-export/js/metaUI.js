@@ -913,7 +913,10 @@ window.MetaUI = (function () {
     const def = CM && CM.getCharacterDef ? CM.getCharacterDef(id) : null;
     const prog = CM && CM.getEffectiveProgress ? CM.getEffectiveProgress(state, id) : { level: (state && state.level) || 1 };
     const skills = CM && CM.getCharacterSkills ? CM.getCharacterSkills(state, id, 100) : [];
-    return { id, name: (def && def.name) || id, level: Math.floor(Number(prog.level) || 1), skills };
+    const level = Math.floor(Number(prog.level) || 1);
+    const rs = RS();
+    const slotLevel = rs && rs.effectiveLevel ? rs.effectiveLevel(state, level) : level;
+    return { id, name: (def && def.name) || id, level, slotLevel, skills };
   }
 
   function renderRunes() {
@@ -925,10 +928,10 @@ window.MetaUI = (function () {
     const levels = rs.getSlotLevels();
     const skillName = (sid) => { const sk = ch.skills.find((x) => x.id === sid); return sk ? sk.name : sid; };
     const inCombat = Boolean(window.GameEngine && window.GameEngine.isInCombat && window.GameEngine.isInCombat());
-    const unlocked = rs.unlockedSlotCount(ch.level);
+    const unlocked = rs.unlockedSlotCount(ch.slotLevel);
 
     const slots = levels.map((req, i) => {
-      const open = ch.level >= req;
+      const open = ch.slotLevel >= req;
       const cur = load[i];
       const rune = cur ? rs.getRune(cur.runeId) : null;
       const usedRunes = load.filter((x, j) => x && j !== i).map((x) => x.runeId);
@@ -962,10 +965,10 @@ window.MetaUI = (function () {
 
     win.body.innerHTML = `
       <div class="meta-awaken-top">
-        <div><b>${esc(ch.name)}</b> <span class="muted-note">— Nível ${ch.level} • ${unlocked}/${levels.length} slots liberados</span></div>
+        <div><b>${esc(ch.name)}</b> <span class="muted-note">— Nível ${ch.level}${ch.slotLevel > ch.level ? ` (recorde ${ch.slotLevel})` : ""} • ${unlocked}/${levels.length} slots liberados</span></div>
         ${inCombat ? `<span class="meta-pill danger">Em combate: trocas bloqueadas</span>` : `<span class="meta-pill ok">Trocar é grátis fora de combate</span>`}
       </div>
-      <p class="muted-note">Cada slot coloca uma runa numa skill do personagem e soma um efeito a ela (atordoar, marcas, escudo, avanço...). Uma runa por skill e cada runa uma vez. As runas valem por personagem: troque de Cavaleiro para montar as dele. No Despertar a escolha fica guardada e volta a valer quando ele alcançar o nível do slot de novo.</p>
+      <p class="muted-note">Cada slot coloca uma runa numa skill do personagem e soma um efeito a ela (atordoar, marcas, escudo, avanço...). Uma runa por skill e cada runa uma vez. As runas valem por personagem: troque de Cavaleiro para montar as dele. Depois do Despertar os slots contam pelo seu nível recorde: você renasce com as runas.</p>
       <div class="meta-rune-grid">${slots}</div>
       <h4 class="meta-rune-title">Runas disponíveis</h4>
       <div class="meta-rune-catalog">${catalog}</div>`;
@@ -987,7 +990,7 @@ window.MetaUI = (function () {
         const i = Number(btn.dataset.runeApply);
         const runeId = win.body.querySelector(`[data-rune-pick="${i}"]`).value;
         const skillId = win.body.querySelector(`[data-rune-skill="${i}"]`).value;
-        const res = rs.setRune(state, ch.id, i, runeId, skillId, { level: ch.level, skillIds: ch.skills.map((x) => x.id) });
+        const res = rs.setRune(state, ch.id, i, runeId, skillId, { level: ch.slotLevel, skillIds: ch.skills.map((x) => x.id) });
         if (res.ok) delete runeDraft[keyOf(i)];
         const rn = rs.getRune(runeId);
         after(res, `◈ ${rn ? rn.name : "Runa"} aplicada em ${skillName(skillId)}.`);

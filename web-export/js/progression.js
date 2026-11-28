@@ -149,11 +149,35 @@
     return tiers[tiers.length - 1];
   }
 
+  /**
+   * Ritmo por fase (progression.json > xpRequiredPacing.points: [nível, multiplicador]),
+   * interpolado em linha reta e aplicado ao XP exigido. Aprovado em 2026-11-28:
+   * ~260 h até o Nv600, sem a parede do 500→600. Sem a chave = 1.
+   */
+  function getXpPacingMult(level, cfg = progCfg) {
+    const pts = cfg && cfg.xpRequiredPacing && Array.isArray(cfg.xpRequiredPacing.points) ? cfg.xpRequiredPacing.points : null;
+    if (!pts || !pts.length) return 1;
+    const lv = Number(level) || 1;
+    if (lv <= pts[0][0]) return Number(pts[0][1]) || 1;
+    for (let i = 1; i < pts.length; i++) {
+      const [l1, v1] = pts[i];
+      if (lv <= l1) {
+        const [l0, v0] = pts[i - 1];
+        return Number(v0) + (Number(v1) - Number(v0)) * ((lv - l0) / Math.max(1e-9, l1 - l0));
+      }
+    }
+    return Number(pts[pts.length - 1][1]) || 1;
+  }
+
   function getXpRequired(level, cfg = progCfg) {
     const c = cfg || progCfg;
     const maxLv = getMaxLevel(c);
     const lv = Math.max(1, Math.floor(Number(level) || 1));
     if (lv >= maxLv) return 0;
+    return Math.max(1, Math.round(getXpRequiredBase(lv, c) * getXpPacingMult(lv, c)));
+  }
+
+  function getXpRequiredBase(lv, c) {
     const base = Number(c.baseXp || 30);
     if (Array.isArray(c.xpSegments) && c.xpSegments.length > 0) {
       let seg = c.xpSegments[c.xpSegments.length - 1];
@@ -626,6 +650,7 @@
     getMaxLevel,
     getDifficultyTier,
     getXpRequired,
+    getXpPacingMult,
     getLevelDiffXpModifier,
     computeMonsterXpGain,
     computePlayerStats,

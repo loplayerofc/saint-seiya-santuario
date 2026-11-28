@@ -18,6 +18,8 @@
  *   node scripts/rebalance_mob_damage.js          (aplica)
  *   node scripts/rebalance_mob_damage.js --dry    (só mostra a tabela)
  *   node scripts/rebalance_mob_damage.js --restore
+ * Com a dificuldade por fase (monsters.json > tierCalibration) quem calibra o ATQ é
+ * scripts/rebalance_difficulty_tiers.js; este script recusa aplicar sem --force.
  */
 const fs = require("fs");
 const path = require("path");
@@ -35,6 +37,12 @@ const monCfg = JSON.parse(fs.readFileSync(MON_PATH, "utf8"));
 const pacing = JSON.parse(fs.readFileSync(PACING_PATH, "utf8"));
 const dur = pacing.mobDurability || {};
 
+if (!RESTORE && !DRY && !args.includes("--force") && monCfg.tierCalibration) {
+  // A dificuldade por fase (rebalance_difficulty_tiers.js) já calibra o ATQ (TTD e chance de derrota);
+  // reaplicar este script por cima desfaria isso.
+  console.error("monsters.json usa a dificuldade por fase (tierCalibration). Rode scripts/rebalance_difficulty_tiers.js, ou use --force.");
+  process.exit(1);
+}
 const meta = monCfg.damageRebalance || { version: 1, originals: {} };
 const originals = meta.originals || {};
 for (const m of monCfg.monsters) {
