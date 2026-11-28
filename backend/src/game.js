@@ -78,6 +78,11 @@ const AbyssRelics = require(path.join(STATIC_ROOT, "js", "abyssRelics.js"));
 AbyssRelics.init(RIFT_DATA.relics);
 StatPipeline.init(BALANCE_DATA);
 
+// Runas (Fase C): o mesmo módulo do navegador; characterManager o carrega via require
+const RUNES_DATA = loadGameJson("runes.json", { slotLevels: [300, 400, 500, 600], runes: [] });
+const RuneSystem = require(path.join(STATIC_ROOT, "js", "runeSystem.js"));
+RuneSystem.init(RUNES_DATA);
+
 const AwakeningSystem = require(path.join(STATIC_ROOT, "js", "awakeningSystem.js"));
 const AWAKENING_DATA = loadGameJson("meta/awakening.json", { reqLevel: 600, maxAwakeningLevel: 20 });
 if (AwakeningSystem.setDefaultConfig) AwakeningSystem.setDefaultConfig(AWAKENING_DATA);
@@ -157,6 +162,8 @@ module.exports = {
   StatPipeline,
   RiftSystem,
   AbyssRelics,
+  RuneSystem,
+  RUNES_DATA,
   RIFT_DATA,
   loadAllTalentsFromDisk
 };

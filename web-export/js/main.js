@@ -286,6 +286,11 @@
       if (window.CraftManager) {
         window.CraftManager.init(craftSetsRes, craftRecipesRes, craftMatsRes, dropRes);
       }
+      // Runas (Fase C): slots nos níveis 300/400/500/600 (o servidor lê o mesmo arquivo)
+      if (window.RuneSystem) {
+        const runesRes = await fetch("data/runes.json?v=20261128-runas").then((r) => r.ok ? r.json() : null).catch(() => null);
+        window.RuneSystem.init(runesRes);
+      }
       if (window.StarSystem && starRes) {
         window.StarSystem.init(starRes);
       }

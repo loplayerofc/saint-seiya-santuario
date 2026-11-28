@@ -135,6 +135,7 @@ node tests/versionSync.test.js      # deploy/reload automático dos clientes con
 node tests/skillServerTiming.test.js # servidor aceita o ritmo das 6 skills (timing de skills.json)
 node tests/progressionPhaseB.test.js # Despertar: recorde, XP ×3, Legado, Troca Rápida, Rota de Elite
 node tests/resetWorld.test.js       # reset geral: simulação, backup e confirmação
+node tests/runes.test.js            # Runas (Fase C): slots 300-600, efeitos nas skills e anti-cheat
 ```
 
 Suíte completa (é o que a CI roda): `for f in tests/*.test.js; do node "$f" || break; done`

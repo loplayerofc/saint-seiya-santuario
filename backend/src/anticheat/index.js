@@ -17,6 +17,9 @@ const {
   AWAKENING_DATA, PACING_DATA, MONSTERS_DATA, STARS_DATA, CHARS_DATA, DROPS_DATA, FRAG_DATA, TRAINING_DATA, BROWSER_CFG
 } = G;
 
+const RUNE_SKILLS_BY_CHAR = Object.fromEntries((CHARS_DATA.characters || [])
+  .map((c) => [c.id, (Array.isArray(c.skills) ? c.skills : []).map((sk) => sk.id).filter(Boolean)]));
+
 const SAVE_GUARD = createSaveGuard({
   ProgressionSystem,
   AbyssRelics: G.AbyssRelics,
@@ -108,6 +111,10 @@ function sanitizeIncomingSave(incomingRaw, prevSave, meta = {}) {
         entry.spentPoints = 0;
       }
     }
+  }
+  // Runas (Fase C): só runas/skills existentes, sem repetir runa nem skill por personagem
+  if (sd.runesByChar !== undefined && G.RuneSystem) {
+    G.RuneSystem.sanitize(sd, RUNE_SKILLS_BY_CHAR);
   }
   // Progresso só até o possível no tempo decorrido (ver backend/src/anticheat/saveGuard.js)
   const result = SAVE_GUARD.guard(sd, prevSave || null, meta);

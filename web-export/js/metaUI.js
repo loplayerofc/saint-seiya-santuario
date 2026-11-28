@@ -180,6 +180,7 @@ window.MetaUI = (function () {
     else if (key === "atlas") renderAtlas();
     else if (key === "campaign") renderCampaign();
     else if (key === "armor") renderArmor();
+    else if (key === "runes") renderRunes();
   }
 
   function toggleWindow(key, force) {
@@ -900,13 +901,116 @@ window.MetaUI = (function () {
     if (evolve2) evolve2.onclick = doEvolve;
   }
 
+  /* ---------------- Janela: RUNAS (Fase C) ---------------- */
+
+  const RS = () => window.RuneSystem;
+  // Escolha em edição por slot (mantida entre os re-renders periódicos)
+  const runeDraft = {};
+
+  function runeCharInfo() {
+    const CM = window.CharacterManager;
+    const id = (state && state.saintId) || "pegasus";
+    const def = CM && CM.getCharacterDef ? CM.getCharacterDef(id) : null;
+    const prog = CM && CM.getEffectiveProgress ? CM.getEffectiveProgress(state, id) : { level: (state && state.level) || 1 };
+    const skills = CM && CM.getCharacterSkills ? CM.getCharacterSkills(state, id, 100) : [];
+    return { id, name: (def && def.name) || id, level: Math.floor(Number(prog.level) || 1), skills };
+  }
+
+  function renderRunes() {
+    const win = ensureWindow("runes", WINDOWS_DEFS.runes);
+    const rs = RS();
+    if (!rs || !rs.getRunes().length) { win.body.innerHTML = "<p class='muted-note'>Runas não carregadas.</p>"; renderActionFoot("runes", ""); return; }
+    const ch = runeCharInfo();
+    const load = rs.getLoadout(state, ch.id);
+    const levels = rs.getSlotLevels();
+    const skillName = (sid) => { const sk = ch.skills.find((x) => x.id === sid); return sk ? sk.name : sid; };
+    const inCombat = Boolean(window.GameEngine && window.GameEngine.isInCombat && window.GameEngine.isInCombat());
+    const unlocked = rs.unlockedSlotCount(ch.level);
+
+    const slots = levels.map((req, i) => {
+      const open = ch.level >= req;
+      const cur = load[i];
+      const rune = cur ? rs.getRune(cur.runeId) : null;
+      const usedRunes = load.filter((x, j) => x && j !== i).map((x) => x.runeId);
+      const usedSkills = load.filter((x, j) => x && j !== i).map((x) => x.skillId);
+      const draft = runeDraft[`${ch.id}:${i}`] || { runeId: cur ? cur.runeId : "", skillId: cur ? cur.skillId : "" };
+      const runeOpts = rs.getRunes().map((r) => `<option value="${esc(r.id)}" ${usedRunes.includes(r.id) ? "disabled" : ""} ${draft.runeId === r.id ? "selected" : ""}>${esc(r.icon || "")} ${esc(r.name)}</option>`).join("");
+      const skillOpts = ch.skills.map((sk) => `<option value="${esc(sk.id)}" ${usedSkills.includes(sk.id) ? "disabled" : ""} ${draft.skillId === sk.id ? "selected" : ""}>${esc(sk.name)}${sk.unlocked ? "" : ` (Nv ${sk.unlockLevel})`}</option>`).join("");
+      return `
+        <div class="meta-rune-slot ${open ? "open" : "locked"} ${rune ? "filled" : ""}" data-rune-slot="${i}">
+          <div class="meta-rune-head">
+            <b>Slot ${i + 1}</b>
+            <span class="meta-pill ${open ? "ok" : ""}">${open ? "Liberado" : `Nível ${req}`}</span>
+          </div>
+          ${rune ? `
+            <div class="meta-rune-cur">
+              <span class="meta-rune-ico">${esc(rune.icon || "◈")}</span>
+              <div><b>${esc(rune.name)}</b> → ${esc(skillName(cur.skillId))}<br><span class="muted-note">${esc(rs.describeRune(rune))}${open ? "" : " • guardada até o nível " + req}</span></div>
+            </div>` : `<div class="muted-note">${open ? "Vazio: escolha uma runa e uma skill." : `Libera quando ${esc(ch.name)} chegar ao nível ${req}.`}</div>`}
+          ${open ? `
+            <div class="meta-rune-edit">
+              <select data-rune-pick="${i}" aria-label="Runa do slot ${i + 1}"><option value="">Runa…</option>${runeOpts}</select>
+              <select data-rune-skill="${i}" aria-label="Skill do slot ${i + 1}"><option value="">Skill…</option>${skillOpts}</select>
+              <button class="meta-btn primary" data-rune-apply="${i}" ${inCombat ? "disabled title='Saia de combate para trocar'" : ""}>Aplicar</button>
+              ${cur ? `<button class="meta-btn" data-rune-clear="${i}" ${inCombat ? "disabled" : ""}>Remover</button>` : ""}
+            </div>` : ""}
+        </div>`;
+    }).join("");
+
+    const catalog = rs.getRunes().map((r) => `
+      <div class="meta-rune-cat"><span class="meta-rune-ico">${esc(r.icon || "◈")}</span><div><b>${esc(r.name)}</b> <span class="meta-pill">${esc(r.role || "")}</span><br><span class="muted-note">${esc(rs.describeRune(r))}</span></div></div>`).join("");
+
+    win.body.innerHTML = `
+      <div class="meta-awaken-top">
+        <div><b>${esc(ch.name)}</b> <span class="muted-note">— Nível ${ch.level} • ${unlocked}/${levels.length} slots liberados</span></div>
+        ${inCombat ? `<span class="meta-pill danger">Em combate: trocas bloqueadas</span>` : `<span class="meta-pill ok">Trocar é grátis fora de combate</span>`}
+      </div>
+      <p class="muted-note">Cada slot coloca uma runa numa skill do personagem e soma um efeito a ela (atordoar, marcas, escudo, avanço...). Uma runa por skill e cada runa uma vez. As runas valem por personagem: troque de Cavaleiro para montar as dele. No Despertar a escolha fica guardada e volta a valer quando ele alcançar o nível do slot de novo.</p>
+      <div class="meta-rune-grid">${slots}</div>
+      <h4 class="meta-rune-title">Runas disponíveis</h4>
+      <div class="meta-rune-catalog">${catalog}</div>`;
+
+    const keyOf = (i) => `${ch.id}:${i}`;
+    win.body.querySelectorAll("[data-rune-pick]").forEach((sel) => {
+      sel.onchange = () => { const i = sel.dataset.runePick; runeDraft[keyOf(i)] = Object.assign({}, runeDraft[keyOf(i)] || { skillId: (load[i] && load[i].skillId) || "" }, { runeId: sel.value }); };
+    });
+    win.body.querySelectorAll("[data-rune-skill]").forEach((sel) => {
+      sel.onchange = () => { const i = sel.dataset.runeSkill; runeDraft[keyOf(i)] = Object.assign({}, runeDraft[keyOf(i)] || { runeId: (load[i] && load[i].runeId) || "" }, { skillId: sel.value }); };
+    });
+    const after = (res, okMsg) => {
+      if (window.GameLog) window.GameLog(res.ok ? okMsg : `⚠️ ${res.reason}`, res.ok ? "loot" : "warn");
+      if (res.ok && window.GameUI && window.GameUI.renderAll) window.GameUI.renderAll();
+      renderRunes();
+    };
+    win.body.querySelectorAll("[data-rune-apply]").forEach((btn) => {
+      btn.onclick = () => {
+        const i = Number(btn.dataset.runeApply);
+        const runeId = win.body.querySelector(`[data-rune-pick="${i}"]`).value;
+        const skillId = win.body.querySelector(`[data-rune-skill="${i}"]`).value;
+        const res = rs.setRune(state, ch.id, i, runeId, skillId, { level: ch.level, skillIds: ch.skills.map((x) => x.id) });
+        if (res.ok) delete runeDraft[keyOf(i)];
+        const rn = rs.getRune(runeId);
+        after(res, `◈ ${rn ? rn.name : "Runa"} aplicada em ${skillName(skillId)}.`);
+      };
+    });
+    win.body.querySelectorAll("[data-rune-clear]").forEach((btn) => {
+      btn.onclick = () => {
+        const i = Number(btn.dataset.runeClear);
+        delete runeDraft[keyOf(i)];
+        after(rs.clearSlot(state, ch.id, i), `Runa removida do slot ${i + 1}.`);
+      };
+    });
+    renderActionFoot("runes", "");
+  }
+
   /* ---------------- Toolbar / teclas / boot ---------------- */
 
   const WINDOWS_DEFS = {
     awakening: { title: "Despertar do Oitavo Sentido", label: "Despertar", icon: "✦", width: 720 },
     atlas: { title: "Atlas Celeste — Constelações", label: "Atlas", icon: "🌌", width: 780 },
     campaign: { title: "Campanha: Casas & Sagas", label: "Campanha", icon: "🏛️", width: 820 },
-    armor: { title: "Armadura — Durabilidade & Reparo", label: "Armadura", icon: "🛡️", width: 640 }
+    armor: { title: "Armadura — Durabilidade & Reparo", label: "Armadura", icon: "🛡️", width: 640 },
+    runes: { title: "Runas — Slots de Skill", label: "Runas", icon: "◈", width: 760 }
   };
 
   const BONUS_LABELS = {
@@ -936,6 +1040,7 @@ window.MetaUI = (function () {
     mk("btn-top-awakening", "✦", "Despertar do Oitavo Sentido [P]", () => toggleWindow("awakening"));
     mk("btn-top-atlas", "🌌", "Atlas Celeste [U]", () => toggleWindow("atlas"));
     mk("btn-top-campaign", "🏛️", "Casas & Sagas [O]", () => toggleWindow("campaign"));
+    mk("btn-top-runes", "◈", "Runas [Y]", () => toggleWindow("runes"));
   }
 
   function bindKeys() {
@@ -947,6 +1052,7 @@ window.MetaUI = (function () {
       if (k === "p") { e.preventDefault(); toggleWindow("awakening"); }
       else if (k === "u") { e.preventDefault(); toggleWindow("atlas"); }
       else if (k === "o") { e.preventDefault(); toggleWindow("campaign"); }
+      else if (k === "y") { e.preventDefault(); toggleWindow("runes"); }
       else if (k === "escape") {
         if (confirmEl) { confirmEl.remove(); confirmEl = null; return; }
         for (const key of Object.keys(WINDOWS_DEFS)) if (isOpen(key)) { toggleWindow(key, false); return; }
@@ -986,6 +1092,8 @@ window.MetaUI = (function () {
         if (isOpen("atlas")) rerender("atlas", renderAtlas);
         if (isOpen("campaign")) rerender("campaign", renderCampaign);
         if (isOpen("armor")) rerender("armor", renderArmor);
+        // Runas: não re-renderiza com um seletor aberto/focado (perderia a escolha)
+        if (isOpen("runes") && !(document.activeElement && document.activeElement.closest && document.activeElement.closest("#meta-window-runes"))) rerender("runes", renderRunes);
       } catch (_) { /* render precisa do jogo pronto; a próxima passada tenta de novo */ }
     }, 4000);
   }
@@ -997,6 +1105,7 @@ window.MetaUI = (function () {
     openConfirm,
     isOpen,
     renderArmor,
+    renderRunes,
     renderAwakening,
     renderAtlas,
     renderCampaign,

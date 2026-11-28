@@ -320,7 +320,9 @@
       tutorialCompleted: state.tutorialCompleted || false,
       botConfigsByChar: state.botConfigsByChar || {},
       combatStance: state.combatStance || "balanced",
-      combatChase: state.combatChase || "stand"
+      combatChase: state.combatChase || "stand",
+      // Runas (Fase C): a escolha fica guardada; o slot volta a valer ao alcançar o nível de novo
+      runesByChar: state.runesByChar || {}
     };
 
     keep.awakening.level = prevAw.level + 1;
@@ -353,6 +355,7 @@
     next.tutorialCompleted = keep.tutorialCompleted;
     next.combatStance = keep.combatStance;
     next.combatChase = keep.combatChase;
+    next.runesByChar = keep.runesByChar;
     next.awakening = keep.awakening;
 
     // Título "Cavaleiro de Ouro" e cosméticos conquistados permanecem (títulos MANTIDOS).

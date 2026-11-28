@@ -175,7 +175,7 @@
         requireLoS,
         reqStars,
         // Efeitos por personagem/slot em skills.json têm prioridade sobre os do skill base
-        effects: Array.isArray(cMeta.effects) ? cMeta.effects : (Array.isArray(sk.effects) ? sk.effects : []),
+        effects: Array.isArray(cMeta.effects) ? cMeta.effects.concat(Array.isArray(sk.runeEffects) ? sk.runeEffects : []) : (Array.isArray(sk.effects) ? sk.effects : []),
         unlocked: Boolean(sk.unlocked) && charStars >= reqStars
       });
     });

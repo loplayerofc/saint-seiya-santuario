@@ -471,3 +471,17 @@
 
 /* ---------- Toolbar ---------- */
 .ornate-icon-btn.meta-icon-btn img { width: 60%; height: 60%; object-fit: contain; }
+
+/* Runas (Fase C) */
+.meta-rune-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 10px 0; }
+.meta-rune-slot { padding: 10px; background: rgba(11, 24, 61, 0.8); border: 1px solid rgba(130, 178, 255, 0.22); border-radius: var(--ds-radius-sm); display: flex; flex-direction: column; gap: 8px; }
+.meta-rune-slot.locked { opacity: 0.6; }
+.meta-rune-slot.filled { border-color: rgba(212, 160, 23, 0.6); }
+.meta-rune-head { display: flex; justify-content: space-between; align-items: center; }
+.meta-rune-cur, .meta-rune-cat { display: flex; gap: 8px; align-items: flex-start; }
+.meta-rune-ico { width: 30px; height: 30px; flex: 0 0 30px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: radial-gradient(circle, rgba(130, 178, 255, 0.35), rgba(11, 24, 61, 0.9)); color: #ffe08a; font-weight: 700; }
+.meta-rune-edit { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.meta-rune-edit select { flex: 1 1 120px; min-width: 0; background: #0b183d; color: #e8eefc; border: 1px solid rgba(130, 178, 255, 0.35); border-radius: 6px; padding: 4px 6px; }
+.meta-rune-title { margin: 12px 0 6px; }
+.meta-rune-catalog { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+body.layout-mobile .meta-rune-grid, body.layout-mobile .meta-rune-catalog { grid-template-columns: 1fr; }
