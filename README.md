@@ -85,7 +85,7 @@ MMORPG 2D de **mundo aberto top-down** exclusivo para navegadores web via HTTPS 
    - Seis categorias: **Level**, **Magic Level**, **Vel. Ataque**, **Combate**, **Defesa (Shield)** e **Esquiva**.
    - O **nível** é sempre exibido: a métrica usa o **maior valor válido** entre `level` do save e `characters[santoAtivo].level` (saves antigos com nível defasado não aparecem mais como nível 1), com piso 1 e teto 600.
    - **Prestígio no ranking**: o nível aparece como `Nv.100(2)` — o `(2)` são os renascimentos (nível de Despertar). Na categoria **Level**, quem tem **maior prestígio rankeia acima** (renasceu mais = nível maior; depois nível e estrelas). Nas demais categorias o campo é primário e o prestígio desempata.
-   - A coluna de nível aparece em **todas** as categorias, com o nome do invocador (`@conta`) ao lado do personagem e destaque para a sua própria linha.
+   - A coluna de nível aparece em **todas** as categorias, com o nome da conta (sem `@`) ao lado do personagem e destaque para a sua própria linha.
 
 ---
 

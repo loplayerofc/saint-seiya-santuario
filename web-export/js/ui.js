@@ -2315,7 +2315,7 @@ window.GameUI = (function () {
     const plEl = el("mmo-players-list");
     if (plEl) {
       plEl.innerHTML = players
-        .map((p) => `<li>🛡️ <b>${escapeHtml(p.name)}</b>${p.account ? ` <span class="mmo-account">@${escapeHtml(p.account)}</span>` : ""} • Nv.${Math.max(1, Math.floor(Number(p.level) || 1))}</li>`)
+        .map((p) => `<li>🛡️ <b>${escapeHtml(p.name)}</b>${p.account ? ` <span class="mmo-account">${escapeHtml(p.account)}</span>` : ""} • Nv.${Math.max(1, Math.floor(Number(p.level) || 1))}</li>`)
         .join("");
     }
     const colLbl = el("mmo-rank-col-label");
@@ -2345,7 +2345,7 @@ window.GameUI = (function () {
         const lvl = Math.max(1, Math.floor(Number(p.level || (activeRankCategory === "level" ? val : 1)) || 1));
         // Prestígio (renascimentos) exibido junto do nível: Nv.100(2)
         const prestigeTag = Math.max(0, Math.floor(Number(p.prestige) || 0)) > 0 ? `(${Math.floor(Number(p.prestige))})` : "";
-        const accTag = p.account ? ` <span class="rank-account">@${escapeHtml(p.account)}</span>` : "";
+        const accTag = p.account ? ` <span class="rank-account">${escapeHtml(p.account)}</span>` : "";
         return `<tr class="${isMe ? "is-player" : ""}"><td>#${p.rank || (idx + 1)}</td><td>${escapeHtml(cleanName)}${accTag}</td><td class="rank-level">Nv.${lvl}${prestigeTag}</td><td><b>${formatNum(val)}</b></td></tr>`;
       }).join("");
     }
