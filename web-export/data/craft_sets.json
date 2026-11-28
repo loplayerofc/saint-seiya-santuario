@@ -42,19 +42,19 @@
       },
       "setBonuses": {
         "twoPieces": {
-          "label": "2 peças: +8% HP Máximo • +2.0% Regen HP/s",
-          "hpPct": 0.08,
+          "label": "2 peças: +12% HP Máximo • +2.0% Regen HP/s",
+          "hpPct": 0.12,
           "hpRegenBonusPct": 0.02
         },
         "threePieces": {
-          "label": "3 peças: +10% Ataque Total • +2.8% Regen Cosmo/s",
-          "atkPct": 0.1,
+          "label": "3 peças: +15% Ataque Total • +2.8% Regen Cosmo/s",
+          "atkPct": 0.15,
           "cosmoRegenBonusPct": 0.028
         },
         "fivePieces": {
-          "label": "5 peças: Cometa de Pégaso (+12% Crítico & +15% Dano Crítico)",
-          "critBonus": 0.12,
-          "critDmgBonus": 0.15
+          "label": "5 peças: Cometa de Pégaso (+18% Crítico & +22.5% Dano Crítico)",
+          "critBonus": 0.18,
+          "critDmgBonus": 0.225
         }
       }
     },
@@ -82,19 +82,19 @@
       },
       "setBonuses": {
         "twoPieces": {
-          "label": "2 peças: +10% HP Máximo • +2.3% Regen HP/s",
-          "hpPct": 0.1,
+          "label": "2 peças: +15% HP Máximo • +2.3% Regen HP/s",
+          "hpPct": 0.15,
           "hpRegenBonusPct": 0.023
         },
         "threePieces": {
-          "label": "3 peças: +12% Ataque Total • +3.2% Regen Cosmo/s",
-          "atkPct": 0.12,
+          "label": "3 peças: +18% Ataque Total • +3.2% Regen Cosmo/s",
+          "atkPct": 0.18,
           "cosmoRegenBonusPct": 0.032
         },
         "fivePieces": {
-          "label": "5 peças: Escudo de Rozan (+22% Defesa & -10% Dano Recebido)",
-          "defPct": 0.22,
-          "dmgReductionPct": 0.1
+          "label": "5 peças: Escudo de Rozan (+33% Defesa & -15% Dano Recebido)",
+          "defPct": 0.33,
+          "dmgReductionPct": 0.15
         }
       }
     },
@@ -122,18 +122,18 @@
       },
       "setBonuses": {
         "twoPieces": {
-          "label": "2 peças: +12% Cosmo Máximo • +2.5% Regen HP/s",
-          "cosmoPct": 0.12,
+          "label": "2 peças: +18% Cosmo Máximo • +2.5% Regen HP/s",
+          "cosmoPct": 0.18,
           "hpRegenBonusPct": 0.025
         },
         "threePieces": {
-          "label": "3 peças: +14% Ataque Total • +3.6% Regen Cosmo/s",
-          "atkPct": 0.14,
+          "label": "3 peças: +21% Ataque Total • +3.6% Regen Cosmo/s",
+          "atkPct": 0.21,
           "cosmoRegenBonusPct": 0.036
         },
         "fivePieces": {
-          "label": "5 peças: Zero Absoluto (+18% Dano AoE & Slow Glacial 25% por 2.5s)",
-          "aoeDmgPct": 0.18,
+          "label": "5 peças: Zero Absoluto (+27% Dano AoE & Slow Glacial 25% por 2.5s)",
+          "aoeDmgPct": 0.27,
           "frostSlowPct": 0.25
         }
       }
@@ -162,19 +162,19 @@
       },
       "setBonuses": {
         "twoPieces": {
-          "label": "2 peças: +14% HP Máximo • +3.0% Regen HP/s",
-          "hpPct": 0.14,
+          "label": "2 peças: +21% HP Máximo • +3.0% Regen HP/s",
+          "hpPct": 0.21,
           "hpRegenBonusPct": 0.03
         },
         "threePieces": {
-          "label": "3 peças: +16% Defesa Total • +4.0% Regen Cosmo/s",
-          "defPct": 0.16,
+          "label": "3 peças: +24% Defesa Total • +4.0% Regen Cosmo/s",
+          "defPct": 0.24,
           "cosmoRegenBonusPct": 0.04
         },
         "fivePieces": {
-          "label": "5 peças: Corrente Nebulosa (+1.6% Regen HP/s extra & 5% Dreno Vital ao atingir)",
+          "label": "5 peças: Corrente Nebulosa (+1.6% Regen HP/s extra & 7.5% Dreno Vital ao atingir)",
           "hpRegenBonusPct": 0.016,
-          "lifeStealPct": 0.05
+          "lifeStealPct": 0.075
         }
       }
     },
@@ -202,20 +202,20 @@
       },
       "setBonuses": {
         "twoPieces": {
-          "label": "2 peças: +15% HP & +8% Velocidade • +2.7% Regen HP/s",
-          "hpPct": 0.15,
-          "speedPct": 0.08,
+          "label": "2 peças: +22.5% HP & +12% Velocidade • +2.7% Regen HP/s",
+          "hpPct": 0.225,
+          "speedPct": 0.12,
           "hpRegenBonusPct": 0.027
         },
         "threePieces": {
-          "label": "3 peças: +18% Ataque Total • +4.2% Regen Cosmo/s",
-          "atkPct": 0.18,
+          "label": "3 peças: +27% Ataque Total • +4.2% Regen Cosmo/s",
+          "atkPct": 0.27,
           "cosmoRegenBonusPct": 0.042
         },
         "fivePieces": {
-          "label": "5 peças: Galope Veloz (+18% Esquiva & +15% Velocidade)",
-          "dodgeBonus": 0.18,
-          "speedPct": 0.15
+          "label": "5 peças: Galope Veloz (+27% Esquiva & +22.5% Velocidade)",
+          "dodgeBonus": 0.27,
+          "speedPct": 0.225
         }
       }
     },
@@ -243,19 +243,19 @@
       },
       "setBonuses": {
         "twoPieces": {
-          "label": "2 peças: +16% HP Máximo • +2.9% Regen HP/s",
-          "hpPct": 0.16,
+          "label": "2 peças: +24% HP Máximo • +2.9% Regen HP/s",
+          "hpPct": 0.24,
           "hpRegenBonusPct": 0.029
         },
         "threePieces": {
-          "label": "3 peças: +20% Ataque Total • +4.6% Regen Cosmo/s",
-          "atkPct": 0.2,
+          "label": "3 peças: +30% Ataque Total • +4.6% Regen Cosmo/s",
+          "atkPct": 0.3,
           "cosmoRegenBonusPct": 0.046
         },
         "fivePieces": {
-          "label": "5 peças: Rugido Solar (+20% Ataque Total & +12% Dano de Habilidades)",
-          "atkPct": 0.2,
-          "skillDmgPct": 0.12
+          "label": "5 peças: Rugido Solar (+30% Ataque Total & +18% Dano de Habilidades)",
+          "atkPct": 0.3,
+          "skillDmgPct": 0.18
         }
       }
     },
@@ -283,19 +283,19 @@
       },
       "setBonuses": {
         "twoPieces": {
-          "label": "2 peças: +18% HP Máximo • +3.2% Regen HP/s",
-          "hpPct": 0.18,
+          "label": "2 peças: +27% HP Máximo • +3.2% Regen HP/s",
+          "hpPct": 0.27,
           "hpRegenBonusPct": 0.032
         },
         "threePieces": {
-          "label": "3 peças: +22% Ataque Total • +5.0% Regen Cosmo/s",
-          "atkPct": 0.22,
+          "label": "3 peças: +33% Ataque Total • +5.0% Regen Cosmo/s",
+          "atkPct": 0.33,
           "cosmoRegenBonusPct": 0.05
         },
         "fivePieces": {
-          "label": "5 peças: Renascer da Fênix (Revive com 55% HP/Cosmo 1x por combate +15% ATK)",
+          "label": "5 peças: Renascer da Fênix (Revive com 55% HP/Cosmo 1x por combate +22.5% ATK)",
           "phoenixRevivePct": 0.55,
-          "atkPct": 0.15
+          "atkPct": 0.225
         }
       }
     }

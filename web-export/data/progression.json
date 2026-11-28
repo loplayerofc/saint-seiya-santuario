@@ -120,10 +120,10 @@
     }
    },
    "playerGrowth": {
-    "hpPerLevel": 42,
+    "hpPerLevel": 31.5,
     "cosmoPerLevel": 3.5,
-    "atkPerLevel": 5.5,
-    "defPerLevel": 1.5,
+    "atkPerLevel": 4.125,
+    "defPerLevel": 1.125,
     "hpRegenPctSafe": 0.08,
     "hpRegenPctWild": 0.01,
     "cosmoRegenPerSec": 2.5,
@@ -174,10 +174,10 @@
     }
    },
    "playerGrowth": {
-    "hpPerLevel": 64,
+    "hpPerLevel": 48,
     "cosmoPerLevel": 4,
-    "atkPerLevel": 7.4,
-    "defPerLevel": 1.7,
+    "atkPerLevel": 5.55,
+    "defPerLevel": 1.275,
     "hpRegenPctSafe": 0.08,
     "hpRegenPctWild": 0.01,
     "cosmoRegenPerSec": 3,
@@ -228,10 +228,10 @@
     }
    },
    "playerGrowth": {
-    "hpPerLevel": 92,
+    "hpPerLevel": 69,
     "cosmoPerLevel": 4.5,
-    "atkPerLevel": 10.8,
-    "defPerLevel": 2.1,
+    "atkPerLevel": 8.1,
+    "defPerLevel": 1.575,
     "hpRegenPctSafe": 0.08,
     "hpRegenPctWild": 0.01,
     "cosmoRegenPerSec": 3.5,
@@ -282,10 +282,10 @@
     }
    },
    "playerGrowth": {
-    "hpPerLevel": 128,
+    "hpPerLevel": 96,
     "cosmoPerLevel": 5.5,
-    "atkPerLevel": 14.5,
-    "defPerLevel": 2.7,
+    "atkPerLevel": 10.875,
+    "defPerLevel": 2.025,
     "hpRegenPctSafe": 0.08,
     "hpRegenPctWild": 0.01,
     "cosmoRegenPerSec": 4,

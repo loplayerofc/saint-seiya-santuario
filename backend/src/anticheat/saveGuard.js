@@ -130,6 +130,7 @@ function createSaveGuard(opts = {}) {
     .filter((w) => num(w.maxLevel) > num(w.minLevel) && num(w.targetHoursMin) > 0)
     .sort((a, b) => a.minLevel - b.minLevel);
   const monsters = ((opts.monsters && opts.monsters.monsters) || []).filter((m) => m && !m.isBoss);
+  const killFactors = (opts.monsters && opts.monsters.durabilityRebalance && opts.monsters.durabilityRebalance.factors) || {};
   const starsCfg = opts.stars || {};
   const chars = (opts.characters && opts.characters.characters) || [];
   const questById = new Map((opts.quests || []).map((q) => [q.id, q]));
@@ -203,7 +204,14 @@ function createSaveGuard(opts = {}) {
     const key = Math.floor(lv);
     if (goldCache.has(key)) return goldCache.get(key);
     let best = 0;
-    for (const m of monsters) if (num(m.level) <= key + 10) best = Math.max(best, num(m.goldBase));
+    // Ouro por abate já embute a queda de abates/h dos mobs mais resistentes
+    // (monsters.json > durabilityRebalance.factors[id].killFactor): divide de volta
+    // para o teto continuar em "ouro por hora" com killsPerHourRef abates/h.
+    for (const m of monsters) {
+      if (num(m.level) > key + 10) continue;
+      const kf = Math.max(1, num(killFactors[m.id] && killFactors[m.id].killFactor, 1));
+      best = Math.max(best, num(m.goldBase) / kf);
+    }
     if (!best) best = monsters.reduce((a, m) => Math.min(a, num(m.goldBase, 50) || 50), Infinity);
     if (!Number.isFinite(best)) best = 50;
     const v = (best * T.killsPerHourRef / 3600) * T.goldSellFactor * T.speedFactor;

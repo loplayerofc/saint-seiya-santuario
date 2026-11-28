@@ -209,8 +209,8 @@ test("2/3/5 Set bonuses & thematic 5pc bonuses compute properly", () => {
     relic: { setId: "phoenix" }
   };
   const bPhoenix = CraftManager.computeEquippedSetBonuses({ equipment: phoenixEquip });
-  assert.ok(Math.abs(bPhoenix.atkPct - 0.37) < 1e-6);
-  assert.ok(Math.abs(bPhoenix.hpPct - 0.18) < 1e-6);
+  assert.ok(Math.abs(bPhoenix.atkPct - 0.555) < 1e-6);
+  assert.ok(Math.abs(bPhoenix.hpPct - 0.27) < 1e-6);
   assert.strictEqual(bPhoenix.phoenixRevivePct, 0.55);
 
   const androEquip = {
@@ -221,7 +221,7 @@ test("2/3/5 Set bonuses & thematic 5pc bonuses compute properly", () => {
     relic: { setId: "andromeda" }
   };
   const bAndro = CraftManager.computeEquippedSetBonuses({ equipment: androEquip });
-  assert.strictEqual(bAndro.lifeStealPct, 0.05);
+  assert.strictEqual(bAndro.lifeStealPct, 0.075);
   assert.ok(Math.abs(bAndro.hpRegenBonusPct - 0.046) < 1e-6);
   assert.ok(Math.abs(bAndro.cosmoRegenBonusPct - 0.040) < 1e-6);
   assert.ok(bAndro.pieceHpRegenPct > 0 && bAndro.pieceCosmoRegenPct > 0);

@@ -73,7 +73,7 @@
       "regionId": "sanctuary_athena",
       "regionName": "Santuário de Atena",
       "level": 1,
-      "hp": 435,
+      "hp": 1000,
       "atk": 15,
       "dmgRange": [
         12,
@@ -81,8 +81,8 @@
       ],
       "def": 1,
       "attackIntervalSec": 1.84,
-      "xpBase": 23,
-      "goldBase": 23,
+      "xpBase": 57,
+      "goldBase": 73,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 0
@@ -101,7 +101,7 @@
       "regionId": "sanctuary_athena",
       "regionName": "Santuário de Atena",
       "level": 3,
-      "hp": 610,
+      "hp": 1340,
       "atk": 20,
       "dmgRange": [
         18,
@@ -109,8 +109,8 @@
       ],
       "def": 2,
       "attackIntervalSec": 1.84,
-      "xpBase": 40,
-      "goldBase": 38,
+      "xpBase": 105,
+      "goldBase": 125,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 0
@@ -129,7 +129,7 @@
       "regionId": "sanctuary_athena",
       "regionName": "Santuário de Atena",
       "level": 5,
-      "hp": 930,
+      "hp": 1980,
       "atk": 27,
       "dmgRange": [
         23,
@@ -137,8 +137,8 @@
       ],
       "def": 3,
       "attackIntervalSec": 1.84,
-      "xpBase": 57,
-      "goldBase": 49,
+      "xpBase": 154,
+      "goldBase": 170,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 0
@@ -157,7 +157,7 @@
       "regionId": "sanctuary_athena",
       "regionName": "Santuário de Atena",
       "level": 8,
-      "hp": 1230,
+      "hp": 2440,
       "atk": 35,
       "dmgRange": [
         30,
@@ -165,8 +165,8 @@
       ],
       "def": 6,
       "attackIntervalSec": 1.84,
-      "xpBase": 82,
-      "goldBase": 66,
+      "xpBase": 212,
+      "goldBase": 218,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 2
@@ -185,7 +185,7 @@
       "regionId": "sanctuary_athena",
       "regionName": "Santuário de Atena",
       "level": 11,
-      "hp": 1730,
+      "hp": 3520,
       "atk": 46,
       "dmgRange": [
         39,
@@ -193,8 +193,8 @@
       ],
       "def": 9,
       "attackIntervalSec": 1.84,
-      "xpBase": 119,
-      "goldBase": 91,
+      "xpBase": 317,
+      "goldBase": 311,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 1
@@ -221,8 +221,8 @@
       ],
       "def": 14,
       "attackIntervalSec": 1.66,
-      "xpBase": 863,
-      "goldBase": 388,
+      "xpBase": 1966,
+      "goldBase": 1134,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 4
@@ -241,12 +241,12 @@
       "regionId": "death_forest",
       "regionName": "Rodório & Vila de Jamiel",
       "level": 16,
-      "hp": 3140,
-      "atk": 106,
+      "hp": 4590,
+      "atk": 95,
       "def": 9,
       "attackIntervalSec": 1.84,
-      "xpBase": 213,
-      "goldBase": 205,
+      "xpBase": 372,
+      "goldBase": 483,
       "sprite": {
         "sheetKey": "black_knight",
         "enemyRow": 1
@@ -259,8 +259,8 @@
       "aggroRadiusTiles": 3.9,
       "dropTableId": "mob_map2",
       "dmgRange": [
-        101,
-        139
+        91,
+        125
       ]
     },
     {
@@ -269,12 +269,12 @@
       "regionId": "death_forest",
       "regionName": "Rodório & Vila de Jamiel",
       "level": 20,
-      "hp": 4180,
-      "atk": 134,
+      "hp": 6070,
+      "atk": 117,
       "def": 11,
       "attackIntervalSec": 1.84,
-      "xpBase": 287,
-      "goldBase": 268,
+      "xpBase": 504,
+      "goldBase": 634,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 0
@@ -287,8 +287,8 @@
       "aggroRadiusTiles": 4,
       "dropTableId": "mob_map2",
       "dmgRange": [
-        126,
-        173
+        110,
+        152
       ]
     },
     {
@@ -297,12 +297,12 @@
       "regionId": "death_forest",
       "regionName": "Rodório & Vila de Jamiel",
       "level": 24,
-      "hp": 4840,
-      "atk": 163,
+      "hp": 6870,
+      "atk": 140,
       "def": 13,
       "attackIntervalSec": 1.84,
-      "xpBase": 350,
-      "goldBase": 316,
+      "xpBase": 609,
+      "goldBase": 743,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 5
@@ -315,8 +315,8 @@
       "aggroRadiusTiles": 4,
       "dropTableId": "mob_map2",
       "dmgRange": [
-        151,
-        207
+        130,
+        178
       ]
     },
     {
@@ -325,12 +325,12 @@
       "regionId": "death_forest",
       "regionName": "Rodório & Vila de Jamiel",
       "level": 28,
-      "hp": 6070,
-      "atk": 197,
+      "hp": 7900,
+      "atk": 166,
       "def": 15,
       "attackIntervalSec": 1.84,
-      "xpBase": 444,
-      "goldBase": 393,
+      "xpBase": 725,
+      "goldBase": 866,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 2
@@ -343,8 +343,8 @@
       "aggroRadiusTiles": 4,
       "dropTableId": "mob_map2",
       "dmgRange": [
-        179,
-        247
+        151,
+        208
       ]
     },
     {
@@ -353,12 +353,12 @@
       "regionId": "death_forest",
       "regionName": "Rodório & Vila de Jamiel",
       "level": 31,
-      "hp": 6570,
-      "atk": 222,
+      "hp": 8580,
+      "atk": 189,
       "def": 17,
       "attackIntervalSec": 1.84,
-      "xpBase": 495,
-      "goldBase": 431,
+      "xpBase": 810,
+      "goldBase": 953,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 3
@@ -371,8 +371,8 @@
       "aggroRadiusTiles": 4.1,
       "dropTableId": "mob_map2",
       "dmgRange": [
-        198,
-        276
+        169,
+        235
       ]
     },
     {
@@ -382,11 +382,11 @@
       "regionName": "Rodório & Vila de Jamiel",
       "level": 32,
       "hp": 10800,
-      "atk": 216,
+      "atk": 171,
       "def": 22,
       "attackIntervalSec": 1.66,
       "xpBase": 1340,
-      "goldBase": 788,
+      "goldBase": 1063,
       "sprite": {
         "sheetKey": "black_knight",
         "enemyRow": 1
@@ -399,8 +399,8 @@
       "aggroRadiusTiles": 5.5,
       "dropTableId": "miniboss_map2",
       "dmgRange": [
-        185,
-        256
+        146,
+        202
       ]
     },
     {
@@ -409,12 +409,12 @@
       "regionId": "death_forest",
       "regionName": "Rodório & Vila de Jamiel",
       "level": 34,
-      "hp": 7160,
-      "atk": 251,
+      "hp": 9080,
+      "atk": 210,
       "def": 19,
       "attackIntervalSec": 1.84,
-      "xpBase": 543,
-      "goldBase": 467,
+      "xpBase": 875,
+      "goldBase": 1017,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 2
@@ -427,8 +427,8 @@
       "aggroRadiusTiles": 4.1,
       "dropTableId": "mob_map2",
       "dmgRange": [
-        222,
-        308
+        186,
+        258
       ]
     },
     {
@@ -438,11 +438,11 @@
       "regionName": "Rodório & Vila de Jamiel",
       "level": 35,
       "hp": 14550,
-      "atk": 259,
+      "atk": 198,
       "def": 30,
       "attackIntervalSec": 1.66,
       "xpBase": 1800,
-      "goldBase": 963,
+      "goldBase": 1300,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 4
@@ -455,8 +455,8 @@
       "aggroRadiusTiles": 5.5,
       "dropTableId": "boss_map2",
       "dmgRange": [
-        206,
-        282
+        158,
+        216
       ]
     },
     {
@@ -465,12 +465,12 @@
       "regionId": "asgard",
       "regionName": "Terras Gélidas de Asgard",
       "level": 37,
-      "hp": 6690,
-      "atk": 303,
+      "hp": 8680,
+      "atk": 230,
       "def": 20,
       "attackIntervalSec": 1.84,
-      "xpBase": 514,
-      "goldBase": 436,
+      "xpBase": 843,
+      "goldBase": 965,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 0
@@ -483,8 +483,8 @@
       "aggroRadiusTiles": 4.1,
       "dropTableId": "mob_map3",
       "dmgRange": [
-        242,
-        335
+        184,
+        254
       ]
     },
     {
@@ -493,12 +493,12 @@
       "regionId": "asgard",
       "regionName": "Terras Gélidas de Asgard",
       "level": 42,
-      "hp": 7900,
-      "atk": 382,
+      "hp": 9420,
+      "atk": 269,
       "def": 23,
       "attackIntervalSec": 1.84,
-      "xpBase": 632,
-      "goldBase": 528,
+      "xpBase": 979,
+      "goldBase": 1105,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 5
@@ -511,8 +511,8 @@
       "aggroRadiusTiles": 4.1,
       "dropTableId": "mob_map3",
       "dmgRange": [
-        300,
-        413
+        211,
+        291
       ]
     },
     {
@@ -521,12 +521,12 @@
       "regionId": "asgard",
       "regionName": "Terras Gélidas de Asgard",
       "level": 47,
-      "hp": 8720,
-      "atk": 446,
+      "hp": 10400,
+      "atk": 312,
       "def": 26,
       "attackIntervalSec": 1.84,
-      "xpBase": 692,
-      "goldBase": 572,
+      "xpBase": 1074,
+      "goldBase": 1198,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 2
@@ -539,8 +539,8 @@
       "aggroRadiusTiles": 4.2,
       "dropTableId": "mob_map3",
       "dmgRange": [
-        343,
-        474
+        240,
+        332
       ]
     },
     {
@@ -549,12 +549,12 @@
       "regionId": "asgard",
       "regionName": "Terras Gélidas de Asgard",
       "level": 51,
-      "hp": 9290,
-      "atk": 506,
+      "hp": 11100,
+      "atk": 350,
       "def": 28,
       "attackIntervalSec": 1.84,
-      "xpBase": 755,
-      "goldBase": 620,
+      "xpBase": 1173,
+      "goldBase": 1301,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 3
@@ -567,8 +567,8 @@
       "aggroRadiusTiles": 4.2,
       "dropTableId": "mob_map3",
       "dmgRange": [
-        384,
-        529
+        265,
+        366
       ]
     },
     {
@@ -577,12 +577,12 @@
       "regionId": "asgard",
       "regionName": "Terras Gélidas de Asgard",
       "level": 55,
-      "hp": 9960,
-      "atk": 568,
+      "hp": 11850,
+      "atk": 381,
       "def": 30,
       "attackIntervalSec": 1.84,
-      "xpBase": 812,
-      "goldBase": 662,
+      "xpBase": 1258,
+      "goldBase": 1385,
       "sprite": {
         "sheetKey": "black_knight",
         "enemyRow": 1
@@ -595,8 +595,8 @@
       "aggroRadiusTiles": 4.3,
       "dropTableId": "mob_map3",
       "dmgRange": [
-        425,
-        587
+        285,
+        394
       ]
     },
     {
@@ -606,11 +606,11 @@
       "regionName": "Terras Gélidas de Asgard",
       "level": 56,
       "hp": 16050,
-      "atk": 546,
+      "atk": 347,
       "def": 39,
       "attackIntervalSec": 1.66,
       "xpBase": 1789,
-      "goldBase": 988,
+      "goldBase": 1334,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 5
@@ -623,8 +623,8 @@
       "aggroRadiusTiles": 5.5,
       "dropTableId": "miniboss_map3",
       "dmgRange": [
-        386,
-        534
+        246,
+        340
       ]
     },
     {
@@ -633,12 +633,12 @@
       "regionId": "asgard",
       "regionName": "Terras Gélidas de Asgard",
       "level": 58,
-      "hp": 10350,
-      "atk": 617,
+      "hp": 12350,
+      "atk": 405,
       "def": 32,
       "attackIntervalSec": 1.84,
-      "xpBase": 861,
-      "goldBase": 700,
+      "xpBase": 1339,
+      "goldBase": 1469,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 4
@@ -651,8 +651,8 @@
       "aggroRadiusTiles": 4.3,
       "dropTableId": "mob_map3",
       "dmgRange": [
-        457,
-        631
+        300,
+        414
       ]
     },
     {
@@ -662,11 +662,11 @@
       "regionName": "Terras Gélidas de Asgard",
       "level": 60,
       "hp": 20100,
-      "atk": 645,
+      "atk": 387,
       "def": 51,
       "attackIntervalSec": 1.66,
       "xpBase": 2567,
-      "goldBase": 1289,
+      "goldBase": 1740,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 4
@@ -679,8 +679,8 @@
       "aggroRadiusTiles": 5.5,
       "dropTableId": "boss_map3",
       "dmgRange": [
-        426,
-        589
+        256,
+        353
       ]
     },
     {
@@ -689,12 +689,12 @@
       "regionId": "queen_island",
       "regionName": "Ilha da Rainha da Morte & Templo do Mar",
       "level": 63,
-      "hp": 11000,
-      "atk": 712,
+      "hp": 13050,
+      "atk": 462,
       "def": 35,
       "attackIntervalSec": 1.84,
-      "xpBase": 809,
-      "goldBase": 652,
+      "xpBase": 1250,
+      "goldBase": 1359,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 2
@@ -707,8 +707,8 @@
       "aggroRadiusTiles": 4.3,
       "dropTableId": "mob_map4",
       "dmgRange": [
-        513,
-        708
+        333,
+        459
       ]
     },
     {
@@ -717,12 +717,12 @@
       "regionId": "queen_island",
       "regionName": "Ilha da Rainha da Morte & Templo do Mar",
       "level": 70,
-      "hp": 13100,
-      "atk": 851,
+      "hp": 14050,
+      "atk": 535,
       "def": 39,
       "attackIntervalSec": 1.84,
-      "xpBase": 986,
-      "goldBase": 786,
+      "xpBase": 1389,
+      "goldBase": 1495,
       "sprite": {
         "sheetKey": "black_knight",
         "enemyRow": 1
@@ -735,8 +735,8 @@
       "aggroRadiusTiles": 4.4,
       "dropTableId": "mob_map4",
       "dmgRange": [
-        597,
-        824
+        376,
+        518
       ]
     },
     {
@@ -745,12 +745,12 @@
       "regionId": "queen_island",
       "regionName": "Ilha da Rainha da Morte & Templo do Mar",
       "level": 77,
-      "hp": 14350,
-      "atk": 998,
+      "hp": 15500,
+      "atk": 617,
       "def": 42,
       "attackIntervalSec": 1.84,
-      "xpBase": 1082,
-      "goldBase": 854,
+      "xpBase": 1533,
+      "goldBase": 1635,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 0
@@ -763,8 +763,8 @@
       "aggroRadiusTiles": 4.4,
       "dropTableId": "mob_map4",
       "dmgRange": [
-        680,
-        938
+        421,
+        580
       ]
     },
     {
@@ -773,12 +773,12 @@
       "regionId": "queen_island",
       "regionName": "Ilha da Rainha da Morte & Templo do Mar",
       "level": 84,
-      "hp": 15200,
-      "atk": 1238,
+      "hp": 16350,
+      "atk": 692,
       "def": 46,
       "attackIntervalSec": 1.84,
-      "xpBase": 1169,
-      "goldBase": 918,
+      "xpBase": 1656,
+      "goldBase": 1755,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 3
@@ -791,8 +791,8 @@
       "aggroRadiusTiles": 4.5,
       "dropTableId": "mob_map4",
       "dmgRange": [
-        821,
-        1134
+        459,
+        634
       ]
     },
     {
@@ -802,11 +802,11 @@
       "regionName": "Ilha da Rainha da Morte & Templo do Mar",
       "level": 88,
       "hp": 23650,
-      "atk": 1107,
+      "atk": 687,
       "def": 62,
       "attackIntervalSec": 1.66,
       "xpBase": 2840,
-      "goldBase": 1507,
+      "goldBase": 2035,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 4
@@ -819,8 +819,8 @@
       "aggroRadiusTiles": 5.5,
       "dropTableId": "miniboss_map4",
       "dmgRange": [
-        781,
-        1080
+        485,
+        671
       ]
     },
     {
@@ -829,12 +829,12 @@
       "regionId": "queen_island",
       "regionName": "Ilha da Rainha da Morte & Templo do Mar",
       "level": 91,
-      "hp": 16600,
-      "atk": 1433,
+      "hp": 18000,
+      "atk": 830,
       "def": 50,
       "attackIntervalSec": 1.84,
-      "xpBase": 1241,
-      "goldBase": 966,
+      "xpBase": 1767,
+      "goldBase": 1858,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 5
@@ -847,8 +847,8 @@
       "aggroRadiusTiles": 4.6,
       "dropTableId": "mob_map4",
       "dmgRange": [
-        925,
-        1276
+        536,
+        739
       ]
     },
     {
@@ -858,11 +858,11 @@
       "regionName": "Ilha da Rainha da Morte & Templo do Mar",
       "level": 95,
       "hp": 26150,
-      "atk": 1241,
+      "atk": 806,
       "def": 67,
       "attackIntervalSec": 1.66,
       "xpBase": 3338,
-      "goldBase": 1760,
+      "goldBase": 2376,
       "sprite": {
         "sheetKey": "black_knight",
         "enemyRow": 1
@@ -875,8 +875,8 @@
       "aggroRadiusTiles": 5.5,
       "dropTableId": "miniboss_map4",
       "dmgRange": [
-        877,
-        1211
+        569,
+        786
       ]
     },
     {
@@ -885,12 +885,12 @@
       "regionId": "queen_island",
       "regionName": "Ilha da Rainha da Morte & Templo do Mar",
       "level": 97,
-      "hp": 17550,
-      "atk": 1615,
+      "hp": 18900,
+      "atk": 929,
       "def": 53,
       "attackIntervalSec": 1.84,
-      "xpBase": 1350,
-      "goldBase": 1046,
+      "xpBase": 1916,
+      "goldBase": 2003,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 2
@@ -903,8 +903,8 @@
       "aggroRadiusTiles": 4.6,
       "dropTableId": "mob_map4",
       "dmgRange": [
-        1020,
-        1408
+        587,
+        810
       ]
     },
     {
@@ -918,7 +918,7 @@
       "def": 100,
       "attackIntervalSec": 1.66,
       "xpBase": 5020,
-      "goldBase": 2419,
+      "goldBase": 3266,
       "sprite": {
         "sheetKey": "black_knight",
         "enemyRow": 4
@@ -942,11 +942,11 @@
       "regionName": "Caverna Secreta & Abismo",
       "level": 108,
       "hp": 32350,
-      "atk": 4355,
+      "atk": 3375,
       "def": 67,
       "attackIntervalSec": 1.79,
-      "xpBase": 1874,
-      "goldBase": 1767,
+      "xpBase": 2262,
+      "goldBase": 2880,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 2
@@ -959,8 +959,8 @@
       "aggroRadiusTiles": 4.7,
       "dropTableId": "mob_map5",
       "dmgRange": [
-        3128,
-        4318
+        2424,
+        3346
       ]
     },
     {
@@ -970,11 +970,11 @@
       "regionName": "Caverna Secreta & Abismo",
       "level": 132,
       "hp": 35900,
-      "atk": 5863,
+      "atk": 4344,
       "def": 82,
       "attackIntervalSec": 1.79,
-      "xpBase": 2210,
-      "goldBase": 2055,
+      "xpBase": 2705,
+      "goldBase": 3396,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 0
@@ -987,8 +987,8 @@
       "aggroRadiusTiles": 4.9,
       "dropTableId": "mob_map5",
       "dmgRange": [
-        4070,
-        5620
+        3016,
+        4164
       ]
     },
     {
@@ -997,12 +997,12 @@
       "regionId": "secret_cavern",
       "regionName": "Caverna Secreta & Abismo",
       "level": 156,
-      "hp": 46700,
-      "atk": 11508,
+      "hp": 44150,
+      "atk": 6556,
       "def": 97,
       "attackIntervalSec": 1.79,
-      "xpBase": 2389,
-      "goldBase": 2247,
+      "xpBase": 2797,
+      "goldBase": 3551,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 5
@@ -1015,8 +1015,8 @@
       "aggroRadiusTiles": 5,
       "dropTableId": "mob_map5",
       "dmgRange": [
-        7726,
-        10670
+        4402,
+        6079
       ]
     },
     {
@@ -1026,11 +1026,11 @@
       "regionName": "Caverna Secreta & Abismo",
       "level": 175,
       "hp": 61700,
-      "atk": 11735,
+      "atk": 6845,
       "def": 144,
       "attackIntervalSec": 1.61,
       "xpBase": 4195,
-      "goldBase": 3959,
+      "goldBase": 5345,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 4
@@ -1043,8 +1043,8 @@
       "aggroRadiusTiles": 5.5,
       "dropTableId": "miniboss_map5",
       "dmgRange": [
-        7248,
-        10010
+        4228,
+        5839
       ]
     },
     {
@@ -1053,12 +1053,12 @@
       "regionId": "secret_cavern",
       "regionName": "Caverna Secreta & Abismo",
       "level": 178,
-      "hp": 50500,
-      "atk": 13888,
+      "hp": 47850,
+      "atk": 7531,
       "def": 110,
       "attackIntervalSec": 1.79,
-      "xpBase": 2622,
-      "goldBase": 2816,
+      "xpBase": 3104,
+      "goldBase": 4500,
       "sprite": {
         "sheetKey": "black_knight",
         "enemyRow": 1
@@ -1071,8 +1071,8 @@
       "aggroRadiusTiles": 5.4,
       "dropTableId": "mob_map5",
       "dmgRange": [
-        9053,
-        12503
+        4909,
+        6780
       ]
     },
     {
@@ -1081,12 +1081,12 @@
       "regionId": "secret_cavern",
       "regionName": "Caverna Secreta & Abismo",
       "level": 214,
-      "hp": 66800,
-      "atk": 18070,
+      "hp": 63300,
+      "atk": 14841,
       "def": 133,
       "attackIntervalSec": 1.79,
-      "xpBase": 3347,
-      "goldBase": 3454,
+      "xpBase": 3913,
+      "goldBase": 5451,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 3
@@ -1099,8 +1099,8 @@
       "aggroRadiusTiles": 5.6,
       "dropTableId": "mob_map5",
       "dmgRange": [
-        11447,
-        15808
+        9402,
+        12983
       ]
     },
     {
@@ -1110,11 +1110,11 @@
       "regionName": "Caverna Secreta & Abismo",
       "level": 225,
       "hp": 89300,
-      "atk": 16200,
+      "atk": 14216,
       "def": 185,
       "attackIntervalSec": 1.61,
       "xpBase": 6408,
-      "goldBase": 6346,
+      "goldBase": 8567,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 5
@@ -1127,8 +1127,8 @@
       "aggroRadiusTiles": 5.5,
       "dropTableId": "miniboss_map5",
       "dmgRange": [
-        10007,
-        13818
+        8781,
+        12125
       ]
     },
     {
@@ -1137,12 +1137,12 @@
       "regionId": "secret_cavern",
       "regionName": "Caverna Secreta & Abismo",
       "level": 238,
-      "hp": 76650,
-      "atk": 21355,
+      "hp": 66550,
+      "atk": 16964,
       "def": 148,
       "attackIntervalSec": 1.79,
-      "xpBase": 3962,
-      "goldBase": 4182,
+      "xpBase": 4292,
+      "goldBase": 6116,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 4
@@ -1155,8 +1155,8 @@
       "aggroRadiusTiles": 5.8,
       "dropTableId": "mob_map5",
       "dmgRange": [
-        13204,
-        18234
+        10489,
+        14485
       ]
     },
     {
@@ -1165,12 +1165,12 @@
       "regionId": "secret_cavern",
       "regionName": "Caverna Secreta & Abismo",
       "level": 250,
-      "hp": 105600,
-      "atk": 22540,
+      "hp": 87900,
+      "atk": 16504,
       "def": 250,
       "attackIntervalSec": 1.61,
-      "xpBase": 6649,
-      "goldBase": 6213,
+      "xpBase": 5533,
+      "goldBase": 6980,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 3
@@ -1183,8 +1183,8 @@
       "aggroRadiusTiles": 5.5,
       "dropTableId": "boss_map5",
       "dmgRange": [
-        12376,
-        17090
+        9062,
+        12514
       ]
     },
     {
@@ -1193,12 +1193,12 @@
       "regionId": "twelve_houses",
       "regionName": "Doze Casas do Zodíaco",
       "level": 262,
-      "hp": 77750,
-      "atk": 33832,
+      "hp": 68050,
+      "atk": 20161,
       "def": 162,
       "attackIntervalSec": 1.79,
-      "xpBase": 3595,
-      "goldBase": 3935,
+      "xpBase": 3933,
+      "goldBase": 5813,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 1
@@ -1211,8 +1211,8 @@
       "aggroRadiusTiles": 5.8,
       "dropTableId": "mob_map6",
       "dmgRange": [
-        20425,
-        28208
+        12171,
+        16809
       ]
     },
     {
@@ -1221,12 +1221,12 @@
       "regionId": "twelve_houses",
       "regionName": "Doze Casas do Zodíaco",
       "level": 290,
-      "hp": 86100,
-      "atk": 39424,
+      "hp": 75350,
+      "atk": 24306,
       "def": 180,
       "attackIntervalSec": 1.79,
-      "xpBase": 3660,
-      "goldBase": 4228,
+      "xpBase": 4026,
+      "goldBase": 6278,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 0
@@ -1239,8 +1239,8 @@
       "aggroRadiusTiles": 5.8,
       "dropTableId": "mob_map6",
       "dmgRange": [
-        23170,
-        31995
+        14285,
+        19725
       ]
     },
     {
@@ -1249,12 +1249,12 @@
       "regionId": "twelve_houses",
       "regionName": "Doze Casas do Zodíaco",
       "level": 318,
-      "hp": 102000,
-      "atk": 60211,
+      "hp": 90750,
+      "atk": 40649,
       "def": 210,
       "attackIntervalSec": 1.79,
-      "xpBase": 6664,
-      "goldBase": 5398,
+      "xpBase": 7387,
+      "goldBase": 8078,
       "sprite": {
         "sheetKey": "black_knight",
         "enemyRow": 1
@@ -1267,8 +1267,8 @@
       "aggroRadiusTiles": 5.8,
       "dropTableId": "mob_map6",
       "dmgRange": [
-        34595,
-        47773
+        23356,
+        32252
       ]
     },
     {
@@ -1278,11 +1278,11 @@
       "regionName": "Doze Casas do Zodíaco",
       "level": 340,
       "hp": 128800,
-      "atk": 67646,
+      "atk": 39609,
       "def": 280,
       "attackIntervalSec": 1.61,
       "xpBase": 13551,
-      "goldBase": 8170,
+      "goldBase": 11030,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 4
@@ -1295,8 +1295,8 @@
       "aggroRadiusTiles": 5.5,
       "dropTableId": "miniboss_map6",
       "dmgRange": [
-        36331,
-        50171
+        21273,
+        29377
       ]
     },
     {
@@ -1305,12 +1305,12 @@
       "regionId": "twelve_houses",
       "regionName": "Doze Casas do Zodíaco",
       "level": 368,
-      "hp": 113100,
-      "atk": 78199,
+      "hp": 98500,
+      "atk": 53388,
       "def": 245,
       "attackIntervalSec": 1.79,
-      "xpBase": 8037,
-      "goldBase": 6596,
+      "xpBase": 8908,
+      "goldBase": 9869,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 3
@@ -1323,8 +1323,8 @@
       "aggroRadiusTiles": 5.8,
       "dropTableId": "mob_map6",
       "dmgRange": [
-        42933,
-        59288
+        29311,
+        40477
       ]
     },
     {
@@ -1333,12 +1333,12 @@
       "regionId": "twelve_houses",
       "regionName": "Doze Casas do Zodíaco",
       "level": 395,
-      "hp": 113800,
-      "atk": 88639,
+      "hp": 97400,
+      "atk": 59533,
       "def": 275,
       "attackIntervalSec": 1.79,
-      "xpBase": 8605,
-      "goldBase": 7360,
+      "xpBase": 9305,
+      "goldBase": 10745,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 2
@@ -1351,8 +1351,8 @@
       "aggroRadiusTiles": 5.8,
       "dropTableId": "mob_map6",
       "dmgRange": [
-        47523,
-        65629
+        31918,
+        44079
       ]
     },
     {
@@ -1362,11 +1362,11 @@
       "regionName": "Doze Casas do Zodíaco",
       "level": 412,
       "hp": 164700,
-      "atk": 92470,
+      "atk": 67906,
       "def": 350,
       "attackIntervalSec": 1.52,
       "xpBase": 16382,
-      "goldBase": 10557,
+      "goldBase": 14252,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 3
@@ -1379,8 +1379,8 @@
       "aggroRadiusTiles": 5.5,
       "dropTableId": "miniboss_map6",
       "dmgRange": [
-        49664,
-        68582
+        36471,
+        50363
       ]
     },
     {
@@ -1389,12 +1389,12 @@
       "regionId": "twelve_houses",
       "regionName": "Doze Casas do Zodíaco",
       "level": 435,
-      "hp": 135800,
-      "atk": 144764,
+      "hp": 116100,
+      "atk": 87313,
       "def": 315,
       "attackIntervalSec": 1.7,
-      "xpBase": 9763,
-      "goldBase": 8885,
+      "xpBase": 10544,
+      "goldBase": 12955,
       "sprite": {
         "sheetKey": "black_knight",
         "enemyRow": 1
@@ -1407,8 +1407,8 @@
       "aggroRadiusTiles": 5.8,
       "dropTableId": "mob_map6",
       "dmgRange": [
-        77751,
-        107369
+        46895,
+        64758
       ]
     },
     {
@@ -1417,12 +1417,12 @@
       "regionId": "twelve_houses",
       "regionName": "Doze Casas do Zodíaco",
       "level": 450,
-      "hp": 224600,
-      "atk": 168370,
+      "hp": 180000,
+      "atk": 98358,
       "def": 425,
       "attackIntervalSec": 1.52,
-      "xpBase": 26103,
-      "goldBase": 14605,
+      "xpBase": 20916,
+      "goldBase": 15799,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 4
@@ -1435,8 +1435,8 @@
       "aggroRadiusTiles": 5.5,
       "dropTableId": "boss_map6",
       "dmgRange": [
-        86661,
-        119675
+        50626,
+        69912
       ]
     },
     {
@@ -1445,12 +1445,12 @@
       "regionId": "elysium",
       "regionName": "Campos Elísios",
       "level": 462,
-      "hp": 154800,
-      "atk": 180299,
+      "hp": 126400,
+      "atk": 115418,
       "def": 345,
       "attackIntervalSec": 1.7,
-      "xpBase": 10888,
-      "goldBase": 10067,
+      "xpBase": 11305,
+      "goldBase": 14112,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 2
@@ -1463,8 +1463,8 @@
       "aggroRadiusTiles": 5.8,
       "dropTableId": "mob_map7",
       "dmgRange": [
-        98417,
-        135909
+        63001,
+        87002
       ]
     },
     {
@@ -1473,12 +1473,12 @@
       "regionId": "elysium",
       "regionName": "Campos Elísios",
       "level": 485,
-      "hp": 156600,
-      "atk": 198262,
+      "hp": 128200,
+      "atk": 126429,
       "def": 375,
       "attackIntervalSec": 1.7,
-      "xpBase": 11300,
-      "goldBase": 10695,
+      "xpBase": 11796,
+      "goldBase": 15072,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 5
@@ -1491,8 +1491,8 @@
       "aggroRadiusTiles": 5.8,
       "dropTableId": "mob_map7",
       "dmgRange": [
-        105656,
-        145906
+        67375,
+        93042
       ]
     },
     {
@@ -1501,12 +1501,12 @@
       "regionId": "elysium",
       "regionName": "Campos Elísios",
       "level": 510,
-      "hp": 174400,
-      "atk": 233984,
+      "hp": 143900,
+      "atk": 163880,
       "def": 415,
       "attackIntervalSec": 1.61,
-      "xpBase": 12591,
-      "goldBase": 12734,
+      "xpBase": 13253,
+      "goldBase": 18094,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 3
@@ -1519,8 +1519,8 @@
       "aggroRadiusTiles": 5.8,
       "dropTableId": "mob_map7",
       "dmgRange": [
-        124950,
-        172550
+        87514,
+        120852
       ]
     },
     {
@@ -1530,11 +1530,11 @@
       "regionName": "Campos Elísios",
       "level": 535,
       "hp": 229500,
-      "atk": 304104,
+      "atk": 165592,
       "def": 495,
       "attackIntervalSec": 1.47,
       "xpBase": 25399,
-      "goldBase": 17413,
+      "goldBase": 23508,
       "sprite": {
         "sheetKey": "black_knight",
         "enemyRow": 1
@@ -1547,8 +1547,8 @@
       "aggroRadiusTiles": 5.5,
       "dropTableId": "miniboss_map7",
       "dmgRange": [
-        160407,
-        221513
+        87345,
+        120619
       ]
     },
     {
@@ -1557,12 +1557,12 @@
       "regionId": "elysium",
       "regionName": "Campos Elísios",
       "level": 554,
-      "hp": 197500,
-      "atk": 342342,
+      "hp": 160400,
+      "atk": 223295,
       "def": 455,
       "attackIntervalSec": 1.61,
-      "xpBase": 14601,
-      "goldBase": 14483,
+      "xpBase": 15167,
+      "goldBase": 20310,
       "sprite": {
         "sheetKey": "black_knight",
         "enemyRow": 1
@@ -1575,8 +1575,8 @@
       "aggroRadiusTiles": 5.8,
       "dropTableId": "mob_map7",
       "dmgRange": [
-        176400,
-        243600
+        115058,
+        158890
       ]
     },
     {
@@ -1585,12 +1585,12 @@
       "regionId": "elysium",
       "regionName": "Campos Elísios",
       "level": 572,
-      "hp": 204900,
-      "atk": 379811,
+      "hp": 163200,
+      "atk": 242710,
       "def": 475,
       "attackIntervalSec": 1.61,
-      "xpBase": 15181,
-      "goldBase": 14889,
+      "xpBase": 15504,
+      "goldBase": 20529,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 3
@@ -1603,8 +1603,8 @@
       "aggroRadiusTiles": 5.8,
       "dropTableId": "mob_map7",
       "dmgRange": [
-        192937,
-        266437
+        123292,
+        170261
       ]
     },
     {
@@ -1614,11 +1614,11 @@
       "regionName": "Campos Elísios",
       "level": 580,
       "hp": 262600,
-      "atk": 387041,
+      "atk": 229165,
       "def": 540,
       "attackIntervalSec": 1.47,
       "xpBase": 27711,
-      "goldBase": 18226,
+      "goldBase": 24605,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 4
@@ -1631,8 +1631,8 @@
       "aggroRadiusTiles": 5.5,
       "dropTableId": "miniboss_map7",
       "dmgRange": [
-        204153,
-        281927
+        120878,
+        166928
       ]
     },
     {
@@ -1641,12 +1641,12 @@
       "regionId": "elysium",
       "regionName": "Campos Elísios",
       "level": 590,
-      "hp": 204800,
-      "atk": 432876,
+      "hp": 166100,
+      "atk": 257925,
       "def": 495,
       "attackIntervalSec": 1.61,
-      "xpBase": 15073,
-      "goldBase": 14658,
+      "xpBase": 15681,
+      "goldBase": 20587,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 5
@@ -1659,8 +1659,8 @@
       "aggroRadiusTiles": 5.8,
       "dropTableId": "mob_map7",
       "dmgRange": [
-        216825,
-        299425
+        129193,
+        178409
       ]
     },
     {
@@ -1669,12 +1669,12 @@
       "regionId": "elysium",
       "regionName": "Campos Elísios",
       "level": 600,
-      "hp": 367400,
-      "atk": 496355,
+      "hp": 282700,
+      "atk": 278859,
       "def": 560,
       "attackIntervalSec": 1.47,
-      "xpBase": 40517,
-      "goldBase": 24151,
+      "xpBase": 31187,
+      "goldBase": 25096,
       "sprite": {
         "sheetKey": null,
         "enemyRow": 4
@@ -1687,365 +1687,365 @@
       "aggroRadiusTiles": 5.5,
       "dropTableId": "boss_map7",
       "dmgRange": [
-        251547,
-        347373
+        141322,
+        195159
       ]
     }
   ],
   "durabilityRebalance": {
-    "version": 1,
+    "version": 2,
     "generatedBy": "scripts/rebalance_mob_durability.js",
-    "note": "hp/xpBase/goldBase atuais = originais x fatores abaixo. 'killFactor' = queda de kills/h prevista pelo modelo do jogo (offlineSystem) com o HP novo.",
+    "note": "2026-11 (início mais duro + força via Despertar/set/talento): HP = max(HP anterior, HP do TTK-alvo de pacing.json com o jogador novo), limitado a TTK 15s (teto do balance.json) nos Nv 100+. 'killFactor' = tempo por abate atual / tempo do jogador ANTERIOR contra o HP original (base dos 700 abates/h do pacing); bosses usam min(killFactor do regular mais próximo, xHP). xpBase = original x killFactor (XP/h igual), goldBase = original x killFactor x 1.35 (+35% de ouro/h); Santuário (Nv 1–14) com ajuste extra x1.18 XP / x1.12 ouro medido no offlineSystem. Reexecutar rebalance_mob_durability.js recalcula a partir dos originais (use --force).",
     "xpCompensation": 1,
-    "goldCompensation": 1,
+    "goldCompensation": 1.35,
     "factors": {
       "m_map1_01": {
-        "hpMult": 3.85,
-        "killFactor": 2.833,
-        "xpMult": 2.875,
-        "goldMult": 2.875
+        "hpMult": 8.85,
+        "killFactor": 6.048,
+        "xpMult": 7.125,
+        "goldMult": 9.125
       },
       "m_map1_02": {
-        "hpMult": 3.987,
-        "killFactor": 2.887,
-        "xpMult": 2.857,
-        "goldMult": 2.923
+        "hpMult": 8.758,
+        "killFactor": 6.341,
+        "xpMult": 7.5,
+        "goldMult": 9.615
       },
       "m_map1_03": {
-        "hpMult": 3.432,
-        "killFactor": 2.602,
-        "xpMult": 2.591,
-        "goldMult": 2.579
+        "hpMult": 7.306,
+        "killFactor": 5.915,
+        "xpMult": 7,
+        "goldMult": 8.947
       },
       "m_map1_04": {
-        "hpMult": 2.901,
-        "killFactor": 2.34,
-        "xpMult": 2.343,
-        "goldMult": 2.357
+        "hpMult": 5.755,
+        "killFactor": 5.14,
+        "xpMult": 6.057,
+        "goldMult": 7.786
       },
       "m_map1_05": {
-        "hpMult": 2.594,
-        "killFactor": 2.158,
-        "xpMult": 2.164,
-        "goldMult": 2.167
-      },
-      "m_map2_01": {
-        "hpMult": 3.094,
-        "killFactor": 2.596,
-        "xpMult": 2.598,
-        "goldMult": 2.595
-      },
-      "m_map2_02": {
-        "hpMult": 3.44,
-        "killFactor": 2.788,
-        "xpMult": 2.786,
-        "goldMult": 2.792
-      },
-      "m_map2_03": {
-        "hpMult": 3.433,
-        "killFactor": 2.797,
-        "xpMult": 2.8,
-        "goldMult": 2.796
-      },
-      "m_map2_04": {
-        "hpMult": 3.794,
-        "killFactor": 3.021,
-        "xpMult": 3.02,
-        "goldMult": 3.023
-      },
-      "m_map2_05": {
-        "hpMult": 3.798,
-        "killFactor": 3.035,
-        "xpMult": 3.037,
-        "goldMult": 3.035
-      },
-      "m_map2_07": {
-        "hpMult": 3.729,
-        "killFactor": 3.016,
-        "xpMult": 3.017,
-        "goldMult": 3.013
-      },
-      "m_map3_01": {
-        "hpMult": 3.069,
-        "killFactor": 2.609,
-        "xpMult": 2.609,
-        "goldMult": 2.611
-      },
-      "m_map3_02": {
-        "hpMult": 3.362,
-        "killFactor": 2.809,
-        "xpMult": 2.809,
-        "goldMult": 2.809
-      },
-      "m_map3_03": {
-        "hpMult": 3.23,
-        "killFactor": 2.736,
-        "xpMult": 2.735,
-        "goldMult": 2.737
-      },
-      "m_map3_04": {
-        "hpMult": 3.203,
-        "killFactor": 2.745,
-        "xpMult": 2.745,
-        "goldMult": 2.743
-      },
-      "m_map3_05": {
-        "hpMult": 3.162,
-        "killFactor": 2.725,
-        "xpMult": 2.725,
-        "goldMult": 2.724
-      },
-      "m_map3_07": {
-        "hpMult": 3.155,
-        "killFactor": 2.733,
-        "xpMult": 2.733,
-        "goldMult": 2.734
-      },
-      "m_map4_01": {
-        "hpMult": 2.618,
-        "killFactor": 2.352,
-        "xpMult": 2.352,
-        "goldMult": 2.354
-      },
-      "m_map4_02": {
-        "hpMult": 2.867,
-        "killFactor": 2.568,
-        "xpMult": 2.568,
-        "goldMult": 2.569
-      },
-      "m_map4_03": {
-        "hpMult": 2.828,
-        "killFactor": 2.551,
-        "xpMult": 2.552,
-        "goldMult": 2.549
-      },
-      "m_map4_04": {
-        "hpMult": 2.772,
-        "killFactor": 2.515,
-        "xpMult": 2.514,
-        "goldMult": 2.515
-      },
-      "m_map4_06": {
-        "hpMult": 2.687,
-        "killFactor": 2.452,
-        "xpMult": 2.453,
-        "goldMult": 2.452
-      },
-      "m_map4_08": {
-        "hpMult": 2.734,
-        "killFactor": 2.495,
-        "xpMult": 2.495,
-        "goldMult": 2.496
-      },
-      "m_map5_01": {
-        "hpMult": 3.062,
-        "killFactor": 2.81,
-        "xpMult": 2.81,
-        "goldMult": 2.809
-      },
-      "m_map5_02": {
-        "hpMult": 3.012,
-        "killFactor": 2.769,
-        "xpMult": 2.769,
-        "goldMult": 2.77
-      },
-      "m_map5_03": {
-        "hpMult": 2.777,
-        "killFactor": 2.591,
-        "xpMult": 2.591,
-        "goldMult": 2.592
-      },
-      "m_map5_05": {
-        "hpMult": 2.728,
-        "killFactor": 2.548,
-        "xpMult": 2.548,
-        "goldMult": 2.548
-      },
-      "m_map5_06": {
-        "hpMult": 3.041,
-        "killFactor": 2.808,
-        "xpMult": 2.808,
-        "goldMult": 2.808
-      },
-      "m_map5_08": {
-        "hpMult": 3.334,
-        "killFactor": 3.062,
-        "xpMult": 3.062,
-        "goldMult": 3.061
-      },
-      "m_map6_01": {
-        "hpMult": 2.806,
-        "killFactor": 2.62,
-        "xpMult": 2.62,
-        "goldMult": 2.62
-      },
-      "m_map6_02": {
-        "hpMult": 2.721,
-        "killFactor": 2.547,
-        "xpMult": 2.547,
-        "goldMult": 2.547
-      },
-      "m_map6_03": {
-        "hpMult": 3.041,
-        "killFactor": 2.812,
-        "xpMult": 2.812,
-        "goldMult": 2.811
-      },
-      "m_map6_05": {
-        "hpMult": 2.993,
-        "killFactor": 2.771,
-        "xpMult": 2.771,
-        "goldMult": 2.771
-      },
-      "m_map6_06": {
-        "hpMult": 2.915,
-        "killFactor": 2.706,
-        "xpMult": 2.706,
-        "goldMult": 2.706
-      },
-      "m_map6_08": {
-        "hpMult": 2.96,
-        "killFactor": 2.742,
-        "xpMult": 2.742,
-        "goldMult": 2.742
-      },
-      "m_map7_01": {
-        "hpMult": 3.061,
-        "killFactor": 2.828,
-        "xpMult": 2.828,
-        "goldMult": 2.828
-      },
-      "m_map7_02": {
-        "hpMult": 2.967,
-        "killFactor": 2.749,
-        "xpMult": 2.749,
-        "goldMult": 2.749
-      },
-      "m_map7_03": {
-        "hpMult": 3.105,
-        "killFactor": 2.862,
-        "xpMult": 2.862,
-        "goldMult": 2.862
-      },
-      "m_map7_05": {
-        "hpMult": 3.208,
-        "killFactor": 2.944,
-        "xpMult": 2.944,
-        "goldMult": 2.944
-      },
-      "m_map7_06": {
-        "hpMult": 3.174,
-        "killFactor": 2.919,
-        "xpMult": 2.919,
-        "goldMult": 2.919
-      },
-      "m_map7_08": {
-        "hpMult": 2.991,
-        "killFactor": 2.766,
-        "xpMult": 2.766,
-        "goldMult": 2.766
+        "hpMult": 5.277,
+        "killFactor": 4.891,
+        "xpMult": 5.764,
+        "goldMult": 7.405
       },
       "m_map1_mb1": {
         "hpMult": 4.165,
-        "killFactor": 2.158,
-        "xpMult": 2.158,
-        "goldMult": 2.156
+        "killFactor": 4.165,
+        "xpMult": 4.915,
+        "goldMult": 6.3
+      },
+      "m_map2_01": {
+        "hpMult": 4.522,
+        "killFactor": 4.533,
+        "xpMult": 4.537,
+        "goldMult": 6.114
+      },
+      "m_map2_02": {
+        "hpMult": 4.996,
+        "killFactor": 4.895,
+        "xpMult": 4.893,
+        "goldMult": 6.604
+      },
+      "m_map2_03": {
+        "hpMult": 4.872,
+        "killFactor": 4.869,
+        "xpMult": 4.872,
+        "goldMult": 6.575
+      },
+      "m_map2_04": {
+        "hpMult": 4.938,
+        "killFactor": 4.933,
+        "xpMult": 4.932,
+        "goldMult": 6.662
+      },
+      "m_map2_05": {
+        "hpMult": 4.96,
+        "killFactor": 4.97,
+        "xpMult": 4.969,
+        "goldMult": 6.711
       },
       "m_map2_06": {
         "hpMult": 2.833,
         "killFactor": 2.833,
         "xpMult": 2.833,
-        "goldMult": 2.835
+        "goldMult": 3.824
+      },
+      "m_map2_07": {
+        "hpMult": 4.729,
+        "killFactor": 4.86,
+        "xpMult": 4.861,
+        "goldMult": 6.561
       },
       "m_map2_08": {
         "hpMult": 2.164,
         "killFactor": 2.164,
         "xpMult": 2.163,
-        "goldMult": 2.164
+        "goldMult": 2.921
+      },
+      "m_map3_01": {
+        "hpMult": 3.982,
+        "killFactor": 4.279,
+        "xpMult": 4.279,
+        "goldMult": 5.778
+      },
+      "m_map3_02": {
+        "hpMult": 4.009,
+        "killFactor": 4.353,
+        "xpMult": 4.351,
+        "goldMult": 5.878
+      },
+      "m_map3_03": {
+        "hpMult": 3.852,
+        "killFactor": 4.245,
+        "xpMult": 4.245,
+        "goldMult": 5.732
+      },
+      "m_map3_04": {
+        "hpMult": 3.828,
+        "killFactor": 4.265,
+        "xpMult": 4.265,
+        "goldMult": 5.757
+      },
+      "m_map3_05": {
+        "hpMult": 3.762,
+        "killFactor": 4.221,
+        "xpMult": 4.221,
+        "goldMult": 5.7
       },
       "m_map3_06": {
         "hpMult": 2.102,
         "killFactor": 2.102,
         "xpMult": 2.102,
-        "goldMult": 2.102
+        "goldMult": 2.838
+      },
+      "m_map3_07": {
+        "hpMult": 3.765,
+        "killFactor": 4.252,
+        "xpMult": 4.251,
+        "goldMult": 5.738
       },
       "m_map3_08": {
         "hpMult": 1.744,
         "killFactor": 1.744,
         "xpMult": 1.744,
-        "goldMult": 1.744
+        "goldMult": 2.355
+      },
+      "m_map4_01": {
+        "hpMult": 3.106,
+        "killFactor": 3.634,
+        "xpMult": 3.634,
+        "goldMult": 4.906
+      },
+      "m_map4_02": {
+        "hpMult": 3.074,
+        "killFactor": 3.618,
+        "xpMult": 3.617,
+        "goldMult": 4.886
+      },
+      "m_map4_03": {
+        "hpMult": 3.054,
+        "killFactor": 3.615,
+        "xpMult": 3.616,
+        "goldMult": 4.881
+      },
+      "m_map4_04": {
+        "hpMult": 2.982,
+        "killFactor": 3.561,
+        "xpMult": 3.561,
+        "goldMult": 4.808
       },
       "m_map4_05": {
         "hpMult": 2.079,
         "killFactor": 2.079,
         "xpMult": 2.079,
-        "goldMult": 2.079
+        "goldMult": 2.807
+      },
+      "m_map4_06": {
+        "hpMult": 2.914,
+        "killFactor": 3.493,
+        "xpMult": 3.492,
+        "goldMult": 4.716
       },
       "m_map4_07": {
         "hpMult": 2.254,
         "killFactor": 2.254,
         "xpMult": 2.254,
-        "goldMult": 2.254
+        "goldMult": 3.042
+      },
+      "m_map4_08": {
+        "hpMult": 2.944,
+        "killFactor": 3.541,
+        "xpMult": 3.542,
+        "goldMult": 4.78
       },
       "m_map4_09": {
         "hpMult": 1.999,
         "killFactor": 1.999,
         "xpMult": 1.999,
-        "goldMult": 1.999
+        "goldMult": 2.699
+      },
+      "m_map5_01": {
+        "hpMult": 3.062,
+        "killFactor": 3.391,
+        "xpMult": 3.391,
+        "goldMult": 4.579
+      },
+      "m_map5_02": {
+        "hpMult": 3.012,
+        "killFactor": 3.39,
+        "xpMult": 3.39,
+        "goldMult": 4.577
+      },
+      "m_map5_03": {
+        "hpMult": 2.625,
+        "killFactor": 3.034,
+        "xpMult": 3.034,
+        "goldMult": 4.096
       },
       "m_map5_04": {
         "hpMult": 2.066,
         "killFactor": 2.066,
         "xpMult": 2.067,
-        "goldMult": 2.066
+        "goldMult": 2.79
+      },
+      "m_map5_05": {
+        "hpMult": 2.585,
+        "killFactor": 3.017,
+        "xpMult": 3.017,
+        "goldMult": 4.072
+      },
+      "m_map5_06": {
+        "hpMult": 2.881,
+        "killFactor": 3.283,
+        "xpMult": 3.283,
+        "goldMult": 4.432
       },
       "m_map5_07": {
         "hpMult": 2.585,
         "killFactor": 2.585,
         "xpMult": 2.585,
-        "goldMult": 2.585
+        "goldMult": 3.49
+      },
+      "m_map5_08": {
+        "hpMult": 2.895,
+        "killFactor": 3.317,
+        "xpMult": 3.317,
+        "goldMult": 4.477
       },
       "m_map5_09": {
-        "hpMult": 1.548,
-        "killFactor": 1.548,
-        "xpMult": 1.548,
-        "goldMult": 1.548
+        "hpMult": 1.288,
+        "killFactor": 1.288,
+        "xpMult": 1.288,
+        "goldMult": 1.739
+      },
+      "m_map6_01": {
+        "hpMult": 2.456,
+        "killFactor": 2.867,
+        "xpMult": 2.867,
+        "goldMult": 3.87
+      },
+      "m_map6_02": {
+        "hpMult": 2.381,
+        "killFactor": 2.801,
+        "xpMult": 2.802,
+        "goldMult": 3.782
+      },
+      "m_map6_03": {
+        "hpMult": 2.706,
+        "killFactor": 3.117,
+        "xpMult": 3.117,
+        "goldMult": 4.207
       },
       "m_map6_04": {
         "hpMult": 1.993,
         "killFactor": 1.993,
         "xpMult": 1.993,
-        "goldMult": 1.993
+        "goldMult": 2.69
+      },
+      "m_map6_05": {
+        "hpMult": 2.607,
+        "killFactor": 3.072,
+        "xpMult": 3.072,
+        "goldMult": 4.147
+      },
+      "m_map6_06": {
+        "hpMult": 2.495,
+        "killFactor": 2.926,
+        "xpMult": 2.926,
+        "goldMult": 3.95
       },
       "m_map6_07": {
         "hpMult": 1.82,
         "killFactor": 1.82,
         "xpMult": 1.82,
-        "goldMult": 1.82
+        "goldMult": 2.457
+      },
+      "m_map6_08": {
+        "hpMult": 2.531,
+        "killFactor": 2.962,
+        "xpMult": 2.962,
+        "goldMult": 3.998
       },
       "m_map6_09": {
-        "hpMult": 1.554,
-        "killFactor": 1.554,
-        "xpMult": 1.554,
-        "goldMult": 1.554
+        "hpMult": 1.245,
+        "killFactor": 1.245,
+        "xpMult": 1.245,
+        "goldMult": 1.681
+      },
+      "m_map7_01": {
+        "hpMult": 2.5,
+        "killFactor": 2.936,
+        "xpMult": 2.936,
+        "goldMult": 3.964
+      },
+      "m_map7_02": {
+        "hpMult": 2.429,
+        "killFactor": 2.87,
+        "xpMult": 2.87,
+        "goldMult": 3.875
+      },
+      "m_map7_03": {
+        "hpMult": 2.562,
+        "killFactor": 3.012,
+        "xpMult": 3.012,
+        "goldMult": 4.066
       },
       "m_map7_04": {
         "hpMult": 1.924,
         "killFactor": 1.924,
         "xpMult": 1.924,
-        "goldMult": 1.924
+        "goldMult": 2.598
+      },
+      "m_map7_05": {
+        "hpMult": 2.605,
+        "killFactor": 3.058,
+        "xpMult": 3.058,
+        "goldMult": 4.128
+      },
+      "m_map7_06": {
+        "hpMult": 2.528,
+        "killFactor": 2.982,
+        "xpMult": 2.982,
+        "goldMult": 4.025
       },
       "m_map7_07": {
         "hpMult": 1.86,
         "killFactor": 1.86,
         "xpMult": 1.86,
-        "goldMult": 1.86
+        "goldMult": 2.511
+      },
+      "m_map7_08": {
+        "hpMult": 2.426,
+        "killFactor": 2.877,
+        "xpMult": 2.877,
+        "goldMult": 3.884
       },
       "m_map7_09": {
-        "hpMult": 1.589,
-        "killFactor": 1.589,
-        "xpMult": 1.589,
-        "goldMult": 1.589
+        "hpMult": 1.223,
+        "killFactor": 1.223,
+        "xpMult": 1.223,
+        "goldMult": 1.651
       }
     },
     "originals": {
@@ -2338,6 +2338,472 @@
         "hp": 231229,
         "xpBase": 25500,
         "goldBase": 15200
+      }
+    }
+  },
+  "damageRebalance": {
+    "version": 1,
+    "generatedBy": "scripts/rebalance_mob_damage.js",
+    "note": "atk/dmgRange atuais = originais x fator (só reduz). Alvo: pacing.json > mobDurability.minTtdSec.",
+    "factors": {
+      "m_map2_01": 0.901,
+      "m_map2_02": 0.877,
+      "m_map2_03": 0.86,
+      "m_map2_04": 0.843,
+      "m_map2_05": 0.852,
+      "m_map2_06": 0.79,
+      "m_map2_07": 0.838,
+      "m_map2_08": 0.765,
+      "m_map3_01": 0.759,
+      "m_map3_02": 0.704,
+      "m_map3_03": 0.7,
+      "m_map3_04": 0.691,
+      "m_map3_05": 0.671,
+      "m_map3_06": 0.636,
+      "m_map3_07": 0.657,
+      "m_map3_08": 0.6,
+      "m_map4_01": 0.648,
+      "m_map4_02": 0.629,
+      "m_map4_03": 0.618,
+      "m_map4_04": 0.559,
+      "m_map4_05": 0.621,
+      "m_map4_06": 0.579,
+      "m_map4_07": 0.649,
+      "m_map4_08": 0.575,
+      "m_map5_01": 0.775,
+      "m_map5_02": 0.741,
+      "m_map5_03": 0.57,
+      "m_map5_04": 0.583,
+      "m_map5_05": 0.542,
+      "m_map5_06": 0.821,
+      "m_map5_07": 0.878,
+      "m_map5_08": 0.794,
+      "m_map5_09": 0.732,
+      "m_map6_01": 0.596,
+      "m_map6_02": 0.617,
+      "m_map6_03": 0.675,
+      "m_map6_04": 0.586,
+      "m_map6_05": 0.683,
+      "m_map6_06": 0.672,
+      "m_map6_07": 0.734,
+      "m_map6_08": 0.603,
+      "m_map6_09": 0.584,
+      "m_map7_01": 0.64,
+      "m_map7_02": 0.638,
+      "m_map7_03": 0.7,
+      "m_map7_04": 0.545,
+      "m_map7_05": 0.652,
+      "m_map7_06": 0.639,
+      "m_map7_07": 0.592,
+      "m_map7_08": 0.596,
+      "m_map7_09": 0.562
+    },
+    "originals": {
+      "m_map1_01": {
+        "atk": 15,
+        "dmgRange": [
+          12,
+          18
+        ]
+      },
+      "m_map1_02": {
+        "atk": 20,
+        "dmgRange": [
+          18,
+          23
+        ]
+      },
+      "m_map1_03": {
+        "atk": 27,
+        "dmgRange": [
+          23,
+          31
+        ]
+      },
+      "m_map1_04": {
+        "atk": 35,
+        "dmgRange": [
+          30,
+          41
+        ]
+      },
+      "m_map1_05": {
+        "atk": 46,
+        "dmgRange": [
+          39,
+          53
+        ]
+      },
+      "m_map1_mb1": {
+        "atk": 58,
+        "dmgRange": [
+          53,
+          72
+        ]
+      },
+      "m_map2_01": {
+        "atk": 106,
+        "dmgRange": [
+          101,
+          139
+        ]
+      },
+      "m_map2_02": {
+        "atk": 134,
+        "dmgRange": [
+          126,
+          173
+        ]
+      },
+      "m_map2_03": {
+        "atk": 163,
+        "dmgRange": [
+          151,
+          207
+        ]
+      },
+      "m_map2_04": {
+        "atk": 197,
+        "dmgRange": [
+          179,
+          247
+        ]
+      },
+      "m_map2_05": {
+        "atk": 222,
+        "dmgRange": [
+          198,
+          276
+        ]
+      },
+      "m_map2_06": {
+        "atk": 216,
+        "dmgRange": [
+          185,
+          256
+        ]
+      },
+      "m_map2_07": {
+        "atk": 251,
+        "dmgRange": [
+          222,
+          308
+        ]
+      },
+      "m_map2_08": {
+        "atk": 259,
+        "dmgRange": [
+          206,
+          282
+        ]
+      },
+      "m_map3_01": {
+        "atk": 303,
+        "dmgRange": [
+          242,
+          335
+        ]
+      },
+      "m_map3_02": {
+        "atk": 382,
+        "dmgRange": [
+          300,
+          413
+        ]
+      },
+      "m_map3_03": {
+        "atk": 446,
+        "dmgRange": [
+          343,
+          474
+        ]
+      },
+      "m_map3_04": {
+        "atk": 506,
+        "dmgRange": [
+          384,
+          529
+        ]
+      },
+      "m_map3_05": {
+        "atk": 568,
+        "dmgRange": [
+          425,
+          587
+        ]
+      },
+      "m_map3_06": {
+        "atk": 546,
+        "dmgRange": [
+          386,
+          534
+        ]
+      },
+      "m_map3_07": {
+        "atk": 617,
+        "dmgRange": [
+          457,
+          631
+        ]
+      },
+      "m_map3_08": {
+        "atk": 645,
+        "dmgRange": [
+          426,
+          589
+        ]
+      },
+      "m_map4_01": {
+        "atk": 712,
+        "dmgRange": [
+          513,
+          708
+        ]
+      },
+      "m_map4_02": {
+        "atk": 851,
+        "dmgRange": [
+          597,
+          824
+        ]
+      },
+      "m_map4_03": {
+        "atk": 998,
+        "dmgRange": [
+          680,
+          938
+        ]
+      },
+      "m_map4_04": {
+        "atk": 1238,
+        "dmgRange": [
+          821,
+          1134
+        ]
+      },
+      "m_map4_05": {
+        "atk": 1107,
+        "dmgRange": [
+          781,
+          1080
+        ]
+      },
+      "m_map4_06": {
+        "atk": 1433,
+        "dmgRange": [
+          925,
+          1276
+        ]
+      },
+      "m_map4_07": {
+        "atk": 1241,
+        "dmgRange": [
+          877,
+          1211
+        ]
+      },
+      "m_map4_08": {
+        "atk": 1615,
+        "dmgRange": [
+          1020,
+          1408
+        ]
+      },
+      "m_map4_09": {
+        "atk": 2400,
+        "dmgRange": [
+          2195,
+          3030
+        ]
+      },
+      "m_map5_01": {
+        "atk": 4355,
+        "dmgRange": [
+          3128,
+          4318
+        ]
+      },
+      "m_map5_02": {
+        "atk": 5863,
+        "dmgRange": [
+          4070,
+          5620
+        ]
+      },
+      "m_map5_03": {
+        "atk": 11508,
+        "dmgRange": [
+          7726,
+          10670
+        ]
+      },
+      "m_map5_04": {
+        "atk": 11735,
+        "dmgRange": [
+          7248,
+          10010
+        ]
+      },
+      "m_map5_05": {
+        "atk": 13888,
+        "dmgRange": [
+          9053,
+          12503
+        ]
+      },
+      "m_map5_06": {
+        "atk": 18070,
+        "dmgRange": [
+          11447,
+          15808
+        ]
+      },
+      "m_map5_07": {
+        "atk": 16200,
+        "dmgRange": [
+          10007,
+          13818
+        ]
+      },
+      "m_map5_08": {
+        "atk": 21355,
+        "dmgRange": [
+          13204,
+          18234
+        ]
+      },
+      "m_map5_09": {
+        "atk": 22540,
+        "dmgRange": [
+          12376,
+          17090
+        ]
+      },
+      "m_map6_01": {
+        "atk": 33832,
+        "dmgRange": [
+          20425,
+          28208
+        ]
+      },
+      "m_map6_02": {
+        "atk": 39424,
+        "dmgRange": [
+          23170,
+          31995
+        ]
+      },
+      "m_map6_03": {
+        "atk": 60211,
+        "dmgRange": [
+          34595,
+          47773
+        ]
+      },
+      "m_map6_04": {
+        "atk": 67646,
+        "dmgRange": [
+          36331,
+          50171
+        ]
+      },
+      "m_map6_05": {
+        "atk": 78199,
+        "dmgRange": [
+          42933,
+          59288
+        ]
+      },
+      "m_map6_06": {
+        "atk": 88639,
+        "dmgRange": [
+          47523,
+          65629
+        ]
+      },
+      "m_map6_07": {
+        "atk": 92470,
+        "dmgRange": [
+          49664,
+          68582
+        ]
+      },
+      "m_map6_08": {
+        "atk": 144764,
+        "dmgRange": [
+          77751,
+          107369
+        ]
+      },
+      "m_map6_09": {
+        "atk": 168370,
+        "dmgRange": [
+          86661,
+          119675
+        ]
+      },
+      "m_map7_01": {
+        "atk": 180299,
+        "dmgRange": [
+          98417,
+          135909
+        ]
+      },
+      "m_map7_02": {
+        "atk": 198262,
+        "dmgRange": [
+          105656,
+          145906
+        ]
+      },
+      "m_map7_03": {
+        "atk": 233984,
+        "dmgRange": [
+          124950,
+          172550
+        ]
+      },
+      "m_map7_04": {
+        "atk": 304104,
+        "dmgRange": [
+          160407,
+          221513
+        ]
+      },
+      "m_map7_05": {
+        "atk": 342342,
+        "dmgRange": [
+          176400,
+          243600
+        ]
+      },
+      "m_map7_06": {
+        "atk": 379811,
+        "dmgRange": [
+          192937,
+          266437
+        ]
+      },
+      "m_map7_07": {
+        "atk": 387041,
+        "dmgRange": [
+          204153,
+          281927
+        ]
+      },
+      "m_map7_08": {
+        "atk": 432876,
+        "dmgRange": [
+          216825,
+          299425
+        ]
+      },
+      "m_map7_09": {
+        "atk": 496355,
+        "dmgRange": [
+          251547,
+          347373
+        ]
       }
     }
   }

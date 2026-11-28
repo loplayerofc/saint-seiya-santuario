@@ -611,4 +611,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { simulateScenario, simulateRealisticTtk, createEnginePlayerAttacker, buildBenchmarkState, generateBalanceReport, evaluatePacingWindows, makeRng };
+module.exports = { simulateScenario, simulateRealisticTtk, createEnginePlayerAttacker, buildBenchmarkState, generateBalanceReport, evaluatePacingWindows, makeRng, mobCfg };

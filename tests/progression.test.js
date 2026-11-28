@@ -196,7 +196,8 @@ test("8. Penalidade de morte proporcional à faixa + desligamento do Bot", () =>
 
 test("9. Estimativa de kills para o próximo nível", () => {
   const est = PS.estimateKillsForNextLevel({ level: 25, xp: 0 }, monstersCfg.monsters.filter((m) => m.regionId === "death_forest"));
-  assert.ok(est.killsNeeded >= 20 && est.killsNeeded <= 160, `Kills estimadas Nv.25: ${est.killsNeeded}`);
+  // Mobs mais resistentes (início mais duro) dão mais XP por abate: menos abates, mesmo XP/h
+  assert.ok(est.killsNeeded >= 10 && est.killsNeeded <= 160, `Kills estimadas Nv.25: ${est.killsNeeded}`);
 });
 
 test("10. Balanceamento de Dano, HP, Defesa e Mana/Cosmo em todo o ciclo 1-600", () => {

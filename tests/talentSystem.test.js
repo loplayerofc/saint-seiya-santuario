@@ -346,7 +346,7 @@ test("8. Descrições de todos os 15 nós, chips de efeito, resumo de build e as
 
   const bonuses = TS.computeTalentBonuses(null, "pegasus", { peg_meteor_1: 3, peg_meteor_2: 2 });
   const summaryList = TS.summarizeActiveBonuses(bonuses, skillNames);
-  assert.ok(summaryList.some((i) => i.text.includes("+7.5% ATQ Total")));
+  assert.ok(summaryList.some((i) => i.text.includes("+15% ATQ Total")));
   assert.ok(summaryList.some((i) => i.text.includes("Meteoro de Pégaso")));
 
   const requiredAssets = [

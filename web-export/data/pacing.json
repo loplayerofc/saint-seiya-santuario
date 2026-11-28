@@ -296,22 +296,17 @@
   }
  ],
  "mobDurability": {
-  "description": "Resistência dos monstros (HP) calibrada pelo TTK REAL do engine (scripts/simulate_combat.js > simulateRealisticTtk) e compensação de XP/ouro pela queda de kills/h (modelo do offlineSystem). Aplicado em monsters.json por scripts/rebalance_mob_durability.js (idempotente: guarda os valores originais).",
+  "description": "Resistência dos monstros (HP) calibrada pelo TTK REAL do engine (scripts/simulate_combat.js > simulateRealisticTtk) e compensação de XP/ouro pela queda de kills/h (modelo do offlineSystem). Aplicado em monsters.json por scripts/rebalance_mob_durability.js (idempotente: guarda os valores originais). Rebalanceamento 2026-11 (calibração v2, ver monsters.json > durabilityRebalance.note): Nv 1–99 = 14s; Nv 100–600 = 12s sem nunca reduzir o HP anterior (teto 15s); +35% de ouro/h (goldCompensation 1.35, inclusive nas Casas: houseGuardGoldMult 2.7 x 1.35); minTtdSec = TTD mínimo mantido por scripts/rebalance_mob_damage.js.",
   "targetRealTtkSec": [
    {
     "minLevel": 1,
-    "maxLevel": 15,
-    "ttkSec": 6
-   },
-   {
-    "minLevel": 16,
     "maxLevel": 99,
-    "ttkSec": 8
+    "ttkSec": 14
    },
    {
     "minLevel": 100,
     "maxLevel": 600,
-    "ttkSec": 9
+    "ttkSec": 12
    }
   ],
   "miniBossTtkSec": 13,
@@ -319,10 +314,22 @@
   "houseGuardTtkSec": 5,
   "houseBossTtkSec": 9,
   "xpCompensation": 1,
-  "goldCompensation": 1,
+  "goldCompensation": 1.35,
   "houseGuardHpMult": 4.48,
   "houseBossHpMult": 2.96,
   "houseGuardXpMult": 2.7,
-  "houseGuardGoldMult": 2.7
+  "houseGuardGoldMult": 3.65,
+  "minTtdSec": [
+   {
+    "minLevel": 1,
+    "maxLevel": 99,
+    "ttdSec": 28
+   },
+   {
+    "minLevel": 100,
+    "maxLevel": 600,
+    "ttdSec": 26
+   }
+  ]
  }
 }
