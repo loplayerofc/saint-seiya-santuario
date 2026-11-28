@@ -109,6 +109,12 @@ window.NetworkSync = (function () {
     }
   }
 
+  function isStaleLocal(local, accountCreatedAt) {
+    const created = Number(accountCreatedAt) || 0;
+    const savedAt = Number(local && local.lastSavedAt) || 0;
+    return Boolean(local && created > 0 && savedAt > 0 && savedAt < created);
+  }
+
   function loadLocal() {
     try {
       const raw = localStorage.getItem(accountKey());
@@ -255,7 +261,15 @@ window.NetworkSync = (function () {
     backupLegacy();
     try {
       const cloud = await loadCloudSave();
-      if (!cloud.saveData) return local;
+      if (!cloud.saveData) {
+        // Save local mais antigo que a conta = de uma conta apagada com o mesmo
+        // nome (reset geral do mundo). Guarda uma cópia e começa do zero.
+        if (isStaleLocal(local, cloud.accountCreatedAt)) {
+          backupLocal(local);
+          return null;
+        }
+        return local;
+      }
       // A conta na nuvem é a fonte de verdade, não o relógio do navegador.
       // Guarde um eventual progresso local divergente sem mesclá-lo.
       if (local && JSON.stringify(local) !== JSON.stringify(cloud.saveData) && !backupLocal(local)) {
@@ -769,6 +783,7 @@ window.NetworkSync = (function () {
     logout,
     saveLocal,
     loadLocal,
+    isStaleLocal,
     initializeProgress,
     loadBackup,
     backupLocal,

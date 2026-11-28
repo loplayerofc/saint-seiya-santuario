@@ -40,6 +40,8 @@ const SAVE_GUARD = createSaveGuard({
 // ===== Torre do Abismo: recarga e abates liberados pelo plano de waves =====
 const RIFT_GUARD = createRiftGuard({
   RiftSystem: G.RiftSystem,
+  AwakeningSystem,
+  awakening: AWAKENING_DATA,
   AbyssRelics: G.AbyssRelics,
   WorldMaps,
   regionMinLevel: (rid) => SAVE_GUARD.regionMinLevel(rid)
@@ -48,6 +50,8 @@ const RIFT_GUARD = createRiftGuard({
 // ===== Registro de abates (anti-trapaça etapa 3b) =====
 const KILL_LEDGER = createKillLedger({
   riftGuard: RIFT_GUARD,
+  AwakeningSystem,
+  awakening: AWAKENING_DATA,
   WorldMaps,
   ProgressionSystem,
   CraftManager,

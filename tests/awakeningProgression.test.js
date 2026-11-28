@@ -2,7 +2,8 @@
 // Progressão por renascimento do Despertar (rebalanceamento médio/hard):
 // - 1º Despertar exige o Grande Mestre derrotado (barreira dos 12 Casas);
 // - ganho de XP cai por renascimento: 1/(1+0.15×N) com piso 0.5;
-// - poder permanente sobe: +8% ATK, +8% HP, +6% Cosmo por renascimento;
+// - poder permanente sobe (Fase B: curva de Legado 2%·N^1,5, crescente);
+// - abaixo do nível recorde o XP rende ×catchUpXpMult (Fase B);
 // - nada de bônus de drop/economia (não quebra o jogo).
 const assert = require("assert");
 const path = require("path");
@@ -54,15 +55,26 @@ test("1. Fator de XP por renascimento: 1/(1+0.15×N) com piso 0.5", () => {
   assert.strictEqual(AW.getXpRateFactor(s1, CFG), 0.5, "piso 0.5 em N=10 (1/2.5=0.4 < piso)");
 });
 
-test("2. Bônus permanente por renascimento: +8% ATK / +8% HP / +6% Cosmo por N", () => {
+test("2. Bônus de Legado crescente: 2%·N^1,5 ATK/HP, 1,5%·N^1,5 Cosmo", () => {
   const s = lv600State(true);
   AW.ensureState(s, CFG);
   assert.deepStrictEqual(AW.getRebirthBonus(s, CFG), {}, "N=0: sem bônus");
   s.awakening.level = 3;
   const b = AW.getRebirthBonus(s, CFG);
-  assert.ok(Math.abs(b.atkPct - 0.24) < 1e-9, "ATK 3×8% = 24%");
-  assert.ok(Math.abs(b.hpPct - 0.24) < 1e-9, "HP 3×8% = 24%");
-  assert.ok(Math.abs(b.cosmoPct - 0.18) < 1e-9, "Cosmo 3×6% = 18%");
+  const f3 = Math.pow(3, 1.5);
+  assert.ok(Math.abs(b.atkPct - 0.02 * f3) < 1e-5, `ATK N=3 ≈ 10,4% (got ${b.atkPct})`);
+  assert.ok(Math.abs(b.hpPct - 0.02 * f3) < 1e-5, "HP N=3 ≈ 10,4%");
+  assert.ok(Math.abs(b.cosmoPct - 0.015 * f3) < 1e-5, "Cosmo N=3 ≈ 7,8%");
+  // Fraco no começo, forte só com muitos Despertares
+  s.awakening.level = 1;
+  assert.ok(Math.abs(AW.getRebirthBonus(s, CFG).atkPct - 0.02) < 1e-9, "N=1: só +2%");
+  s.awakening.level = 20;
+  const b20 = AW.getRebirthBonus(s, CFG).atkPct;
+  assert.ok(b20 > 1.7 && b20 < 1.8, `N=20 ≈ +179% (got ${b20})`);
+  const t = AW.getLegacyBonusTable(CFG, 20);
+  for (let i = 2; i < t.length; i++) {
+    assert.ok(t[i].atkPct - t[i - 1].atkPct >= t[i - 1].atkPct - (i >= 2 ? t[i - 2].atkPct : 0) - 1e-9, "ganho por Despertar cresce (curva convexa)");
+  }
   // Sem bônus de drop/gold — não quebra economia
   assert.strictEqual(b.dropPct, undefined);
   assert.strictEqual(b.goldPct, undefined);
@@ -99,8 +111,10 @@ test("4. performAwaken respeita o gate e aplica o novo ciclo", () => {
   for (const h of ["aries","taurus","gemini","cancer","leo","virgo","libra","scorpio","sagittarius","capricorn","aquarius","pisces"]) s3.houses.cleared[h] = { at: 1 };
   const marksWithHouses = AW.getMarksForProgress(s3, CFG);
   assert.ok(marksWithHouses >= 60 + 12 * 12 - 1e9, "12 casas agregam 144 Marcas");
-  // Fator de XP do estado renascido
-  assert.ok(Math.abs(AW.getXpRateFactor(res2.state, CFG) - 1 / 1.15) < 1e-9);
+  // Fase B: recomeça no nível 1 com recorde 600 → XP acelerada
+  assert.strictEqual(res2.state.awakening.recordLevel, 600, "recorde = nível do Despertar");
+  assert.strictEqual(AW.getXpRateFactor(res2.state, CFG), CFG.progression.catchUpXpMult, "XP ×catchUp abaixo do recorde");
+  assert.strictEqual(CFG.progression.catchUpXpMult, 3, "aprovado ×3");
 });
 
 test("5. metaBonus agrega o bônus de renascimento (soma com árvore/casas)", () => {
@@ -109,16 +123,17 @@ test("5. metaBonus agrega o bônus de renascimento (soma com árvore/casas)", ()
   AW.ensureState(s, CFG);
   s.awakening.level = 2;
   const b = MetaBonus.getBonus(s);
-  // Árvore vazia: bônus vem só do renascimento
-  assert.ok(Math.abs(b.atkPct - 0.16) < 1e-9, `atkPct 16% (got ${b.atkPct})`);
-  assert.ok(Math.abs(b.hpPct - 0.16) < 1e-9, `hpPct 16% (got ${b.hpPct})`);
-  assert.ok(Math.abs(b.cosmoPct - 0.12) < 1e-9, `cosmoPct 12% (got ${b.cosmoPct})`);
+  // Árvore vazia: bônus vem só do Legado (N=2 → 2%·2^1,5 ≈ 5,66%)
+  const f2 = Math.pow(2, 1.5);
+  assert.ok(Math.abs(b.atkPct - 0.02 * f2) < 1e-5, `atkPct ≈5,66% (got ${b.atkPct})`);
+  assert.ok(Math.abs(b.hpPct - 0.02 * f2) < 1e-5, `hpPct ≈5,66% (got ${b.hpPct})`);
+  assert.ok(Math.abs(b.cosmoPct - 0.015 * f2) < 1e-5, `cosmoPct ≈4,24% (got ${b.cosmoPct})`);
   // Com o GM derrotado, o bônus de renascimento SOMA com o das Casas
   const s2 = lv600State(true);
   AW.ensureState(s2, CFG);
   s2.awakening.level = 2;
   const b2 = MetaBonus.getBonus(s2);
-  assert.ok(Math.abs(b2.atkPct - 0.21) < 1e-9, `16% renascimento + 5% GM = 21% (got ${b2.atkPct})`);
+  assert.ok(Math.abs(b2.atkPct - (0.02 * f2 + 0.05)) < 1e-5, `Legado + 5% GM (got ${b2.atkPct})`);
 });
 
 test("6. Config data-driven: piso e percentuais ajustáveis sem tocar em código", () => {
@@ -126,6 +141,7 @@ test("6. Config data-driven: piso e percentuais ajustáveis sem tocar em código
   mod.progression.xpPenaltyPerAwakening = 0.20;
   mod.progression.xpPenaltyFloorFactor = 0.6;
   mod.progression.atkPctPerAwakening = 0.05;
+  delete mod.legacyBonus; // sem curva de Legado: volta ao modelo linear
   const s = lv600State(true);
   AW.ensureState(s, mod);
   s.awakening.level = 5;

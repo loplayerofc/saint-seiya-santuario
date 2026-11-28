@@ -2,9 +2,11 @@
   "_doc": "Torre do Abismo (evento raro de waves). Números aprovados em 2026-11-26 (versão \"mais difícil\": 12 waves, fúria em 3 min, limite de 40). Lido por js/riftSystem.js no navegador e no servidor (anti-trapaça). Dano das mecânicas = % da vida máxima do jogador.",
   "version": 1,
   "spawn": {
-    "_doc": "Chance a cada respawn de GRUPO (cluster inteiro limpo que volta; mapas sem grupos usam chance/4 por respawn). Recarga mínima por conta, também cobrada pelo servidor.",
+    "_doc": "Chance a cada respawn de GRUPO (cluster inteiro limpo que volta; mapas sem grupos usam chance/4 por respawn). Recarga mínima por conta, também cobrada pelo servidor. Rota de Elite (3º Despertar): recarga eliteCooldownMin.",
     "chancePerGroupRespawn": 0.01,
     "cooldownMin": 45,
+    "eliteCooldownMin": 30,
+    "eliteReqAwakening": 3,
     "minLevel": 20,
     "portalLifetimeSec": 180,
     "excludeZodiacHouses": true

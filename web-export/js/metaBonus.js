@@ -20,6 +20,9 @@
 
   function init(configs) {
     cfg = configs || null;
+    // Chamadas sem config (engine/offline) passam a usar o awakening.json carregado
+    const AW = sys("AwakeningSystem");
+    if (AW && AW.setDefaultConfig && cfg && cfg.awakening) AW.setDefaultConfig(cfg.awakening);
   }
 
   function getConfig() { return cfg; }

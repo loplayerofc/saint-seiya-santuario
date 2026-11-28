@@ -19,9 +19,12 @@ module.exports = [
       const username = getAuthUser(req);
       if (!username) return sendJson(res, 401, { error: "Não autenticado." });
       const entry = db.saves[username];
+      const user = db.users[username];
       return sendJson(res, 200, {
         saveData: entry ? entry.saveData : null,
-        serverTime: entry ? entry.serverTime : Date.now()
+        serverTime: entry ? entry.serverTime : Date.now(),
+        // Para o cliente descartar save local de uma conta antiga com o mesmo nome (reset geral)
+        accountCreatedAt: user && Number(user.createdAt) ? Number(user.createdAt) : null
       });
     }
   },

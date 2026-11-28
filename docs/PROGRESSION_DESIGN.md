@@ -67,11 +67,28 @@ O cliente não consegue burlar isso informando uma vida máxima falsa.
 | Fase | Conteúdo | Situação |
 |---|---|---|
 | **A** | Pipeline em etapas e filtro PvP | ✅ Entregue |
-| **B** | XP acelerada até o recorde anterior. Bônus de Legado `8%·N^0,7`, mais fraco no PvP. Portais liberados até o nível recorde. Cada Despertar libera uma mecânica (1º: slot extra de set ou troca rápida; 2º: ramo de Legado; 3º: rota de elite). "Marcas" passa a se chamar "Pontos de Legado" (só na interface). Conversão dos saves existentes, com teste | Próxima fase de progressão |
+| **B** | Nível recorde com XP ×3 até ele e mapas liberados; Legado crescente 2%·N^1,5; mecânicas por Despertar; "Pontos de Legado" na interface (detalhes na seção 5.1) | ✅ Entregue (2026-11-28) |
 | **C** | Slot de Runa nos níveis 300/400/500/600, que aplica um efeito do `skillEffects` a uma skill escolhida | — |
 | **D** | Bônus de 5 peças dos sets passam a ser mecânicos. Farm: ricochete e explosão ao matar. Duelo: escudo ao gastar Cosmo e redução de recarga no crítico. Híbrido: multi-acerto e velocidade de ataque. Cada set ganha um rótulo: farm, PvP ou híbrido | — |
 | **E** | O bônus de Saga vira dano e resistência contra os monstros daquela saga, mais utilidade. Saga concluída libera um chefe ou área de elite. Vale 0 no PvP | — |
 | **F** | Pontas de talento mecânicas (Hordas: golpe em área; Chefes: marcas e finalizador; Controle: atordoamento, lentidão e dash) | — |
+
+### 5.1 Fase B — como ficou (aprovado em 2026-11-28)
+
+| Item | Regra | Onde |
+|---|---|---|
+| Nível recorde | `awakening.recordLevel` é o maior nível com que você já despertou. **Só o servidor escreve**: sobe apenas num Despertar aceito pelo `saveGuard`, e qualquer valor enviado pelo cliente é sobrescrito | `awakeningSystem.getRecordLevel`, `saveGuard` |
+| XP acelerada | Abaixo do recorde o XP rende **×3** (`progression.catchUpXpMult`). No recorde ou acima continua `1/(1+0,15·N)` com piso de 0,5. O registro de abates do servidor libera o mesmo ×3 | `getXpRateFactor`, `killLedger` |
+| Mapas liberados | Portais e mapas usam `max(nível, recorde)`. O servidor aceita abates, posição salva, Torre e itens desses mapas | `engine.getAccessLevel`, `killLedger`, `saveGuard.fixLocation`, `riftGuard`, `itemGuard` |
+| Bônus de Legado | **2%·N^1,5** de ATQ/HP e 1,5%·N^1,5 de Cosmo. É crescente de propósito: o personagem continua fraco nos primeiros Despertares e só fica forte com muitos. No PvP vale 50% | `awakening.json → legacyBonus` |
+| 1º Despertar | **Troca Rápida de Armadura**: 2 conjuntos salvos na Mochila, trocados com um clique (só move peças que você já tem) | `js/gearSets.js`, `ui.renderGearSetsRow` |
+| 2º Despertar | **Ramo de Legado**: 3 nós novos na árvore (crítico, velocidade de ataque, roubo de vida), com `reqAwakening: 2` | `awakening.json → tree` |
+| 3º Despertar | **Rota de Elite**: a Torre do Abismo recarrega em 30 min em vez de 45 (cliente e servidor) | `rift.json → spawn.eliteCooldownMin`, `riftSystem.cooldownMinFor` |
+| Conversão | Saves com Despertar e sem recorde recebem o maior nível do histórico, ou 600 | `awakeningSystem.ensureState` |
+
+Bônus de Legado (ATQ/HP): N1 +2% · N2 +5,7% · N3 +10,4% · N5 +22,4% · N10 +63,2% · N20 +178,9%. O modelo linear antigo (+8%·N) ficou só como fallback quando `legacyBonus` não existe.
+
+Testes: `tests/progressionPhaseB.test.js` e `tests/awakeningProgression.test.js`.
 
 ## 6. Salvaguardas
 

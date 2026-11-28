@@ -646,6 +646,20 @@
 }
 .equip-set-banner b { color: var(--ds-gold); }
 
+/* Troca Rápida de Armadura (1º Despertar) */
+.gear-sets-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 6px;
+  font-size: 11px;
+}
+.gear-sets-title { color: var(--ds-gold, #f5c84c); font-weight: 700; }
+.gear-sets-lock { color: #9aa7bd; }
+.gear-set-chip { display: inline-flex; gap: 2px; }
+.gear-set-chip .ds-btn { padding: 3px 8px; font-size: 11px; min-height: 0; }
+
 .equip-stats-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

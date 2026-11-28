@@ -34,7 +34,7 @@
     panel.innerHTML = `
       <div class="rift-head">
         <div class="rift-head-main">
-          <div class="rift-title" data-r="title">WAVE 1 / 10</div>
+          <div class="rift-title" data-r="title">WAVE 1</div>
           <div class="rift-counts" data-r="counts"></div>
         </div>
         <div class="rift-timer" data-r="timerbox">

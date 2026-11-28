@@ -75,6 +75,45 @@
    "costStep": 15,
    "valuePerRank": 1,
    "format": "int"
+  },
+  "legacy_crit": {
+   "name": "Olhar do Legado",
+   "icon": "xp",
+   "desc": "+{v}% de chance de crítico, por rank. (Ramo de Legado — 2º Despertar)",
+   "maxRanks": 5,
+   "baseCost": 12,
+   "costStep": 6,
+   "valuePerRank": 0.01,
+   "format": "pct",
+   "bonusKey": "critChancePct",
+   "reqAwakening": 2,
+   "branch": "legacy"
+  },
+  "legacy_haste": {
+   "name": "Passo do Legado",
+   "icon": "cosmo",
+   "desc": "+{v}% de velocidade de ataque, por rank. (Ramo de Legado — 2º Despertar)",
+   "maxRanks": 5,
+   "baseCost": 12,
+   "costStep": 6,
+   "valuePerRank": 0.02,
+   "format": "pct",
+   "bonusKey": "attackSpeedPct",
+   "reqAwakening": 2,
+   "branch": "legacy"
+  },
+  "legacy_drain": {
+   "name": "Sangue do Legado",
+   "icon": "drop",
+   "desc": "+{v}% de roubo de vida, por rank. (Ramo de Legado — 2º Despertar)",
+   "maxRanks": 4,
+   "baseCost": 15,
+   "costStep": 8,
+   "valuePerRank": 0.005,
+   "format": "pct",
+   "bonusKey": "lifeDrainPct",
+   "reqAwakening": 2,
+   "branch": "legacy"
   }
  },
  "aura": {
@@ -122,6 +161,34 @@
   "hpPctPerAwakening": 0.08,
   "cosmoPctPerAwakening": 0.06,
   "firstAwakenRequiresGrandMaster": true,
-  "_doc": "Renascimento: XP necessário efetivo cresce 15% por Despertar (fator 1/(1+0.15*N), piso 0.5) aplicado ao GANHO; em troca o Cavaleiro fica permanentemente mais forte (+8% ATK, +8% HP, +6% Cosmo por Despertar). O 1º Despertar exige o Grande Mestre derrotado (12 Casas)."
- }
+  "_doc": "Fase B: abaixo do nível recorde (o maior nível com que você já despertou) o XP rende catchUpXpMult× (aprovado ×3 em 2026-11-28) e os mapas ficam liberados até o recorde. No recorde ou acima vale a penalidade 1/(1+0.15*N), piso 0.5. O bônus permanente agora vem de legacyBonus (os campos *PerAwakening ficam só como modelo antigo). O 1º Despertar exige o Grande Mestre derrotado (12 Casas).",
+  "catchUpXpMult": 3
+ },
+ "legacyBonus": {
+  "atkPct": 0.02,
+  "hpPct": 0.02,
+  "cosmoPct": 0.015,
+  "exponent": 1.5,
+  "_doc": "Bônus de Legado = base × N^1.5 (N = nº de Despertares). Crescente de propósito: fraco nos primeiros resets, forte só com muitos (pedido de 2026-11-28). ATQ/HP: N1 +2%, N3 +10%, N5 +22%, N10 +63%, N20 +179%. No PvP vale 50% (balance.json → pvp.metaSourceWeights.awakening)."
+ },
+ "unlocks": [
+  {
+   "at": 1,
+   "id": "quick_swap",
+   "name": "Troca Rápida de Armadura",
+   "desc": "Salve 2 conjuntos de armadura na Mochila e troque com um clique."
+  },
+  {
+   "at": 2,
+   "id": "legacy_branch",
+   "name": "Ramo de Legado",
+   "desc": "Libera 3 nós novos na Árvore do Despertar: crítico, velocidade de ataque e roubo de vida."
+  },
+  {
+   "at": 3,
+   "id": "elite_route",
+   "name": "Rota de Elite",
+   "desc": "A Torre do Abismo se recompõe em 30 min (em vez de 45)."
+  }
+ ]
 }

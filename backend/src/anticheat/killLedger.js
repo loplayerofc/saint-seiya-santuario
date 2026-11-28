@@ -110,6 +110,10 @@ function createKillLedger(opts = {}) {
   const xpRateMult = Math.max(0.1, num(opts.xpRateMult, 1));
   const regionMinLevel = typeof opts.regionMinLevel === "function" ? opts.regionMinLevel : () => 1;
   const riftGuard = opts.riftGuard || null;
+  // Fase B: XP acelerada abaixo do recorde e mapas liberados até ele
+  const AW = opts.AwakeningSystem || null;
+  const awCfg = opts.awakening || null;
+  let xpBoost = 1;
   const mobDurability = (PS && PS.getPacingConfig && (PS.getPacingConfig() || {}).mobDurability) || null;
 
   // ---- tabelas de materiais (mesma lógica de rollCraftMaterialDrops) ----
@@ -175,7 +179,7 @@ function createKillLedger(opts = {}) {
     const baseXp = Math.max(1, num(m.xpBase ?? m.xp) || 10);
     const adjusted = Math.max(1, Math.round(baseXp * effMult));
     const challenge = m.isBoss ? 1.5 : (m.isMiniBoss ? 1.15 : 1.0);
-    const xp = Math.max(1, Math.round(adjusted * xpRateMult * challenge * (pvp ? T.pvpXpMult : 1) * (1 + T.metaXpMax) * xpM));
+    const xp = Math.max(1, Math.round(adjusted * xpRateMult * challenge * (pvp ? T.pvpXpMult : 1) * (1 + T.metaXpMax) * xpM * xpBoost));
     out.xp += xp;
     out.gold += Math.max(0, num(m.gold));
     out.kills += 1;
@@ -254,6 +258,14 @@ function createKillLedger(opts = {}) {
   function report(account, save, kills, ctx = {}) {
     const now = num(ctx.now, Date.now());
     const level = Math.max(1, Math.floor(num(save && save.level, 1)));
+    let recordLevel = 0;
+    xpBoost = 1;
+    if (AW && save) {
+      try {
+        recordLevel = Math.max(0, Math.floor(num(AW.getRecordLevel(save, awCfg))));
+        if (level < recordLevel) xpBoost = Math.max(1, num(AW.getXpRateFactor(save, awCfg), 1));
+      } catch (_) { recordLevel = 0; xpBoost = 1; }
+    }
     const st = stateOf(account);
     st.cursor = Math.max(num(st.cursor), now - T.maxBacklogSec * 1000);
     // Instância PvP vista há pouco (o mundo some depois de alguns segundos sem sincronizar)
@@ -281,7 +293,7 @@ function createKillLedger(opts = {}) {
       const info = regionInfo(r);
       if (!info) { reject("mapa inexistente"); continue; }
       // Nível do save + o que o XP já registrado permite (subiu e trocou de mapa antes de salvar)
-      if (r !== "sanctuary_athena" && regionMinLevel(r) > effLevel(add.xp)) { reject("mapa acima do nível"); continue; }
+      if (r !== "sanctuary_athena" && regionMinLevel(r) > Math.max(recordLevel, effLevel(add.xp))) { reject("mapa acima do nível"); continue; }
 
       if (st.region !== r) {
         if (st.region && at - st.switchAt < T.minSwitchSec * 1000) { reject("troca de mapa rápida demais"); continue; }

@@ -120,3 +120,15 @@ O progresso da nuvem da conta é sempre carregado antes do primeiro salvamento a
 Os novos clientes incluem a revisão recebida do servidor ao salvar. Clientes antigos não enviam revisão e não estão cobertos por essa proteção: atualize ou feche todas as abas antes de usar mais de um navegador. A comparação de revisão é feita na memória de um único processo; múltiplas réplicas de servidor exigem controle transacional no banco para proteção equivalente.
 
 Para produção, configure `DATABASE_URL` em um PostgreSQL persistente com backups independentes. Sem isso, o backend usa `backend/data/db.json` (ou `DATA_DIR`); em sistemas com disco efêmero, como uma implantação gratuita típica no Render, o arquivo pode desaparecer após reinício ou deploy. A resposta positiva para uma gravação JSON confirma o arquivo local, **não** sua durabilidade em disco efêmero. Se PostgreSQL for configurado e não inicializar, o servidor para em vez de usar silenciosamente um banco temporário. Um salvamento já sobrescrito antes desta correção não pode ser reconstruído automaticamente: verifique backup do banco ou exporte o save do navegador original sem limpar seus dados.
+
+### Reset geral do mundo (contas e personagens do zero)
+
+Use `scripts/reset_world.js` no mesmo ambiente do servidor (com o mesmo `DATABASE_URL` ou `DATA_DIR`):
+
+1. **Pare o servidor.** Ele mantém tudo em memória e regravaria o que foi apagado.
+2. Simule: `node scripts/reset_world.js`. Mostra quantas contas, saves e mensagens existem e não apaga nada.
+3. Execute: `node scripts/reset_world.js --confirm RESETAR-TUDO`. Faz backup em `backend/data/reset-backups/` e apaga contas, saves (personagens e ranking) e chat. Com `--so-personagens`, mantém as contas e senhas.
+4. Inicie o servidor de novo.
+
+No disco efêmero do Render, copie o arquivo de backup para fora antes de reiniciar. No PostgreSQL, faça também um backup pelo painel do provedor. Os jogadores que tiverem um save antigo no navegador não o reenviam: ao recriar a conta, o cliente percebe que o save local é mais antigo que a conta, guarda uma cópia e começa do zero.
+

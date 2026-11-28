@@ -80,6 +80,7 @@ StatPipeline.init(BALANCE_DATA);
 
 const AwakeningSystem = require(path.join(STATIC_ROOT, "js", "awakeningSystem.js"));
 const AWAKENING_DATA = loadGameJson("meta/awakening.json", { reqLevel: 600, maxAwakeningLevel: 20 });
+if (AwakeningSystem.setDefaultConfig) AwakeningSystem.setDefaultConfig(AWAKENING_DATA);
 /** Lê missões e estado inicial de js/config.js (arquivo do navegador). */
 function loadBrowserConfig() {
   try {

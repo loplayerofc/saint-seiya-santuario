@@ -762,6 +762,8 @@ window.GameUI = (function () {
       }
     }
 
+    renderGearSetsRow();
+
     const statsGrid = el("equip-stats-grid");
     if (statsGrid) {
       const starBonus = st.starBonus || { dmgPct: 0, hpPct: 0, cosmoPct: 0 };
@@ -786,6 +788,56 @@ window.GameUI = (function () {
         <div class="equip-stat-card"><small>Esquiva</small><b>${dodgePct}%</b><span>(base + treino)</span></div>
       `;
     }
+  }
+
+  /** Troca Rápida de Armadura (1º Despertar — Fase B). */
+  function renderGearSetsRow() {
+    const row = el("gear-sets-row");
+    const GS = window.GearSets;
+    const AW = window.AwakeningSystem;
+    if (!row || !GS) return;
+    const awCfg = window.MetaBonus && window.MetaBonus.getConfig ? (window.MetaBonus.getConfig() || {}).awakening : null;
+    const open = AW && AW.hasUnlock ? AW.hasUnlock(state, "quick_swap", awCfg) : false;
+    if (!open) {
+      row.innerHTML = `<span class="gear-sets-title">⚔ Troca Rápida de Armadura</span><span class="gear-sets-lock">🔒 Liberada no 1º Despertar</span>`;
+      return;
+    }
+    const sets = GS.ensureState(state);
+    row.innerHTML = `<span class="gear-sets-title">⚔ Troca Rápida</span>` + sets.map((g, i) => {
+      const n = g ? Object.keys(g.slots).length : 0;
+      return `<span class="gear-set-chip">
+        <button type="button" class="ds-btn ${g ? "primary" : ""}" data-gear-use="${i}" ${g ? "" : "disabled"} title="${g ? `Equipar ${escapeHtml(g.name)} (${n} peças)` : "Conjunto vazio"}">${i + 1}: ${g ? `${escapeHtml(g.name)} (${n})` : "vazio"}</button>
+        <button type="button" class="ds-btn" data-gear-save="${i}" title="Salvar o que está equipado agora neste conjunto">Salvar</button>
+      </span>`;
+    }).join("");
+    row.querySelectorAll("[data-gear-save]").forEach((b) => {
+      b.onclick = () => {
+        const r = GS.saveSet(state, b.dataset.gearSave);
+        if (window.GameLog) window.GameLog(r.ok ? `💾 Conjunto ${Number(b.dataset.gearSave) + 1} salvo (${r.pieces} peças).` : `⚠️ ${r.error}`, r.ok ? "info" : "warn");
+        window.NetworkSync.saveLocal(state);
+        renderAll();
+      };
+    });
+    row.querySelectorAll("[data-gear-use]").forEach((b) => {
+      b.onclick = () => {
+        const lv = window.CharacterManager
+          ? Number(window.CharacterManager.getEffectiveProgress(state).level || state.level || 1)
+          : Number(state.level || 1);
+        const r = GS.applySet(state, b.dataset.gearUse, (it) => lv >= Number(it.levelReq || 1));
+        if (window.GameLog) {
+          if (!r.ok) window.GameLog(`⚠️ ${r.error}`, "warn");
+          else {
+            const extra = [];
+            if (r.missing.length) extra.push(`${r.missing.length} peça(s) não estão na mochila`);
+            if (r.blocked.length) extra.push(`${r.blocked.length} exigem nível maior`);
+            window.GameLog(`⚔ Troca rápida: ${r.swapped} peça(s) trocadas${extra.length ? ` (${extra.join(", ")})` : ""}.`, extra.length ? "warn" : "info");
+          }
+        }
+        lastInvSig = "";
+        window.NetworkSync.saveLocal(state);
+        renderAll();
+      };
+    });
   }
 
   function equipInventoryItem(invIndex) {
@@ -1525,7 +1577,8 @@ window.GameUI = (function () {
     const allMobs = PS && PS.getConfig ? (PS.getConfig().monsters || []) : [];
 
     for (const reg of C.WORLD_REGIONS) {
-      const unlocked = state.level >= (reg.reqLevel || 1);
+      const accessLv = window.GameEngine.getAccessLevel ? window.GameEngine.getAccessLevel() : state.level;
+      const unlocked = accessLv >= (reg.reqLevel || 1);
       const recLv = Number(reg.recommendedLevel || reg.reqLevel || 1);
       const maxLv = Number(reg.maxRecommendedLevel || (recLv + 30));
       const belowRec = state.level < recLv;
@@ -2019,7 +2072,8 @@ window.GameUI = (function () {
       const targetReq = window.GameEngine.getRegionReqLevel ? window.GameEngine.getRegionReqLevel(portal.targetRegion) : 1;
       const reqLv = Math.max(Number(portal.reqLevel || 1), targetReq);
       const recLv = Number(portal.recommendedLevel || 0);
-      if (state.level < reqLv) {
+      const accessLv = window.GameEngine.getAccessLevel ? window.GameEngine.getAccessLevel() : state.level;
+      if (accessLv < reqLv) {
         prompt.textContent = `🔒 [Bloqueado] ${portal.label} — Requer Nv.${reqLv}`;
       } else {
         const warnTag = recLv > state.level ? ` ⚠️ (Rec. Nv.${recLv}+)` : "";

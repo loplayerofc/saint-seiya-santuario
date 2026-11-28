@@ -133,4 +133,8 @@ node tests/pvpBonus.test.js         # bônus PvP: +50% XP e +50% chance de drop
 node tests/authGate.test.js         # acesso ao jogo: só entra quem criou conta
 node tests/versionSync.test.js      # deploy/reload automático dos clientes conectados
 node tests/skillServerTiming.test.js # servidor aceita o ritmo das 6 skills (timing de skills.json)
+node tests/progressionPhaseB.test.js # Despertar: recorde, XP ×3, Legado, Troca Rápida, Rota de Elite
+node tests/resetWorld.test.js       # reset geral: simulação, backup e confirmação
 ```
+
+Suíte completa (é o que a CI roda): `for f in tests/*.test.js; do node "$f" || break; done`

@@ -1894,6 +1894,16 @@ window.GameEngine = (function () {
     }
   }
 
+  /**
+   * Nível que libera portais e mapas: o atual ou o recorde do Despertar
+   * (Fase B: quem já despertou não fica preso no Santuário ao recomeçar).
+   */
+  function getAccessLevel() {
+    const lv = Number((state && state.level) || 1);
+    const AW = window.AwakeningSystem;
+    return AW && typeof AW.getAccessLevel === "function" ? Math.max(lv, AW.getAccessLevel(state)) : lv;
+  }
+
   function getRegionReqLevel(regionId) {
     const reg = (C.WORLD_REGIONS || []).find((r) => r.id === regionId);
     if (reg && typeof reg.reqLevel === "number") return reg.reqLevel;
@@ -1908,7 +1918,7 @@ window.GameEngine = (function () {
     if (rift && currentMap && currentMap.id !== regionId) rift.onRegionChange();
     const reqLv = getRegionReqLevel(regionId);
     const curLv = Number((state && state.level) || 1);
-    if (!(opts && opts.forceBypass) && curLv < reqLv) {
+    if (!(opts && opts.forceBypass) && getAccessLevel() < reqLv) {
       const regDef = (C.WORLD_REGIONS || []).find((r) => r.id === regionId);
       const regName = (regDef && regDef.name) || regionId;
       spawnFloatingText(player.x, player.y - 54, `🔒 Requer Nível ${reqLv}!`, "#ff8a80", 1.12);
@@ -2686,8 +2696,8 @@ window.GameEngine = (function () {
 
   function applyXpGain(rawXp) {
     const maxLv = window.ProgressionSystem ? window.ProgressionSystem.getMaxLevel() : 600;
-    // Renascimentos reduzem o ganho de XP (1/(1+0.15×N), piso 0.5) — o Despertar
-    // paga com progressão mais lenta em troca de poder permanente.
+    // Despertar (Fase B): abaixo do nível recorde o XP rende ×catchUpXpMult;
+    // no recorde ou acima, 1/(1+0.15×N) com piso 0.5.
     const awXpFactor = (window.AwakeningSystem && typeof window.AwakeningSystem.getXpRateFactor === "function")
       ? window.AwakeningSystem.getXpRateFactor(state) : 1;
     const gain = Math.max(0, Math.round((rawXp || 0) * awXpFactor));
@@ -3593,7 +3603,7 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
         }
       }
       const portalReq = Math.max(Number(nearbyPortal.reqLevel || 1), getRegionReqLevel(nearbyPortal.targetRegion));
-      if (state.level < portalReq) {
+      if (getAccessLevel() < portalReq) {
         portalCooldown = 1.5;
         portalTouchLock = nearbyPortal;
         spawnFloatingText(player.x, player.y - 54, `🔒 Requer Nível ${portalReq}!`, "#ff8a80", 1.08);
@@ -6406,8 +6416,8 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
 
     let startRegion = state.regionId || "sanctuary_athena";
     const startReq = getRegionReqLevel(startRegion);
-    if ((state.level || 1) < startReq) {
-      const unlocked = (C.WORLD_REGIONS || []).filter((r) => r.playable && (state.level || 1) >= (r.reqLevel || 1));
+    if (getAccessLevel() < startReq) {
+      const unlocked = (C.WORLD_REGIONS || []).filter((r) => r.playable && getAccessLevel() >= (r.reqLevel || 1));
       const fallbackReg = unlocked.length > 0 ? unlocked[unlocked.length - 1].id : "sanctuary_athena";
       const fbMap = window.WorldMaps && window.WorldMaps.getMap ? window.WorldMaps.getMap(fallbackReg) : null;
       const fbSpawn = fbMap && fbMap.defaultSpawn ? fbMap.defaultSpawn : { x: 19, y: 20 };
@@ -6735,6 +6745,7 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
     isHeavyCastActive: () => isHeavyCastActive(),
     getPotionCooldowns: () => ({ hp: hpPotionCd, cosmo: cosmoPotionCd }),
     getRegionReqLevel,
+    getAccessLevel,
     getRift: () => rift,
     getSelectedMonster: () => monsters.find((m) => m.id === selectedMonsterId && m.state !== "dead") || null,
     toggleCombatDebug,

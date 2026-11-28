@@ -261,6 +261,16 @@ function createSaveGuard(opts = {}) {
     return regionReqCache.has(regionId) ? regionReqCache.get(regionId) : 1;
   }
 
+  /** Recorde confiável de um save já aceito (converte saves antigos). */
+  function recordOf(save) {
+    const a = save && save.awakening;
+    if (!a || !(num(a.level) > 0)) return 0;
+    if (AW && typeof AW.getRecordLevel === "function") {
+      try { return Math.min(maxLevel, Math.max(0, Math.floor(num(AW.getRecordLevel(save, awCfg))))); } catch (_) {}
+    }
+    return Math.min(maxLevel, Math.max(awReq, Math.floor(num(a.recordLevel))));
+  }
+
   function fixLocation(sd, level, flags) {
     const all = (maps && maps.MAPS) || null;
     if (!all) return;
@@ -356,6 +366,15 @@ function createSaveGuard(opts = {}) {
       sd.awakening.level = prevAw;
       if (num(sd.awakening.marks) > prevMarks) sd.awakening.marks = prevMarks;
       newAw = prevAw;
+    }
+    // Nível recorde (Fase B): só o servidor decide. Sobe apenas num Despertar
+    // aceito, com o nível que o servidor já confirmava (base), nunca o do cliente.
+    const prevRecord = recordOf(base);
+    let recordLevel = prevRecord;
+    if (awakened) recordLevel = Math.min(maxLevel, Math.max(prevRecord, awReq, baseLevel));
+    if (sd.awakening && typeof sd.awakening === "object") {
+      if (recordLevel > 0) sd.awakening.recordLevel = recordLevel;
+      else delete sd.awakening.recordLevel;
     }
     const ref = awakened ? clone(initial) : base;
     const refLevel = awakened ? 1 : baseLevel;
@@ -529,7 +548,7 @@ function createSaveGuard(opts = {}) {
     bank.frag = Math.max(0, bank.frag - Math.max(0, fragUsedSec - (questFrag + T.flatFrag) / fragPerSec));
 
     // ---- Itens, materiais e consumíveis (backend/src/anticheat/itemGuard.js) ----
-    const itemRes = items ? items.check(sd, ref, { level: sd.level, matBankSec: bank.mat, newQuests: newQuestDefs, flags, ledger, now }) : null;
+    const itemRes = items ? items.check(sd, ref, { level: sd.level, reachLevel: recordLevel, matBankSec: bank.mat, newQuests: newQuestDefs, flags, ledger, now }) : null;
     if (itemRes) bank.mat = Math.max(0, bank.mat - itemRes.matUsedSec);
 
     // ---- Ouro ----
@@ -593,7 +612,7 @@ function createSaveGuard(opts = {}) {
     sd.pvpKills = Math.max(0, Math.floor(num(srvRaw && srvRaw.pvpKills, num(prev && prev.pvpKills, 0))));
 
     // ---- Mapa e posição ----
-    fixLocation(sd, sd.level, flags);
+    fixLocation(sd, Math.max(num(sd.level, 1), recordLevel), flags);
 
     // ---- Nome do personagem ----
     // Regra do produto: o nome é o do Cavaleiro em uso (não editável).
