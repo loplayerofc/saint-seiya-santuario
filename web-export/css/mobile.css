@@ -163,6 +163,10 @@ body.layout-mobile .touch-skill-btn.sk-tier-ultimate { border-color: #ffe082; bo
 body.layout-mobile .touch-skill-btn.primary { border-color: var(--sk-accent, var(--cosmo)); }
 body.layout-mobile .touch-skill-btn.ult { border-color: var(--sk-accent, var(--gold)); }
 body.layout-mobile .touch-skill-btn.on-cooldown { opacity: 0.52; }
+/* Exaustoa de grupo (heavy): escurecimento curto */
+body.layout-mobile .touch-skill-btn.on-exhaust { filter: brightness(0.6) saturate(0.6); }
+/* Cast ativo (preparacao -> impacto -> recuperacao) */
+body.layout-mobile .touch-skill-btn.casting { box-shadow: 0 0 16px color-mix(in srgb, var(--sk-accent, var(--cosmo)) 70%, #ffd54f 30%); }
 body.layout-mobile .sk-icon { font-size: 19px; display: inline-flex; align-items: center; justify-content: center; }
 body.layout-mobile .m-skill-thumb { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
 body.layout-mobile .touch-skill-page-btn {

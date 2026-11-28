@@ -1844,7 +1844,7 @@ window.GameUI = (function () {
     }
     if (themeId !== lastHudThemeKey) {
       lastHudThemeKey = themeId;
-      [bottomBarEl, mobileClusterEl, el("skillbar-host")].forEach((node) => {
+      [bottomBarEl, mobileClusterEl].forEach((node) => {
         if (!node) return;
         node.classList.remove(...saintClasses);
         node.classList.add("saint-" + themeId);
@@ -1942,6 +1942,8 @@ window.GameUI = (function () {
     const cds = window.GameEngine.getSkillCooldowns();
     const skills = window.GameEngine.getActiveSkills ? window.GameEngine.getActiveSkills() : [];
     const SkSys = window.SkillSystem;
+    const groupCd = SkSys && typeof SkSys.getGroupCooldowns === "function" ? SkSys.getGroupCooldowns() : {};
+    const heavyExh = groupCd.heavy || 0;
     for (let i = 0; i < skills.length; i++) {
       const sk = skills[i];
       const skSt = SkSys ? SkSys.getSkillState(i, sk, cosmoCur) : {
@@ -1951,6 +1953,8 @@ window.GameUI = (function () {
         locked: !sk.unlocked
       };
       const rem = skSt.rem;
+      const isHeavy = SkSys && typeof SkSys.getSkillType === "function" ? SkSys.getSkillType(i) === "heavy" : false;
+      const castState = window.GameEngine.getSkillCastState ? window.GameEngine.getSkillCastState(i) : null;
       const dLabel = el("d-cd-" + i);
       const sweep = el("d-sweep-" + i);
       const dBtn = dLabel ? dLabel.closest(".skill-slot-btn") : null;
@@ -1961,6 +1965,14 @@ window.GameUI = (function () {
         dBtn.classList.toggle("on-cooldown", rem > 0);
         dBtn.classList.toggle("no-cosmo", Boolean(skSt.noCosmo));
         dBtn.classList.toggle("locked", Boolean(skSt.locked));
+        // escurecimento curto da exaustoa do grupo (heavy)
+        dBtn.classList.toggle("on-exhaust", isHeavy && heavyExh > 0);
+        // brilho leve durante o cast ativo (preparacao -> impacto -> recuperacao)
+        if (castState && (castState.phase === "windup" || castState.phase === "impact" || castState.phase === "recovery")) {
+          dBtn.classList.add("casting");
+        } else {
+          dBtn.classList.remove("casting");
+        }
       }
       const mLabel = el("m-cd-" + i);
       if (mLabel) {
@@ -1969,7 +1981,13 @@ window.GameUI = (function () {
         if (mLabel.textContent !== mTxt) mLabel.textContent = mTxt;
         if (mBtn) {
           mBtn.classList.toggle("on-cooldown", rem > 0 || skSt.locked);
+          mBtn.classList.toggle("on-exhaust", isHeavy && heavyExh > 0);
           mBtn.classList.toggle("no-cosmo", Boolean(skSt.noCosmo));
+          if (castState && (castState.phase === "windup" || castState.phase === "impact" || castState.phase === "recovery")) {
+            mBtn.classList.add("casting");
+          } else {
+            mBtn.classList.remove("casting");
+          }
         }
       }
     }

@@ -20,15 +20,86 @@
       { slot: 2, group: "attack", shape: "circle", rangeTiles: 3.2, radiusTiles: 3.2, reqStars: 1, requireLoS: false },
       { slot: 3, group: "attack", shape: "circle", rangeTiles: 3.4, radiusTiles: 3.4, reqStars: 1, requireLoS: false }
     ],
-    characterSkillMeta: {}
+    characterSkillMeta: {},
+    timing: {
+      version: "1.0.0",
+      slotTypes: ["fast", "burst", "burst", "special", "special", "ultimate"],
+      pauseBasicDuringHeavy: true,
+      min: { fastInterval: 0.6, cooldownFloorPct: 0.5 },
+      fast: { interval: 1.5, multiHitGap: 0.08, effectFrames: 4, effectFrameMs: 50 },
+      burst: { cooldown: 8.0, exhaust: 2.0, windup: 0.25, effectFrames: 4, effectFrameMs: 90 },
+      special: { cooldown: 25.0, exhaust: 2.0, windup: 0.40, effectFrames: 4, effectFrameMs: 130 },
+      ultimate: { cooldown: 75.0, exhaust: 3.0, windup: 0.60, effectFrames: 4, effectFrameMs: 180 },
+      buffMults: { attackSpeed: 0.20, cooldownReduction: 0.20 }
+    }
   };
 
   const MAX_SLOTS = 6;
   let skillsCfg = JSON.parse(JSON.stringify(DEFAULT_SKILLS_CFG));
   let indivCooldowns = Array(MAX_SLOTS).fill(0);
   let indivTotals = Array(MAX_SLOTS).fill(1);
-  let groupCooldowns = { attack: 0, heal_defense: 0, support: 0 };
-  let groupTotals = { attack: 0, heal_defense: 0, support: 0 };
+  let groupCooldowns = { attack: 0, heal_defense: 0, support: 0, heavy: 0, fast: 0 };
+  let groupTotals = { attack: 0, heal_defense: 0, support: 0, heavy: 0, fast: 0 };
+
+  // ---- Modelo de tempo das skills (ETAPA 1): orientado a dados, 3 camadas ----
+  function getTiming() {
+    return skillsCfg.timing || DEFAULT_SKILLS_CFG.timing;
+  }
+
+  function getSlotTypes() {
+    const t = getTiming();
+    return Array.isArray(t.slotTypes) ? t.slotTypes.slice() : ["fast", "burst", "burst", "special", "special", "ultimate"];
+  }
+
+  function getSkillType(slotIdx) {
+    const types = getSlotTypes();
+    return types[slotIdx] || "special";
+  }
+
+  /**
+   * Retorna o timing resolvido de uma skill, aplicando buffs de velocidade
+   * (multiplicadores sobre cooldown/intervalo) e os mínimos de config.
+   * runtimeOverride: { cdMult, atkSpeedMult } — fornecido pelo engine.
+   */
+  function getSkillTiming(slotIdx, skillDef, runtimeOverride = null) {
+    const t = getTiming();
+    const type = getSkillType(slotIdx);
+    const base = t[type] || t.special || {};
+    const ro = runtimeOverride || {};
+    const cdMult = Number(ro.cdMult != null ? ro.cdMult : 1);
+    const atkMult = Number(ro.atkSpeedMult != null ? ro.atkSpeedMult : 1);
+    const min = t.min || {};
+
+    let cooldown;
+    if (type === "fast") {
+      cooldown = Number(base.interval || 1.5) / Math.max(0.1, atkMult);
+      cooldown = Math.max(Number(min.fastInterval || 0.6), cooldown);
+    } else {
+      const orig = Number(base.cooldown || 3);
+      cooldown = orig / Math.max(0.1, cdMult);
+      // Piso: nunca abaixo de ~50% do cooldown original
+      cooldown = Math.max(orig * Number(min.cooldownFloorPct || 0.5), cooldown);
+    }
+
+    const exhaust = Number(base.exhaust || 0);
+    const windup = Number(base.windup || 0);
+    const effectFrames = Number(base.effectFrames || 4);
+    const effectFrameMs = Number(base.effectFrameMs || 100);
+    const effectDur = (effectFrames * effectFrameMs) / 1000;
+    const isHeavy = type === "burst" || type === "special" || type === "ultimate";
+
+    return {
+      type,
+      cooldown,
+      exhaust,
+      windup,
+      effectFrames,
+      effectFrameMs,
+      effectDur,
+      isHeavy,
+      isFast: type === "fast"
+    };
+  }
 
   function init(cfg) {
     if (cfg && typeof cfg === "object") {
@@ -45,12 +116,14 @@
   function resetCooldowns() {
     indivCooldowns = Array(MAX_SLOTS).fill(0);
     indivTotals = Array(MAX_SLOTS).fill(1);
-    groupCooldowns = { attack: 0, heal_defense: 0, support: 0 };
+    groupCooldowns = { attack: 0, heal_defense: 0, support: 0, heavy: 0, fast: 0 };
     const gs = skillsCfg.groups || DEFAULT_SKILLS_CFG.groups;
     groupTotals = {
       attack: Math.max(0, Number(gs.attack?.cooldownSec ?? 0)),
       heal_defense: Math.max(0, Number(gs.heal_defense?.cooldownSec ?? 0)),
-      support: Math.max(0, Number(gs.support?.cooldownSec ?? 0))
+      support: Math.max(0, Number(gs.support?.cooldownSec ?? 0)),
+      heavy: 0,
+      fast: 0
     };
   }
 
@@ -88,6 +161,7 @@
 
       return Object.assign({}, sk, {
         group,
+        skillType: getSkillType(idx),
         shape,
         rangeTiles,
         radiusTiles,
@@ -107,20 +181,21 @@
 
   function getSkillState(slotIdx, skillDef, cosmoCur = 0, runtimeOverride = null) {
     if (!skillDef) {
-      return { ready: false, reason: "missing", indivRem: 0, groupRem: 0, rem: 0, totalCd: 1, pct: 0, noCosmo: false, locked: true, groupId: "attack" };
+      return { ready: false, reason: "missing", indivRem: 0, groupRem: 0, rem: 0, totalCd: 1, pct: 0, noCosmo: false, locked: true, groupId: "attack", type: "special" };
     }
     const ic = runtimeOverride ? runtimeOverride.indivCooldowns : indivCooldowns;
     const it = runtimeOverride ? runtimeOverride.indivTotals : indivTotals;
     const gc = runtimeOverride ? runtimeOverride.groupCooldowns : groupCooldowns;
     const gt = runtimeOverride ? runtimeOverride.groupTotals : groupTotals;
 
-    const groupId = skillDef.group || "attack";
+    const timing = getSkillTiming(slotIdx, skillDef, runtimeOverride);
+    const groupId = timing.isHeavy ? "heavy" : "fast";
     const indivRem = Math.max(0, Number(ic[slotIdx] || 0));
     const groupRem = Math.max(0, Number(gc[groupId] || 0));
     const rem = Math.max(indivRem, groupRem);
     const totalCd = indivRem >= groupRem
-      ? Math.max(0.1, Number(it[slotIdx] || skillDef.cooldown || 1))
-      : Math.max(0.1, Number(gt[groupId] || 2.0));
+      ? Math.max(0.1, Number(it[slotIdx] || timing.cooldown || 1))
+      : Math.max(0.1, Number(gt[groupId] || timing.exhaust || 2.0));
 
     const locked = !skillDef.unlocked;
     const noCosmo = !locked && Number(cosmoCur || 0) < Number(skillDef.cost || 0);
@@ -141,7 +216,10 @@
       pct: rem > 0 ? Math.min(1, rem / totalCd) : 0,
       noCosmo,
       locked,
-      groupId
+      groupId,
+      type: timing.type,
+      windup: timing.windup,
+      isHeavy: timing.isHeavy
     };
   }
 
@@ -155,18 +233,16 @@
     const gc = runtimeOverride ? runtimeOverride.groupCooldowns : groupCooldowns;
     const gt = runtimeOverride ? runtimeOverride.groupTotals : groupTotals;
 
-    const cd = Math.max(0.5, Number(skillDef.cooldown || 3));
+    const timing = getSkillTiming(slotIdx, skillDef, runtimeOverride);
+    const cd = timing.cooldown;
     ic[slotIdx] = cd;
     it[slotIdx] = cd;
 
-    const groupId = skillDef.group || "attack";
-    const gDef = (skillsCfg.groups && skillsCfg.groups[groupId]) || DEFAULT_SKILLS_CFG.groups[groupId] || { cooldownSec: 0 };
-    const gcd = Math.max(0, Number(gDef.cooldownSec ?? 0));
-    if (gcd > 0) {
-      gc[groupId] = Math.max(gc[groupId] || 0, gcd);
-      gt[groupId] = gcd;
+    if (timing.isHeavy) {
+      gc.heavy = Math.max(gc.heavy || 0, timing.exhaust);
+      gt.heavy = timing.exhaust;
     }
-    return { cooldown: cd, groupCooldown: gcd, groupId };
+    return { cooldown: cd, groupCooldown: timing.exhaust, groupId: timing.isHeavy ? "heavy" : "fast", type: timing.type };
   }
 
   function getTargetsInShape({ shape, originX, originY, facing, target, monsters, rangePx, radiusPx, lineWidthPx = 56, map = null, requireLoS = false, hasLoS = null }) {
@@ -236,6 +312,9 @@
     canCastSkill,
     markSkillCast,
     getTargetsInShape,
+    getSkillTiming,
+    getSkillType,
+    getSlotTypes,
     getCooldowns: () => indivCooldowns,
     getGroupCooldowns: () => Object.assign({}, groupCooldowns)
   };
