@@ -6252,6 +6252,11 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
     const size = window.PixelScale.layout(info.viewportWidth, info.viewportHeight, rawDpr, pixelScale);
     effectiveDpr = size.dpr;
     camera.zoom = size.zoom;
+    // Atribuir width/height limpa o bitmap do canvas (alpha:false -> preto).
+    // Para evitar o piscar de tela preta no resize, repintar imediatamente
+    // na mesma chamada, antes que o navegador pinte o estado limpo.
+    const prevW = canvas.width;
+    const prevH = canvas.height;
     canvas.width = size.canvasWidth;
     canvas.height = size.canvasHeight;
     canvas.style.width = size.cssWidth + "px";
@@ -6259,6 +6264,10 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
     canvas.style.marginLeft = (Math.floor((Math.floor(info.viewportWidth * effectiveDpr) - size.canvasWidth) / 2) / effectiveDpr) + "px";
     canvas.style.marginTop = (Math.floor((Math.floor(info.viewportHeight * effectiveDpr) - size.canvasHeight) / 2) / effectiveDpr) + "px";
     ctx.imageSmoothingEnabled = false;
+    if (prevW !== size.canvasWidth || prevH !== size.canvasHeight) {
+      // Repintar no mesmo frame: elimina o flicker de tela preta do resize.
+      try { render(); } catch (_) { /* render protegido; o loop repinta no próximo frame */ }
+    }
   }
 
   function init(canvasEl, miniEl, initialState, loadedAssets, callbacks) {
