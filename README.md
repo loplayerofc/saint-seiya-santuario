@@ -57,9 +57,9 @@ MMORPG 2D de **mundo aberto top-down** exclusivo para navegadores web via HTTPS 
    - Sincronização leve por HTTP a cada ~260 ms (com interpolação suave no cliente), presença expira automaticamente em 12 s e há reconexão automática quando o servidor volta.
    - **Bônus das instâncias PvP (`PvP 1`/`PvP 2`)**: **+100% de XP sobre o XP padrão de cada monstro** e **+100% sobre a chance base de drop de cada item** (multiplicador `2.0` aplicado no sorteio, respeitando o teto de 100%). Vale para drops de monstros, fragmentos de personagem e materiais de craft; nas instâncias PvE o valor permanece o padrão. Com o retorno do ritmo de XP original (1×), a zona PvP é a opção equilibrada de alto risco/ alta recompensa. O bônus aparece na pílula de instância, no modal de instâncias e nos textos flutuantes/log durante a caça.
 
-9. **Nome do Invocador + Nome do Personagem**:
-   - O mapa desenha **duas linhas** acima de cada Cavaleiro: `✦ @conta` (nome do invocador que criou a conta) em dourado e, abaixo, o nome do personagem com o nível.
-   - O nome do personagem pode ser editado em **Configurações → Nome do Personagem**; o nome da conta é o usuário autenticado.
+9. **Estrelas + Nome do Invocador + Nome do Personagem**:
+   - Acima de cada Cavaleiro o mapa desenha **três linhas**: as **estrelas do posto** (1–7 ★ na cor do posto — Bronze, Prata, Ouro — com as que faltam apagadas), o **nome da conta** em dourado (só o nome, sem `✦`/`@`) e o **nome do personagem** com o nível.
+   - O nome do personagem **não é editável**: é sempre o nome do Cavaleiro em uso (Seiya, Shiryu, Hyoga, Shun, Ikki) e troca sozinho ao trocar de Cavaleiro. O servidor aplica a mesma regra (save e mundo compartilhado), então ninguém exibe outro nome.
 
 10. **Atalhos de Habilidade Editáveis (`js/keybinds.js`)**:
    - A numeração da barra inferior agora vem da **mesma fonte** usada pelo teclado: não há mais divergência entre o número exibido e a tecla que dispara a habilidade.

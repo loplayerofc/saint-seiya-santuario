@@ -4883,8 +4883,73 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
       }
       account = String(account || "").trim();
       if (!account) return "";
-      // O nome do invocador (conta) aparece sempre acima do nome do personagem.
-      return `✦ @${account}`;
+      // O nome do invocador (conta) aparece acima do nome do personagem, só o nome.
+      return account;
+    }
+
+    /**
+     * Estrelas do Cavaleiro acima da placa: estrelas do posto atual (1–7) na cor do
+     * posto (Bronze → Prata → Ouro), com as que faltam apagadas.
+     */
+    function getStarPlate(totalStars) {
+      const SS = window.StarSystem;
+      const total = Math.max(1, Math.floor(Number(totalStars) || 1));
+      if (SS && SS.getRankDisplay) {
+        const d = SS.getRankDisplay(total);
+        const per = SS.getStarsPerRank ? SS.getStarsPerRank() : 7;
+        return { filled: d.tierStars, slots: per, color: (d.rank && d.rank.color) || "#ffd54f" };
+      }
+      const tier = ((total - 1) % 7) + 1;
+      const colors = ["#cd8c52", "#c5dff8", "#ffd54f"];
+      return { filled: tier, slots: 7, color: colors[Math.min(2, Math.floor((total - 1) / 7))] };
+    }
+
+    const starRowCache = new Map();
+    function drawStarRow(totalStars, x, y) {
+      const plate = getStarPlate(totalStars);
+      const key = `${plate.filled}|${plate.slots}|${plate.color}`;
+      let entry = starRowCache.get(key);
+      if (!entry && typeof document !== "undefined") {
+        const r = 5;
+        const gap = 1.4;
+        const step = r * 2 + gap;
+        const w = Math.ceil(plate.slots * step + 6);
+        const h = Math.ceil(r * 2 + 6);
+        const lc = document.createElement("canvas");
+        lc.width = w;
+        lc.height = h;
+        const lctx = lc.getContext("2d");
+        for (let i = 0; i < plate.slots; i++) {
+          const cx = 3 + r + i * step;
+          const cy = h / 2;
+          lctx.beginPath();
+          for (let k = 0; k < 10; k++) {
+            const rad = k % 2 === 0 ? r : r * 0.45;
+            const a = -Math.PI / 2 + (k * Math.PI) / 5;
+            const px = cx + Math.cos(a) * rad;
+            const py = cy + Math.sin(a) * rad;
+            if (k === 0) lctx.moveTo(px, py); else lctx.lineTo(px, py);
+          }
+          lctx.closePath();
+          lctx.lineWidth = 2;
+          lctx.strokeStyle = "rgba(6, 10, 22, 0.92)";
+          lctx.stroke();
+          lctx.fillStyle = i < plate.filled ? plate.color : "rgba(120, 130, 150, 0.45)";
+          lctx.fill();
+        }
+        entry = { canvas: lc, halfW: w / 2, halfH: h / 2 };
+        starRowCache.set(key, entry);
+      }
+      if (entry) ctx.drawImage(entry.canvas, Math.round(x - entry.halfW), Math.round(y - entry.halfH));
+    }
+
+    /** Nome exibido = nome do Cavaleiro em uso (não editável). */
+    function getActiveCharacterName(gameState) {
+      const CMgr = window.CharacterManager;
+      if (CMgr && CMgr.getCharacterDisplayName && gameState && CMgr.getCharacterDef && CMgr.getCharacterDef(gameState.saintId)) {
+        return CMgr.getCharacterDisplayName(gameState.saintId);
+      }
+      return (gameState && gameState.playerName) || "Cavaleiro";
     }
 
     function drawWorldLabel(text, x, y, color, opts) {
@@ -5354,8 +5419,9 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
           ctx.fillStyle = "#64b5f6";
           ctx.fillRect(peer.x - pBw / 2 + 1, peer.y - 87, (pBw - 2) * pPct, 2);
         }
+        drawStarRow(peer.stars || 1, peer.x, peer.y - (peer.account ? 125 : 110));
         if (peer.account) {
-          drawWorldLabel(`✦ @${peer.account}`, peer.x, peer.y - 108, "#ffd54f", { fontSize: 9, weight: 800 });
+          drawWorldLabel(String(peer.account), peer.x, peer.y - 108, "#ffd54f", { fontSize: 9, weight: 800 });
         }
         drawWorldLabel(`${peer.name} Nv.${peer.level}`, peer.x, peer.y - 92, peer.channelType === "pvp" ? "#ff9a9a" : "#90caf9");
       } else if (entry.kind === "monster") {
@@ -5624,10 +5690,15 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
         }
 
         const accountLabel = getInvokerLabel(state);
+        drawStarRow(state.stars || 1, playerPx, playerPy - (accountLabel ? 126 : 111));
         if (accountLabel) {
           drawWorldLabel(accountLabel, playerPx, playerPy - 109, "#ffd54f", { fontSize: 9, weight: 800 });
         }
-        drawWorldLabel(`${state.playerName} [${state.level}]`, playerPx, playerPy - 92, "#b9f6ca");
+        const activeName = getActiveCharacterName(state);
+        if (state.playerName !== activeName && window.CharacterManager && window.CharacterManager.getCharacterDef && window.CharacterManager.getCharacterDef(state.saintId)) {
+          state.playerName = activeName;
+        }
+        drawWorldLabel(`${activeName} [${state.level}]`, playerPx, playerPy - 92, "#b9f6ca");
         const bw = 48;
         ctx.fillStyle = "rgba(0,0,0,0.85)";
         ctx.fillRect(playerPx - bw / 2, playerPy - 89, bw, 4);

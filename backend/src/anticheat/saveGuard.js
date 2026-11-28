@@ -596,8 +596,11 @@ function createSaveGuard(opts = {}) {
     fixLocation(sd, sd.level, flags);
 
     // ---- Nome do personagem ----
+    // Regra do produto: o nome é o do Cavaleiro em uso (não editável).
     const prevName = (prev && prev.playerName) || initial.playerName || "Seiya";
-    if (sd.playerName !== prevName) {
+    if (act && act.name) {
+      sd.playerName = String(act.name);
+    } else if (sd.playerName !== prevName) {
       const ok = validateDisplayName(sd.playerName);
       const taken = ok && typeof meta.isNameTaken === "function" && meta.isNameTaken(ok);
       if (!ok || taken) {

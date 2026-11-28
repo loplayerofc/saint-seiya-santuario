@@ -2031,6 +2031,7 @@ window.GameUI = (function () {
   }
 
   function renderAll() {
+    updateAccountIdentityUi();
     renderDrawerChrome();
     renderCharacterPanel();
     renderEquipment();
@@ -2092,14 +2093,17 @@ window.GameUI = (function () {
   function updateAccountIdentityUi() {
     const acc = getAccountName();
     const label = el("setting-account-name");
-    if (label) label.textContent = acc ? `@${acc}` : "Visitante (sem conta)";
-    const nameInput = el("setting-character-name");
-    if (nameInput && document.activeElement !== nameInput) {
-      nameInput.value = (state && state.playerName) || "";
+    if (label) label.textContent = acc ? acc : "Visitante (sem conta)";
+    // Nome do personagem = Cavaleiro em uso (não editável).
+    if (state && window.CharacterManager && window.CharacterManager.syncPlayerName) {
+      window.CharacterManager.syncPlayerName(state);
     }
+    const nameLabel = el("setting-character-name");
+    const charName = (state && state.playerName) || "Cavaleiro";
+    if (nameLabel && nameLabel.textContent !== charName) nameLabel.textContent = charName;
     const panel = el("player-status-panel");
     if (panel && state) {
-      panel.title = `${state.playerName || "Cavaleiro"}${acc ? ` — Invocador @${acc}` : ""}`;
+      panel.title = `${charName}${acc ? ` — Invocador ${acc}` : ""}`;
     }
   }
 
@@ -2234,25 +2238,8 @@ window.GameUI = (function () {
   }
 
   function setupIdentitySettings() {
+    // O nome do personagem não é mais editável: acompanha o Cavaleiro em uso.
     updateAccountIdentityUi();
-    const charNameInput = el("setting-character-name");
-    if (charNameInput) {
-      charNameInput.value = (state && state.playerName) || "";
-      const applyName = () => {
-        const next = String(charNameInput.value || "").replace(/[\u0000-\u001f]/g, "").trim().slice(0, 24);
-        state.playerName = next || "Seiya";
-        charNameInput.value = state.playerName;
-        if (window.NetworkSync) window.NetworkSync.saveLocal(state);
-        if (window.WorldSync) {
-          window.WorldSync.tick(true);
-          window.WorldSync.renderInstanceUi();
-        }
-        updateHudRuntime();
-        renderDrawerChrome();
-      };
-      charNameInput.addEventListener("change", applyName);
-      charNameInput.addEventListener("blur", applyName);
-    }
   }
 
   function setupVirtualJoystick() {

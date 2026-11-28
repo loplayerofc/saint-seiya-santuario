@@ -53,6 +53,22 @@
     return (cfg && Array.isArray(cfg.characters)) ? cfg.characters : [];
   }
 
+  /**
+   * Nome do personagem = nome do Cavaleiro em uso (Seiya, Shiryu, Hyoga, Shun, Ikki).
+   * Não é editável: troca sozinho ao trocar de Cavaleiro (o servidor aplica a mesma regra).
+   */
+  function getCharacterDisplayName(charId, cfg = charsCfg) {
+    const ch = getCharacterDef(charId, cfg);
+    return String((ch && ch.name) || "Cavaleiro").trim() || "Cavaleiro";
+  }
+
+  function syncPlayerName(state, cfg = charsCfg) {
+    if (!state) return "";
+    const name = getCharacterDisplayName(state.saintId, cfg);
+    if (getCharacterDef(state.saintId, cfg)) state.playerName = name;
+    return state.playerName || name;
+  }
+
   function getCharacterDef(charId, cfg = charsCfg) {
     const list = getAllCharacters(cfg);
     return list.find((c) => c.id === charId) || list[0] || null;
@@ -103,6 +119,7 @@
     if (activeCharState) {
       state.stars = Math.max(1, activeCharState.stars || 1);
     }
+    syncPlayerName(state, cfg);
 
     // Progressão compartilhada: state.level é a fonte da verdade. Espelhamos o nível
     // em todos os Cavaleiros desbloqueados para que ranking, roster e saves antigos
@@ -206,6 +223,7 @@
     const cs = getCharacterState(state, targetId, cfg);
     state.saintId = targetId;
     state.stars = Math.max(1, cs.stars || 1);
+    syncPlayerName(state, cfg);
     state.lastCharSwitchAt = nowMs;
 
     if (getProgressionMode(cfg) === "independent") {
@@ -262,6 +280,7 @@
         state.stars = Math.max(1, state.characters[starter.id]?.stars || 1);
       }
     }
+    syncPlayerName(state, cfg);
     state.starterRosterMigratedV1 = true;
     return state;
   }
@@ -528,6 +547,8 @@
     getConfig,
     getAllCharacters,
     getCharacterDef,
+    getCharacterDisplayName,
+    syncPlayerName,
     getProgressionMode,
     ensureState,
     reconcileStarterLocks,
