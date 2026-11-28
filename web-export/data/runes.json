@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "_doc": "Fase C: Slots de Runa. Cada slot libera num nível do personagem e aplica UM efeito de js/skillEffects.js a UMA skill escolhida. Regras: uma runa por skill e cada runa só uma vez por personagem. Trocar é grátis fora de combate. Os slots ficam guardados no Despertar e voltam a valer quando o personagem alcança o nível de novo.",
+  "slotLevels": [300, 400, 500, 600],
+  "runes": [
+    { "id": "rune_thunder", "name": "Runa do Trovão", "icon": "⚡", "role": "controle", "effect": { "type": "stun", "duration": 0.5 } },
+    { "id": "rune_frailty", "name": "Runa da Fraqueza", "icon": "☍", "role": "defesa", "effect": { "type": "weaken", "pct": 0.15, "duration": 3 } },
+    { "id": "rune_hunter", "name": "Runa do Caçador", "icon": "✜", "role": "chefes", "effect": { "type": "mark", "stacks": 1, "max": 5, "duration": 6 } },
+    { "id": "rune_executioner", "name": "Runa do Carrasco", "icon": "✠", "role": "chefes", "effect": { "type": "consume_marks", "perStackPct": 0.08 } },
+    { "id": "rune_comet", "name": "Runa do Cometa", "icon": "➶", "role": "mobilidade", "effect": { "type": "dash", "px": 96 } },
+    { "id": "rune_crystal", "name": "Runa de Cristal", "icon": "◇", "role": "defesa", "effect": { "type": "shield", "pct": 0.15, "duration": 3 } },
+    { "id": "rune_vital", "name": "Runa Vital", "icon": "✚", "role": "sustento", "effect": { "type": "heal", "pct": 0.03 } },
+    { "id": "rune_cosmic", "name": "Runa Cósmica", "icon": "✺", "role": "sustento", "effect": { "type": "cosmo_restore", "pct": 0.04 } },
+    { "id": "rune_wind", "name": "Runa do Vento", "icon": "≋", "role": "dano", "effect": { "type": "atk_speed", "pct": 0.15, "duration": 4 } },
+    { "id": "rune_star", "name": "Runa da Estrela", "icon": "✦", "role": "dano", "effect": { "type": "crit_window", "pct": 0.12, "duration": 3 } }
+  ]
+}

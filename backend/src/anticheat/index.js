@@ -17,6 +17,9 @@ const {
   AWAKENING_DATA, PACING_DATA, MONSTERS_DATA, STARS_DATA, CHARS_DATA, DROPS_DATA, FRAG_DATA, TRAINING_DATA, BROWSER_CFG
 } = G;
 
+const RUNE_SKILLS_BY_CHAR = Object.fromEntries((CHARS_DATA.characters || [])
+  .map((c) => [c.id, (Array.isArray(c.skills) ? c.skills : []).map((sk) => sk.id).filter(Boolean)]));
+
 const SAVE_GUARD = createSaveGuard({
   ProgressionSystem,
   AbyssRelics: G.AbyssRelics,
@@ -40,6 +43,8 @@ const SAVE_GUARD = createSaveGuard({
 // ===== Torre do Abismo: recarga e abates liberados pelo plano de waves =====
 const RIFT_GUARD = createRiftGuard({
   RiftSystem: G.RiftSystem,
+  AwakeningSystem,
+  awakening: AWAKENING_DATA,
   AbyssRelics: G.AbyssRelics,
   WorldMaps,
   regionMinLevel: (rid) => SAVE_GUARD.regionMinLevel(rid)
@@ -48,6 +53,8 @@ const RIFT_GUARD = createRiftGuard({
 // ===== Registro de abates (anti-trapaça etapa 3b) =====
 const KILL_LEDGER = createKillLedger({
   riftGuard: RIFT_GUARD,
+  AwakeningSystem,
+  awakening: AWAKENING_DATA,
   WorldMaps,
   ProgressionSystem,
   CraftManager,
@@ -69,6 +76,26 @@ function levelAfterXp(save, extraXp) {
     lv += 1;
   }
   return lv;
+}
+
+/** Talentos (pontos pelo nível ou recorde) e runas válidas. */
+function validateTalentsAndRunes(sd) {
+  if (sd.talentsByChar && typeof sd.talentsByChar === "object") {
+    TalentSystem.ensureState(sd, { CharacterManager });
+    // Impede que um save editado manualmente aloque mais pontos do que o nível permite
+    for (const [cid, entry] of Object.entries(sd.talentsByChar)) {
+      if (!entry || typeof entry !== "object") continue;
+      const summary = TalentSystem.getCharacterPointsSummary(sd, cid, undefined, { CharacterManager });
+      if (entry.spentPoints > summary.totalPoints) {
+        entry.ranks = {};
+        entry.spentPoints = 0;
+      }
+    }
+  }
+  // Runas (Fase C): só runas/skills existentes, sem repetir runa nem skill por personagem
+  if (sd.runesByChar !== undefined && G.RuneSystem) {
+    G.RuneSystem.sanitize(sd, RUNE_SKILLS_BY_CHAR);
+  }
 }
 
 function sanitizeIncomingSave(incomingRaw, prevSave, meta = {}) {
@@ -93,20 +120,11 @@ function sanitizeIncomingSave(incomingRaw, prevSave, meta = {}) {
       }
     }
   }
-  if (sd.talentsByChar && typeof sd.talentsByChar === "object") {
-    TalentSystem.ensureState(sd, { CharacterManager });
-    // Impede que um save editado manualmente aloque mais pontos do que o nível permite
-    for (const [cid, entry] of Object.entries(sd.talentsByChar)) {
-      if (!entry || typeof entry !== "object") continue;
-      const summary = TalentSystem.getCharacterPointsSummary(sd, cid, undefined, { CharacterManager });
-      if (entry.spentPoints > summary.totalPoints) {
-        entry.ranks = {};
-        entry.spentPoints = 0;
-      }
-    }
-  }
   // Progresso só até o possível no tempo decorrido (ver backend/src/anticheat/saveGuard.js)
   const result = SAVE_GUARD.guard(sd, prevSave || null, meta);
+  // Talentos e runas DEPOIS da guarda: o nível recorde (que libera os pontos após o Despertar)
+  // já foi corrigido pelo servidor, então um recorde forjado não libera pontos.
+  validateTalentsAndRunes(result.save || sd);
   if (result.flags.length) {
     console.warn(`[AntiCheat] ${meta.accountName || "?"}: ${result.flags.join("; ")}`);
   }

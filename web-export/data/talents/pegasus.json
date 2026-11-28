@@ -41,12 +41,12 @@
             {
               "type": "attribute",
               "stat": "atkPct",
-              "perRank": 0.025
+              "perRank": 0.05
             },
             {
               "type": "attribute",
               "stat": "hitBonus",
-              "perRank": 0.015
+              "perRank": 0.03
             }
           ]
         },
@@ -105,12 +105,12 @@
             {
               "type": "attribute",
               "stat": "skillDmgPct",
-              "perRank": 0.04
+              "perRank": 0.08
             },
             {
               "type": "attribute",
               "stat": "aoeDmgPct",
-              "perRank": 0.03
+              "perRank": 0.06
             }
           ]
         },
@@ -167,7 +167,7 @@
             {
               "type": "attribute",
               "stat": "atkPct",
-              "perRank": 0.08
+              "perRank": 0.16
             }
           ]
         }
@@ -203,12 +203,12 @@
             {
               "type": "attribute",
               "stat": "speedPct",
-              "perRank": 0.03
+              "perRank": 0.06
             },
             {
               "type": "attribute",
               "stat": "attackSpeedPct",
-              "perRank": 0.03
+              "perRank": 0.06
             }
           ]
         },
@@ -237,12 +237,12 @@
             {
               "type": "attribute",
               "stat": "critBonus",
-              "perRank": 0.02
+              "perRank": 0.04
             },
             {
               "type": "attribute",
               "stat": "dodgeBonus",
-              "perRank": 0.015
+              "perRank": 0.03
             }
           ]
         },
@@ -276,7 +276,7 @@
             {
               "type": "attribute",
               "stat": "critDmgBonus",
-              "perRank": 0.05
+              "perRank": 0.1
             }
           ]
         },
@@ -309,7 +309,7 @@
             {
               "type": "attribute",
               "stat": "attackSpeedPct",
-              "perRank": 0.05
+              "perRank": 0.1
             }
           ]
         },
@@ -337,17 +337,17 @@
             {
               "type": "attribute",
               "stat": "critBonus",
-              "perRank": 0.08
+              "perRank": 0.16
             },
             {
               "type": "attribute",
               "stat": "critDmgBonus",
-              "perRank": 0.22
+              "perRank": 0.44
             },
             {
               "type": "attribute",
               "stat": "attackSpeedPct",
-              "perRank": 0.1
+              "perRank": 0.2
             }
           ]
         }
@@ -383,12 +383,12 @@
             {
               "type": "attribute",
               "stat": "cosmoPct",
-              "perRank": 0.05
+              "perRank": 0.1
             },
             {
               "type": "attribute",
               "stat": "cosmoRegenPct",
-              "perRank": 0.0025
+              "perRank": 0.005
             }
           ]
         },
@@ -417,12 +417,12 @@
             {
               "type": "attribute",
               "stat": "hpPct",
-              "perRank": 0.05
+              "perRank": 0.1
             },
             {
               "type": "attribute",
               "stat": "defPct",
-              "perRank": 0.05
+              "perRank": 0.1
             }
           ]
         },
@@ -456,7 +456,7 @@
             {
               "type": "attribute",
               "stat": "dmgReductionPct",
-              "perRank": 0.02
+              "perRank": 0.04
             }
           ]
         },
@@ -519,17 +519,17 @@
             {
               "type": "attribute",
               "stat": "hpPct",
-              "perRank": 0.12
+              "perRank": 0.24
             },
             {
               "type": "attribute",
               "stat": "lifeStealPct",
-              "perRank": 0.03
+              "perRank": 0.06
             },
             {
               "type": "attribute",
               "stat": "combatHpRegenPct",
-              "perRank": 0.0045
+              "perRank": 0.009
             },
             {
               "type": "passive",

@@ -1894,6 +1894,16 @@ window.GameEngine = (function () {
     }
   }
 
+  /**
+   * Nível que libera portais e mapas: o atual ou o recorde do Despertar
+   * (Fase B: quem já despertou não fica preso no Santuário ao recomeçar).
+   */
+  function getAccessLevel() {
+    const lv = Number((state && state.level) || 1);
+    const AW = window.AwakeningSystem;
+    return AW && typeof AW.getAccessLevel === "function" ? Math.max(lv, AW.getAccessLevel(state)) : lv;
+  }
+
   function getRegionReqLevel(regionId) {
     const reg = (C.WORLD_REGIONS || []).find((r) => r.id === regionId);
     if (reg && typeof reg.reqLevel === "number") return reg.reqLevel;
@@ -1908,7 +1918,7 @@ window.GameEngine = (function () {
     if (rift && currentMap && currentMap.id !== regionId) rift.onRegionChange();
     const reqLv = getRegionReqLevel(regionId);
     const curLv = Number((state && state.level) || 1);
-    if (!(opts && opts.forceBypass) && curLv < reqLv) {
+    if (!(opts && opts.forceBypass) && getAccessLevel() < reqLv) {
       const regDef = (C.WORLD_REGIONS || []).find((r) => r.id === regionId);
       const regName = (regDef && regDef.name) || regionId;
       spawnFloatingText(player.x, player.y - 54, `🔒 Requer Nível ${reqLv}!`, "#ff8a80", 1.12);
@@ -2686,8 +2696,8 @@ window.GameEngine = (function () {
 
   function applyXpGain(rawXp) {
     const maxLv = window.ProgressionSystem ? window.ProgressionSystem.getMaxLevel() : 600;
-    // Renascimentos reduzem o ganho de XP (1/(1+0.15×N), piso 0.5) — o Despertar
-    // paga com progressão mais lenta em troca de poder permanente.
+    // Despertar (Fase B): abaixo do nível recorde o XP rende ×catchUpXpMult;
+    // no recorde ou acima, 1/(1+0.15×N) com piso 0.5.
     const awXpFactor = (window.AwakeningSystem && typeof window.AwakeningSystem.getXpRateFactor === "function")
       ? window.AwakeningSystem.getXpRateFactor(state) : 1;
     const gain = Math.max(0, Math.round((rawXp || 0) * awXpFactor));
@@ -3426,7 +3436,9 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
       return false;
     }
 
-    // Custo de Cosmo preservado do original (com multiplicador do rift)
+    // Custo de Cosmo preservado do original (com multiplicador do rift).
+    // cosmoBeforeCast alimenta a Relíquia da Torre (Véu Lunar) mais abaixo.
+    const cosmoBeforeCast = player.cosmo;
     player.cosmo -= Math.ceil(skill.cost * (rift ? rift.cosmoCostMult() : 1));
     if (SkSys) SkSys.markSkillCast(idx, skill, buffRun);
     skillCooldowns[idx] = timing.cooldown;
@@ -3591,7 +3603,7 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
         }
       }
       const portalReq = Math.max(Number(nearbyPortal.reqLevel || 1), getRegionReqLevel(nearbyPortal.targetRegion));
-      if (state.level < portalReq) {
+      if (getAccessLevel() < portalReq) {
         portalCooldown = 1.5;
         portalTouchLock = nearbyPortal;
         spawnFloatingText(player.x, player.y - 54, `🔒 Requer Nível ${portalReq}!`, "#ff8a80", 1.08);
@@ -4881,8 +4893,73 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
       }
       account = String(account || "").trim();
       if (!account) return "";
-      // O nome do invocador (conta) aparece sempre acima do nome do personagem.
-      return `✦ @${account}`;
+      // O nome do invocador (conta) aparece acima do nome do personagem, só o nome.
+      return account;
+    }
+
+    /**
+     * Estrelas do Cavaleiro acima da placa: estrelas do posto atual (1–7) na cor do
+     * posto (Bronze → Prata → Ouro), com as que faltam apagadas.
+     */
+    function getStarPlate(totalStars) {
+      const SS = window.StarSystem;
+      const total = Math.max(1, Math.floor(Number(totalStars) || 1));
+      if (SS && SS.getRankDisplay) {
+        const d = SS.getRankDisplay(total);
+        const per = SS.getStarsPerRank ? SS.getStarsPerRank() : 7;
+        return { filled: d.tierStars, slots: per, color: (d.rank && d.rank.color) || "#ffd54f" };
+      }
+      const tier = ((total - 1) % 7) + 1;
+      const colors = ["#cd8c52", "#c5dff8", "#ffd54f"];
+      return { filled: tier, slots: 7, color: colors[Math.min(2, Math.floor((total - 1) / 7))] };
+    }
+
+    const starRowCache = new Map();
+    function drawStarRow(totalStars, x, y) {
+      const plate = getStarPlate(totalStars);
+      const key = `${plate.filled}|${plate.slots}|${plate.color}`;
+      let entry = starRowCache.get(key);
+      if (!entry && typeof document !== "undefined") {
+        const r = 5;
+        const gap = 1.4;
+        const step = r * 2 + gap;
+        const w = Math.ceil(plate.slots * step + 6);
+        const h = Math.ceil(r * 2 + 6);
+        const lc = document.createElement("canvas");
+        lc.width = w;
+        lc.height = h;
+        const lctx = lc.getContext("2d");
+        for (let i = 0; i < plate.slots; i++) {
+          const cx = 3 + r + i * step;
+          const cy = h / 2;
+          lctx.beginPath();
+          for (let k = 0; k < 10; k++) {
+            const rad = k % 2 === 0 ? r : r * 0.45;
+            const a = -Math.PI / 2 + (k * Math.PI) / 5;
+            const px = cx + Math.cos(a) * rad;
+            const py = cy + Math.sin(a) * rad;
+            if (k === 0) lctx.moveTo(px, py); else lctx.lineTo(px, py);
+          }
+          lctx.closePath();
+          lctx.lineWidth = 2;
+          lctx.strokeStyle = "rgba(6, 10, 22, 0.92)";
+          lctx.stroke();
+          lctx.fillStyle = i < plate.filled ? plate.color : "rgba(120, 130, 150, 0.45)";
+          lctx.fill();
+        }
+        entry = { canvas: lc, halfW: w / 2, halfH: h / 2 };
+        starRowCache.set(key, entry);
+      }
+      if (entry) ctx.drawImage(entry.canvas, Math.round(x - entry.halfW), Math.round(y - entry.halfH));
+    }
+
+    /** Nome exibido = nome do Cavaleiro em uso (não editável). */
+    function getActiveCharacterName(gameState) {
+      const CMgr = window.CharacterManager;
+      if (CMgr && CMgr.getCharacterDisplayName && gameState && CMgr.getCharacterDef && CMgr.getCharacterDef(gameState.saintId)) {
+        return CMgr.getCharacterDisplayName(gameState.saintId);
+      }
+      return (gameState && gameState.playerName) || "Cavaleiro";
     }
 
     function drawWorldLabel(text, x, y, color, opts) {
@@ -5352,8 +5429,9 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
           ctx.fillStyle = "#64b5f6";
           ctx.fillRect(peer.x - pBw / 2 + 1, peer.y - 87, (pBw - 2) * pPct, 2);
         }
+        drawStarRow(peer.stars || 1, peer.x, peer.y - (peer.account ? 125 : 110));
         if (peer.account) {
-          drawWorldLabel(`✦ @${peer.account}`, peer.x, peer.y - 108, "#ffd54f", { fontSize: 9, weight: 800 });
+          drawWorldLabel(String(peer.account), peer.x, peer.y - 108, "#ffd54f", { fontSize: 9, weight: 800 });
         }
         drawWorldLabel(`${peer.name} Nv.${peer.level}`, peer.x, peer.y - 92, peer.channelType === "pvp" ? "#ff9a9a" : "#90caf9");
       } else if (entry.kind === "monster") {
@@ -5622,10 +5700,15 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
         }
 
         const accountLabel = getInvokerLabel(state);
+        drawStarRow(state.stars || 1, playerPx, playerPy - (accountLabel ? 126 : 111));
         if (accountLabel) {
           drawWorldLabel(accountLabel, playerPx, playerPy - 109, "#ffd54f", { fontSize: 9, weight: 800 });
         }
-        drawWorldLabel(`${state.playerName} [${state.level}]`, playerPx, playerPy - 92, "#b9f6ca");
+        const activeName = getActiveCharacterName(state);
+        if (state.playerName !== activeName && window.CharacterManager && window.CharacterManager.getCharacterDef && window.CharacterManager.getCharacterDef(state.saintId)) {
+          state.playerName = activeName;
+        }
+        drawWorldLabel(`${activeName} [${state.level}]`, playerPx, playerPy - 92, "#b9f6ca");
         const bw = 48;
         ctx.fillStyle = "rgba(0,0,0,0.85)";
         ctx.fillRect(playerPx - bw / 2, playerPy - 89, bw, 4);
@@ -6333,8 +6416,8 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
 
     let startRegion = state.regionId || "sanctuary_athena";
     const startReq = getRegionReqLevel(startRegion);
-    if ((state.level || 1) < startReq) {
-      const unlocked = (C.WORLD_REGIONS || []).filter((r) => r.playable && (state.level || 1) >= (r.reqLevel || 1));
+    if (getAccessLevel() < startReq) {
+      const unlocked = (C.WORLD_REGIONS || []).filter((r) => r.playable && getAccessLevel() >= (r.reqLevel || 1));
       const fallbackReg = unlocked.length > 0 ? unlocked[unlocked.length - 1].id : "sanctuary_athena";
       const fbMap = window.WorldMaps && window.WorldMaps.getMap ? window.WorldMaps.getMap(fallbackReg) : null;
       const fbSpawn = fbMap && fbMap.defaultSpawn ? fbMap.defaultSpawn : { x: 19, y: 20 };
@@ -6662,6 +6745,7 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
     isHeavyCastActive: () => isHeavyCastActive(),
     getPotionCooldowns: () => ({ hp: hpPotionCd, cosmo: cosmoPotionCd }),
     getRegionReqLevel,
+    getAccessLevel,
     getRift: () => rift,
     getSelectedMonster: () => monsters.find((m) => m.id === selectedMonsterId && m.state !== "dead") || null,
     toggleCombatDebug,

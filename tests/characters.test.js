@@ -312,4 +312,17 @@ test("7. CharacterManager out-of-combat + cooldown switch & independent mode", (
   assert.strictEqual(legacyState.saintId, "pegasus");
 });
 
+test("8. Nome do personagem = Cavaleiro em uso (não editável, troca sozinho)", () => {
+  const state = { saintId: "pegasus", playerName: "NomeCustom", level: 20, gold: 50000, fragments: { frag_dragon: 50 }, characters: {} };
+  CM.ensureState(state);
+  assert.strictEqual(state.playerName, "Seiya", "nome editado antigo é substituído pelo do Cavaleiro");
+  assert.strictEqual(CM.unlockCharacter(state, "dragon").ok, true);
+  const sw = CM.switchCharacter(state, "dragon", 1e9, 0);
+  assert.strictEqual(sw.ok, true);
+  assert.strictEqual(state.playerName, "Shiryu");
+  assert.strictEqual(CM.getCharacterDisplayName("phoenix"), "Ikki");
+  state.playerName = "Hacker";
+  assert.strictEqual(CM.syncPlayerName(state), "Shiryu");
+});
+
 console.log(`\nALL ${passed} CHARACTER SYSTEM TESTS PASSED.`);

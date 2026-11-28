@@ -175,6 +175,12 @@ async function freePort() {
     assert.strictEqual(r.save.playerName, "Seiya", "nome de outra conta é recusado");
   });
 
+  await test("Nome do personagem segue o Cavaleiro ativo (não editável)", () => {
+    const prev = G.guard(init(), null, { now: T0, accountCreatedAt: T0 }).save;
+    const r = G.guard(Object.assign(clone(prev), { playerName: "Shiryu Fake" }), prev, { now: T0 + 15000 });
+    assert.strictEqual(r.save.playerName, "Seiya", "nome livre é trocado pelo do Cavaleiro em uso");
+  });
+
   // ===== Integração HTTP =====
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "saint-anticheat-"));
   const port = await freePort();

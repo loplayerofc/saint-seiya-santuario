@@ -25,6 +25,9 @@
  *   node scripts/rebalance_mob_durability.js            (aplica)
  *   node scripts/rebalance_mob_durability.js --dry      (só mostra a tabela)
  *   node scripts/rebalance_mob_durability.js --restore  (volta aos valores originais)
+ *   node scripts/rebalance_mob_durability.js --force    (recalcula mesmo sobre a calibração v2)
+ *   Depois de mudar HP: node scripts/rebalance_mob_damage.js (mantém o TTD mínimo)
+ * Desde 2026-11-28 a calibração final é scripts/rebalance_difficulty_tiers.js (dificuldade por fase).
  */
 const fs = require("fs");
 const path = require("path");
@@ -43,6 +46,13 @@ const monCfg = JSON.parse(fs.readFileSync(MON_PATH, "utf8"));
 const pacing = JSON.parse(fs.readFileSync(PACING_PATH, "utf8"));
 const dur = pacing.mobDurability || {};
 
+const FORCE = args.includes("--force");
+if (!RESTORE && !DRY && !FORCE && monCfg.durabilityRebalance && Number(monCfg.durabilityRebalance.version) >= 2) {
+  // A calibração v2 (2026-11) partiu dos valores ANTERIORES (HP nunca menor, XP/h igual, ouro/h x1.35
+  // medido com o tempo por abate) — recalcular só a partir dos originais desfaria isso.
+  console.error("monsters.json já está na calibração v2 (veja durabilityRebalance.note). Use --dry para ver a tabela ou --force para recalcular a partir dos originais.");
+  process.exit(1);
+}
 const meta = monCfg.durabilityRebalance || { version: 1, originals: {} };
 const originals = meta.originals || {};
 for (const m of monCfg.monsters) {

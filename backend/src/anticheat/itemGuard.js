@@ -504,7 +504,8 @@ function createItemGuard(opts = {}) {
       for (const [k, v] of Object.entries(q.rewardMaterials || {})) questMats[k] = num(questMats[k]) + num(v);
       for (const [k, v] of Object.entries(q.rewardPotions || {})) questPots[k] = num(questPots[k]) + num(v);
     }
-    const reachLv = maxReachableMobLevel(level);
+    // Recorde do Despertar (Fase B) libera os mapas até ele
+    const reachLv = maxReachableMobLevel(Math.max(level, Math.floor(num(ctx.reachLevel, 0))));
     const ledger = ctx.ledger || null;
     const matGrossBySet = {};
     let bankLeft = Math.max(0, num(ctx.matBankSec));

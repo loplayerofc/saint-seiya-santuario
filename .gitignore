@@ -12,9 +12,11 @@ backend/.env
 
 # Banco local de desenvolvimento / uploads de conversa
 backend/data/db.json
+backend/data/reset-backups/
 uploads/
 
 # Logs e sistema
 *.log
 .DS_Store
 Thumbs.db
+BALANCE_TABLE_1_600.md

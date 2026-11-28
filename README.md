@@ -24,7 +24,7 @@ MMORPG 2D de **mundo aberto top-down** exclusivo para navegadores web via HTTPS 
      - **Ilha da Rainha da Morte** (`48×38` tiles): região avançada com Cavaleiros Negros e Cérberos.
 
 2. **Movimentação em 8 Direções & Colisões (`js/engine.js`)**:
-   - **Desktop**: `WASD` ou `Setas` (8 direções normalizadas), `Shift` para correr, `Espaço` para atacar, `1–9`/`0`/`-`/`=` habilidades (editáveis nas Configurações), `Tab` para alternar alvo, `F` para interagir com NPCs/portais.
+   - **Desktop**: `WASD` ou `Setas` (8 direções normalizadas), `Shift` para correr, `Espaço` para atacar, `1`–`6` habilidades (editáveis nas Configurações), `Tab` para alternar alvo, `F` para interagir com NPCs/portais.
    - **Mobile**: **Joystick Virtual Analógico** suave no canto inferior esquerdo + botões grandes de ataque e habilidades no canto inferior direito. O menu **☰ Mais** centraliza os sistemas meta (**✦ Despertar**, 🌌 Atlas, 🏛️ Campanha e 🛡️ Armadura), com janelas e o modal de confirmação do ritual adaptados para touch. As janelas meta ganharam **barra de navegação entre abas** (Despertar/Atlas/Campanha/Armadura, com aba ativa destacada) e **barra de ações fixa** na base (o botão **🔮 REALIZAR DESPERTAR 🔮** fica sempre à vista, em mobile e desktop). Correção do **`renderWindow`**: o dispatch que gera o corpo das janelas meta era chamado pelo `toggleWindow` mas não existia, o que deixava o **Despertar travado** (janela sem conteúdo e sem o botão); agora está definido e o fluxo funciona.
    - Colisão deslizante contra paredes, árvores, rios, montanhas, estátuas e colunas, com câmera suave seguindo o jogador.
 
@@ -57,13 +57,13 @@ MMORPG 2D de **mundo aberto top-down** exclusivo para navegadores web via HTTPS 
    - Sincronização leve por HTTP a cada ~260 ms (com interpolação suave no cliente), presença expira automaticamente em 12 s e há reconexão automática quando o servidor volta.
    - **Bônus das instâncias PvP (`PvP 1`/`PvP 2`)**: **+100% de XP sobre o XP padrão de cada monstro** e **+100% sobre a chance base de drop de cada item** (multiplicador `2.0` aplicado no sorteio, respeitando o teto de 100%). Vale para drops de monstros, fragmentos de personagem e materiais de craft; nas instâncias PvE o valor permanece o padrão. Com o retorno do ritmo de XP original (1×), a zona PvP é a opção equilibrada de alto risco/ alta recompensa. O bônus aparece na pílula de instância, no modal de instâncias e nos textos flutuantes/log durante a caça.
 
-9. **Nome do Invocador + Nome do Personagem**:
-   - O mapa desenha **duas linhas** acima de cada Cavaleiro: `✦ @conta` (nome do invocador que criou a conta) em dourado e, abaixo, o nome do personagem com o nível.
-   - O nome do personagem pode ser editado em **Configurações → Nome do Personagem**; o nome da conta é o usuário autenticado.
+9. **Estrelas + Nome do Invocador + Nome do Personagem**:
+   - Acima de cada Cavaleiro o mapa desenha **três linhas**: as **estrelas do posto** (1–7 ★ na cor do posto — Bronze, Prata, Ouro — com as que faltam apagadas), o **nome da conta** em dourado (só o nome, sem `✦`/`@`) e o **nome do personagem** com o nível.
+   - O nome do personagem **não é editável**: é sempre o nome do Cavaleiro em uso (Seiya, Shiryu, Hyoga, Shun, Ikki) e troca sozinho ao trocar de Cavaleiro. O servidor aplica a mesma regra (save e mundo compartilhado), então ninguém exibe outro nome.
 
 10. **Atalhos de Habilidade Editáveis (`js/keybinds.js`)**:
    - A numeração da barra inferior agora vem da **mesma fonte** usada pelo teclado: não há mais divergência entre o número exibido e a tecla que dispara a habilidade.
-   - Padrão: `1–9`, `0`, `-`, `=` para os 12 slots. Em **Configurações → Atalhos das Habilidades** é possível clicar em um slot e pressionar qualquer tecla (Esc cancela), trocar teclas em conflito automaticamente e restaurar o padrão.
+   - Padrão: `1`–`6` para os 6 slots (1 Fast, 2 Burst, 2 Especiais, 1 Ultimate). Em **Configurações → Atalhos das Habilidades** é possível clicar em um slot e pressionar qualquer tecla (Esc cancela), trocar teclas em conflito automaticamente e restaurar o padrão.
    - A numeração permanece visível mesmo com a habilidade em recarga ou bloqueada por nível.
 
 11. **Acesso só com conta criada (`js/authGate.js`, `portal.html`, `backend/src/static.js`)**:
@@ -85,7 +85,7 @@ MMORPG 2D de **mundo aberto top-down** exclusivo para navegadores web via HTTPS 
    - Seis categorias: **Level**, **Magic Level**, **Vel. Ataque**, **Combate**, **Defesa (Shield)** e **Esquiva**.
    - O **nível** é sempre exibido: a métrica usa o **maior valor válido** entre `level` do save e `characters[santoAtivo].level` (saves antigos com nível defasado não aparecem mais como nível 1), com piso 1 e teto 600.
    - **Prestígio no ranking**: o nível aparece como `Nv.100(2)` — o `(2)` são os renascimentos (nível de Despertar). Na categoria **Level**, quem tem **maior prestígio rankeia acima** (renasceu mais = nível maior; depois nível e estrelas). Nas demais categorias o campo é primário e o prestígio desempata.
-   - A coluna de nível aparece em **todas** as categorias, com o nome do invocador (`@conta`) ao lado do personagem e destaque para a sua própria linha.
+   - A coluna de nível aparece em **todas** as categorias, com o nome da conta (sem `@`) ao lado do personagem e destaque para a sua própria linha.
 
 ---
 
@@ -132,4 +132,11 @@ node tests/ranking.test.js          # ranking: nível nunca vazio/defasado, skil
 node tests/pvpBonus.test.js         # bônus PvP: +50% XP e +50% chance de drop
 node tests/authGate.test.js         # acesso ao jogo: só entra quem criou conta
 node tests/versionSync.test.js      # deploy/reload automático dos clientes conectados
+node tests/skillServerTiming.test.js # servidor aceita o ritmo das 6 skills (timing de skills.json)
+node tests/progressionPhaseB.test.js # Despertar: recorde, XP ×3, Legado, Troca Rápida, Rota de Elite
+node tests/resetWorld.test.js       # reset geral: simulação, backup e confirmação
+node tests/runes.test.js            # Runas (Fase C): slots 300-600, efeitos nas skills e anti-cheat
+node tests/difficultyTiers.test.js  # dificuldade por fase (early/mid/end), ritmo até o Nv600 e Despertar
 ```
+
+Suíte completa (é o que a CI roda): `for f in tests/*.test.js; do node "$f" || break; done`

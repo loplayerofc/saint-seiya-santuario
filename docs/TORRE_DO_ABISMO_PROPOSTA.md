@@ -1,6 +1,6 @@
 # Torre do Abismo — proposta para aprovação
 
-> Estado: **aprovado em 2026-11-26** e implementado. Decisões: versão "mais difícil" (12 waves, fúria em 3 min, limite de 40 monstros), Relíquias num **slot novo e separado** (Talismã do Abismo), efeitos **só no PvE**. Falta só a arte dos 3 chefes.
+> Estado: **aprovado em 2026-11-26** e implementado. Decisões: versão "mais difícil" (12 waves, fúria em 3 min, limite de 40 monstros), Relíquias num **slot novo e separado** (Talismã do Abismo), efeitos **só no PvE**. Arte dos 3 chefes pronta (`art/rift_bosses/` → `web-export/assets/sprites/monsters/rift_*.png`, gerada por `scripts/build_rift_boss_sheets.js`).
 > Tudo fica em `web-export/data/rift.json`, então mudar um número não exige mexer em código.
 
 ## 1. Como aparece

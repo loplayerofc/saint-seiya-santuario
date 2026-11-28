@@ -9,6 +9,7 @@ const { getAuthUser } = require("../auth");
 const { COMBAT_DATA, MONSTERS_DATA, CHARS_DATA, SKILLS_DATA, STARS_DATA, BalanceSystem } = require("../game");
 const { botActionRateLog, fragDropRateLog, combatRateLog } = require("../state");
 const { isPlausibleFragmentDrop } = require("../anticheat");
+const { getSkillServerWindow } = require("../skillTiming");
 
 module.exports = [
   {
@@ -134,11 +135,9 @@ module.exports = [
         return sendJson(res, 400, { error: "Skill ou personagem inválido." });
       }
       const baseSk = charDef.skills[slot];
-      const slotDef = (SKILLS_DATA.slotDefaults || [])[slot] || {};
-      const meta = ((SKILLS_DATA.characterSkillMeta || {})[charId] || {})[String(slot)] || {};
-      const groupId = String(meta.group || slotDef.group || "attack");
-      const cdSec = Number(baseSk.cooldown || 3);
-      const groupCdSec = Number(((SKILLS_DATA.groups || {})[groupId] || {}).cooldownSec || 1.8);
+      // Ritmo das skills (ETAPA 1): mesmo bloco `timing` de skills.json usado pelo cliente.
+      const win = getSkillServerWindow(SKILLS_DATA, slot, baseSk);
+      const groupId = win.groupId;
       const now = Date.now();
       let rec = combatRateLog.get(username);
       if (!rec) {
@@ -153,12 +152,13 @@ module.exports = [
           retryInMs: Math.max(slotReady - now, groupReady - now)
         });
       }
-      rec.skillReadyAt[slot] = now + Math.round(cdSec * 850);
-      rec.groupReadyAt[groupId] = now + Math.round(groupCdSec * 850);
+      rec.skillReadyAt[slot] = now + win.slotMs;
+      if (win.groupMs > 0) rec.groupReadyAt[groupId] = Math.max(groupReady, now + win.groupMs);
       return sendJson(res, 200, {
         ok: true,
         slot,
         group: groupId,
+        type: win.type,
         serverTime: now
       });
     }

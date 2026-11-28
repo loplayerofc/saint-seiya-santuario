@@ -27,6 +27,11 @@ jobs:
           done
           echo "Sintaxe OK em $N arquivos."
 
+      - name: Variáveis não declaradas (ReferenceError em tempo de execução)
+        # `node --check` só valida sintaxe; variáveis usadas sem declarar só quebram
+        # quando o trecho roda (ex.: magia que nunca dispara, janela sem rodapé).
+        run: npx --yes eslint@8 --no-eslintrc -c scripts/eslint-undef.json web-export/js backend/src backend/server.js scripts tests
+
       - name: Mapas compactos — spawns e áreas sincronizados com o código
         run: |
           set -e

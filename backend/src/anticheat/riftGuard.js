@@ -39,6 +39,8 @@ function createRiftGuard(opts = {}) {
   const RS = opts.RiftSystem;
   const maps = opts.WorldMaps;
   const regionMinLevel = typeof opts.regionMinLevel === "function" ? opts.regionMinLevel : () => 1;
+  const AW = opts.AwakeningSystem || null;
+  const awCfg = opts.awakening || null;
   const T = Object.assign({}, DEFAULT_RIFT_TUNING, opts.tuning || {});
   const randomId = typeof opts.randomId === "function" ? opts.randomId : () => crypto.randomBytes(8).toString("hex");
   const randomSeed = typeof opts.randomSeed === "function" ? opts.randomSeed : () => crypto.randomBytes(4).readUInt32BE(0);
@@ -63,9 +65,11 @@ function createRiftGuard(opts = {}) {
     const region = String((body && body.region) || "").slice(0, 48);
     const map = maps && maps.MAPS ? maps.MAPS[region] : null;
     if (!map || !RS.isHuntingRegion(map)) return { ok: false, status: 400, error: "Mapa inválido para a Torre." };
-    if (region !== "sanctuary_athena" && regionMinLevel(region) > level) return { ok: false, status: 403, error: "Mapa acima do seu nível." };
+    const access = AW && typeof AW.getAccessLevel === "function" ? Math.max(level, Math.floor(num(AW.getAccessLevel(save, awCfg), level))) : level;
+    if (region !== "sanctuary_athena" && regionMinLevel(region) > access) return { ok: false, status: 403, error: "Mapa acima do seu nível." };
     const srv = srvOf(save);
-    const cdMs = cfg.spawn.cooldownMin * 60000 * T.cooldownSlack;
+    const awLv = Math.max(0, Math.floor(num(save.awakening && save.awakening.level)));
+    const cdMs = (RS.cooldownMinFor ? RS.cooldownMinFor(awLv) : cfg.spawn.cooldownMin) * 60000 * T.cooldownSlack;
     const last = num(srv.lastStartAt);
     if (last > 0 && now - last < cdMs) {
       const min = Math.ceil((cdMs - (now - last)) / 60000);

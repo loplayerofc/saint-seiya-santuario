@@ -260,7 +260,7 @@ window.BattleListUI = (function () {
           <span class="bl-ico">${icon}</span>
           <span class="bl-main">
             <span class="bl-top">
-              <strong class="bl-name">${e.isTarget ? "🎯 " : ""}${escapeHtml(e.name)}${e.account ? ` <span class="bl-account">@${escapeHtml(e.account)}</span>` : ""}</strong>
+              <strong class="bl-name">${e.isTarget ? "🎯 " : ""}${escapeHtml(e.name)}${e.account ? ` <span class="bl-account">${escapeHtml(e.account)}</span>` : ""}</strong>
               <small class="bl-meta">${lvBadge}${e.isPvp ? ' • <span class="bl-pvp-tag">PvP</span>' : ""} • ${e.distTiles}t</small>
             </span>
             <span class="bl-bar-row">

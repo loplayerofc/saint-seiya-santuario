@@ -13,7 +13,7 @@ function worldPayload(username, body) {
   const maxHp = Math.max(1, Math.min(caps.maxHp, Math.round(Number(body.maxHp) || 100)));
   return {
     account: username,
-    name: displayNameOf(username),
+    name: displayNameOf(username, caps.saintId),
     mapId: body.mapId || body.regionId,
     channel: body.channel,
     saintId: caps.saintId,
@@ -33,11 +33,22 @@ function worldPayload(username, body) {
   };
 }
 
-/** Nome exibido de uma conta (personagem validado ou o próprio usuário). */
-function displayNameOf(username) {
+/** Nome do Cavaleiro (Seiya, Shiryu…) para um saintId; null se desconhecido. */
+function characterNameOf(saintId) {
+  const def = (CHARS_DATA.characters || []).find((c) => c && c.id === saintId);
+  return def && def.name ? String(def.name) : null;
+}
+
+/**
+ * Nome exibido de uma conta: o nome do Cavaleiro em uso (não editável).
+ * Saves sem saintId conhecido caem no nome salvo validado ou no usuário.
+ */
+function displayNameOf(username, saintId) {
   const entry = db.saves[username];
-  const raw = entry && entry.saveData && entry.saveData.playerName;
-  return validateDisplayName(raw) || username;
+  const sd = entry && entry.saveData;
+  const byChar = characterNameOf(saintId || (sd && sd.saintId));
+  if (byChar) return byChar;
+  return validateDisplayName(sd && sd.playerName) || username;
 }
 
 function isNameTakenBy(username, name) {
@@ -55,4 +66,4 @@ function isNameTakenBy(username, name) {
   return false;
 }
 
-module.exports = { worldPayload, displayNameOf, isNameTakenBy };
+module.exports = { worldPayload, displayNameOf, characterNameOf, isNameTakenBy };

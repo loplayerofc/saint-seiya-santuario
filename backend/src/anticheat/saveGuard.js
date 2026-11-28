@@ -130,6 +130,7 @@ function createSaveGuard(opts = {}) {
     .filter((w) => num(w.maxLevel) > num(w.minLevel) && num(w.targetHoursMin) > 0)
     .sort((a, b) => a.minLevel - b.minLevel);
   const monsters = ((opts.monsters && opts.monsters.monsters) || []).filter((m) => m && !m.isBoss);
+  const killFactors = (opts.monsters && opts.monsters.durabilityRebalance && opts.monsters.durabilityRebalance.factors) || {};
   const starsCfg = opts.stars || {};
   const chars = (opts.characters && opts.characters.characters) || [];
   const questById = new Map((opts.quests || []).map((q) => [q.id, q]));
@@ -203,7 +204,14 @@ function createSaveGuard(opts = {}) {
     const key = Math.floor(lv);
     if (goldCache.has(key)) return goldCache.get(key);
     let best = 0;
-    for (const m of monsters) if (num(m.level) <= key + 10) best = Math.max(best, num(m.goldBase));
+    // Ouro por abate já embute a queda de abates/h dos mobs mais resistentes
+    // (monsters.json > durabilityRebalance.factors[id].killFactor): divide de volta
+    // para o teto continuar em "ouro por hora" com killsPerHourRef abates/h.
+    for (const m of monsters) {
+      if (num(m.level) > key + 10) continue;
+      const kf = Math.max(1, num(killFactors[m.id] && killFactors[m.id].killFactor, 1));
+      best = Math.max(best, num(m.goldBase) / kf);
+    }
     if (!best) best = monsters.reduce((a, m) => Math.min(a, num(m.goldBase, 50) || 50), Infinity);
     if (!Number.isFinite(best)) best = 50;
     const v = (best * T.killsPerHourRef / 3600) * T.goldSellFactor * T.speedFactor;
@@ -259,6 +267,16 @@ function createSaveGuard(opts = {}) {
       if (!regionReqCache.size) regionReqCache.set("sanctuary_athena", 1);
     }
     return regionReqCache.has(regionId) ? regionReqCache.get(regionId) : 1;
+  }
+
+  /** Recorde confiável de um save já aceito (converte saves antigos). */
+  function recordOf(save) {
+    const a = save && save.awakening;
+    if (!a || !(num(a.level) > 0)) return 0;
+    if (AW && typeof AW.getRecordLevel === "function") {
+      try { return Math.min(maxLevel, Math.max(0, Math.floor(num(AW.getRecordLevel(save, awCfg))))); } catch (_) {}
+    }
+    return Math.min(maxLevel, Math.max(awReq, Math.floor(num(a.recordLevel))));
   }
 
   function fixLocation(sd, level, flags) {
@@ -356,6 +374,15 @@ function createSaveGuard(opts = {}) {
       sd.awakening.level = prevAw;
       if (num(sd.awakening.marks) > prevMarks) sd.awakening.marks = prevMarks;
       newAw = prevAw;
+    }
+    // Nível recorde (Fase B): só o servidor decide. Sobe apenas num Despertar
+    // aceito, com o nível que o servidor já confirmava (base), nunca o do cliente.
+    const prevRecord = recordOf(base);
+    let recordLevel = prevRecord;
+    if (awakened) recordLevel = Math.min(maxLevel, Math.max(prevRecord, awReq, baseLevel));
+    if (sd.awakening && typeof sd.awakening === "object") {
+      if (recordLevel > 0) sd.awakening.recordLevel = recordLevel;
+      else delete sd.awakening.recordLevel;
     }
     const ref = awakened ? clone(initial) : base;
     const refLevel = awakened ? 1 : baseLevel;
@@ -529,7 +556,7 @@ function createSaveGuard(opts = {}) {
     bank.frag = Math.max(0, bank.frag - Math.max(0, fragUsedSec - (questFrag + T.flatFrag) / fragPerSec));
 
     // ---- Itens, materiais e consumíveis (backend/src/anticheat/itemGuard.js) ----
-    const itemRes = items ? items.check(sd, ref, { level: sd.level, matBankSec: bank.mat, newQuests: newQuestDefs, flags, ledger, now }) : null;
+    const itemRes = items ? items.check(sd, ref, { level: sd.level, reachLevel: recordLevel, matBankSec: bank.mat, newQuests: newQuestDefs, flags, ledger, now }) : null;
     if (itemRes) bank.mat = Math.max(0, bank.mat - itemRes.matUsedSec);
 
     // ---- Ouro ----
@@ -593,11 +620,14 @@ function createSaveGuard(opts = {}) {
     sd.pvpKills = Math.max(0, Math.floor(num(srvRaw && srvRaw.pvpKills, num(prev && prev.pvpKills, 0))));
 
     // ---- Mapa e posição ----
-    fixLocation(sd, sd.level, flags);
+    fixLocation(sd, Math.max(num(sd.level, 1), recordLevel), flags);
 
     // ---- Nome do personagem ----
+    // Regra do produto: o nome é o do Cavaleiro em uso (não editável).
     const prevName = (prev && prev.playerName) || initial.playerName || "Seiya";
-    if (sd.playerName !== prevName) {
+    if (act && act.name) {
+      sd.playerName = String(act.name);
+    } else if (sd.playerName !== prevName) {
       const ok = validateDisplayName(sd.playerName);
       const taken = ok && typeof meta.isNameTaken === "function" && meta.isNameTaken(ok);
       if (!ok || taken) {

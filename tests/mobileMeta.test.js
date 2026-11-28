@@ -117,4 +117,16 @@ test("10. RENDER DISPACH (causa do Despertar travado): renderWindow existe e des
   assert.ok(/if \(key === "armor"\) renderArmor\(\)/.test(metaSrc), "renderWindow não despacha para Armadura");
 });
 
+test("11. Cluster de combate mobile tem os 6 slots (sem esconder especial 2 e suprema atrás de paginação)", () => {
+  const cluster = html.slice(html.indexOf('id="mobile-combat-cluster"'), html.indexOf("</div>", html.indexOf('id="mobile-combat-cluster"')));
+  for (let i = 0; i < 6; i++) {
+    assert.ok(new RegExp(`class="touch-skill-btn[^"]*" data-skill="${i}"`).test(cluster), `botão mobile do slot ${i} ausente`);
+    assert.ok(cluster.includes(`id="m-cd-${i}"`), `rótulo de recarga m-cd-${i} ausente`);
+  }
+  assert.ok(/function mobileSkillsPerPage\(\)/.test(uiSrc), "paginação deve usar a quantidade real de botões");
+  assert.ok(!/baseIdx = mobileSkillPage \* 4/.test(uiSrc), "paginação fixa de 4 ainda presente");
+  assert.ok(/grid-template-columns: repeat\(3, 50px\) 62px/.test(mobileCss), "grade 3 + ataque");
+  assert.ok(/\.touch-atk-btn \{\s*grid-column: 4;/.test(mobileCss), "ataque na 4ª coluna");
+});
+
 console.log(`\n${passed} testes de mobile/meta aprovados.`);

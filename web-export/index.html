@@ -13,11 +13,11 @@
   <!-- ETAPA 4: nova barra de skills removida; usa apenas a barra antiga (desktop-skills-row / touch-skill-btn) -->
   <link rel="stylesheet" href="css/desktop.css?v=20261123af" />
   <link rel="stylesheet" href="css/mobile.css?v=20261125-mob1" />
-  <link rel="stylesheet" href="css/drawer.css?v=20261123af" />
+  <link rel="stylesheet" href="css/drawer.css?v=20261128-rebal" />
   <link rel="stylesheet" href="css/theme-ouro.css?v=20261123af" />
   <link rel="stylesheet" href="css/theme-tibia-rustic.css?v=20261125-tal3" />
   <link rel="stylesheet" href="css/talents.css?v=20261125-tal3" />
-  <link rel="stylesheet" href="css/meta.css?v=20261125-meta1" />
+  <link rel="stylesheet" href="css/meta.css?v=20261128-runas" />
   <link rel="stylesheet" href="css/ui-animations.css?v=20261123af" />
   <link rel="stylesheet" href="css/rift.css?v=20261126-r3" />
   <!-- Portão de acesso: só entra quem criou conta (ver js/authGate.js) -->
@@ -262,8 +262,10 @@
         <button class="touch-skill-btn primary" data-skill="0"><span class="sk-icon">☄️</span><span class="sk-cd" id="m-cd-0"></span></button>
         <button class="touch-skill-btn" data-skill="1"><span class="sk-icon">🌠</span><span class="sk-cd" id="m-cd-1"></span></button>
         <button class="touch-skill-btn" data-skill="2"><span class="sk-icon">💥</span><span class="sk-cd" id="m-cd-2"></span></button>
-        <button class="touch-skill-btn ult" data-skill="3"><span class="sk-icon">🛡️</span><span class="sk-cd" id="m-cd-3"></span></button>
-        <button id="btn-mobile-skill-page" class="touch-skill-page-btn hidden" title="Alternar Página de Habilidades">1-4 ↻</button>
+        <button class="touch-skill-btn" data-skill="3"><span class="sk-icon">🛡️</span><span class="sk-cd" id="m-cd-3"></span></button>
+        <button class="touch-skill-btn" data-skill="4"><span class="sk-icon">🔥</span><span class="sk-cd" id="m-cd-4"></span></button>
+        <button class="touch-skill-btn ult" data-skill="5"><span class="sk-icon">🌀</span><span class="sk-cd" id="m-cd-5"></span></button>
+        <button id="btn-mobile-skill-page" class="touch-skill-page-btn hidden" title="Alternar Página de Habilidades">1-6 ↻</button>
       </div>
 
       <nav id="mobile-menu-strip" class="mobile-menu-strip mobile-only">
@@ -664,6 +666,7 @@
             </div>
             <div class="mochila-relic-row" id="mochila-slots-bottom"></div>
             <div id="equip-set-banner" class="equip-set-banner"></div>
+            <div id="gear-sets-row" class="gear-sets-row"></div>
             <div id="equip-stats-grid" class="equip-stats-grid"></div>
           </div>
         </div>
@@ -876,7 +879,7 @@
         </div>
         <div class="setting-row">
           <span>Nome do Personagem</span>
-          <input id="setting-character-name" type="text" maxlength="24" placeholder="Seiya" autocomplete="off" />
+          <span class="setting-readonly-name"><b id="setting-character-name">Seiya</b> <small class="muted-note">(automático: Cavaleiro em uso)</small></span>
         </div>
         <div class="setting-row">
           <span>Invocador (conta)</span>
@@ -915,7 +918,7 @@
           <div id="skill-hotkeys-editor" class="skill-hotkeys-editor"></div>
         </div>
         <p class="muted-note">
-          <b>Controles Desktop:</b> WASD/Setas (8 direções), Shift (Correr), Espaço (Atacar), <b>1–9, 0, - e =</b> (Habilidades — editáveis acima), Tab (Alvo), F (Interagir NPC/Portal), C/E/I/Q/M/K/N (Menus &amp; Talentos).
+          <b>Controles Desktop:</b> WASD/Setas (8 direções), Shift (Correr), Espaço (Atacar), <b>1 a 6</b> (Habilidades — editáveis acima), Tab (Alvo), F (Interagir NPC/Portal), C/E/I/Q/M/K/N (Menus &amp; Talentos).
         </p>
       </div>
     </div>
@@ -1122,20 +1125,21 @@
   </div>
 
   <script src="js/balanceSystem.js?v=20261122ax"></script>
-  <script src="js/awakeningSystem.js?v=20261125-meta1"></script>
+  <script src="js/awakeningSystem.js?v=20261128-runas"></script>
+  <script src="js/gearSets.js?v=20261128-rebal"></script>
   <script src="js/constellationSystem.js?v=20261125-meta1"></script>
   <script src="js/housesSystem.js?v=20261125-meta1"></script>
   <script src="js/sagasSystem.js?v=20261125-meta1"></script>
   <script src="js/armorSystem.js?v=20261125-meta1"></script>
-  <script src="js/metaBonus.js?v=20261126-p1"></script>
-  <script src="js/progression.js?v=20261125-mkt1"></script>
+  <script src="js/metaBonus.js?v=20261128-rebal"></script>
+  <script src="js/progression.js?v=20261128-fases"></script>
   <script src="js/starSystem.js?v=20261122ax"></script>
   <script src="js/fragmentSystem.js?v=20261122ax"></script>
   <script src="js/trainingSystem.js?v=20261122ax"></script>
-  <script src="js/talentSystem.js?v=20261125-tal3"></script>
-  <script src="js/characterManager.js?v=20261125-tal3"></script>
+  <script src="js/talentSystem.js?v=20261128-fases"></script>
+  <script src="js/characterManager.js?v=20261128-runas"></script>
   <script src="js/craftManager.js?v=20261122ax"></script>
-  <script src="js/skillSystem.js?v=20261122ax"></script>
+  <script src="js/skillSystem.js?v=20261128-runas"></script>
   <script src="js/combatManager.js?v=20261123af"></script>
   <script src="js/config.js?v=20261126-b1"></script>
   <script src="js/remakePieces.js?v=20261126-b1"></script>
@@ -1144,7 +1148,7 @@
   <script src="js/maps.js?v=20261126-b1"></script>
   <script src="js/offlineSystem.js?v=20261126-b1"></script>
   <script src="js/responsive.js?v=20261122ax"></script>
-  <script src="js/network.js?v=20261126-r2"></script>
+  <script src="js/network.js?v=20261128-rebal"></script>
   <script src="js/keybinds.js?v=20261123af"></script>
   <script src="js/bot/botConfig.js?v=20261122ax"></script>
   <script src="js/bot/pathfinder.js?v=20261122ax"></script>
@@ -1162,24 +1166,25 @@
   <script src="js/saintAnim.js?v=20261126-m1"></script>
   <script src="js/buffAuraFx.js?v=20261126-b1"></script>
   <script src="js/skillEffects.js?v=20261126-p1"></script>
+  <script src="js/runeSystem.js?v=20261128-fases"></script>
   <script src="js/statPipeline.js?v=20261126-p1"></script>
-  <script src="js/riftSystem.js?v=20261126-r1"></script>
+  <script src="js/riftSystem.js?v=20261128-rebal"></script>
   <script src="js/riftMechanics.js?v=20261126-r1"></script>
-  <script src="js/riftRuntime.js?v=20261126-r3"></script>
-  <script src="js/riftUI.js?v=20261126-r2"></script>
+  <script src="js/riftRuntime.js?v=20261128-rebal"></script>
+  <script src="js/riftUI.js?v=20261128-rebal"></script>
   <script src="js/abyssRelics.js?v=20261126-r2"></script>
   <script src="js/relicEffects.js?v=20261126-r2"></script>
   <script src="js/relicUI.js?v=20261126-r2"></script>
-  <script src="js/engine.js?v=20261126-r3"></script>
+  <script src="js/engine.js?v=20261128-rebal"></script>
   <script src="js/worldSync.js?v=20261123af"></script>
   <script src="js/ui/drawerComponents.js?v=20261122ax"></script>
   <script src="js/craftUI.js?v=20261125-tal3"></script>
   <script src="js/talentUI.js?v=20261125-tal3"></script>
   <script src="js/tutorialUI.js?v=20261122ax"></script>
-  <script src="js/ui.js?v=20261126-b1"></script>
+  <script src="js/ui.js?v=20261128-rebal"></script>
   <script src="js/ui-animations.js?v=20261122ax"></script>
-  <script src="js/metaUI.js?v=20261125-v4"></script>
+  <script src="js/metaUI.js?v=20261128-fases"></script>
   <script src="js/versionSync.js?v=20261123af"></script>
-  <script src="js/main.js?v=20261126-r3"></script>
+  <script src="js/main.js?v=20261128-rebal"></script>
 </body>
 </html>

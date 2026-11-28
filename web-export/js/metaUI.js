@@ -59,7 +59,7 @@ window.MetaUI = (function () {
   }
   function fmt(n) { return Math.floor(Number(n) || 0).toLocaleString("pt-BR"); }
 
-  /* Selo de Marcas no botão mobile do Despertar (☰ → ✦). */
+  /* Selo de Pontos de Legado no botão mobile do Despertar (☰ → ✦). */
   function updateMobileBadges() {
     try {
       const badge = document.getElementById("m-awakening-badge");
@@ -69,7 +69,7 @@ window.MetaUI = (function () {
       if (marks > 0 || count > 0) {
         badge.textContent = String(marks > 0 ? marks : count);
         badge.classList.remove("hidden");
-        badge.title = `${marks} Marcas · ${count} Despertares`;
+        badge.title = `${marks} Pontos de Legado · ${count} Despertares`;
       } else {
         badge.textContent = "";
         badge.classList.add("hidden");
@@ -180,6 +180,7 @@ window.MetaUI = (function () {
     else if (key === "atlas") renderAtlas();
     else if (key === "campaign") renderCampaign();
     else if (key === "armor") renderArmor();
+    else if (key === "runes") renderRunes();
   }
 
   function toggleWindow(key, force) {
@@ -251,27 +252,41 @@ window.MetaUI = (function () {
         : `<span class="meta-pill ok">Pronto para Despertar</span>`)
       : `<span class="meta-pill warn">${esc(gate.reason || `Requer nível ${awCfg.reqLevel} — você está no nível ${level}`)}</span>`;
 
-    // Efeitos do renascimento: poder permanente sobe, ganho de XP cai
+    // Fase B: bônus de Legado (crescente), XP acelerada até o recorde, mecânicas
     const prog = awCfg.progression || {};
     const awLv = Math.max(0, Math.floor(Number((state.awakening && state.awakening.level) || 0)));
     const xpFactor = aw.getXpRateFactor ? aw.getXpRateFactor(state, awCfg) : 1;
+    const legacy = aw.getRebirthBonus ? aw.getRebirthBonus(state, awCfg) : {};
+    const record = aw.getRecordLevel ? aw.getRecordLevel(state, awCfg) : 0;
+    const catching = aw.isCatchingUp ? aw.isCatchingUp(state, awCfg) : false;
+    const pctTxt = (v) => `${(Math.round((Number(v) || 0) * 1000) / 10).toString().replace(".", ",")}%`;
+    const catchMult = Math.max(1, Number(prog.catchUpXpMult) || 1);
     const rebirthHtml = awLv > 0
-      ? `<span class="meta-pill gold" title="Bônus permanente por renascimento vs. ganho de XP reduzido">✦ Renascido ${awLv}× · +${Math.round((prog.atkPctPerAwakening || 0) * awLv * 100)}% ATK · +${Math.round((prog.hpPctPerAwakening || 0) * awLv * 100)}% HP · +${Math.round((prog.cosmoPctPerAwakening || 0) * awLv * 100)}% Cosmo · XP ×${xpFactor.toFixed(2)}</span>`
-      : `<span class="meta-pill" title="Cada Despertar: +ATK/HP/Cosmo permanente, porém ganho de XP reduzido (1/(1+0,15×N), piso ×0,50)">1º Despertar exige o Grande Mestre · depois: poder ↑, XP ↓</span>`;
+      ? `<span class="meta-pill gold" title="Bônus de Legado: cresce devagar nos primeiros Despertares e acelera com muitos. No PvP vale metade.">✦ Legado ${awLv}× · +${pctTxt(legacy.atkPct)} ATK · +${pctTxt(legacy.hpPct)} HP · +${pctTxt(legacy.cosmoPct)} Cosmo</span>
+         <span class="meta-pill ${catching ? "ok" : ""}" title="Abaixo do nível recorde o XP rende mais e os mapas ficam liberados até ele.">${catching ? `⚡ XP ×${xpFactor.toFixed(2).replace(".", ",")} até o Nv. ${record} (recorde)` : `Recorde: Nv. ${record} · XP ×${xpFactor.toFixed(2).replace(".", ",")}`} · mapas liberados até o Nv. ${record}</span>`
+      : `<span class="meta-pill" title="Depois de despertar, subir de novo até o nível recorde rende XP ×${catchMult} e os mapas ficam liberados. O bônus de Legado começa pequeno e cresce com muitos Despertares.">1º Despertar exige o Grande Mestre · depois: XP ×${catchMult} até o recorde</span>`;
+
+    const unlocksHtml = (aw.getUnlocks ? aw.getUnlocks(state, awCfg) : []).map((u) => `
+      <div class="meta-aura-chip ${u.unlocked ? "unlocked" : ""}" title="${esc(u.desc || "")}">
+        <span class="meta-aura-glow l${Math.min(5, Number(u.at) || 1)}"></span> ${Number(u.at)}º Despertar: <b>${esc(u.name)}</b>${u.unlocked ? " ✓" : " 🔒"}
+        <small class="muted-note" style="display:block">${esc(u.desc || "")}</small>
+      </div>`).join("");
 
     const treeHtml = Object.entries(awCfg.tree).map(([nodeId, def]) => {
       const rank = aw.getNodeRank(state, nodeId);
       const maxR = Number(def.maxRanks || 0);
       const cost = aw.nodeCost(def, rank);
       const maxed = rank >= maxR;
-      const canBuy = !maxed && marks >= cost;
+      const reqAw = Math.max(0, Math.floor(Number(def.reqAwakening) || 0));
+      const lockedAw = awLv < reqAw;
+      const canBuy = !maxed && !lockedAw && marks >= cost;
       const val = def.format === "int" ? `+${def.valuePerRank}` : pctOf(def.valuePerRank);
       const desc = (def.desc || "").replace("{v}", def.format === "int" ? def.valuePerRank : Math.round(def.valuePerRank * 100));
       const valShown = def.format === "int"
         ? `+${rank}`
         : pctOf(def.valuePerRank * rank);
       return `
-        <div class="meta-node ${maxed ? "maxed" : canBuy ? "available" : ""}" data-node="${nodeId}">
+        <div class="meta-node ${maxed ? "maxed" : canBuy ? "available" : ""} ${lockedAw ? "locked" : ""}" data-node="${nodeId}"${lockedAw ? ` style="opacity:.55"` : ""}>
           <div class="meta-node-icon">${icoCell(ART.awakeningIcons, TREE_ICON_CELL[def.icon] ?? 5, 0, 64, 30)}</div>
           <div class="meta-node-info">
             <b>${esc(def.name)}</b>
@@ -279,7 +294,7 @@ window.MetaUI = (function () {
             <span class="meta-node-rank">Rank ${rank}/${maxR} <b class="meta-desc-num">${valShown}</b></span>
           </div>
           <button class="meta-btn ${canBuy ? "primary" : ""}" data-buy-node="${nodeId}" ${canBuy ? "" : "disabled"}>
-            ${maxed ? "MÁX" : `${cost} ✦`}
+            ${maxed ? "MÁX" : lockedAw ? `🔒 ${reqAw}º Desp.` : `${cost} ✦`}
           </button>
         </div>`;
     }).join("");
@@ -296,6 +311,9 @@ window.MetaUI = (function () {
     if (treeBonus.dropPct) bonusSummary.push(`<div>+${(treeBonus.dropPct * 100).toFixed(0)}% Drop</div>`);
     if (treeBonus.offlinePct) bonusSummary.push(`<div>+${(treeBonus.offlinePct * 100).toFixed(0)}% Offline</div>`);
     if (treeBonus.cosmoRegenPct) bonusSummary.push(`<div>+${(treeBonus.cosmoRegenPct * 100).toFixed(0)}% Regen. Cosmo</div>`);
+    if (treeBonus.critChancePct) bonusSummary.push(`<div>+${(treeBonus.critChancePct * 100).toFixed(0)}% Crítico</div>`);
+    if (treeBonus.attackSpeedPct) bonusSummary.push(`<div>+${(treeBonus.attackSpeedPct * 100).toFixed(0)}% Vel. Ataque</div>`);
+    if (treeBonus.lifeDrainPct) bonusSummary.push(`<div>+${(treeBonus.lifeDrainPct * 100).toFixed(1).replace(".", ",")}% Roubo de Vida</div>`);
     if (treeBonus.talentPoints) bonusSummary.push(`<div>+${treeBonus.talentPoints} Ponto de Talento</div>`);
 
     const badgeCell = awState.level >= 4 ? 11 : (awState.level >= 2 ? 10 : (awState.level >= 1 ? 9 : 8));
@@ -306,17 +324,19 @@ window.MetaUI = (function () {
           <div><b>Despertar ${awState.level}</b><span class="muted-note">${esc(awCfg.name)}</span></div>
           ${awState.level > 0 ? icoCell(ART.awakeningIcons, badgeCell, 1, 64, 40) : ""}
         </div>
-        <div class="meta-marks-balance">${icoCell(ART.awakeningIcons, 6, 1, 64, 20)}<b>${fmt(marks)}</b><span>Marcas</span></div>
+        <div class="meta-marks-balance">${icoCell(ART.awakeningIcons, 6, 1, 64, 20)}<b>${fmt(marks)}</b><span>Pontos de Legado</span></div>
         ${gateHtml}
         ${rebirthHtml}
       </div>
-      <div class="meta-bonus-strip">${bonusSummary.length ? bonusSummary.join("") : "<div class='muted-note'>Nenhum bônus da árvore ainda — gaste Marcas abaixo.</div>"}</div>
+      <div class="meta-bonus-strip">${bonusSummary.length ? bonusSummary.join("") : "<div class='muted-note'>Nenhum bônus da árvore ainda — gaste Pontos de Legado abaixo.</div>"}</div>
       <h4 class="meta-section-title">Árvore do Oitavo Sentido</h4>
       <div class="meta-tree-grid">${treeHtml}</div>
+      <h4 class="meta-section-title">Mecânicas do Despertar</h4>
+      <div class="meta-aura-list">${unlocksHtml}</div>
       <h4 class="meta-section-title">Auras do Despertar (${auraLevel}/${awCfg.auraMaxLevel})</h4>
       <div class="meta-aura-list">${auraHtml}</div>
       <div class="meta-awaken-hint">
-        <span class="muted-note">Disponível no nível ${awCfg.reqLevel}. Consome todo o progresso atual em troca de Marcas e poder permanente.</span>
+        <span class="muted-note">Disponível no nível ${awCfg.reqLevel}. Consome todo o progresso atual em troca de Pontos de Legado, poder permanente e XP ×${catchMult} até o seu recorde.</span>
       </div>`;
 
     // Botão primário fixo na barra de ações da janela (à vista em mobile e desktop)
@@ -331,7 +351,7 @@ window.MetaUI = (function () {
       btn.onclick = () => {
         const res = aw.buyNode(state, btn.dataset.buyNode, awCfg);
         if (window.GameLog) window.GameLog(res.ok
-          ? `✦ Nó do Despertar melhorado! Marcas restantes: ${res.marksLeft}`
+          ? `✦ Nó do Despertar melhorado! Pontos de Legado restantes: ${res.marksLeft}`
           : `⚠️ ${res.error}`, res.ok ? "loot" : "warn");
         renderAwakening();
         if (window.GameUI && window.GameUI.renderAll) window.GameUI.renderAll();
@@ -348,7 +368,8 @@ window.MetaUI = (function () {
           danger: true,
           confirmLabel: "Despertar agora",
           bodyHtml: `
-            <p>Ganhará <b class="meta-desc-num">+1 Despertar (nível ${preview.nextAwakeningLevel})</b>, <b class="meta-desc-num">${preview.marksGain} Marcas</b>${preview.auraUnlocked ? ` e a <b>Aura ${preview.auraUnlocked}</b>` : ""}.</p>
+            <p>Ganhará <b class="meta-desc-num">+1 Despertar (nível ${preview.nextAwakeningLevel})</b>, <b class="meta-desc-num">${preview.marksGain} Pontos de Legado</b>${preview.auraUnlocked ? ` e a <b>Aura ${preview.auraUnlocked}</b>` : ""}.</p>
+            <p>Bônus de Legado passa a <b class="meta-desc-num">+${pctTxt(preview.legacyNext && preview.legacyNext.atkPct)} ATK / +${pctTxt(preview.legacyNext && preview.legacyNext.hpPct)} HP</b>. Recomeça no nível 1 com <b class="meta-desc-num">XP ×${preview.catchUpXpMult}</b> e mapas liberados até o <b>Nv. ${preview.recordLevel}</b>.${preview.unlockNext ? ` Libera: <b>${esc(preview.unlockNext.name)}</b> — ${esc(preview.unlockNext.desc || "")}` : ""}</p>
             <div class="meta-preview-cols">
               <div class="meta-preview-col"><h5>⚠️ Será RESETADO</h5><ul>${Object.values(preview.resets).map((r) => `<li>${esc(r)}</li>`).join("")}</ul></div>
               <div class="meta-preview-col"><h5>🔒 Será MANTIDO</h5><ul>${preview.keeps.map((k) => `<li>${esc(k)}</li>`).join("")}</ul></div>
@@ -410,7 +431,7 @@ window.MetaUI = (function () {
     if (window.GameEngine && window.GameEngine.loadRegion) {
       window.GameEngine.loadRegion("sanctuary_athena", 19, 20, { manualTeleport: true });
     }
-    if (window.GameLog) window.GameLog(`✦ DESPERTAR ${res.awakeningLevel} CONCLUÍDO! +${res.marksGain} Marcas do Oitavo Sentido.`, "loot");
+    if (window.GameLog) window.GameLog(`✦ DESPERTAR ${res.awakeningLevel} CONCLUÍDO! +${res.marksGain} Pontos de Legado.`, "loot");
     renderAwakening();
     if (window.GameUI && window.GameUI.renderAll) window.GameUI.renderAll();
   }
@@ -474,6 +495,18 @@ window.MetaUI = (function () {
     });
 
     atlasCanvas = win.body.querySelector("#atlas-sky-canvas");
+
+    // Barra de ações fixa com o resumo do Atlas
+    renderActionFoot("atlas", `
+      <div class="meta-foot-info">
+        <span><b>${done}</b>/${(atlasCfg.constellations || []).length} constelações</span>
+        <span><b>${fmt(totalShards)}</b>/${fmt(needed)} estilhaços</span>
+      </div>
+      <button class="meta-foot-btn meta-btn" id="btn-atlas-travel">🌌 Viajar para o Santuário</button>
+    `);
+    const at = win.root.querySelector("#btn-atlas-travel");
+    if (at) at.onclick = () => travelToRegion("sanctuary_athena");
+
     drawAtlasSky(atlasCfg);
   }
 
@@ -572,17 +605,6 @@ window.MetaUI = (function () {
         Estrelas acesas: <b class="meta-desc-num">${Math.min(have, need)}/${need}</b> — Estilhaços: <b class="meta-desc-num">${have}/${need}</b><br>
         Bônus ao completar: <b class="meta-desc-num">${esc(k.bonusLabel || "—")}</b>${completed ? " <span class='meta-pill ok'>COMPLETA ✓</span>" : ""}`;
     }
-
-    // Barra de ações fixa com o resumo do Atlas
-    renderActionFoot("atlas", `
-      <div class="meta-foot-info">
-        <span><b>${done}</b>/${(atlasCfg.constellations || []).length} constelações</span>
-        <span><b>${fmt(totalShards)}</b>/${fmt(needed)} estilhaços</span>
-      </div>
-      <button class="meta-foot-btn meta-btn" id="btn-atlas-travel">🌌 Viajar para o Santuário</button>
-    `);
-    const at = win.root.querySelector("#btn-atlas-travel");
-    if (at) at.onclick = () => travelToRegion("sanctuary_athena");
   }
 
   /* ---------------- Janela: CAMPANHA (Casas + Sagas) ---------------- */
@@ -879,13 +901,119 @@ window.MetaUI = (function () {
     if (evolve2) evolve2.onclick = doEvolve;
   }
 
+  /* ---------------- Janela: RUNAS (Fase C) ---------------- */
+
+  const RS = () => window.RuneSystem;
+  // Escolha em edição por slot (mantida entre os re-renders periódicos)
+  const runeDraft = {};
+
+  function runeCharInfo() {
+    const CM = window.CharacterManager;
+    const id = (state && state.saintId) || "pegasus";
+    const def = CM && CM.getCharacterDef ? CM.getCharacterDef(id) : null;
+    const prog = CM && CM.getEffectiveProgress ? CM.getEffectiveProgress(state, id) : { level: (state && state.level) || 1 };
+    const skills = CM && CM.getCharacterSkills ? CM.getCharacterSkills(state, id, 100) : [];
+    const level = Math.floor(Number(prog.level) || 1);
+    const rs = RS();
+    const slotLevel = rs && rs.effectiveLevel ? rs.effectiveLevel(state, level) : level;
+    return { id, name: (def && def.name) || id, level, slotLevel, skills };
+  }
+
+  function renderRunes() {
+    const win = ensureWindow("runes", WINDOWS_DEFS.runes);
+    const rs = RS();
+    if (!rs || !rs.getRunes().length) { win.body.innerHTML = "<p class='muted-note'>Runas não carregadas.</p>"; renderActionFoot("runes", ""); return; }
+    const ch = runeCharInfo();
+    const load = rs.getLoadout(state, ch.id);
+    const levels = rs.getSlotLevels();
+    const skillName = (sid) => { const sk = ch.skills.find((x) => x.id === sid); return sk ? sk.name : sid; };
+    const inCombat = Boolean(window.GameEngine && window.GameEngine.isInCombat && window.GameEngine.isInCombat());
+    const unlocked = rs.unlockedSlotCount(ch.slotLevel);
+
+    const slots = levels.map((req, i) => {
+      const open = ch.slotLevel >= req;
+      const cur = load[i];
+      const rune = cur ? rs.getRune(cur.runeId) : null;
+      const usedRunes = load.filter((x, j) => x && j !== i).map((x) => x.runeId);
+      const usedSkills = load.filter((x, j) => x && j !== i).map((x) => x.skillId);
+      const draft = runeDraft[`${ch.id}:${i}`] || { runeId: cur ? cur.runeId : "", skillId: cur ? cur.skillId : "" };
+      const runeOpts = rs.getRunes().map((r) => `<option value="${esc(r.id)}" ${usedRunes.includes(r.id) ? "disabled" : ""} ${draft.runeId === r.id ? "selected" : ""}>${esc(r.icon || "")} ${esc(r.name)}</option>`).join("");
+      const skillOpts = ch.skills.map((sk) => `<option value="${esc(sk.id)}" ${usedSkills.includes(sk.id) ? "disabled" : ""} ${draft.skillId === sk.id ? "selected" : ""}>${esc(sk.name)}${sk.unlocked ? "" : ` (Nv ${sk.unlockLevel})`}</option>`).join("");
+      return `
+        <div class="meta-rune-slot ${open ? "open" : "locked"} ${rune ? "filled" : ""}" data-rune-slot="${i}">
+          <div class="meta-rune-head">
+            <b>Slot ${i + 1}</b>
+            <span class="meta-pill ${open ? "ok" : ""}">${open ? "Liberado" : `Nível ${req}`}</span>
+          </div>
+          ${rune ? `
+            <div class="meta-rune-cur">
+              <span class="meta-rune-ico">${esc(rune.icon || "◈")}</span>
+              <div><b>${esc(rune.name)}</b> → ${esc(skillName(cur.skillId))}<br><span class="muted-note">${esc(rs.describeRune(rune))}${open ? "" : " • guardada até o nível " + req}</span></div>
+            </div>` : `<div class="muted-note">${open ? "Vazio: escolha uma runa e uma skill." : `Libera quando ${esc(ch.name)} chegar ao nível ${req}.`}</div>`}
+          ${open ? `
+            <div class="meta-rune-edit">
+              <select data-rune-pick="${i}" aria-label="Runa do slot ${i + 1}"><option value="">Runa…</option>${runeOpts}</select>
+              <select data-rune-skill="${i}" aria-label="Skill do slot ${i + 1}"><option value="">Skill…</option>${skillOpts}</select>
+              <button class="meta-btn primary" data-rune-apply="${i}" ${inCombat ? "disabled title='Saia de combate para trocar'" : ""}>Aplicar</button>
+              ${cur ? `<button class="meta-btn" data-rune-clear="${i}" ${inCombat ? "disabled" : ""}>Remover</button>` : ""}
+            </div>` : ""}
+        </div>`;
+    }).join("");
+
+    const catalog = rs.getRunes().map((r) => `
+      <div class="meta-rune-cat"><span class="meta-rune-ico">${esc(r.icon || "◈")}</span><div><b>${esc(r.name)}</b> <span class="meta-pill">${esc(r.role || "")}</span><br><span class="muted-note">${esc(rs.describeRune(r))}</span></div></div>`).join("");
+
+    win.body.innerHTML = `
+      <div class="meta-awaken-top">
+        <div><b>${esc(ch.name)}</b> <span class="muted-note">— Nível ${ch.level}${ch.slotLevel > ch.level ? ` (recorde ${ch.slotLevel})` : ""} • ${unlocked}/${levels.length} slots liberados</span></div>
+        ${inCombat ? `<span class="meta-pill danger">Em combate: trocas bloqueadas</span>` : `<span class="meta-pill ok">Trocar é grátis fora de combate</span>`}
+      </div>
+      <p class="muted-note">Cada slot coloca uma runa numa skill do personagem e soma um efeito a ela (atordoar, marcas, escudo, avanço...). Uma runa por skill e cada runa uma vez. As runas valem por personagem: troque de Cavaleiro para montar as dele. Depois do Despertar os slots contam pelo seu nível recorde: você renasce com as runas.</p>
+      <div class="meta-rune-grid">${slots}</div>
+      <h4 class="meta-rune-title">Runas disponíveis</h4>
+      <div class="meta-rune-catalog">${catalog}</div>`;
+
+    const keyOf = (i) => `${ch.id}:${i}`;
+    win.body.querySelectorAll("[data-rune-pick]").forEach((sel) => {
+      sel.onchange = () => { const i = sel.dataset.runePick; runeDraft[keyOf(i)] = Object.assign({}, runeDraft[keyOf(i)] || { skillId: (load[i] && load[i].skillId) || "" }, { runeId: sel.value }); };
+    });
+    win.body.querySelectorAll("[data-rune-skill]").forEach((sel) => {
+      sel.onchange = () => { const i = sel.dataset.runeSkill; runeDraft[keyOf(i)] = Object.assign({}, runeDraft[keyOf(i)] || { runeId: (load[i] && load[i].runeId) || "" }, { skillId: sel.value }); };
+    });
+    const after = (res, okMsg) => {
+      if (window.GameLog) window.GameLog(res.ok ? okMsg : `⚠️ ${res.reason}`, res.ok ? "loot" : "warn");
+      if (res.ok && window.GameUI && window.GameUI.renderAll) window.GameUI.renderAll();
+      renderRunes();
+    };
+    win.body.querySelectorAll("[data-rune-apply]").forEach((btn) => {
+      btn.onclick = () => {
+        const i = Number(btn.dataset.runeApply);
+        const runeId = win.body.querySelector(`[data-rune-pick="${i}"]`).value;
+        const skillId = win.body.querySelector(`[data-rune-skill="${i}"]`).value;
+        const res = rs.setRune(state, ch.id, i, runeId, skillId, { level: ch.slotLevel, skillIds: ch.skills.map((x) => x.id) });
+        if (res.ok) delete runeDraft[keyOf(i)];
+        const rn = rs.getRune(runeId);
+        after(res, `◈ ${rn ? rn.name : "Runa"} aplicada em ${skillName(skillId)}.`);
+      };
+    });
+    win.body.querySelectorAll("[data-rune-clear]").forEach((btn) => {
+      btn.onclick = () => {
+        const i = Number(btn.dataset.runeClear);
+        delete runeDraft[keyOf(i)];
+        after(rs.clearSlot(state, ch.id, i), `Runa removida do slot ${i + 1}.`);
+      };
+    });
+    renderActionFoot("runes", "");
+  }
+
   /* ---------------- Toolbar / teclas / boot ---------------- */
 
   const WINDOWS_DEFS = {
     awakening: { title: "Despertar do Oitavo Sentido", label: "Despertar", icon: "✦", width: 720 },
     atlas: { title: "Atlas Celeste — Constelações", label: "Atlas", icon: "🌌", width: 780 },
     campaign: { title: "Campanha: Casas & Sagas", label: "Campanha", icon: "🏛️", width: 820 },
-    armor: { title: "Armadura — Durabilidade & Reparo", label: "Armadura", icon: "🛡️", width: 640 }
+    armor: { title: "Armadura — Durabilidade & Reparo", label: "Armadura", icon: "🛡️", width: 640 },
+    runes: { title: "Runas — Slots de Skill", label: "Runas", icon: "◈", width: 760 }
   };
 
   const BONUS_LABELS = {
@@ -915,6 +1043,7 @@ window.MetaUI = (function () {
     mk("btn-top-awakening", "✦", "Despertar do Oitavo Sentido [P]", () => toggleWindow("awakening"));
     mk("btn-top-atlas", "🌌", "Atlas Celeste [U]", () => toggleWindow("atlas"));
     mk("btn-top-campaign", "🏛️", "Casas & Sagas [O]", () => toggleWindow("campaign"));
+    mk("btn-top-runes", "◈", "Runas [Y]", () => toggleWindow("runes"));
   }
 
   function bindKeys() {
@@ -926,6 +1055,7 @@ window.MetaUI = (function () {
       if (k === "p") { e.preventDefault(); toggleWindow("awakening"); }
       else if (k === "u") { e.preventDefault(); toggleWindow("atlas"); }
       else if (k === "o") { e.preventDefault(); toggleWindow("campaign"); }
+      else if (k === "y") { e.preventDefault(); toggleWindow("runes"); }
       else if (k === "escape") {
         if (confirmEl) { confirmEl.remove(); confirmEl = null; return; }
         for (const key of Object.keys(WINDOWS_DEFS)) if (isOpen(key)) { toggleWindow(key, false); return; }
@@ -965,6 +1095,8 @@ window.MetaUI = (function () {
         if (isOpen("atlas")) rerender("atlas", renderAtlas);
         if (isOpen("campaign")) rerender("campaign", renderCampaign);
         if (isOpen("armor")) rerender("armor", renderArmor);
+        // Runas: não re-renderiza com um seletor aberto/focado (perderia a escolha)
+        if (isOpen("runes") && !(document.activeElement && document.activeElement.closest && document.activeElement.closest("#meta-window-runes"))) rerender("runes", renderRunes);
       } catch (_) { /* render precisa do jogo pronto; a próxima passada tenta de novo */ }
     }, 4000);
   }
@@ -976,6 +1108,7 @@ window.MetaUI = (function () {
     openConfirm,
     isOpen,
     renderArmor,
+    renderRunes,
     renderAwakening,
     renderAtlas,
     renderCampaign,

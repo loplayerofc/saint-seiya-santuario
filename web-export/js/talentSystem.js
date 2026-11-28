@@ -24,8 +24,8 @@
       "1": [250000, 500000, 1000000],
       "2": [1500000, 2500000, 4000000],
       "3": [6000000, 9000000, 13000000],
-      "4": [20000000, 30000000],
-      "5": [65000000]
+      "4": [12000000, 18000000],
+      "5": [40000000]
     },
     resetConfig: {
       baseGoldCost: 200000000,
@@ -48,6 +48,18 @@
     }
     return lazyNodeCM;
   }
+  // AwakeningSystem (nível recorde e pontos da árvore). Carregado sob demanda no servidor.
+  let awCache;
+  function getAW(deps) {
+    if (deps && deps.AwakeningSystem) return deps.AwakeningSystem;
+    if (typeof window !== "undefined") return window.AwakeningSystem || null;
+    if (awCache === undefined) {
+      awCache = null;
+      if (typeof require === "function") { try { awCache = require("./awakeningSystem.js"); } catch (_) { awCache = null; } }
+    }
+    return awCache;
+  }
+
 
   function indexTree(tree) {
     if (!tree || !tree.characterId || !Array.isArray(tree.paths)) return null;
@@ -257,13 +269,23 @@
       unlocked = Boolean(state.characters[id].unlocked);
     }
 
+    // Depois do Despertar os pontos contam pelo NÍVEL RECORDE (o personagem renasce com a
+    // árvore inteira; aprovado em 2026-11-28). O recorde só é escrito pelo servidor.
+    const AW = getAW(deps);
+    let recordLevel = 0;
+    try { recordLevel = AW && typeof AW.getRecordLevel === "function" ? Math.floor(Number(AW.getRecordLevel(state)) || 0) : 0; } catch (_) { recordLevel = 0; }
+    level = Math.max(level, recordLevel);
+
     const earnedByLevel = unlocked ? computeEarnedPointsForLevel(level, cfg) : 0;
     const bonusPoints = unlocked ? entry.bonusPoints : 0;
-    // +Pontos de talento do Despertar (Dádiva do Oitavo Sentido), para cavaleiros desbloqueados
+    // +Pontos de talento do Despertar (Dádiva do Oitavo Sentido), para cavaleiros desbloqueados.
+    // No servidor não há MetaBonus: lê direto da árvore do Despertar (única fonte de talentPoints).
     let metaTalentPoints = 0;
     try {
       if (typeof window !== "undefined" && window.MetaBonus && typeof window.MetaBonus.getBonus === "function") {
         metaTalentPoints = Math.floor(Number(window.MetaBonus.getBonus(state).talentPoints || 0));
+      } else if (AW && typeof AW.getTreeBonus === "function") {
+        metaTalentPoints = Math.floor(Number(AW.getTreeBonus(state).talentPoints || 0));
       }
     } catch (_) { metaTalentPoints = 0; }
     const totalPoints = Math.max(0, earnedByLevel + bonusPoints + (unlocked ? metaTalentPoints : 0));

@@ -164,6 +164,42 @@ test("3. SkillSystem merges skills, keeps skills independent (zero group cooldow
   assert.strictEqual(stNoCosmo.noCosmo, true);
 });
 
+test("3b. markSkillCast aceita os multiplicadores de buff do engine sem quebrar (regressão)", () => {
+  const skillState = {
+    saintId: "pegasus",
+    level: 250,
+    stars: 3,
+    characters: { pegasus: { unlocked: true, stars: 3 } },
+    fragments: {}
+  };
+  const skills = SkS.getMergedSkills(skillState, "pegasus", 400);
+  SkS.resetCooldowns();
+  // O engine passa { cdMult, atkSpeedMult } (getBuffRuntime) — não é um armazenamento de recargas.
+  const buffRun = { cdMult: 1, atkSpeedMult: 1 };
+  assert.doesNotThrow(() => SkS.markSkillCast(0, skills[0], buffRun));
+  assert.doesNotThrow(() => SkS.markSkillCast(1, skills[1], buffRun));
+  const st0 = SkS.getSkillState(0, skills[0], 999, buffRun);
+  assert.strictEqual(st0.ready, false, "a recarga vai para o estado interno");
+  assert.strictEqual(st0.reason, "cooldown");
+  // Burst ativa a exaustão do grupo heavy: outro heavy fica bloqueado.
+  const st2 = SkS.getSkillState(2, skills[2], 999);
+  assert.strictEqual(st2.ready, false);
+  assert.strictEqual(st2.reason, "group_cooldown");
+  // Buff de recarga encurta o cooldown, respeitando o piso de 50%.
+  SkS.resetCooldowns();
+  const fastCd = SkS.markSkillCast(1, skills[1], { cdMult: 0.64, atkSpeedMult: 1 }).cooldown;
+  SkS.resetCooldowns();
+  const baseCd = SkS.markSkillCast(1, skills[1], buffRun).cooldown;
+  assert.ok(fastCd < baseCd && fastCd >= baseCd * 0.5, `cd com buff ${fastCd} vs base ${baseCd}`);
+  // Armazenamento externo (simulações) continua isolado do estado interno.
+  SkS.resetCooldowns();
+  const store = { indivCooldowns: Array(6).fill(0), cdMult: 1 };
+  SkS.markSkillCast(0, skills[0], store);
+  assert.ok(store.indivCooldowns[0] > 0);
+  assert.strictEqual(SkS.getSkillState(0, skills[0], 999).ready, true);
+  SkS.resetCooldowns();
+});
+
 test("4. SkillSystem area shapes (single, line, circle, self) & LoS filtering", () => {
   // Mock map: 10x10, wall at (3, 2)
   const grid = Array.from({ length: 10 }, () => Array(10).fill(0));
@@ -341,16 +377,20 @@ test("7. Resistência dos monstros: TTK real (modelo fiel ao engine) e XP/ouro c
   }
   // Amostra de regulares: nenhum morre "instantâneo" (antes 1–3s) nem vira esponja
   // (com 6 skills o DPS cai vs os 12 originais, então a faixa foi recalibrada)
+  // Dificuldade por fase (pacing.json > difficultyTiers): alvo de cada fase ± 2s
+  const { tierTarget } = require("../scripts/simulate_combat.js");
   for (const id of ["m_map1_01", "m_map1_05", "m_map2_02", "m_map3_04", "m_map4_06", "m_map5_06", "m_map6_05", "m_map7_08"]) {
     const m = regulars.find((x) => x.id === id);
     const r = simulateRealisticTtk({ level: m.level, mob: m, runs: 40, seed: 42 });
-    assert.ok(r.ttk >= 5 && r.ttk <= 16, `${m.name} Nv.${m.level}: TTK real ${r.ttk.toFixed(1)}s fora de 5–16s`);
+    const goal = tierTarget("regular", "ttkSec", m.level);
+    assert.ok(r.ttk >= 5 && Math.abs(r.ttk - goal) <= 2, `${m.name} Nv.${m.level}: TTK real ${r.ttk.toFixed(1)}s longe do alvo ${goal.toFixed(1)}s`);
   }
-  // Bosses aguentam mais que os regulares, mas sem virar parede (<= 30s)
+  // Chefes aguentam mais que os regulares, mas sem virar parede (alvo da fase ± 3s, máx. 36s)
   for (const id of ["m_map2_08", "m_map4_09", "m_map7_09"]) {
     const m = mobData.monsters.find((x) => x.id === id);
     const r = simulateRealisticTtk({ level: m.level, mob: m, runs: 30, seed: 7 });
-    assert.ok(r.ttk >= 12 && r.ttk <= 30, `${m.name}: TTK real ${r.ttk.toFixed(1)}s`);
+    const goal = tierTarget("boss", "ttkSec", m.level);
+    assert.ok(r.ttk >= 12 && r.ttk <= 36 && Math.abs(r.ttk - goal) <= 3, `${m.name}: TTK real ${r.ttk.toFixed(1)}s (alvo ${goal.toFixed(1)}s)`);
   }
 });
 

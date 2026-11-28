@@ -57,11 +57,12 @@ test("3. Ritmo de horas por faixa e sub-janelas do pacing.json (0 alertas)", () 
   assert.ok(byId.lv_1_10.h700 >= 0.21 && byId.lv_1_10.h700 <= 0.34, `1->10 fora: ${byId.lv_1_10.h700}h`);
   assert.ok(byId.lv_10_20.h700 >= 0.47 && byId.lv_10_20.h700 <= 0.87, `10->20 fora: ${byId.lv_10_20.h700}h`);
   assert.ok(byId.lv_20_40.h700 >= 2.67 && byId.lv_20_40.h700 <= 4.0, `20->40 fora: ${byId.lv_20_40.h700}h`);
-  assert.ok(byId.lv_40_70.h700 >= 8.0 && byId.lv_40_70.h700 <= 10.7, `40->70 fora: ${byId.lv_40_70.h700}h`);
+  // 40->70 e 501->600 ajustados à dificuldade por fase (progression.json > xpRequiredPacing, 2026-11-28)
+  assert.ok(byId.lv_40_70.h700 >= 9.5 && byId.lv_40_70.h700 <= 12.5, `40->70 fora: ${byId.lv_40_70.h700}h`);
   assert.ok(byId.lv_70_100.h700 >= 16.0 && byId.lv_70_100.h700 <= 21.4, `70->100 fora: ${byId.lv_70_100.h700}h`);
   assert.ok(byId.lv_101_400.h700 >= 200.0 && byId.lv_101_400.h700 <= 334.0, `101->400 fora: ${byId.lv_101_400.h700}h`);
   assert.ok(byId.lv_401_500.h700 >= 200.0 && byId.lv_401_500.h700 <= 334.0, `401->500 fora: ${byId.lv_401_500.h700}h`);
-  assert.ok(byId.lv_501_600.h700 >= 400.0, `501->600 fora: ${byId.lv_501_600.h700}h`);
+  assert.ok(byId.lv_501_600.h700 >= 300.0 && byId.lv_501_600.h700 <= 450.0, `501->600 fora: ${byId.lv_501_600.h700}h`);
   assert.strictEqual(rep.warnings.length, 0, `Alertas inesperados: ${rep.warnings.join("; ")}`);
 });
 
@@ -196,7 +197,8 @@ test("8. Penalidade de morte proporcional à faixa + desligamento do Bot", () =>
 
 test("9. Estimativa de kills para o próximo nível", () => {
   const est = PS.estimateKillsForNextLevel({ level: 25, xp: 0 }, monstersCfg.monsters.filter((m) => m.regionId === "death_forest"));
-  assert.ok(est.killsNeeded >= 20 && est.killsNeeded <= 160, `Kills estimadas Nv.25: ${est.killsNeeded}`);
+  // Mobs mais resistentes (início mais duro) dão mais XP por abate: menos abates, mesmo XP/h
+  assert.ok(est.killsNeeded >= 10 && est.killsNeeded <= 160, `Kills estimadas Nv.25: ${est.killsNeeded}`);
 });
 
 test("10. Balanceamento de Dano, HP, Defesa e Mana/Cosmo em todo o ciclo 1-600", () => {

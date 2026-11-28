@@ -472,6 +472,26 @@ function evaluatePacingWindows(rows1to600) {
   return { results, warnings };
 }
 
+/**
+ * Alvo da dificuldade por fase (pacing.json > difficultyTiers[kind][key]) no nível,
+ * interpolado entre os pontos [nível, valor]. kind: regular | miniBoss | boss.
+ */
+function tierTarget(kind, key, level) {
+  const dt = pacingCfg.difficultyTiers;
+  const pts = dt && dt[kind] && Array.isArray(dt[kind][key]) ? dt[kind][key].slice().sort((a, b) => a[0] - b[0]) : null;
+  if (!pts || !pts.length) return null;
+  const lv = Number(level) || 1;
+  if (lv <= pts[0][0]) return pts[0][1];
+  for (let i = 1; i < pts.length; i++) {
+    if (lv <= pts[i][0]) {
+      const [l0, v0] = pts[i - 1];
+      const [l1, v1] = pts[i];
+      return v0 + (v1 - v0) * ((lv - l0) / Math.max(1e-9, l1 - l0));
+    }
+  }
+  return pts[pts.length - 1][1];
+}
+
 function generateBalanceReport(writeFile = true) {
   const rows = [];
   for (let lv = 1; lv <= 600; lv++) {
@@ -487,12 +507,16 @@ function generateBalanceReport(writeFile = true) {
       warnings.push(`[CAP BREACH] ${m.name} (Nv.${m.level}): ${sim.capBreaches} violações de teto de golpe (${sim.maxDmgPctHp}% vs ${sim.capPctHp}%).`);
     }
     const tBal = BS.getTierBalance(m.level) || {};
-    const maxTtkAllowed = Array.isArray(tBal.ttkRangeSec) ? Number(tBal.ttkRangeSec[1] || 15.5) : 15.5;
-    const minTtdAllowed = Array.isArray(tBal.ttdRangeSec) ? Number(tBal.ttdRangeSec[0] || 26.0) : 26.0;
+    // Dificuldade por fase (pacing.json > difficultyTiers): alvo ± tolerância; sem a chave, faixas do balance.json
+    const ttkGoal = tierTarget("regular", "ttkSec", m.level);
+    const ttdGoal = tierTarget("regular", "ttdSec", m.level);
+    const maxTtkAllowed = ttkGoal != null ? ttkGoal + 1.5 : (Array.isArray(tBal.ttkRangeSec) ? Number(tBal.ttkRangeSec[1] || 15.5) : 15.5);
+    const minTtdAllowed = ttdGoal != null ? ttdGoal * 0.8 : (Array.isArray(tBal.ttdRangeSec) ? Number(tBal.ttdRangeSec[0] || 26.0) : 26.0);
     if (!m.isBoss && !m.isMiniBoss && m.regionId !== "sanctuary_athena" && (sim.avgTtkSec < 4.5 || sim.avgTtkSec > maxTtkAllowed)) {
       warnings.push(`[TTK] ${m.name} (Nv.${m.level}): TTK=${sim.avgTtkSec}s fora da faixa esperada.`);
     }
-    if (sim.avgTtdSec < minTtdAllowed) {
+    // Chefes/minis seguem a chance de derrota da fase (difficultyTiers.boss/miniBoss.deathPct), não o TTD
+    if (sim.avgTtdSec < minTtdAllowed && (ttdGoal == null || (!m.isBoss && !m.isMiniBoss))) {
       warnings.push(`[TTD] ${m.name} (Nv.${m.level}): TTD=${sim.avgTtdSec}s abaixo de ${minTtdAllowed}s.`);
     }
   }
@@ -611,4 +635,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { simulateScenario, simulateRealisticTtk, createEnginePlayerAttacker, buildBenchmarkState, generateBalanceReport, evaluatePacingWindows, makeRng };
+module.exports = { simulateScenario, simulateRealisticTtk, createEnginePlayerAttacker, buildBenchmarkState, generateBalanceReport, evaluatePacingWindows, tierTarget, makeRng, mobCfg };

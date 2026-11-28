@@ -34,8 +34,20 @@
       PS: (deps && deps.ProgressionSystem) || ProgressionSystem || (typeof window !== "undefined" ? window.ProgressionSystem : null),
       SS: (deps && deps.StarSystem) || StarSystem || (typeof window !== "undefined" ? window.StarSystem : null),
       FS: (deps && deps.FragmentSystem) || FragmentSystem || (typeof window !== "undefined" ? window.FragmentSystem : null),
-      TalSys: hasCustomTalSys ? deps.TalentSystem : (TalentSystem || (typeof window !== "undefined" ? window.TalentSystem : null))
+      TalSys: hasCustomTalSys ? deps.TalentSystem : (TalentSystem || (typeof window !== "undefined" ? window.TalentSystem : null)),
+      RuneSys: (deps && Object.prototype.hasOwnProperty.call(deps, "RuneSystem")) ? deps.RuneSystem : getRuneSystem()
     };
+  }
+
+  // Runas (Fase C): carregado sob demanda para não criar dependência circular
+  let runeSysCache;
+  function getRuneSystem() {
+    if (typeof window !== "undefined" && window.RuneSystem) return window.RuneSystem;
+    if (runeSysCache === undefined) {
+      runeSysCache = null;
+      if (typeof require === "function") { try { runeSysCache = require("./runeSystem.js"); } catch (_) { runeSysCache = null; } }
+    }
+    return runeSysCache;
   }
 
   function init(cfg) {
@@ -51,6 +63,22 @@
 
   function getAllCharacters(cfg = charsCfg) {
     return (cfg && Array.isArray(cfg.characters)) ? cfg.characters : [];
+  }
+
+  /**
+   * Nome do personagem = nome do Cavaleiro em uso (Seiya, Shiryu, Hyoga, Shun, Ikki).
+   * Não é editável: troca sozinho ao trocar de Cavaleiro (o servidor aplica a mesma regra).
+   */
+  function getCharacterDisplayName(charId, cfg = charsCfg) {
+    const ch = getCharacterDef(charId, cfg);
+    return String((ch && ch.name) || "Cavaleiro").trim() || "Cavaleiro";
+  }
+
+  function syncPlayerName(state, cfg = charsCfg) {
+    if (!state) return "";
+    const name = getCharacterDisplayName(state.saintId, cfg);
+    if (getCharacterDef(state.saintId, cfg)) state.playerName = name;
+    return state.playerName || name;
   }
 
   function getCharacterDef(charId, cfg = charsCfg) {
@@ -103,6 +131,7 @@
     if (activeCharState) {
       state.stars = Math.max(1, activeCharState.stars || 1);
     }
+    syncPlayerName(state, cfg);
 
     // Progressão compartilhada: state.level é a fonte da verdade. Espelhamos o nível
     // em todos os Cavaleiros desbloqueados para que ranking, roster e saves antigos
@@ -206,6 +235,7 @@
     const cs = getCharacterState(state, targetId, cfg);
     state.saintId = targetId;
     state.stars = Math.max(1, cs.stars || 1);
+    syncPlayerName(state, cfg);
     state.lastCharSwitchAt = nowMs;
 
     if (getProgressionMode(cfg) === "independent") {
@@ -262,6 +292,7 @@
         state.stars = Math.max(1, state.characters[starter.id]?.stars || 1);
       }
     }
+    syncPlayerName(state, cfg);
     state.starterRosterMigratedV1 = true;
     return state;
   }
@@ -452,7 +483,7 @@
   }
 
   function getCharacterSkills(state, charId = null, maxCosmo = 100, cfg = charsCfg, deps = null) {
-    const { SS, TalSys } = getDeps(deps);
+    const { SS, TalSys, RuneSys } = getDeps(deps);
     const ch = getCharacterDef(charId || state?.saintId, cfg);
     const cs = getCharacterState(state, ch?.id || "pegasus", cfg);
     const prog = getEffectiveProgress(state, ch?.id, cfg, deps);
@@ -475,6 +506,9 @@
         ? TalSys.getSkillTalentModifier(talBon, sk.id, slot)
         : null;
       const talSkillDmg = Number(skTal?.dmgPct || 0);
+      const runeEffects = (RuneSys && typeof RuneSys.effectsForSkill === "function" && state)
+        ? RuneSys.effectsForSkill(state, ch?.id || "pegasus", sk.id, lv)
+        : [];
       const totalDmgMult = 1 + starSlotBonus + Number(starBonus.allSkillDmgBonusPct || 0) + passiveSkillBonus + talSkillDmg;
       const mult = Number((baseMult * lvScale * totalDmgMult).toFixed(3));
 
@@ -517,7 +551,9 @@
         slowPct: Number(sk.slowPct || (ch?.passive?.slowPct || 0)) + Number(skTal?.slowPctBonus || 0),
         slowDuration: Number(sk.slowDuration || (ch?.passive?.slowDuration || 0)) + Number(skTal?.slowDurationBonus || 0),
         // Efeitos configuráveis em JSON (skillEffects.js): atordoar, marcas, avanço, escudo...
-        effects: Array.isArray(sk.effects) ? sk.effects : [],
+        effects: (Array.isArray(sk.effects) ? sk.effects : []).concat(runeEffects),
+        // Efeitos vindos das Runas (Fase C): o SkillSystem soma de novo quando o skills.json sobrescreve os efeitos
+        runeEffects,
         desc: sk.desc || ""
       };
     });
@@ -528,6 +564,8 @@
     getConfig,
     getAllCharacters,
     getCharacterDef,
+    getCharacterDisplayName,
+    syncPlayerName,
     getProgressionMode,
     ensureState,
     reconcileStarterLocks,

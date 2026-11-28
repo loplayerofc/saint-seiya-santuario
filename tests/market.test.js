@@ -31,8 +31,8 @@ CraftManager.init(setsJson, recipesJson, matsJson, dropData);
 test("1. XP médio/hard: baseXp 40 (+33%) e requerimento consistente", () => {
   assert.strictEqual(progData.baseXp, 40, "baseXp deve ser 40 (médio/hard)");
   assert.strictEqual(pacingData.xpCurve.baseXp, 40, "pacing.json espelha baseXp 40");
-  // lv2 = round(40 * 2^1.5) = 113 (com base 30 seria 85)
-  assert.strictEqual(PS.getXpRequired(2), 113);
+  // lv2 = round(40 * 2^1.5) = 113 (com base 30 seria 85), × ritmo do early (xpRequiredPacing)
+  assert.strictEqual(PS.getXpRequired(2), Math.round(113 * PS.getXpPacingMult(2)));
   // Ritmo: janelas de horas escaladas ×1.333
   const w101 = pacingData.targets.windows.find((w) => w.id === "lv_101_400");
   assert.strictEqual(w101.targetHoursMin, 200, "janela 101-400 min 200h");

@@ -34,7 +34,7 @@
 
   function defaults() {
     return {
-      spawn: { chancePerGroupRespawn: 0.01, cooldownMin: 45, minLevel: 20, portalLifetimeSec: 180, excludeZodiacHouses: true },
+      spawn: { chancePerGroupRespawn: 0.01, cooldownMin: 45, eliteCooldownMin: 30, eliteReqAwakening: 3, minLevel: 20, portalLifetimeSec: 180, excludeZodiacHouses: true },
       arena: { radiusTiles: 8, outsideGraceSec: 8, countdownSec: 5 },
       waves: {
         count: 10, intervalSec: 40, baseMobs: 5, mobsPerWave: 1.2, fieldCap: 14, overflowFail: 50, spawnStaggerSec: 0.35,
@@ -72,6 +72,8 @@
     out.waves.miniBoss = Object.assign({}, d.waves.miniBoss, (r.waves && r.waves.miniBoss) || {});
     out.spawn.chancePerGroupRespawn = clamp(num(out.spawn.chancePerGroupRespawn, 0.01), 0, 1);
     out.spawn.cooldownMin = clamp(num(out.spawn.cooldownMin, 45), 1, 24 * 60);
+    out.spawn.eliteCooldownMin = clamp(num(out.spawn.eliteCooldownMin, out.spawn.cooldownMin), 1, out.spawn.cooldownMin);
+    out.spawn.eliteReqAwakening = Math.max(1, Math.floor(num(out.spawn.eliteReqAwakening, 3)));
     out.spawn.minLevel = Math.max(1, Math.floor(num(out.spawn.minLevel, 20)));
     out.spawn.portalLifetimeSec = clamp(num(out.spawn.portalLifetimeSec, 180), 10, 3600);
     out.arena.radiusTiles = clamp(num(out.arena.radiusTiles, 8), 4, 16);
@@ -248,15 +250,24 @@
     return list[Math.abs(Math.floor(num(seed, 0))) % list.length];
   }
 
+  /**
+   * Recarga da Torre em minutos. Rota de Elite (Despertar ≥ eliteReqAwakening,
+   * desbloqueio da Fase B) usa eliteCooldownMin.
+   */
+  function cooldownMinFor(awakeningLevel) {
+    const s = getConfig().spawn;
+    return Math.floor(num(awakeningLevel, 0)) >= s.eliteReqAwakening ? s.eliteCooldownMin : s.cooldownMin;
+  }
+
   /** Recarga restante (ms) desde a última aparição/entrada. */
-  function cooldownLeftMs(lastAt, now) {
-    const cd = getConfig().spawn.cooldownMin * 60000;
+  function cooldownLeftMs(lastAt, now, awakeningLevel) {
+    const cd = cooldownMinFor(awakeningLevel) * 60000;
     const last = num(lastAt, 0);
     return last > 0 ? Math.max(0, last + cd - num(now, Date.now())) : 0;
   }
 
   return {
     KINDS, init, normalize, getConfig, isHuntingRegion, modifierTotals, refMonster, mobStats,
-    wavePlan, planCounts, rng, pickBoss, cooldownLeftMs, bossTableFor
+    wavePlan, planCounts, rng, pickBoss, cooldownLeftMs, cooldownMinFor, bossTableFor
   };
 }));

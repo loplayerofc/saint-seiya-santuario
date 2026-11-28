@@ -41,12 +41,12 @@
             {
               "type": "attribute",
               "stat": "atkPct",
-              "perRank": 0.03
+              "perRank": 0.06
             },
             {
               "type": "attribute",
               "stat": "attackSpeedPct",
-              "perRank": 0.03
+              "perRank": 0.06
             }
           ]
         },
@@ -111,7 +111,7 @@
             {
               "type": "attribute",
               "stat": "critBonus",
-              "perRank": 0.02
+              "perRank": 0.04
             },
             {
               "type": "skill_modifier",
@@ -178,12 +178,12 @@
             {
               "type": "attribute",
               "stat": "atkPct",
-              "perRank": 0.09
+              "perRank": 0.18
             },
             {
               "type": "attribute",
               "stat": "attackSpeedPct",
-              "perRank": 0.08
+              "perRank": 0.16
             },
             {
               "type": "skill_modifier",
@@ -225,12 +225,12 @@
             {
               "type": "attribute",
               "stat": "cosmoPct",
-              "perRank": 0.06
+              "perRank": 0.12
             },
             {
               "type": "attribute",
               "stat": "skillDmgPct",
-              "perRank": 0.03
+              "perRank": 0.06
             }
           ]
         },
@@ -264,7 +264,7 @@
             {
               "type": "attribute",
               "stat": "lifeStealPct",
-              "perRank": 0.012
+              "perRank": 0.024
             }
           ]
         },
@@ -293,7 +293,7 @@
             {
               "type": "attribute",
               "stat": "aoeDmgPct",
-              "perRank": 0.045
+              "perRank": 0.09
             },
             {
               "type": "skill_modifier",
@@ -355,12 +355,12 @@
             {
               "type": "attribute",
               "stat": "skillDmgPct",
-              "perRank": 0.12
+              "perRank": 0.24
             },
             {
               "type": "attribute",
               "stat": "aoeDmgPct",
-              "perRank": 0.1
+              "perRank": 0.2
             },
             {
               "type": "skill_modifier",
@@ -402,12 +402,12 @@
             {
               "type": "attribute",
               "stat": "hpPct",
-              "perRank": 0.05
+              "perRank": 0.1
             },
             {
               "type": "attribute",
               "stat": "combatHpRegenPct",
-              "perRank": 0.0035
+              "perRank": 0.007
             }
           ]
         },
@@ -436,12 +436,12 @@
             {
               "type": "attribute",
               "stat": "defPct",
-              "perRank": 0.05
+              "perRank": 0.1
             },
             {
               "type": "attribute",
               "stat": "dodgeBonus",
-              "perRank": 0.02
+              "perRank": 0.04
             }
           ]
         },
@@ -470,7 +470,7 @@
             {
               "type": "attribute",
               "stat": "dmgReductionPct",
-              "perRank": 0.025
+              "perRank": 0.05
             },
             {
               "type": "skill_modifier",
@@ -534,22 +534,22 @@
             {
               "type": "attribute",
               "stat": "hpPct",
-              "perRank": 0.12
+              "perRank": 0.24
             },
             {
               "type": "attribute",
               "stat": "defPct",
-              "perRank": 0.12
+              "perRank": 0.24
             },
             {
               "type": "attribute",
               "stat": "dmgReductionPct",
-              "perRank": 0.05
+              "perRank": 0.1
             },
             {
               "type": "attribute",
               "stat": "lifeStealPct",
-              "perRank": 0.03
+              "perRank": 0.06
             }
           ]
         }

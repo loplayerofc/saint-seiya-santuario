@@ -109,6 +109,12 @@ window.NetworkSync = (function () {
     }
   }
 
+  function isStaleLocal(local, accountCreatedAt) {
+    const created = Number(accountCreatedAt) || 0;
+    const savedAt = Number(local && local.lastSavedAt) || 0;
+    return Boolean(local && created > 0 && savedAt > 0 && savedAt < created);
+  }
+
   function loadLocal() {
     try {
       const raw = localStorage.getItem(accountKey());
@@ -255,7 +261,15 @@ window.NetworkSync = (function () {
     backupLegacy();
     try {
       const cloud = await loadCloudSave();
-      if (!cloud.saveData) return local;
+      if (!cloud.saveData) {
+        // Save local mais antigo que a conta = de uma conta apagada com o mesmo
+        // nome (reset geral do mundo). Guarda uma cópia e começa do zero.
+        if (isStaleLocal(local, cloud.accountCreatedAt)) {
+          backupLocal(local);
+          return null;
+        }
+        return local;
+      }
       // A conta na nuvem é a fonte de verdade, não o relógio do navegador.
       // Guarde um eventual progresso local divergente sem mesclá-lo.
       if (local && JSON.stringify(local) !== JSON.stringify(cloud.saveData) && !backupLocal(local)) {
@@ -737,7 +751,14 @@ window.NetworkSync = (function () {
   function reportCombatHit(charId, stance, damage) {
     if (!onlineMode || !token) return;
     const now = Date.now();
-    if (now - lastTelemetryAt.hit < 450) return;
+    // Mesmo piso do servidor (/api/combat/hit: max(750, intervalo×800) ms) + folga:
+    // com buffs de velocidade o golpe básico sai mais rápido que isso e o envio
+    // anterior (450 ms) gerava 429 em sequência no console. É só telemetria,
+    // então basta não enviar acima do ritmo aceito.
+    const CMgr = window.CombatManager;
+    const intervalSec = CMgr && CMgr.getAttackIntervalSec ? Number(CMgr.getAttackIntervalSec(charId)) || 2 : 2;
+    const minGapMs = Math.max(750, Math.round(intervalSec * 800)) + 120;
+    if (now - lastTelemetryAt.hit < minGapMs) return;
     lastTelemetryAt.hit = now;
     apiFetch("/combat/hit", {
       method: "POST",
@@ -762,6 +783,7 @@ window.NetworkSync = (function () {
     logout,
     saveLocal,
     loadLocal,
+    isStaleLocal,
     initializeProgress,
     loadBackup,
     backupLocal,

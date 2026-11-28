@@ -591,7 +591,7 @@ window.GameUI = (function () {
         }
       });
       el("btn-char-talents")?.addEventListener("click", () => {
-        closeDrawer();
+        closePanel();
         window.TalentUI?.open?.();
       });
       el("btn-char-unlock")?.addEventListener("click", () => openEvolutionConfirm("unlock", selCh));
@@ -762,6 +762,8 @@ window.GameUI = (function () {
       }
     }
 
+    renderGearSetsRow();
+
     const statsGrid = el("equip-stats-grid");
     if (statsGrid) {
       const starBonus = st.starBonus || { dmgPct: 0, hpPct: 0, cosmoPct: 0 };
@@ -786,6 +788,56 @@ window.GameUI = (function () {
         <div class="equip-stat-card"><small>Esquiva</small><b>${dodgePct}%</b><span>(base + treino)</span></div>
       `;
     }
+  }
+
+  /** Troca Rápida de Armadura (1º Despertar — Fase B). */
+  function renderGearSetsRow() {
+    const row = el("gear-sets-row");
+    const GS = window.GearSets;
+    const AW = window.AwakeningSystem;
+    if (!row || !GS) return;
+    const awCfg = window.MetaBonus && window.MetaBonus.getConfig ? (window.MetaBonus.getConfig() || {}).awakening : null;
+    const open = AW && AW.hasUnlock ? AW.hasUnlock(state, "quick_swap", awCfg) : false;
+    if (!open) {
+      row.innerHTML = `<span class="gear-sets-title">⚔ Troca Rápida de Armadura</span><span class="gear-sets-lock">🔒 Liberada no 1º Despertar</span>`;
+      return;
+    }
+    const sets = GS.ensureState(state);
+    row.innerHTML = `<span class="gear-sets-title">⚔ Troca Rápida</span>` + sets.map((g, i) => {
+      const n = g ? Object.keys(g.slots).length : 0;
+      return `<span class="gear-set-chip">
+        <button type="button" class="ds-btn ${g ? "primary" : ""}" data-gear-use="${i}" ${g ? "" : "disabled"} title="${g ? `Equipar ${escapeHtml(g.name)} (${n} peças)` : "Conjunto vazio"}">${i + 1}: ${g ? `${escapeHtml(g.name)} (${n})` : "vazio"}</button>
+        <button type="button" class="ds-btn" data-gear-save="${i}" title="Salvar o que está equipado agora neste conjunto">Salvar</button>
+      </span>`;
+    }).join("");
+    row.querySelectorAll("[data-gear-save]").forEach((b) => {
+      b.onclick = () => {
+        const r = GS.saveSet(state, b.dataset.gearSave);
+        if (window.GameLog) window.GameLog(r.ok ? `💾 Conjunto ${Number(b.dataset.gearSave) + 1} salvo (${r.pieces} peças).` : `⚠️ ${r.error}`, r.ok ? "info" : "warn");
+        window.NetworkSync.saveLocal(state);
+        renderAll();
+      };
+    });
+    row.querySelectorAll("[data-gear-use]").forEach((b) => {
+      b.onclick = () => {
+        const lv = window.CharacterManager
+          ? Number(window.CharacterManager.getEffectiveProgress(state).level || state.level || 1)
+          : Number(state.level || 1);
+        const r = GS.applySet(state, b.dataset.gearUse, (it) => lv >= Number(it.levelReq || 1));
+        if (window.GameLog) {
+          if (!r.ok) window.GameLog(`⚠️ ${r.error}`, "warn");
+          else {
+            const extra = [];
+            if (r.missing.length) extra.push(`${r.missing.length} peça(s) não estão na mochila`);
+            if (r.blocked.length) extra.push(`${r.blocked.length} exigem nível maior`);
+            window.GameLog(`⚔ Troca rápida: ${r.swapped} peça(s) trocadas${extra.length ? ` (${extra.join(", ")})` : ""}.`, extra.length ? "warn" : "info");
+          }
+        }
+        lastInvSig = "";
+        window.NetworkSync.saveLocal(state);
+        renderAll();
+      };
+    });
   }
 
   function equipInventoryItem(invIndex) {
@@ -1525,7 +1577,8 @@ window.GameUI = (function () {
     const allMobs = PS && PS.getConfig ? (PS.getConfig().monsters || []) : [];
 
     for (const reg of C.WORLD_REGIONS) {
-      const unlocked = state.level >= (reg.reqLevel || 1);
+      const accessLv = window.GameEngine.getAccessLevel ? window.GameEngine.getAccessLevel() : state.level;
+      const unlocked = accessLv >= (reg.reqLevel || 1);
       const recLv = Number(reg.recommendedLevel || reg.reqLevel || 1);
       const maxLv = Number(reg.maxRecommendedLevel || (recLv + 30));
       const belowRec = state.level < recLv;
@@ -1648,20 +1701,26 @@ window.GameUI = (function () {
     return { slotNum, skType, shape, dmgType, tier, glyph, tierLabel, accent };
   }
 
+  // Quantos botões de skill o cluster mobile tem (6 = todos os slots, sem paginação).
+  function mobileSkillsPerPage() {
+    return Math.max(1, document.querySelectorAll("#mobile-combat-cluster .touch-skill-btn").length || 6);
+  }
+
   function renderMobileSkillCluster(skills) {
-    const pageCount = Math.max(1, Math.ceil((skills.length || 4) / 4));
+    const perPage = mobileSkillsPerPage();
+    const pageCount = Math.max(1, Math.ceil((skills.length || perPage) / perPage));
     if (mobileSkillPage >= pageCount) mobileSkillPage = 0;
-    const baseIdx = mobileSkillPage * 4;
+    const baseIdx = mobileSkillPage * perPage;
     const pageBtn = el("btn-mobile-skill-page");
     if (pageBtn) {
       pageBtn.classList.toggle("hidden", pageCount <= 1);
-      pageBtn.textContent = `${baseIdx + 1}-${Math.min(skills.length, baseIdx + 4)} ↻`;
+      pageBtn.textContent = `${baseIdx + 1}-${Math.min(skills.length, baseIdx + perPage)} ↻`;
     }
     const saint = (window.CharacterManager && window.CharacterManager.getCharacterDef(state.saintId))
       || C.SAINTS.find((s) => s.id === state.saintId)
       || C.SAINTS[0];
     const tierClasses = ["sk-tier-signature", "sk-tier-shield", "sk-tier-buff", "sk-tier-line", "sk-tier-core", "sk-tier-gold", "sk-tier-ring", "sk-tier-ultimate"];
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < perPage; i++) {
       const realIdx = baseIdx + i;
       const sk = skills[realIdx];
       const mBtn = document.querySelector(`.touch-skill-btn[data-skill-slot="${i}"]`) || document.querySelector(`.touch-skill-btn[data-skill="${i}"]`);
@@ -2013,7 +2072,8 @@ window.GameUI = (function () {
       const targetReq = window.GameEngine.getRegionReqLevel ? window.GameEngine.getRegionReqLevel(portal.targetRegion) : 1;
       const reqLv = Math.max(Number(portal.reqLevel || 1), targetReq);
       const recLv = Number(portal.recommendedLevel || 0);
-      if (state.level < reqLv) {
+      const accessLv = window.GameEngine.getAccessLevel ? window.GameEngine.getAccessLevel() : state.level;
+      if (accessLv < reqLv) {
         prompt.textContent = `🔒 [Bloqueado] ${portal.label} — Requer Nv.${reqLv}`;
       } else {
         const warnTag = recLv > state.level ? ` ⚠️ (Rec. Nv.${recLv}+)` : "";
@@ -2025,6 +2085,7 @@ window.GameUI = (function () {
   }
 
   function renderAll() {
+    updateAccountIdentityUi();
     renderDrawerChrome();
     renderCharacterPanel();
     renderEquipment();
@@ -2086,14 +2147,17 @@ window.GameUI = (function () {
   function updateAccountIdentityUi() {
     const acc = getAccountName();
     const label = el("setting-account-name");
-    if (label) label.textContent = acc ? `@${acc}` : "Visitante (sem conta)";
-    const nameInput = el("setting-character-name");
-    if (nameInput && document.activeElement !== nameInput) {
-      nameInput.value = (state && state.playerName) || "";
+    if (label) label.textContent = acc ? acc : "Visitante (sem conta)";
+    // Nome do personagem = Cavaleiro em uso (não editável).
+    if (state && window.CharacterManager && window.CharacterManager.syncPlayerName) {
+      window.CharacterManager.syncPlayerName(state);
     }
+    const nameLabel = el("setting-character-name");
+    const charName = (state && state.playerName) || "Cavaleiro";
+    if (nameLabel && nameLabel.textContent !== charName) nameLabel.textContent = charName;
     const panel = el("player-status-panel");
     if (panel && state) {
-      panel.title = `${state.playerName || "Cavaleiro"}${acc ? ` — Invocador @${acc}` : ""}`;
+      panel.title = `${charName}${acc ? ` — Invocador ${acc}` : ""}`;
     }
   }
 
@@ -2228,25 +2292,8 @@ window.GameUI = (function () {
   }
 
   function setupIdentitySettings() {
+    // O nome do personagem não é mais editável: acompanha o Cavaleiro em uso.
     updateAccountIdentityUi();
-    const charNameInput = el("setting-character-name");
-    if (charNameInput) {
-      charNameInput.value = (state && state.playerName) || "";
-      const applyName = () => {
-        const next = String(charNameInput.value || "").replace(/[\u0000-\u001f]/g, "").trim().slice(0, 24);
-        state.playerName = next || "Seiya";
-        charNameInput.value = state.playerName;
-        if (window.NetworkSync) window.NetworkSync.saveLocal(state);
-        if (window.WorldSync) {
-          window.WorldSync.tick(true);
-          window.WorldSync.renderInstanceUi();
-        }
-        updateHudRuntime();
-        renderDrawerChrome();
-      };
-      charNameInput.addEventListener("change", applyName);
-      charNameInput.addEventListener("blur", applyName);
-    }
   }
 
   function setupVirtualJoystick() {
@@ -2322,7 +2369,7 @@ window.GameUI = (function () {
     const plEl = el("mmo-players-list");
     if (plEl) {
       plEl.innerHTML = players
-        .map((p) => `<li>🛡️ <b>${escapeHtml(p.name)}</b>${p.account ? ` <span class="mmo-account">@${escapeHtml(p.account)}</span>` : ""} • Nv.${Math.max(1, Math.floor(Number(p.level) || 1))}</li>`)
+        .map((p) => `<li>🛡️ <b>${escapeHtml(p.name)}</b>${p.account ? ` <span class="mmo-account">${escapeHtml(p.account)}</span>` : ""} • Nv.${Math.max(1, Math.floor(Number(p.level) || 1))}</li>`)
         .join("");
     }
     const colLbl = el("mmo-rank-col-label");
@@ -2352,7 +2399,7 @@ window.GameUI = (function () {
         const lvl = Math.max(1, Math.floor(Number(p.level || (activeRankCategory === "level" ? val : 1)) || 1));
         // Prestígio (renascimentos) exibido junto do nível: Nv.100(2)
         const prestigeTag = Math.max(0, Math.floor(Number(p.prestige) || 0)) > 0 ? `(${Math.floor(Number(p.prestige))})` : "";
-        const accTag = p.account ? ` <span class="rank-account">@${escapeHtml(p.account)}</span>` : "";
+        const accTag = p.account ? ` <span class="rank-account">${escapeHtml(p.account)}</span>` : "";
         return `<tr class="${isMe ? "is-player" : ""}"><td>#${p.rank || (idx + 1)}</td><td>${escapeHtml(cleanName)}${accTag}</td><td class="rank-level">Nv.${lvl}${prestigeTag}</td><td><b>${formatNum(val)}</b></td></tr>`;
       }).join("");
     }
@@ -2534,7 +2581,8 @@ window.GameUI = (function () {
     });
     el("btn-mobile-skill-page")?.addEventListener("click", () => {
       const skills = window.GameEngine.getActiveSkills ? window.GameEngine.getActiveSkills() : [];
-      const pageCount = Math.max(1, Math.ceil((skills.length || 4) / 4));
+      const perPage = mobileSkillsPerPage();
+      const pageCount = Math.max(1, Math.ceil((skills.length || perPage) / perPage));
       mobileSkillPage = (mobileSkillPage + 1) % pageCount;
       renderMobileSkillCluster(skills);
       updateHudRuntime();

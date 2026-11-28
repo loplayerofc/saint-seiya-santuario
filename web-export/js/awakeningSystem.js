@@ -9,6 +9,17 @@
  *   marcas = floor(nível/perLevelDivisor) + perHouseCleared×casas + perSagaCompleted×sagas
  * - Árvore do Despertar gasta Marcas em bônus permanentes.
  * - Cada nível de Despertar libera uma aura (até auraMaxLevel).
+ *
+ * Fase B (docs/PROGRESSION_DESIGN.md):
+ * - Nível recorde (awakening.recordLevel): o maior nível com que você já
+ *   despertou. Abaixo dele o XP rende `catchUpXpMult`× (subir de novo é
+ *   rápido) e os portais/mapas ficam liberados até ele.
+ * - Bônus de Legado CRESCENTE: base × N^expoente (fraco nos primeiros
+ *   Despertares, forte só com muitos). No PvP vale metade (balance.json).
+ * - Cada Despertar libera uma mecânica (cfg.unlocks): 1º Troca Rápida de
+ *   Armadura, 2º Ramo de Legado na árvore, 3º Rota de Elite (Torre do Abismo).
+ * - Na interface as "Marcas" se chamam "Pontos de Legado" (o campo do save
+ *   continua `awakening.marks`).
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) {
@@ -32,8 +43,14 @@
     tree: {}
   };
 
+  let defaultCfg = null; // awakening.json registrado (MetaBonus.init / servidor)
+
+  function setDefaultConfig(cfg) {
+    defaultCfg = cfg && typeof cfg === "object" ? cfg : null;
+  }
+
   function normalizeCfg(cfg) {
-    const c = cfg || DEFAULT_CFG;
+    const c = cfg || defaultCfg || DEFAULT_CFG;
     return {
       reqLevel: Number(c.reqLevel || 600),
       maxAwakeningLevel: Number(c.maxAwakeningLevel || 20),
@@ -49,10 +66,19 @@
         atkPctPerAwakening: 0.08,
         hpPctPerAwakening: 0.08,
         cosmoPctPerAwakening: 0.06,
-        firstAwakenRequiresGrandMaster: true
-      }, c.progression || {})
+        firstAwakenRequiresGrandMaster: true,
+        catchUpXpMult: 3
+      }, c.progression || {}),
+      legacyBonus: c.legacyBonus ? Object.assign({ atkPct: 0.02, hpPct: 0.02, cosmoPct: 0.015, exponent: 1.5 }, c.legacyBonus) : null,
+      unlocks: Array.isArray(c.unlocks) ? c.unlocks : DEFAULT_UNLOCKS
     };
   }
+
+  const DEFAULT_UNLOCKS = [
+    { at: 1, id: "quick_swap", name: "Troca Rápida de Armadura", desc: "Salve 2 conjuntos de armadura e troque com um clique." },
+    { at: 2, id: "legacy_branch", name: "Ramo de Legado", desc: "Novos nós na Árvore do Despertar." },
+    { at: 3, id: "elite_route", name: "Rota de Elite", desc: "A Torre do Abismo se recompõe mais rápido." }
+  ];
 
   function ensureState(state, cfg) {
     if (!state) return state;
@@ -65,8 +91,49 @@
       if (!a.spent || typeof a.spent !== "object") a.spent = {};
       a.awakenCount = Math.max(0, Math.floor(Number(a.awakenCount || a.level) || 0));
       if (!Array.isArray(a.history)) a.history = [];
+      // Conversão de saves antigos (Fase B): quem já despertou ganha o recorde
+      // do histórico (ou o nível exigido pelo Despertar).
+      const rec = Math.max(0, Math.floor(Number(a.recordLevel) || 0));
+      a.recordLevel = a.level > 0 ? Math.max(rec, legacyRecord(a, cfg)) : rec;
     }
     return state;
+  }
+
+  function legacyRecord(a, cfg) {
+    const c = normalizeCfg(cfg);
+    let best = a.level > 0 ? c.reqLevel : 0;
+    for (const h of a.history || []) best = Math.max(best, Math.floor(Number(h && h.level) || 0));
+    return best;
+  }
+
+  /** Maior nível com que o jogador já despertou (0 = nunca despertou). */
+  function getRecordLevel(state, cfg) {
+    const a = getAwakening(state);
+    if (!(Number(a.level) > 0)) return 0;
+    return Math.max(Math.floor(Number(a.recordLevel) || 0), legacyRecord(a, cfg));
+  }
+
+  /** Nível usado para liberar portais/mapas: o atual ou o recorde. */
+  function getAccessLevel(state, cfg) {
+    const level = Math.max(1, Math.floor(Number(state && state.level) || 1));
+    return Math.max(level, getRecordLevel(state, cfg));
+  }
+
+  /** XP acelerada? (abaixo do recorde, depois de despertar) */
+  function isCatchingUp(state, cfg) {
+    const level = Math.max(1, Math.floor(Number(state && state.level) || 1));
+    return level < getRecordLevel(state, cfg);
+  }
+
+  /** Mecânicas liberadas pelos Despertares (lista com `unlocked`). */
+  function getUnlocks(state, cfg) {
+    const c = normalizeCfg(cfg);
+    const n = getAwakeningLevel(state);
+    return c.unlocks.map((u) => Object.assign({}, u, { unlocked: n >= Number(u.at || 0) }));
+  }
+
+  function hasUnlock(state, id, cfg) {
+    return getUnlocks(state, cfg).some((u) => u.id === id && u.unlocked);
   }
 
   function getAwakening(state) {
@@ -106,29 +173,56 @@
   /* ------- Progressão por renascimento: XP cai, poder sobe ------- */
 
   // Fator multiplicador de GANHO de XP conforme o número de renascimentos:
-  // 1/(1 + 0.15×N) com piso (default 0.5). N=0 → 1.0 (jogo normal).
+  // - abaixo do nível recorde: catchUpXpMult (subir de novo é rápido);
+  // - no recorde ou acima: 1/(1 + 0.15×N) com piso (default 0.5).
+  // N=0 → 1.0 (jogo normal).
   function getXpRateFactor(state, cfg) {
     const c = normalizeCfg(cfg);
     const aw = getAwakening(state);
     const n = Math.max(0, Math.floor(Number(aw.level) || 0));
     if (n <= 0) return 1;
+    if (isCatchingUp(state, cfg)) return Math.max(1, Number(c.progression.catchUpXpMult) || 1);
     const p = Math.max(0, Number(c.progression.xpPenaltyPerAwakening) || 0);
     const floor = Math.min(1, Math.max(0, Number(c.progression.xpPenaltyFloorFactor) || 0.5));
     return Math.max(floor, 1 / (1 + p * n));
   }
 
-  // Bônus permanente por renascimento: +ATK/+HP/+Cosmo (não quebra o jogo:
-  // compensa o XP reduzido sem afetar drops nem economia).
+  // Bônus de Legado por renascimento: +ATK/+HP/+Cosmo.
+  // Com cfg.legacyBonus a curva é base × N^expoente (crescente: o personagem
+  // continua fraco nos primeiros Despertares e só fica forte com muitos).
+  // Sem legacyBonus: o modelo linear antigo (progression.*PerAwakening).
   function getRebirthBonus(state, cfg) {
     const c = normalizeCfg(cfg);
     const aw = getAwakening(state);
     const n = Math.max(0, Math.floor(Number(aw.level) || 0));
     if (n <= 0) return {};
+    if (c.legacyBonus) return legacyBonusFor(n, c.legacyBonus);
     return {
       atkPct: Number(c.progression.atkPctPerAwakening || 0) * n,
       hpPct: Number(c.progression.hpPctPerAwakening || 0) * n,
       cosmoPct: Number(c.progression.cosmoPctPerAwakening || 0) * n
     };
+  }
+
+  function legacyBonusFor(n, lb) {
+    const f = Math.pow(Math.max(0, n), Math.max(0.1, Number(lb.exponent) || 1));
+    const r = (v) => Math.round(Number(v || 0) * f * 1e6) / 1e6;
+    return { atkPct: r(lb.atkPct), hpPct: r(lb.hpPct), cosmoPct: r(lb.cosmoPct) };
+  }
+
+  /** Tabela do bônus de Legado (interface/documentação). */
+  function getLegacyBonusTable(cfg, upTo) {
+    const c = normalizeCfg(cfg);
+    const out = [];
+    const max = Math.max(1, Math.floor(Number(upTo) || c.maxAwakeningLevel));
+    for (let n = 1; n <= max; n++) {
+      out.push(Object.assign({ n }, c.legacyBonus ? legacyBonusFor(n, c.legacyBonus) : {
+        atkPct: Number(c.progression.atkPctPerAwakening || 0) * n,
+        hpPct: Number(c.progression.hpPctPerAwakening || 0) * n,
+        cosmoPct: Number(c.progression.cosmoPctPerAwakening || 0) * n
+      }));
+    }
+    return out;
   }
 
   function countHousesCleared(state) {
@@ -183,9 +277,13 @@
         houses: "Progresso e bônus das 12 Casas",
         sagas: "Progresso e bônus das Sagas"
       },
+      recordLevel: Math.max(getRecordLevel(state, cfg), state.level || 1),
+      catchUpXpMult: Math.max(1, Number(c.progression.catchUpXpMult) || 1),
+      legacyNext: getRebirthBonus({ awakening: { level: aw.level + 1 } }, cfg),
+      unlockNext: c.unlocks.find((u) => Number(u.at) === aw.level + 1) || null,
       keeps: [
         "Constelações do Atlas Celeste",
-        "Nível de Despertar, Marcas e árvore",
+        "Nível de Despertar, Pontos de Legado e árvore",
         "Cavaleiros desbloqueados e estrelas",
         "Talentos, conquistas, títulos e cosméticos"
       ]
@@ -222,13 +320,16 @@
       tutorialCompleted: state.tutorialCompleted || false,
       botConfigsByChar: state.botConfigsByChar || {},
       combatStance: state.combatStance || "balanced",
-      combatChase: state.combatChase || "stand"
+      combatChase: state.combatChase || "stand",
+      // Runas (Fase C): a escolha fica guardada; o slot volta a valer ao alcançar o nível de novo
+      runesByChar: state.runesByChar || {}
     };
 
     keep.awakening.level = prevAw.level + 1;
     keep.awakening.awakenCount = prevAw.awakenCount + 1;
     keep.awakening.marks = prevAw.marks + marks;
     keep.awakening.awakenedAt = Date.now();
+    keep.awakening.recordLevel = Math.max(getRecordLevel(state, cfg), Math.floor(Number(state.level) || 1));
     keep.awakening.history = Array.isArray(prevAw.history) ? prevAw.history.slice(-9) : [];
     keep.awakening.history.push({ at: keep.awakening.awakenedAt, level: state.level || 1, marks });
 
@@ -254,6 +355,7 @@
     next.tutorialCompleted = keep.tutorialCompleted;
     next.combatStance = keep.combatStance;
     next.combatChase = keep.combatChase;
+    next.runesByChar = keep.runesByChar;
     next.awakening = keep.awakening;
 
     // Título "Cavaleiro de Ouro" e cosméticos conquistados permanecem (títulos MANTIDOS).
@@ -284,9 +386,11 @@
     ensureState(state, cfg);
     const rank = getNodeRank(state, nodeId);
     if (rank >= Number(def.maxRanks || 0)) return { ok: false, error: "Rank máximo alcançado." };
+    const reqAw = Math.max(0, Math.floor(Number(def.reqAwakening) || 0));
+    if (getAwakeningLevel(state) < reqAw) return { ok: false, error: `Liberado no ${reqAw}º Despertar.` };
     const cost = nodeCost(def, rank);
     const aw = state.awakening;
-    if (aw.marks < cost) return { ok: false, error: `Marcas insuficientes (${cost} necessárias).` };
+    if (aw.marks < cost) return { ok: false, error: `Pontos de Legado insuficientes (${cost} necessários).` };
     aw.marks -= cost;
     aw.spent[nodeId] = rank + 1;
     return { ok: true, nodeId, rank: rank + 1, cost, marksLeft: aw.marks };
@@ -307,7 +411,7 @@
         offline_boost: "offlinePct",
         cosmo_regen: "cosmoRegenPct",
         talent_point: "talentPoints"
-      })[nodeId] || nodeId;
+      })[nodeId] || def.bonusKey || nodeId;
       out[bonusKey] = (out[bonusKey] || 0) + value;
     }
     return out;
@@ -342,6 +446,13 @@
     getTreeBonus,
     getXpRateFactor,
     getRebirthBonus,
+    getLegacyBonusTable,
+    setDefaultConfig,
+    getRecordLevel,
+    getAccessLevel,
+    isCatchingUp,
+    getUnlocks,
+    hasUnlock,
     getAuraLevel,
     getAwakeningLevel,
     getTotalMarksSpent,

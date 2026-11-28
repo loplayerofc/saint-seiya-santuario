@@ -4,6 +4,10 @@
  "baseXp": 40,
  "baseKillsPerHour": 700,
  "autoChainMultipliers": true,
+ "xpRequiredPacing": {
+  "_doc": "Multiplicador do XP exigido por nível ([nível, mult], interpolado). Aprovado em 2026-11-28: early ~8 h, mid ~76 h, end ~183 h (~267 h até o Nv600 no modelo do offlineSystem), sem a parede do 500→600 e sem nenhum nível pedir menos XP que o anterior (tests/difficultyTiers.test.js).",
+  "points": [[1, 1.18], [100, 1.17], [160, 0.94], [380, 0.92], [425, 1.4], [440, 1.4], [465, 1.02], [490, 0.9], [580, 0.58], [600, 0.58]]
+ },
  "xpSegments": [
   {
    "id": "easy_1_9",
@@ -120,10 +124,10 @@
     }
    },
    "playerGrowth": {
-    "hpPerLevel": 42,
+    "hpPerLevel": 31.5,
     "cosmoPerLevel": 3.5,
-    "atkPerLevel": 5.5,
-    "defPerLevel": 1.5,
+    "atkPerLevel": 4.125,
+    "defPerLevel": 1.125,
     "hpRegenPctSafe": 0.08,
     "hpRegenPctWild": 0.01,
     "cosmoRegenPerSec": 2.5,
@@ -174,10 +178,10 @@
     }
    },
    "playerGrowth": {
-    "hpPerLevel": 64,
+    "hpPerLevel": 48,
     "cosmoPerLevel": 4,
-    "atkPerLevel": 7.4,
-    "defPerLevel": 1.7,
+    "atkPerLevel": 5.55,
+    "defPerLevel": 1.275,
     "hpRegenPctSafe": 0.08,
     "hpRegenPctWild": 0.01,
     "cosmoRegenPerSec": 3,
@@ -228,10 +232,10 @@
     }
    },
    "playerGrowth": {
-    "hpPerLevel": 92,
+    "hpPerLevel": 69,
     "cosmoPerLevel": 4.5,
-    "atkPerLevel": 10.8,
-    "defPerLevel": 2.1,
+    "atkPerLevel": 8.1,
+    "defPerLevel": 1.575,
     "hpRegenPctSafe": 0.08,
     "hpRegenPctWild": 0.01,
     "cosmoRegenPerSec": 3.5,
@@ -282,10 +286,10 @@
     }
    },
    "playerGrowth": {
-    "hpPerLevel": 128,
+    "hpPerLevel": 96,
     "cosmoPerLevel": 5.5,
-    "atkPerLevel": 14.5,
-    "defPerLevel": 2.7,
+    "atkPerLevel": 10.875,
+    "defPerLevel": 2.025,
     "hpRegenPctSafe": 0.08,
     "hpRegenPctWild": 0.01,
     "cosmoRegenPerSec": 4,

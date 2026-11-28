@@ -5,7 +5,7 @@
  *     (data/rift.json → spawn) de surgir um portal/torre por alguns minutos.
  *  2. O jogador escolhe os modificadores (debuffs que aumentam XP/loot/dano)
  *     e entra: a área ao redor vira arena, os monstros normais somem dali.
- *  3. 10 waves com tempo (ou antecipadas ao limpar o campo); elites e
+ *  3. 12 waves (data/rift.json) com tempo (ou antecipadas ao limpar o campo); elites e
  *     mini-chefes usam ataques telegrafados (js/riftMechanics.js).
  *  4. Chefe final com mecânicas próprias, fase 2 e fúria por tempo.
  *  Falha: morrer, sair da arena, trocar de mapa ou deixar o campo transbordar.
@@ -85,7 +85,8 @@
       const st = api.getState();
       const map = api.getMap();
       if (!map || Number(st.level || 1) < c.spawn.minLevel || !RS.isHuntingRegion(map)) return;
-      if (RS.cooldownLeftMs(riftState().lastPortalAt, Date.now()) > 0) return;
+      const awLv = st.awakening && Number(st.awakening.level) || 0;
+      if (RS.cooldownLeftMs(riftState().lastPortalAt, Date.now(), awLv) > 0) return;
       // "respawn de grupo": o 1º do grupo que volta depois do grupo inteiro limpo
       let chance = c.spawn.chancePerGroupRespawn;
       if (m.clusterId) {
@@ -151,6 +152,8 @@
         } catch (err) {
           if (err && err.status && err.status < 500) {
             log(`🗼 A Torre recusou o desafio: ${err.message}`, "warn");
+            const pl = api.getPlayer();
+            if (pl) api.spawnFloatingText(pl.x, pl.y - 90, `🗼 ${err.message}`, "#ffab40", 1.1);
             portal = null;
             return;
           }
