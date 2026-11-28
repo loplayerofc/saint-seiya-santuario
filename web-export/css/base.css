@@ -713,6 +713,19 @@ button:active { transform: scale(0.96); }
   transition: width 0.14s ease-out;
 }
 
+.tp-essence {
+  margin-top: 3px;
+  font-size: 10px;
+  line-height: 1.25;
+  color: #ffcc80;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 230px;
+  cursor: help;
+  pointer-events: auto;
+}
+
 button:focus-visible,
 [tabindex]:focus-visible {
   outline: 2px solid #ffd54f;

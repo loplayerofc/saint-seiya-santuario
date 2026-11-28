@@ -27,8 +27,8 @@
       "name": "Câmara de Áries",
       "order": 1,
       "levelRange": [
-        262,
-        290
+        255,
+        280
       ],
       "maxAlive": null,
       "respawnSec": [
@@ -118,7 +118,7 @@
       "name": "Câmara de Touro & Leão",
       "order": 2,
       "levelRange": [
-        290,
+        280,
         318
       ],
       "maxAlive": null,

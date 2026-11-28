@@ -896,6 +896,44 @@ window.GameEngine = (function () {
   let peerPlayers = [];
   const SA = window.SaintAnim || null;
   const SE = window.SkillEffects || null;
+  // Essência dos monstros (mobEssence.js + data/essences.json): mecânica única por mob/chefe
+  const ESS = window.MobEssence || null;
+  /** Estado da Essência do monstro nesta vida (criado sob demanda). */
+  function essOf(m) {
+    if (!ESS || !m || m.isTrainer || m.isRift) return null;
+    if (m.essRt === undefined) m.essRt = ESS.createRuntime(m);
+    return m.essRt;
+  }
+  /** Debuffs da Essência no jogador: quebra-armadura (pilhas) e veneno. */
+  const essPlayer = { defStacks: [], dotLeft: 0, dotRate: 0, dotTextT: 0 };
+  function essDefMult() {
+    if (!essPlayer.defStacks.length) return 1;
+    return Math.max(0.6, 1 - essPlayer.defStacks.reduce((a, d) => a + d.pct, 0));
+  }
+  function tickEssPlayer(dt) {
+    for (let i = essPlayer.defStacks.length - 1; i >= 0; i--) {
+      essPlayer.defStacks[i].t -= dt;
+      if (essPlayer.defStacks[i].t <= 0) essPlayer.defStacks.splice(i, 1);
+    }
+    if (essPlayer.dotLeft > 0 && player.hp > 1) {
+      // Veneno nunca mata: para em 1 de HP
+      const d = Math.min(essPlayer.dotLeft, essPlayer.dotRate * dt, player.hp - 1);
+      essPlayer.dotLeft -= d;
+      player.hp -= d;
+      essPlayer.dotTextT -= dt;
+      if (essPlayer.dotTextT <= 0 && d > 0) {
+        essPlayer.dotTextT = 1.0;
+        spawnFloatingText(player.x + 14, player.y - 38, `☠ -${Math.max(1, Math.round(essPlayer.dotRate))}`, "#9ccc65", 0.8);
+      }
+    } else if (essPlayer.dotLeft > 0) {
+      essPlayer.dotLeft = 0;
+    }
+  }
+  function clearEssPlayer() {
+    essPlayer.defStacks.length = 0;
+    essPlayer.dotLeft = 0;
+    essPlayer.dotRate = 0;
+  }
   const peerTracks = new Map(); // key -> trilha de posições (horário do servidor)
   const serverClock = SA ? SA.createClock() : { observe() {}, now: () => Date.now() };
 
@@ -2929,8 +2967,44 @@ window.GameEngine = (function () {
       }
     }
 
+    // Essência: esquiva, pele de pedra/resiliência, couraça, égide (escudo), espinhos
+    const essRt = essOf(m);
+    let essIn = null;
+    if (essRt) {
+      essIn = ESS.modifyIncoming(essRt, dmg, { isSkill, isCrit: crit });
+      dmg = essIn.damage;
+      if (essIn.dodged || essIn.text === "INVULNERÁVEL") {
+        if (m.state === "patrol") m.state = "chase";
+        spawnFloatingText(m.x, m.y - 44, essIn.dodged ? "ESQUIVOU!" : "INVULNERÁVEL", essIn.dodged ? "#b0bec5" : "#ffe082", 0.95);
+        return;
+      }
+      if (essIn.absorbed > 0) spawnFloatingText(m.x + 16, m.y - 58, `🛡 ${essIn.absorbed}`, "#90caf9", 0.82);
+    }
+
     m.hp = Math.max(0, m.hp - dmg);
     m.hitFlash = 0.14;
+    if (essRt) {
+      if (essIn && essIn.reflect > 0 && !rift) {
+        const refl = Math.min(essIn.reflect, ESS.reflectCap(stats.maxHp || player.maxHp));
+        if (player.hp - refl > 1) {
+          player.hp -= refl;
+          spawnFloatingText(player.x - 14, player.y - 40, `🌵 -${refl}`, "#ffab91", 0.82);
+        }
+      }
+      const ah = ESS.afterHurt(essRt, m.hp);
+      if (ah.healHp > 0) {
+        m.hp = Math.min(m.maxHp, m.hp + ah.healHp);
+        spawnFloatingText(m.x, m.y - 70, `+${ah.healHp}`, "#a5d6a7", 0.9);
+      }
+      if (ah.text) spawnFloatingText(m.x, m.y - 84, `${essRt.ess.icon} ${ah.text}`, "#ffcc80", 1.0);
+      if (ah.rally) {
+        const rallyPx = ((essRt.ess.mechanics.find((x) => x.type === "chamado") || {}).radiusTiles || 5) * TS;
+        for (const o of monsters) {
+          if (o === m || o.state !== "patrol" || o.isTrainer || o.isBoss) continue;
+          if (Math.hypot(o.x - m.x, o.y - m.y) <= rallyPx) o.state = "chase";
+        }
+      }
+    }
     if (stats.lifeStealPct > 0 && dmg > 0) {
       const leech = Math.max(1, Math.round(dmg * stats.lifeStealPct * (rift ? rift.healMult() : 1)));
       player.hp = Math.min(player.maxHp, player.hp + leech);
@@ -2981,6 +3055,18 @@ window.GameEngine = (function () {
       m.slowTimer = 0;
       m.slowFactor = 0;
       if (SE) SE.clearMonster(m);
+      if (essRt) {
+        const burst = ESS.onDeath(essRt);
+        if (burst && Math.hypot(player.x - m.x, player.y - m.y) <= burst.radiusTiles * TS) {
+          const bd = Math.max(1, Math.round((stats.maxHp || player.maxHp) * burst.burstPctHp));
+          if (player.hp - bd > 1) {
+            player.hp -= bd;
+            spawnFloatingText(player.x, player.y - 48, `💥 -${bd}`, "#ff7043", 1.0);
+          }
+          emitParticles(m.x, m.y - 16, "#ff7043", 22);
+        }
+      }
+      m.essRt = undefined;
       if (selectedMonsterId === m.id) selectedMonsterId = null;
 
       const xpRes = window.ProgressionSystem
@@ -3138,8 +3224,12 @@ window.GameEngine = (function () {
       faceTarget(target.x, target.y);
       const dist = Math.hypot(target.x - player.x, target.y - player.y);
       const trLv = target.isTrainer ? "trainer" : target.level;
+      // Golpe básico (grátis) escala com o nível: characters.json > skillTuning.basicAttackPower
+      const basicPow = window.CharacterManager && window.CharacterManager.getBasicAttackPower
+        ? window.CharacterManager.getBasicAttackPower(state.level)
+        : 1;
       if (dist <= 95) {
-        damageMonster(target, stats.atk, false, "#ffffff", null, "physical");
+        damageMonster(target, Math.round(stats.atk * basicPow), false, "#ffffff", null, "physical");
         player.cosmo = Math.min(stats.maxCosmo, player.cosmo + 2 + Math.round(stats.maxCosmo * 0.012));
         if (target.isTrainer) target.lastTrainerHitAt = Date.now();
         awardTrainingSkill("attackSpeed", target.isTrainer ? 4.2 : 2.0, trLv);
@@ -3158,7 +3248,7 @@ window.GameEngine = (function () {
           y: player.y - 12,
           targetId: target.id,
           speed: 440,
-          dmg: Math.round(stats.atk * 0.9),
+          dmg: Math.round(stats.atk * 0.9 * basicPow),
           color: getSaintDef().color,
           isSkill: false,
           damageType: "cosmic",
@@ -3194,6 +3284,10 @@ window.GameEngine = (function () {
     const dType = skill.damageType || "cosmic";
     const fxCol = skill.fxColor || saint.color || "#52c4ff";
     const SkSys = window.SkillSystem;
+    // Efeitos "ao acertar" da magia (atordoar, enfraquecer, marcas, finalizador, multi-golpe):
+    // antes nunca chegavam ao alvo porque o impacto não repassava skill.effects.
+    const hitFx = SE ? SE.list(skill).filter((e) => e.type === "stun" || e.type === "weaken" || e.type === "mark" || e.type === "consume_marks" || e.type === "multi_hit") : [];
+    const hitEffects = hitFx.length ? hitFx : undefined;
 
 const guidedTarget = selTarget || findBestTarget(Math.max(270, (skill.range || 240) + 68));
 const fxMode = skill.fxMode || (effShape === "line" ? "beam" : "default");
@@ -3232,6 +3326,7 @@ if (guidedTarget && (effShape === "single" || effShape === "circle" || effShape 
       slowInfo,
       aoeRadiusPx: aoeRad,
       shatterBonus: skill.shatterBonus || 0,
+      effects: hitEffects,
       healOnHitPct: skill.healOnHitPct || 0,
       healPct: skill.healPct || 0,
       skillIdx: idx,
@@ -3249,7 +3344,8 @@ if (guidedTarget && (effShape === "single" || effShape === "circle" || effShape 
       if (m.state === "dead") continue;
       if (m.id === guidedTarget.id || (aoeRad > 0 && Math.hypot(m.x - guidedTarget.x, m.y - guidedTarget.y) <= aoeRad)) {
         damageMonster(m, projDmg, true, fxCol, slowInfo, dType, hasCharFx, {
-          shatterBonus: skill.shatterBonus || 0
+          shatterBonus: skill.shatterBonus || 0,
+          effects: hitEffects
         });
         hitList.push(m);
       }
@@ -3319,7 +3415,8 @@ const perTargetFx = fxMode === "prison" || fxMode === "rain" || fxMode === "burs
 const maxTargetFx = perTargetFx ? 6 : 3;
 for (const m of targets) {
   damageMonster(m, Math.round(stats.atk * effMult * chainMult * skillMapScale), true, fxCol, slowInfo, dType, hasCharFx, {
-    shatterBonus: skill.shatterBonus || 0
+    shatterBonus: skill.shatterBonus || 0,
+    effects: hitEffects
   });
   if (hasCharFx && hits < maxTargetFx) {
     const maxF = (assets.fxSheets[skill.fxSheet] && Math.floor((assets.fxSheets[skill.fxSheet].width || 896) / 128)) || 8;
@@ -3526,9 +3623,8 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
     skillComboLastSlot = idx;
     const chainMult = 1 + (skillComboCount - 1) * 0.04;
     const curRegId = currentMap ? currentMap.id : (state && state.regionId) || "sanctuary_athena";
-    const skillMapScale = (curRegId === "sanctuary_athena" || curRegId === "death_forest")
-      ? 0.68
-      : ((curRegId === "asgard" || curRegId === "queen_island") ? 0.56 : 0.46);
+    // Escala de dano por mapa (skills.json > mapScale; Combate v4 = 1,0)
+    const skillMapScale = SkSys && typeof SkSys.getSkillMapScale === "function" ? SkSys.getSkillMapScale(curRegId) : 1;
     if (skillComboCount >= 2) {
       spawnFloatingText(player.x, player.y - 74, `COMBO x${skillComboCount} (+${Math.round((chainMult - 1) * 100)}%)`, "#ffd54f", 0.96);
     }
@@ -3541,7 +3637,11 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
     const firstMobLv = nearTrainer
       ? "trainer"
       : (monsters.find((m) => m.id === selectedMonsterId && m.state !== "dead")?.level || state.level);
-    awardTrainingSkill("cosmo", nearTrainer ? Math.max(2.4, skill.cost * 0.28) : Math.max(1.2, skill.cost * 0.14), firstMobLv);
+    // Treino de Cosmo pela fração do Cosmo gasta (não pelo valor bruto, que cresce com o nível)
+    const cosmoTrainPts = skill.cosmoPct > 0
+      ? Math.min(skill.cost * 0.14, 1.2 + skill.cosmoPct * 60)
+      : skill.cost * 0.14;
+    awardTrainingSkill("cosmo", nearTrainer ? Math.max(2.4, cosmoTrainPts * 2) : Math.max(1.2, cosmoTrainPts), firstMobLv);
     if (window.NetworkSync && window.NetworkSync.reportCombatSkill) {
       window.NetworkSync.reportCombatSkill(state.saintId, idx);
     }
@@ -3890,6 +3990,7 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
           m.x = pos.x;
           m.y = pos.y;
           m.hp = m.maxHp;
+          m.essRt = undefined;
           m.facing = 0;
           m.moving = false;
           m.hitFlash = 0;
@@ -3916,6 +4017,11 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
       if (m.attackCooldown > 0) m.attackCooldown -= dt;
       if (m.attackAnim > 0) m.attackAnim -= dt;
       if (m.hitFlash > 0) m.hitFlash -= dt;
+      if (m.essRt) {
+        const et = ESS.tick(m.essRt, dt, { inCombat: m.state === "chase" || m.state === "attack" });
+        if (et.healHp > 0 && m.hp < m.maxHp) m.hp = Math.min(m.maxHp, m.hp + et.healHp);
+        if (et.text && Math.hypot(player.x - m.x, player.y - m.y) < 520) spawnFloatingText(m.x, m.y - 84, `${m.essRt.ess.icon} ${et.text}`, "#90caf9", 0.92);
+      }
       if (m.slowTimer > 0) {
         m.slowTimer = Math.max(0, m.slowTimer - dt);
         if (m.slowTimer === 0) m.slowFactor = 0;
@@ -3943,6 +4049,7 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
         if (distHome < 18) {
           m.state = "patrol";
           m.hp = m.maxHp;
+          m.essRt = undefined;
         } else {
           const dx = m.homeX - m.x;
           const dy = m.homeY - m.y;
@@ -4017,7 +4124,8 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
           const baseAtkInterval = window.BalanceSystem
             ? window.BalanceSystem.getMonsterAttackInterval(m, regionId)
             : (m.attackIntervalSec || (m.isBoss ? 1.9 : 2.2));
-          m.attackCooldown = baseAtkInterval / Math.max(0.5, slowMult);
+          const mEss = essOf(m);
+          m.attackCooldown = (baseAtkInterval * (mEss ? ESS.attackIntervalMult(mEss) : 1)) / Math.max(0.5, slowMult);
           m.attackAnim = 0.32;
           markCombat();
 
@@ -4053,16 +4161,20 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
               (playerStats.blockMitigationBonus || 0) +
               (playerStats.dmgReductionPct || 0)
           );
-          const effectiveDef = Math.round(playerStats.def * Number(stance.defMult || 1.0) * (rift ? rift.playerDefMult(m) : 1));
+          const effectiveDef = Math.round(playerStats.def * Number(stance.defMult || 1.0) * (rift ? rift.playerDefMult(m) : 1) * essDefMult());
           const heavy = (m.isBoss && Math.random() < 0.25) || (m.isMiniBoss && Math.random() < 0.16);
-          const skillMult = (heavy ? (m.isBoss ? 1.45 : 1.25) : 1.0) * (SE ? SE.monsterDamageMult(m) : 1);
+          // Essência: fúria, fervor, golpe pesado e golpe duplo (cada golpe segue com teto)
+          const mEssRt = essOf(m);
+          const essOut = mEssRt ? ESS.outgoing(mEssRt) : { mult: 1, hits: 1, text: null };
+          const skillMult = (heavy ? (m.isBoss ? 1.45 : 1.25) : 1.0) * (SE ? SE.monsterDamageMult(m) : 1) * essOut.mult;
 
           let dmg = 1;
           let dmgInfo = null;
           if (window.BalanceSystem) {
-            const baseCap = window.BalanceSystem.getMaxHitPctForContext(state.level, { isBoss: m.isBoss, regionId });
-            const lvOver = Math.max(0, Number(m.level || 1) - Number(state.level || 1) - 4);
-            const maxPct = lvOver >= 20 ? null : (lvOver > 0 ? Math.min(0.85, baseCap + lvOver * 0.025) : baseCap);
+            // Sem hit-kill: teto por golpe sempre ativo (balance.json > hitCap)
+            const maxPct = window.BalanceSystem.getMonsterHitCapPct
+              ? window.BalanceSystem.getMonsterHitCapPct(state.level, m.level, { isBoss: m.isBoss || m.isMiniBoss, regionId })
+              : window.BalanceSystem.getMaxHitPctForContext(state.level, { isBoss: m.isBoss, regionId });
             dmgInfo = window.BalanceSystem.computeDamage({
               attackerAtk: m.atk,
               defenderDef: effectiveDef,
@@ -4073,7 +4185,19 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
               maxHitPctHp: maxPct
             });
             dmg = dmgInfo.damage;
-            const invCheck = window.BalanceSystem.isHeavyHitForInvuln(dmg, playerStats.maxHp);
+            if (essOut.hits > 1) {
+              // Golpe Duplo: segundo golpe separado, também com teto
+              dmg += window.BalanceSystem.computeDamage({
+                attackerAtk: m.atk,
+                defenderDef: effectiveDef,
+                skillMult,
+                isCrit: false,
+                mitigation: shieldMit,
+                targetMaxHp: playerStats.maxHp,
+                maxHitPctHp: maxPct
+              }).damage;
+            }
+            const invCheck = window.BalanceSystem.isHeavyHitForInvuln(dmg / Math.max(1, essOut.hits), playerStats.maxHp);
             if (invCheck.trigger) {
               player.invulnTimer = Math.max(player.invulnTimer, invCheck.durationSec);
               if (player.invulnFx !== "flame" && player.invulnFx !== "lightning") player.invulnFx = "runes";
@@ -4100,6 +4224,27 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
 
           player.hp -= dmg;
           player.hitFlash = 0.16;
+          if (mEssRt) {
+            if (essOut.text) spawnFloatingText(m.x, m.y - 84, `${mEssRt.ess.icon} ${essOut.text}`, "#ffab91", 0.95);
+            const fx = ESS.onHitPlayer(mEssRt, dmg, { playerMaxCosmo: playerStats.maxCosmo || player.maxCosmo });
+            if (fx.healMob > 0 && m.hp > 0) m.hp = Math.min(m.maxHp, m.hp + fx.healMob);
+            if (fx.cosmoDrain > 0) {
+              player.cosmo = Math.max(0, player.cosmo - fx.cosmoDrain);
+              spawnFloatingText(player.x + 18, player.y - 56, `🌀 -${fx.cosmoDrain} Cosmo`, "#b39ddb", 0.82);
+            }
+            if (fx.defDebuff) {
+              if (essPlayer.defStacks.length < fx.defDebuff.maxStacks) {
+                essPlayer.defStacks.push({ pct: fx.defDebuff.pct, t: fx.defDebuff.durationSec });
+                spawnFloatingText(player.x - 18, player.y - 56, `🛡️ -${Math.round(fx.defDebuff.pct * 100)}% DEF`, "#ffcc80", 0.82);
+              } else {
+                essPlayer.defStacks.forEach((d) => { d.t = fx.defDebuff.durationSec; });
+              }
+            }
+            if (fx.dot) {
+              essPlayer.dotLeft += fx.dot.total;
+              essPlayer.dotRate = essPlayer.dotLeft / fx.dot.durationSec;
+            }
+          }
           if (relicFx) relicFx.onPlayerHurt(dmg, playerStats.maxHp);
           awardTrainingSkill("shielding", 2.6, m.level);
           awardTrainingSkill("dodge", 1.2, m.level);
@@ -4174,6 +4319,7 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
 
   function applyDeathPenalty(isPvpDeath = false, killerName = "") {
     if (rift) rift.onPlayerDeath();
+    clearEssPlayer();
     selectedMonsterId = null;
     selectedPeerKey = null;
     combatChaseTarget = null;
@@ -4303,6 +4449,7 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
       if (player.shieldTimer <= 0) { player.shieldMitigation = 0.45; player.shieldFx = null; }
     }
     if (SE) SE.tickPlayer(player, dt);
+    if (ESS) tickEssPlayer(dt);
     if (relicFx) relicFx.tick(dt);
     if (player.seventhSenseTimer > 0) player.seventhSenseTimer -= dt;
     if (player.charBuffTimer > 0) {

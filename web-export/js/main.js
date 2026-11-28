@@ -221,16 +221,16 @@
       const [loadedAssets, progRes, mobRes, dropRes, charRes, starRes, fragRes, combatRes, skillRes, trainRes, balanceRes, pacingRes, zonesRes, mapThemesRes, craftSetsRes, craftRecipesRes, craftMatsRes, areasIndexRes, talentCfgRes] = await Promise.all([
         loadAllAssetsProgressively(),
         fetch("data/progression.json?v=20261128-fases").then((r) => r.ok ? r.json() : null).catch(() => null),
-        fetch("data/monsters.json?v=20261128-fases").then((r) => r.ok ? r.json() : null).catch(() => null),
+        fetch("data/monsters.json?v=20261128-combate4").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/drops.json?v=20261125-mkt1").then((r) => r.ok ? r.json() : null).catch(() => null),
-        fetch("data/characters.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
+        fetch("data/characters.json?v=20261128-combate4").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/stars.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/fragment_drops.json?v=20261125-mkt1").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/combat.json?v=20261128-treino").then((r) => r.ok ? r.json() : null).catch(() => null),
-        fetch("data/skills.json?v=20261128-treino").then((r) => r.ok ? r.json() : null).catch(() => null),
+        fetch("data/skills.json?v=20261128-combate4").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/training.json?v=20261128-treino").then((r) => r.ok ? r.json() : null).catch(() => null),
-        fetch("data/balance.json?v=20261126-p1").then((r) => r.ok ? r.json() : null).catch(() => null),
-        fetch("data/pacing.json?v=20261128-fases").then((r) => r.ok ? r.json() : null).catch(() => null),
+        fetch("data/balance.json?v=20261128-combate4").then((r) => r.ok ? r.json() : null).catch(() => null),
+        fetch("data/pacing.json?v=20261128-combate4").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/zones.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/maps/theme.json?v=20261123aj").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/craft_sets.json?v=20261128-rebal").then((r) => r.ok ? r.json() : null).catch(() => null),
@@ -285,6 +285,11 @@
       }
       if (window.CraftManager) {
         window.CraftManager.init(craftSetsRes, craftRecipesRes, craftMatsRes, dropRes);
+      }
+      // Essência dos monstros: mecânica única por mob/chefe (data/essences.json)
+      if (window.MobEssence) {
+        const essRes = await fetch("data/essences.json?v=20261128-combate4").then((r) => r.ok ? r.json() : null).catch(() => null);
+        window.MobEssence.init(essRes, mobRes);
       }
       // Runas (Fase C): slots nos níveis 300/400/500/600 (o servidor lê o mesmo arquivo)
       if (window.RuneSystem) {

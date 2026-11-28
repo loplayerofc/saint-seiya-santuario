@@ -25,8 +25,8 @@
       version: "1.0.0",
       slotTypes: ["fast", "burst", "burst", "special", "special", "ultimate"],
       pauseBasicDuringHeavy: true,
-      min: { fastInterval: 0.4, cooldownFloorPct: 0.5 },
-      fast: { interval: 1.3, multiHitGap: 0.08, effectFrames: 4, effectFrameMs: 50 },
+      min: { fastInterval: 0.35, cooldownFloorPct: 0.5 },
+      fast: { interval: 1.05, multiHitGap: 0.08, effectFrames: 4, effectFrameMs: 50 },
       burst: { cooldown: 8.0, exhaust: 2.0, windup: 0.25, effectFrames: 4, effectFrameMs: 90 },
       special: { cooldown: 25.0, exhaust: 2.0, windup: 0.40, effectFrames: 4, effectFrameMs: 130 },
       ultimate: { cooldown: 75.0, exhaust: 3.0, windup: 0.60, effectFrames: 4, effectFrameMs: 180 },
@@ -76,11 +76,15 @@
     if (type === "fast") {
       // Fast: intervalo base ÷ Vel. de Ataque total (treino × talentos × buffs).
       // Ex.: 1,3 s sem treino → ~0,63 s com Vel. de Ataque 100 → piso de 0,4 s.
-      cooldown = Number(base.interval || 1.3) / Math.max(0.1, atkMult);
-      cooldown = Math.max(Number(min.fastInterval || 0.4), cooldown);
+      // Redução de recarga da própria magia rápida (talentos/estrelas) vale até 30%, sempre acima do piso.
+      const fastCdr = Math.max(0, Math.min(0.3, Number((skillDef && skillDef.cdrPct) || 0)));
+      cooldown = (Number(base.interval || 1.05) * (1 - fastCdr)) / Math.max(0.1, atkMult);
+      cooldown = Math.max(Number(min.fastInterval || 0.35), cooldown);
     } else {
       const orig = Number(base.cooldown || 3);
-      cooldown = orig * Math.max(0, cdMult);
+      // Redução de recarga própria da magia (estrelas + talentos), já limitada em characterManager
+      const skillCdr = Math.max(0, Math.min(0.6, Number((skillDef && skillDef.cdrPct) || 0)));
+      cooldown = orig * Math.max(0, cdMult) * (1 - skillCdr);
       // Piso: nunca abaixo de ~50% do cooldown original
       cooldown = Math.max(orig * Number(min.cooldownFloorPct || 0.5), cooldown);
     }
@@ -103,6 +107,15 @@
       isHeavy,
       isFast: type === "fast"
     };
+  }
+
+  /** Escala de dano das magias no mapa (skills.json > mapScale; padrão 1). */
+  function getSkillMapScale(regionId) {
+    const ms = skillsCfg && skillsCfg.mapScale;
+    if (!ms || typeof ms !== "object") return 1;
+    const r = ms.regions && regionId != null ? ms.regions[regionId] : undefined;
+    const v = Number(r != null ? r : ms.default);
+    return Number.isFinite(v) && v > 0 ? v : 1;
   }
 
   function init(cfg) {
@@ -325,11 +338,13 @@
     resetCooldowns,
     tick,
     getMergedSkills,
+    getSkillMapScale,
     getSkillState,
     canCastSkill,
     markSkillCast,
     getTargetsInShape,
     getSkillTiming,
+    getTiming,
     getSkillType,
     getSlotTypes,
     getCooldowns: () => indivCooldowns,

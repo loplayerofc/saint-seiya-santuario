@@ -12,6 +12,13 @@
     "heavyHitThresholdPctHp": 0.16,
     "durationSec": 0.45
   },
+  "hitCap": {
+    "_doc": "Sem hit-kill (2026-11-28): todo golpe de monstro tem teto em % do HP máximo do jogador. Monstro acima do seu nível bate mais forte (+perLevelOver por nível acima de overLevelGrace), mas NUNCA passa do teto absoluto. Antes, a partir de 24 níveis acima o teto sumia e um Templário Dourado (Nv.435) matava um Nv.260 com um golpe.",
+    "overLevelGrace": 4,
+    "perLevelOver": 0.01,
+    "regularCeilPct": 0.34,
+    "bossCeilPct": 0.45
+  },
   "playerDefaults": {
     "attackIntervalSec": 1.85,
     "starterGearBonus": {

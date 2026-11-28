@@ -1,0 +1,1173 @@
+{
+  "_doc": "Essência = mecânica única de cada monstro e chefe (2026-11-28). byMonster = ids de monsters.json; byName = monstros gerados em código (guardas e Cavaleiros de Ouro das Casas). Um guarda com o mesmo nome de um mob de monsters.json herda a Essência dele. Tipos e limites em js/mobEssence.js; todo dano extra respeita o teto por golpe (balance.json > hitCap).",
+  "version": "1.0.0",
+  "byMonster": {
+    "m_map1_01": {
+      "name": "Garra de Recruta",
+      "icon": "🗡️",
+      "mechanics": [
+        {
+          "type": "golpe_duplo",
+          "every": 6
+        }
+      ]
+    },
+    "m_map1_02": {
+      "name": "Postura de Treino",
+      "icon": "🛡️",
+      "mechanics": [
+        {
+          "type": "egide",
+          "everySec": 14,
+          "shieldPct": 0.06
+        }
+      ]
+    },
+    "m_map1_03": {
+      "name": "Juramento do Santuário",
+      "icon": "🔥",
+      "mechanics": [
+        {
+          "type": "furia",
+          "belowPct": 0.3,
+          "atkPct": 0.2
+        }
+      ]
+    },
+    "m_map1_04": {
+      "name": "Calos de Batalha",
+      "icon": "🪨",
+      "mechanics": [
+        {
+          "type": "resiliencia",
+          "basicReductionPct": 0.1
+        }
+      ]
+    },
+    "m_map1_05": {
+      "name": "Vigília do Santuário",
+      "icon": "📯",
+      "mechanics": [
+        {
+          "type": "chamado",
+          "radiusTiles": 4
+        }
+      ]
+    },
+    "m_map1_mb1": {
+      "name": "Comando do Capitão",
+      "icon": "🎖️",
+      "mechanics": [
+        {
+          "type": "chamado",
+          "radiusTiles": 6
+        },
+        {
+          "type": "golpe_pesado",
+          "every": 5,
+          "mult": 1.5
+        }
+      ]
+    },
+    "m_map2_01": {
+      "name": "Lâmina Sombria",
+      "icon": "☠️",
+      "mechanics": [
+        {
+          "type": "veneno",
+          "pctOfHit": 0.35,
+          "durationSec": 4
+        }
+      ]
+    },
+    "m_map2_02": {
+      "name": "Mão Leve",
+      "icon": "💰",
+      "mechanics": [
+        {
+          "type": "dreno_cosmico",
+          "drainPct": 0.025
+        }
+      ]
+    },
+    "m_map2_03": {
+      "name": "Instinto da Matilha",
+      "icon": "🐺",
+      "mechanics": [
+        {
+          "type": "fervor",
+          "atkPctPerStack": 0.04,
+          "maxStacks": 4
+        }
+      ]
+    },
+    "m_map2_04": {
+      "name": "Técnica Proibida",
+      "icon": "👊",
+      "mechanics": [
+        {
+          "type": "golpe_pesado",
+          "every": 4,
+          "mult": 1.45
+        }
+      ]
+    },
+    "m_map2_05": {
+      "name": "Armadura Restaurada",
+      "icon": "🔨",
+      "mechanics": [
+        {
+          "type": "egide",
+          "everySec": 12,
+          "shieldPct": 0.09
+        }
+      ]
+    },
+    "m_map2_06": {
+      "name": "Saque Brutal",
+      "icon": "🪓",
+      "mechanics": [
+        {
+          "type": "dreno_cosmico",
+          "drainPct": 0.04
+        },
+        {
+          "type": "vampirismo",
+          "healPct": 0.2
+        }
+      ]
+    },
+    "m_map2_07": {
+      "name": "Corpo de Névoa",
+      "icon": "🌫️",
+      "mechanics": [
+        {
+          "type": "esquiva",
+          "dodgePct": 0.12
+        }
+      ]
+    },
+    "m_map2_08": {
+      "name": "Cosmo Negro de Jamiel",
+      "icon": "🌑",
+      "mechanics": [
+        {
+          "type": "furia",
+          "belowPct": 0.4,
+          "atkPct": 0.25
+        },
+        {
+          "type": "quebra_armadura",
+          "defPct": 0.05,
+          "durationSec": 5,
+          "maxStacks": 3
+        },
+        {
+          "type": "ultimo_suspiro",
+          "belowPct": 0.2,
+          "healPct": 0.1,
+          "invulnSec": 1.2
+        }
+      ]
+    },
+    "m_map3_01": {
+      "name": "Fúria Viking",
+      "icon": "🪓",
+      "mechanics": [
+        {
+          "type": "furia",
+          "belowPct": 0.35,
+          "atkPct": 0.3
+        }
+      ]
+    },
+    "m_map3_02": {
+      "name": "Mordida Gélida",
+      "icon": "❄️",
+      "mechanics": [
+        {
+          "type": "quebra_armadura",
+          "defPct": 0.05,
+          "durationSec": 5,
+          "maxStacks": 3
+        }
+      ]
+    },
+    "m_map3_03": {
+      "name": "Olho do Caçador",
+      "icon": "🏹",
+      "mechanics": [
+        {
+          "type": "golpe_pesado",
+          "every": 4,
+          "mult": 1.5
+        }
+      ]
+    },
+    "m_map3_04": {
+      "name": "Bênção da Valquíria",
+      "icon": "🪽",
+      "mechanics": [
+        {
+          "type": "regeneracao",
+          "pctPerSec": 0.01
+        }
+      ]
+    },
+    "m_map3_05": {
+      "name": "Sede de Sangue",
+      "icon": "🩸",
+      "mechanics": [
+        {
+          "type": "vampirismo",
+          "healPct": 0.3
+        }
+      ]
+    },
+    "m_map3_06": {
+      "name": "Uivo de Fenrir",
+      "icon": "🐺",
+      "mechanics": [
+        {
+          "type": "chamado",
+          "radiusTiles": 6
+        },
+        {
+          "type": "fervor",
+          "atkPctPerStack": 0.05,
+          "maxStacks": 5
+        }
+      ]
+    },
+    "m_map3_07": {
+      "name": "Núcleo Congelado",
+      "icon": "🧊",
+      "mechanics": [
+        {
+          "type": "pele_de_pedra",
+          "skillReductionPct": 0.18
+        }
+      ]
+    },
+    "m_map3_08": {
+      "name": "Proteção de Odin",
+      "icon": "⚡",
+      "mechanics": [
+        {
+          "type": "egide",
+          "everySec": 10,
+          "shieldPct": 0.12
+        },
+        {
+          "type": "golpe_pesado",
+          "every": 5,
+          "mult": 1.6
+        },
+        {
+          "type": "couraca",
+          "critReductionPct": 0.5
+        }
+      ]
+    },
+    "m_map4_01": {
+      "name": "Brasa Ritual",
+      "icon": "🔥",
+      "mechanics": [
+        {
+          "type": "veneno",
+          "pctOfHit": 0.45,
+          "durationSec": 4
+        }
+      ]
+    },
+    "m_map4_02": {
+      "name": "Sombra de Ikki",
+      "icon": "🐦‍🔥",
+      "mechanics": [
+        {
+          "type": "ultimo_suspiro",
+          "belowPct": 0.25,
+          "healPct": 0.12,
+          "invulnSec": 1.2
+        }
+      ]
+    },
+    "m_map4_03": {
+      "name": "Maré Curativa",
+      "icon": "🌊",
+      "mechanics": [
+        {
+          "type": "regeneracao",
+          "pctPerSec": 0.009
+        }
+      ]
+    },
+    "m_map4_04": {
+      "name": "Canto da Sereia",
+      "icon": "🎶",
+      "mechanics": [
+        {
+          "type": "dreno_cosmico",
+          "drainPct": 0.045
+        }
+      ]
+    },
+    "m_map4_05": {
+      "name": "Ordem das Marés",
+      "icon": "🔱",
+      "mechanics": [
+        {
+          "type": "chamado",
+          "radiusTiles": 6
+        },
+        {
+          "type": "egide",
+          "everySec": 12,
+          "shieldPct": 0.12
+        }
+      ]
+    },
+    "m_map4_06": {
+      "name": "Escama de Coral",
+      "icon": "🪸",
+      "mechanics": [
+        {
+          "type": "espinhos",
+          "reflectPct": 0.07
+        }
+      ]
+    },
+    "m_map4_07": {
+      "name": "Tirania da Ilha",
+      "icon": "👑",
+      "mechanics": [
+        {
+          "type": "furia",
+          "belowPct": 0.4,
+          "atkPct": 0.3
+        },
+        {
+          "type": "quebra_armadura",
+          "defPct": 0.06,
+          "durationSec": 5,
+          "maxStacks": 3
+        }
+      ]
+    },
+    "m_map4_08": {
+      "name": "Erupção",
+      "icon": "🌋",
+      "mechanics": [
+        {
+          "type": "explosao_final",
+          "pctHp": 0.08,
+          "radiusTiles": 2.2
+        }
+      ]
+    },
+    "m_map4_09": {
+      "name": "Fênix Negra",
+      "icon": "🔥",
+      "mechanics": [
+        {
+          "type": "ultimo_suspiro",
+          "belowPct": 0.3,
+          "healPct": 0.18,
+          "invulnSec": 2
+        },
+        {
+          "type": "veneno",
+          "pctOfHit": 0.5,
+          "durationSec": 4
+        },
+        {
+          "type": "fervor",
+          "atkPctPerStack": 0.04,
+          "maxStacks": 5
+        }
+      ]
+    },
+    "m_map5_01": {
+      "name": "Lamento da Cripta",
+      "icon": "👻",
+      "mechanics": [
+        {
+          "type": "dreno_cosmico",
+          "drainPct": 0.045
+        }
+      ]
+    },
+    "m_map5_02": {
+      "name": "Escamas de Poseidon",
+      "icon": "🔱",
+      "mechanics": [
+        {
+          "type": "pele_de_pedra",
+          "skillReductionPct": 0.16
+        }
+      ]
+    },
+    "m_map5_03": {
+      "name": "Três Cabeças",
+      "icon": "🐕",
+      "mechanics": [
+        {
+          "type": "golpe_duplo",
+          "every": 3
+        }
+      ]
+    },
+    "m_map5_04": {
+      "name": "Muralha Abissal",
+      "icon": "🧱",
+      "mechanics": [
+        {
+          "type": "egide",
+          "everySec": 10,
+          "shieldPct": 0.14
+        },
+        {
+          "type": "espinhos",
+          "reflectPct": 0.05
+        }
+      ]
+    },
+    "m_map5_05": {
+      "name": "Armadura Abissal",
+      "icon": "⛓️",
+      "mechanics": [
+        {
+          "type": "resiliencia",
+          "basicReductionPct": 0.16
+        }
+      ]
+    },
+    "m_map5_06": {
+      "name": "Profecia Subterrânea",
+      "icon": "🔮",
+      "mechanics": [
+        {
+          "type": "esquiva",
+          "dodgePct": 0.08
+        },
+        {
+          "type": "regeneracao",
+          "pctPerSec": 0.006
+        }
+      ]
+    },
+    "m_map5_07": {
+      "name": "Fúria do Alfa",
+      "icon": "🐕",
+      "mechanics": [
+        {
+          "type": "golpe_duplo",
+          "every": 3
+        },
+        {
+          "type": "furia",
+          "belowPct": 0.35,
+          "atkPct": 0.3
+        }
+      ]
+    },
+    "m_map5_08": {
+      "name": "Pele de Basalto",
+      "icon": "🗿",
+      "mechanics": [
+        {
+          "type": "pele_de_pedra",
+          "skillReductionPct": 0.14
+        },
+        {
+          "type": "golpe_pesado",
+          "every": 6,
+          "mult": 1.6
+        }
+      ]
+    },
+    "m_map5_09": {
+      "name": "Ritual do Abismo",
+      "icon": "🕯️",
+      "mechanics": [
+        {
+          "type": "dreno_cosmico",
+          "drainPct": 0.055
+        },
+        {
+          "type": "egide",
+          "everySec": 12,
+          "shieldPct": 0.14
+        },
+        {
+          "type": "vampirismo",
+          "healPct": 0.22
+        }
+      ]
+    },
+    "m_map6_01": {
+      "name": "Parede de Cristal",
+      "icon": "💎",
+      "mechanics": [
+        {
+          "type": "espinhos",
+          "reflectPct": 0.09
+        }
+      ]
+    },
+    "m_map6_02": {
+      "name": "Cosmo Renegado",
+      "icon": "💥",
+      "mechanics": [
+        {
+          "type": "fervor",
+          "atkPctPerStack": 0.05,
+          "maxStacks": 5
+        }
+      ]
+    },
+    "m_map6_03": {
+      "name": "Relâmpago de Leão",
+      "icon": "⚡",
+      "mechanics": [
+        {
+          "type": "frenesi",
+          "attackSpeedPct": 0.2
+        }
+      ]
+    },
+    "m_map6_04": {
+      "name": "Chifres de Ouro",
+      "icon": "🐂",
+      "mechanics": [
+        {
+          "type": "golpe_pesado",
+          "every": 4,
+          "mult": 1.7
+        },
+        {
+          "type": "resiliencia",
+          "basicReductionPct": 0.14
+        }
+      ]
+    },
+    "m_map6_05": {
+      "name": "Duplicidade",
+      "icon": "♊",
+      "mechanics": [
+        {
+          "type": "esquiva",
+          "dodgePct": 0.12
+        },
+        {
+          "type": "golpe_duplo",
+          "every": 5
+        }
+      ]
+    },
+    "m_map6_06": {
+      "name": "Rendição Divina",
+      "icon": "🪷",
+      "mechanics": [
+        {
+          "type": "dreno_cosmico",
+          "drainPct": 0.05
+        },
+        {
+          "type": "pele_de_pedra",
+          "skillReductionPct": 0.12
+        }
+      ]
+    },
+    "m_map6_07": {
+      "name": "Outra Dimensão",
+      "icon": "🌀",
+      "mechanics": [
+        {
+          "type": "esquiva",
+          "dodgePct": 0.16
+        },
+        {
+          "type": "ultimo_suspiro",
+          "belowPct": 0.25,
+          "healPct": 0.15,
+          "invulnSec": 1.5
+        }
+      ]
+    },
+    "m_map6_08": {
+      "name": "Égide Dourada",
+      "icon": "🛡️",
+      "mechanics": [
+        {
+          "type": "egide",
+          "everySec": 10,
+          "shieldPct": 0.12
+        },
+        {
+          "type": "couraca",
+          "critReductionPct": 0.5
+        }
+      ]
+    },
+    "m_map6_09": {
+      "name": "Satã Imperial",
+      "icon": "👁️",
+      "mechanics": [
+        {
+          "type": "quebra_armadura",
+          "defPct": 0.08,
+          "durationSec": 6,
+          "maxStacks": 3
+        },
+        {
+          "type": "furia",
+          "belowPct": 0.35,
+          "atkPct": 0.35
+        },
+        {
+          "type": "dreno_cosmico",
+          "drainPct": 0.04
+        }
+      ]
+    },
+    "m_map7_01": {
+      "name": "Luz Etérea",
+      "icon": "✨",
+      "mechanics": [
+        {
+          "type": "esquiva",
+          "dodgePct": 0.1
+        },
+        {
+          "type": "regeneracao",
+          "pctPerSec": 0.006
+        }
+      ]
+    },
+    "m_map7_02": {
+      "name": "Sono Eterno",
+      "icon": "💤",
+      "mechanics": [
+        {
+          "type": "dreno_cosmico",
+          "drainPct": 0.06
+        }
+      ]
+    },
+    "m_map7_03": {
+      "name": "Toque da Morte",
+      "icon": "💀",
+      "mechanics": [
+        {
+          "type": "veneno",
+          "pctOfHit": 0.55,
+          "durationSec": 5
+        }
+      ]
+    },
+    "m_map7_04": {
+      "name": "Veredito do Submundo",
+      "icon": "⚖️",
+      "mechanics": [
+        {
+          "type": "golpe_pesado",
+          "every": 4,
+          "mult": 1.8
+        },
+        {
+          "type": "quebra_armadura",
+          "defPct": 0.08,
+          "durationSec": 6,
+          "maxStacks": 3
+        }
+      ]
+    },
+    "m_map7_05": {
+      "name": "Sombra Divina",
+      "icon": "🌘",
+      "mechanics": [
+        {
+          "type": "vampirismo",
+          "healPct": 0.3
+        },
+        {
+          "type": "resiliencia",
+          "basicReductionPct": 0.12
+        }
+      ]
+    },
+    "m_map7_06": {
+      "name": "Asas Caídas",
+      "icon": "🪶",
+      "mechanics": [
+        {
+          "type": "egide",
+          "everySec": 9,
+          "shieldPct": 0.12
+        },
+        {
+          "type": "explosao_final",
+          "pctHp": 0.08,
+          "radiusTiles": 2.4
+        }
+      ]
+    },
+    "m_map7_07": {
+      "name": "Legião de Hades",
+      "icon": "⚔️",
+      "mechanics": [
+        {
+          "type": "chamado",
+          "radiusTiles": 7
+        },
+        {
+          "type": "fervor",
+          "atkPctPerStack": 0.05,
+          "maxStacks": 5
+        },
+        {
+          "type": "vampirismo",
+          "healPct": 0.2
+        }
+      ]
+    },
+    "m_map7_08": {
+      "name": "Força Titânica",
+      "icon": "🗻",
+      "mechanics": [
+        {
+          "type": "golpe_pesado",
+          "every": 5,
+          "mult": 1.7
+        },
+        {
+          "type": "pele_de_pedra",
+          "skillReductionPct": 0.15
+        }
+      ]
+    },
+    "m_map7_09": {
+      "name": "Vontade de Hades",
+      "icon": "🖤",
+      "mechanics": [
+        {
+          "type": "ultimo_suspiro",
+          "belowPct": 0.25,
+          "healPct": 0.2,
+          "invulnSec": 2
+        },
+        {
+          "type": "dreno_cosmico",
+          "drainPct": 0.05
+        },
+        {
+          "type": "furia",
+          "belowPct": 0.4,
+          "atkPct": 0.35
+        },
+        {
+          "type": "espinhos",
+          "reflectPct": 0.06
+        }
+      ]
+    }
+  },
+  "byName": {
+    "Colosso Dourado": {
+      "name": "Passo Sísmico",
+      "icon": "🗿",
+      "mechanics": [
+        {
+          "type": "golpe_pesado",
+          "every": 5,
+          "mult": 1.6
+        },
+        {
+          "type": "resiliencia",
+          "basicReductionPct": 0.12
+        }
+      ]
+    },
+    "Aldebaran de Touro": {
+      "name": "Grande Chifre",
+      "icon": "🐂",
+      "mechanics": [
+        {
+          "type": "golpe_pesado",
+          "every": 4,
+          "mult": 1.8
+        },
+        {
+          "type": "egide",
+          "everySec": 12,
+          "shieldPct": 0.14
+        },
+        {
+          "type": "resiliencia",
+          "basicReductionPct": 0.15
+        }
+      ]
+    },
+    "Sombra Ilusória": {
+      "name": "Miragem",
+      "icon": "🪞",
+      "mechanics": [
+        {
+          "type": "esquiva",
+          "dodgePct": 0.15
+        }
+      ]
+    },
+    "Alma do Yomotsu": {
+      "name": "Ondas do Inferno",
+      "icon": "🕳️",
+      "mechanics": [
+        {
+          "type": "dreno_cosmico",
+          "drainPct": 0.05
+        }
+      ]
+    },
+    "Sentinelas Fúnebres": {
+      "name": "Cortejo Fúnebre",
+      "icon": "⚰️",
+      "mechanics": [
+        {
+          "type": "chamado",
+          "radiusTiles": 6
+        },
+        {
+          "type": "veneno",
+          "pctOfHit": 0.4,
+          "durationSec": 4
+        }
+      ]
+    },
+    "Máscara da Morte de Câncer": {
+      "name": "Seki Shiki Meikai Ha",
+      "icon": "🦀",
+      "mechanics": [
+        {
+          "type": "veneno",
+          "pctOfHit": 0.6,
+          "durationSec": 5
+        },
+        {
+          "type": "dreno_cosmico",
+          "drainPct": 0.05
+        },
+        {
+          "type": "furia",
+          "belowPct": 0.35,
+          "atkPct": 0.3
+        }
+      ]
+    },
+    "Paladino Solar": {
+      "name": "Coroa Solar",
+      "icon": "☀️",
+      "mechanics": [
+        {
+          "type": "frenesi",
+          "attackSpeedPct": 0.15
+        },
+        {
+          "type": "espinhos",
+          "reflectPct": 0.05
+        }
+      ]
+    },
+    "Aiolia de Leão": {
+      "name": "Cápsula do Poder",
+      "icon": "🦁",
+      "mechanics": [
+        {
+          "type": "frenesi",
+          "attackSpeedPct": 0.25
+        },
+        {
+          "type": "golpe_duplo",
+          "every": 4
+        },
+        {
+          "type": "furia",
+          "belowPct": 0.35,
+          "atkPct": 0.3
+        }
+      ]
+    },
+    "Monge do Tesouro": {
+      "name": "Mantra",
+      "icon": "📿",
+      "mechanics": [
+        {
+          "type": "regeneracao",
+          "pctPerSec": 0.011
+        }
+      ]
+    },
+    "Shaka de Virgem": {
+      "name": "Tesouro do Céu",
+      "icon": "🪷",
+      "mechanics": [
+        {
+          "type": "pele_de_pedra",
+          "skillReductionPct": 0.2
+        },
+        {
+          "type": "dreno_cosmico",
+          "drainPct": 0.06
+        },
+        {
+          "type": "egide",
+          "everySec": 11,
+          "shieldPct": 0.14
+        }
+      ]
+    },
+    "Guardião da Balança": {
+      "name": "Equilíbrio",
+      "icon": "⚖️",
+      "mechanics": [
+        {
+          "type": "espinhos",
+          "reflectPct": 0.1
+        }
+      ]
+    },
+    "Armeiro Dourado": {
+      "name": "Arsenal de Libra",
+      "icon": "🗡️",
+      "mechanics": [
+        {
+          "type": "quebra_armadura",
+          "defPct": 0.07,
+          "durationSec": 5,
+          "maxStacks": 3
+        }
+      ]
+    },
+    "Dohko de Libra": {
+      "name": "Cólera dos Cem Dragões",
+      "icon": "🐉",
+      "mechanics": [
+        {
+          "type": "golpe_duplo",
+          "every": 3
+        },
+        {
+          "type": "regeneracao",
+          "pctPerSec": 0.007
+        },
+        {
+          "type": "couraca",
+          "critReductionPct": 0.5
+        }
+      ]
+    },
+    "Sentinela Escarlate": {
+      "name": "Ferroada",
+      "icon": "🦂",
+      "mechanics": [
+        {
+          "type": "veneno",
+          "pctOfHit": 0.5,
+          "durationSec": 4
+        }
+      ]
+    },
+    "Lanceiro de Antares": {
+      "name": "Lança de Antares",
+      "icon": "🔱",
+      "mechanics": [
+        {
+          "type": "golpe_pesado",
+          "every": 4,
+          "mult": 1.6
+        }
+      ]
+    },
+    "Milo de Escorpião": {
+      "name": "Agulha Escarlate",
+      "icon": "🦂",
+      "mechanics": [
+        {
+          "type": "veneno",
+          "pctOfHit": 0.6,
+          "durationSec": 5
+        },
+        {
+          "type": "fervor",
+          "atkPctPerStack": 0.05,
+          "maxStacks": 5
+        },
+        {
+          "type": "golpe_pesado",
+          "every": 6,
+          "mult": 1.8
+        }
+      ]
+    },
+    "Guardião do Testamento": {
+      "name": "Último Testamento",
+      "icon": "📜",
+      "mechanics": [
+        {
+          "type": "ultimo_suspiro",
+          "belowPct": 0.25,
+          "healPct": 0.15,
+          "invulnSec": 1.5
+        }
+      ]
+    },
+    "Aiolos de Sagitário": {
+      "name": "Flecha Dourada",
+      "icon": "🏹",
+      "mechanics": [
+        {
+          "type": "golpe_pesado",
+          "every": 4,
+          "mult": 1.8
+        },
+        {
+          "type": "esquiva",
+          "dodgePct": 0.1
+        },
+        {
+          "type": "ultimo_suspiro",
+          "belowPct": 0.2,
+          "healPct": 0.15,
+          "invulnSec": 1.5
+        }
+      ]
+    },
+    "Espadachim Sagrado": {
+      "name": "Fio da Lâmina",
+      "icon": "⚔️",
+      "mechanics": [
+        {
+          "type": "quebra_armadura",
+          "defPct": 0.08,
+          "durationSec": 5,
+          "maxStacks": 3
+        }
+      ]
+    },
+    "Templário de Excalibur": {
+      "name": "Lâmina de Excalibur",
+      "icon": "🗡️",
+      "mechanics": [
+        {
+          "type": "golpe_pesado",
+          "every": 5,
+          "mult": 1.7
+        },
+        {
+          "type": "couraca",
+          "critReductionPct": 0.4
+        }
+      ]
+    },
+    "Shura de Capricórnio": {
+      "name": "Excalibur Sagrada",
+      "icon": "⚔️",
+      "mechanics": [
+        {
+          "type": "golpe_pesado",
+          "every": 3,
+          "mult": 1.6
+        },
+        {
+          "type": "quebra_armadura",
+          "defPct": 0.08,
+          "durationSec": 6,
+          "maxStacks": 3
+        },
+        {
+          "type": "furia",
+          "belowPct": 0.35,
+          "atkPct": 0.3
+        }
+      ]
+    },
+    "Sentinela Glacial": {
+      "name": "Muralha de Gelo",
+      "icon": "🧊",
+      "mechanics": [
+        {
+          "type": "egide",
+          "everySec": 11,
+          "shieldPct": 0.12
+        }
+      ]
+    },
+    "Mago do Zero Absoluto": {
+      "name": "Zero Absoluto",
+      "icon": "❄️",
+      "mechanics": [
+        {
+          "type": "dreno_cosmico",
+          "drainPct": 0.06
+        },
+        {
+          "type": "pele_de_pedra",
+          "skillReductionPct": 0.12
+        }
+      ]
+    },
+    "Camus de Aquário": {
+      "name": "Execução Aurora",
+      "icon": "🏺",
+      "mechanics": [
+        {
+          "type": "egide",
+          "everySec": 10,
+          "shieldPct": 0.15
+        },
+        {
+          "type": "dreno_cosmico",
+          "drainPct": 0.05
+        },
+        {
+          "type": "pele_de_pedra",
+          "skillReductionPct": 0.15
+        }
+      ]
+    },
+    "Guardião das Rosas": {
+      "name": "Rosas Diabólicas",
+      "icon": "🌹",
+      "mechanics": [
+        {
+          "type": "veneno",
+          "pctOfHit": 0.5,
+          "durationSec": 5
+        },
+        {
+          "type": "espinhos",
+          "reflectPct": 0.06
+        }
+      ]
+    },
+    "Afrodite de Peixes": {
+      "name": "Rosa Sangrenta",
+      "icon": "🥀",
+      "mechanics": [
+        {
+          "type": "vampirismo",
+          "healPct": 0.3
+        },
+        {
+          "type": "veneno",
+          "pctOfHit": 0.6,
+          "durationSec": 5
+        },
+        {
+          "type": "espinhos",
+          "reflectPct": 0.08
+        }
+      ]
+    }
+  }
+}

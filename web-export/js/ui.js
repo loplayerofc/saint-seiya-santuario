@@ -1986,6 +1986,26 @@ window.GameUI = (function () {
       el("target-hp-fill").style.width = tPct + "%";
       el("target-hp-track")?.setAttribute("aria-valuenow", String(tHp));
       el("target-hp-track")?.setAttribute("aria-valuemax", String(tMax));
+      // Essência do alvo: nome + mecânicas no tooltip
+      const tEss = el("target-essence");
+      if (tEss) {
+        const essKey = `${sel.templateId || sel.id}|${sel.name}`;
+        if (tEss.dataset.key !== essKey) {
+          tEss.dataset.key = essKey;
+          const ME = window.MobEssence;
+          const ess = ME && !sel.isTrainer ? ME.resolve(sel) : null;
+          if (ess) {
+            const lines = ME.describe(ess);
+            tEss.textContent = `${ess.icon} Essência: ${ess.name} — ${lines.map((l) => l.label).join(" · ")}`;
+            tEss.title = lines.map((l) => `• ${l.label}: ${l.text}`).join("\n");
+            tEss.classList.remove("hidden");
+          } else {
+            tEss.textContent = "";
+            tEss.title = "";
+            tEss.classList.add("hidden");
+          }
+        }
+      }
       const tIcon = el("target-icon-img");
       if (tIcon) {
         const nextSrc = sel.isBoss ? "assets/ui/icon_skull.png" : "assets/ui/icon_target.png";

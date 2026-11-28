@@ -21,6 +21,7 @@ const TS = require(path.join(JS_DIR, "trainingSystem.js"));
 const SkS = require(path.join(JS_DIR, "skillSystem.js"));
 const CM = require(path.join(JS_DIR, "combatManager.js"));
 const CM_Craft = require(path.join(JS_DIR, "craftManager.js"));
+const ESS = fs.existsSync(path.join(JS_DIR, "mobEssence.js")) ? require(path.join(JS_DIR, "mobEssence.js")) : null;
 
 const balanceCfg = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "balance.json"), "utf8"));
 const progCfg = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "progression.json"), "utf8"));
@@ -44,6 +45,7 @@ SkS.init(skillCfg);
 CM_Char.init(charCfg, SS, TS, PS);
 CM.init(combatCfg);
 CM_Craft.init(setsCfg, recCfg, matCfg, dropCfg);
+if (ESS) ESS.init(JSON.parse(fs.readFileSync(path.join(DATA_DIR, "essences.json"), "utf8")), mobCfg);
 
 if (typeof global !== "undefined") global.CraftManager = CM_Craft;
 if (typeof window !== "undefined") window.CraftManager = CM_Craft;
@@ -133,22 +135,33 @@ function makeRng(seed) {
 }
 
 function getSkillMapScale(regionId) {
-  if (regionId === "sanctuary_athena" || regionId === "death_forest") return 0.68;
-  if (regionId === "asgard" || regionId === "queen_island") return 0.56;
-  return 0.46;
+  return SkS.getSkillMapScale ? SkS.getSkillMapScale(regionId) : 1;
 }
 
-/** Cria o "atacante" com estado próprio; step(dt) devolve o dano causado no passo. */
+/**
+ * Cria o "atacante" com estado próprio; step(dt) devolve o dano causado no passo.
+ * Recargas pelo modelo REAL do engine (SkillSystem.getSkillTiming): magia rápida no
+ * intervalo do fast (÷ Vel. de Ataque), burst/especial/suprema com a recarga do tipo e
+ * o esgotamento do grupo "pesado" entre elas. Antes o simulador usava o cooldown curto
+ * de characters.json (1,8–4 s) em todas as magias e superestimava muito o dano real.
+ */
 function createEnginePlayerAttacker({ state, pStats, charId, mob, rng = Math.random, metaAtkPct = 0 }) {
-  const skills = SkS.getMergedSkills(state, charId, pStats.maxCosmo, 64).filter((s) => s.unlocked && (s.mult || 0) > 0);
+  const skills = SkS.getMergedSkills(state, charId, pStats.maxCosmo, 64)
+    .map((s, slot) => Object.assign({}, s, { slotIdx: slot }))
+    .filter((s) => s.unlocked && (s.mult || 0) > 0);
   const interval = CM.getAttackIntervalSec(charId);
   const buffDef = CHAR_BUFFS[charId] || CHAR_BUFFS.pegasus;
   const mapScale = getSkillMapScale(mob.regionId);
   const resists = CM.getMonsterResistances ? CM.getMonsterResistances(mob, mob.regionId) : null;
   const stance = CM.getStance("balanced");
-  const basicTimer = CM.getBasicAttackIntervalSec
-    ? CM.getBasicAttackIntervalSec(charId, Number(pStats.attackSpeedMult || 1))
-    : Math.min(0.90, Math.max(0.22, (interval * 0.65) / Math.max(0.8, Number(pStats.attackSpeedMult || 1))));
+  const baseAtkSpeed = Math.max(0.5, Number(pStats.attackSpeedMult || 1));
+  const tm = SkS.getTiming ? SkS.getTiming() : (skillCfg.timing || {});
+  const bm = (tm && tm.buffMults) || { attackSpeed: 0.2, cooldownReduction: 0.2 };
+  const basicFor = (spd) => (CM.getBasicAttackIntervalSec
+    ? CM.getBasicAttackIntervalSec(charId, spd)
+    : Math.min(0.90, Math.max(0.22, (interval * 0.65) / Math.max(0.8, spd))));
+  const basicTimer = basicFor(baseAtkSpeed);
+  const basicPow = CM_Char.getBasicAttackPower ? CM_Char.getBasicAttackPower(state.level) : 1;
   const cds = skills.map(() => 0);
   const phase = rng() * 90; // fase do ciclo do buff (30s ativo + 60s recarga)
   const rt = {
@@ -159,10 +172,13 @@ function createEnginePlayerAttacker({ state, pStats, charId, mob, rng = Math.ran
     chain: 0,
     chainT: 0,
     cosmic: 0,
-    heavyExhaust: 0,
+    heavyGroup: 0,
+    pending: [],
     buff: phase < 30 ? 30 - phase : 0,
-    buffCd: phase < 30 ? 0 : 90 - phase
+    buffCd: phase < 30 ? 0 : 90 - phase,
+    cosmoSpent: 0
   };
+  const essRt = ESS ? ESS.createRuntime(mob) : null;
 
   function hit(raw, isSkill, dmgType) {
     if (!CM.computeHitAndDodge({ attackerLv: state.level, defenderLv: mob.level, hitBonus: pStats.hitBonus || 0, stance, isPlayerAttacking: true, rng }).hit) return 0;
@@ -179,6 +195,7 @@ function createEnginePlayerAttacker({ state, pStats, charId, mob, rng = Math.ran
     if (isSkill && pStats.aoeDmgPct > 0) d = Math.round(d * (1 + pStats.aoeDmgPct));
     rt.cosmic = Math.min(30, rt.cosmic + 1);
     if (rt.cosmic >= 5 && rt.cosmic % 5 === 0) d += Math.max(1, Math.round(d * 0.16));
+    if (essRt) d = ESS.modifyIncoming(essRt, d, { isSkill, rng }).damage;
     return d;
   }
 
@@ -186,6 +203,7 @@ function createEnginePlayerAttacker({ state, pStats, charId, mob, rng = Math.ran
     rt.atkT -= dt;
     rt.botT -= dt;
     rt.chainT -= dt;
+    rt.heavyGroup -= dt;
     for (let i = 0; i < cds.length; i++) cds[i] -= dt;
     if (rt.buff > 0) {
       rt.buff -= dt;
@@ -196,33 +214,110 @@ function createEnginePlayerAttacker({ state, pStats, charId, mob, rng = Math.ran
       rt.buff = 30; // Auto-Combo do bot dispara o buff assim que a recarga termina
     }
     rt.cosmo = Math.min(pStats.maxCosmo, rt.cosmo + Number(pStats.cosmoRegenPerSec || 5) * dt);
-    if (rt.botT > 0) return 0;
+    let out = 0;
+    // Impactos pendentes (preparação das magias pesadas)
+    for (let i = rt.pending.length - 1; i >= 0; i--) {
+      const p = rt.pending[i];
+      p.t -= dt;
+      if (p.t <= 0) {
+        out += hit(p.raw, true, p.dmgType);
+        rt.pending.splice(i, 1);
+      }
+    }
+    if (essRt) out = Math.max(0, out - ESS.tick(essRt, dt).healHp);
+    if (rt.botT > 0) return out;
     rt.botT = 0.08;
-    const atk = Number(pStats.atk) * (1 + metaAtkPct) * (rt.buff > 0 ? buffDef.atkMult : 1);
+    const buffOn = rt.buff > 0;
+    const atkSpeed = baseAtkSpeed * (buffOn ? 1 + Number(bm.attackSpeed || 0.2) : 1);
+    const cdMult = buffOn ? 1 - Number(bm.cooldownReduction || 0.2) : 1;
+    const atk = Number(pStats.atk) * (1 + metaAtkPct) * (buffOn ? buffDef.atkMult : 1);
 
     for (let o = 0; o < skills.length; o++) {
       const i = (rt.cursor + 1 + o) % skills.length;
       const sk = skills[i];
+      const timing = SkS.getSkillTiming(sk.slotIdx, sk, { cdMult, atkSpeedMult: atkSpeed });
       if (cds[i] > 0 || rt.cosmo < sk.cost || (rt.cosmo / pStats.maxCosmo) * 100 < 2) continue;
+      if (timing.isHeavy && rt.heavyGroup > 0) continue;
       rt.cosmo -= sk.cost;
-      cds[i] = Math.max(0.5, Number(sk.cooldown || 3));
+      rt.cosmoSpent += sk.cost;
+      cds[i] = timing.cooldown;
+      if (timing.isHeavy) rt.heavyGroup = timing.exhaust;
       rt.cursor = i;
       rt.chain = rt.chainT > 0 ? Math.min(12, rt.chain + 1) : 1;
       rt.chainT = 4.5;
       const chainMult = 1 + (rt.chain - 1) * 0.04;
       const raw = Math.round(atk * Math.max(0.70, Number(sk.mult || 0.85)) * chainMult * mapScale);
-      return hit(raw, true, sk.damageType || "cosmic");
+      if (timing.isHeavy && timing.windup > 0) {
+        rt.pending.push({ t: timing.windup, raw, dmgType: sk.damageType || "cosmic" });
+        return out;
+      }
+      return out + hit(raw, true, sk.damageType || "cosmic");
     }
     if (rt.atkT <= 0) {
-      rt.atkT = basicTimer;
+      rt.atkT = basicFor(atkSpeed);
       rt.cosmo = Math.min(pStats.maxCosmo, rt.cosmo + 2 + Math.round(pStats.maxCosmo * 0.012));
-      return hit(atk, false, "physical");
+      return out + hit(atk * basicPow, false, "physical");
     }
-    return 0;
+    return out;
   }
 
-  return { step, skillsUnlocked: skills.length, basicTimer };
+  return { step, skillsUnlocked: skills.length, basicTimer, rt, essRt };
 }
+
+/**
+ * Golpe do monstro igual ao engine: esquiva, golpe pesado de chefe, Essência
+ * (fúria/fervor/golpe pesado/duplo, quebra-armadura, veneno, dreno, vampirismo)
+ * e o teto por golpe (sem hit-kill).
+ */
+function makeStriker({ mob, level, pStats, maxPct, mInterval, stance }, essRt) {
+  const debuffs = [];
+  const dot = { left: 0, rate: 0 };
+  return {
+    interval: mInterval * (ESS && essRt ? ESS.attackIntervalMult(essRt) : 1),
+    dot,
+    tickDot(dt, hp) {
+      if (dot.left <= 0 || hp <= 1) return 0;
+      const d = Math.min(dot.left, dot.rate * dt, hp - 1);
+      dot.left -= d;
+      return Math.max(0, d);
+    },
+    strike(t, out) {
+      const evade = CM.computeHitAndDodge({ attackerLv: mob.level, defenderLv: level, dodgeBonus: pStats.dodgeBonus || 0, stance, isPlayerAttacking: false });
+      if (!evade.hit || evade.dodged) return [];
+      const heavy = (mob.isBoss && Math.random() < 0.25) || (mob.isMiniBoss && Math.random() < 0.16);
+      const og = ESS && essRt ? ESS.outgoing(essRt) : { mult: 1, hits: 1 };
+      for (let i = debuffs.length - 1; i >= 0; i--) if (debuffs[i].until <= t) debuffs.splice(i, 1);
+      const defMult = Math.max(0.5, 1 - debuffs.reduce((a, d) => a + d.pct, 0));
+      const dmgs = [];
+      for (let h = 0; h < og.hits; h++) {
+        const roll = BS.computeDamage({
+          attackerAtk: mob.atk,
+          defenderDef: Math.round(pStats.def * defMult),
+          skillMult: (heavy ? (mob.isBoss ? 1.45 : 1.25) : 1) * og.mult,
+          targetMaxHp: pStats.maxHp,
+          maxHitPctHp: maxPct
+        });
+        dmgs.push(roll.damage);
+        if (ESS && essRt) {
+          const fx = ESS.onHitPlayer(essRt, roll.damage, { playerMaxCosmo: pStats.maxCosmo });
+          if (out) out.healMob += fx.healMob;
+          if (out) out.cosmoDrain += fx.cosmoDrain;
+          if (fx.defDebuff) {
+            const same = debuffs.length;
+            if (same < fx.defDebuff.maxStacks) debuffs.push({ pct: fx.defDebuff.pct, until: t + fx.defDebuff.durationSec });
+            else debuffs.forEach((d) => { d.until = t + fx.defDebuff.durationSec; });
+          }
+          if (fx.dot) {
+            dot.left += fx.dot.total;
+            dot.rate = Math.max(dot.rate, dot.left / fx.dot.durationSec);
+          }
+        }
+      }
+      return dmgs;
+    }
+  };
+}
+
 
 /** TTK real (alvo único, sem viagem) usando o modelo fiel ao engine. */
 function simulateRealisticTtk({ level, charId = "pegasus", mob, hpOverride = null, runs = 200, seed = 12345, metaAtkPct = 0, stars = null }) {
@@ -232,15 +327,38 @@ function simulateRealisticTtk({ level, charId = "pegasus", mob, hpOverride = nul
   const pStats = CM_Char.computeCharacterStats(state, charId, { atkMult: armorMult, hpMult: armorMult }, SLOTS);
   const rng = makeRng(seed);
   const hp0 = hpOverride != null ? hpOverride : mob.hp;
+  const mob0 = Object.assign({}, mob, { hp: hp0, maxHp: hp0 });
+  // O monstro também ataca (só para os efeitos da Essência que mexem no TTK:
+  // vampirismo cura o mob e o dreno cósmico tira Cosmo das magias).
+  const mInterval = BS.getMonsterAttackInterval(mob, mob.regionId);
+  const maxPct = BS.getMonsterHitCapPct
+    ? BS.getMonsterHitCapPct(level, mob.level, { isBoss: mob.isBoss || mob.isMiniBoss, regionId: mob.regionId })
+    : BS.getMaxHitPctForContext(level, { isBoss: mob.isBoss || mob.isMiniBoss, regionId: mob.regionId });
+  const strikeCtx = { mob: mob0, level, pStats, maxPct, mInterval, stance: CM.getStance("balanced") };
   let total = 0;
   for (let r = 0; r < runs; r++) {
-    const atk = createEnginePlayerAttacker({ state, pStats, charId, mob, rng, metaAtkPct });
+    const atk = createEnginePlayerAttacker({ state, pStats, charId, mob: mob0, rng, metaAtkPct });
+    const striker = atk.essRt ? makeStriker(strikeCtx, atk.essRt) : null;
+    let mCd = striker ? striker.interval * 0.5 : Infinity;
     let hp = hp0;
     let t = 0;
     const dt = 0.02;
     while (hp > 0 && t < 600) {
       t += dt;
       hp -= atk.step(dt);
+      if (!striker) continue;
+      if (hp < hp0) {
+        const ah = ESS.afterHurt(atk.essRt, hp);
+        if (ah.healHp > 0) hp = Math.min(hp0, Math.max(0, hp) + ah.healHp);
+      }
+      mCd -= dt;
+      if (hp > 0 && mCd <= 0) {
+        mCd += striker.interval;
+        const side = { healMob: 0, cosmoDrain: 0 };
+        striker.strike(t, side);
+        if (side.healMob > 0) hp = Math.min(hp0, hp + side.healMob);
+        if (side.cosmoDrain > 0) atk.rt.cosmo = Math.max(0, atk.rt.cosmo - side.cosmoDrain);
+      }
     }
     total += t;
   }
@@ -263,7 +381,9 @@ function simulateScenario({ level = 1, stars = null, charId = "pegasus", monster
   if (!mob) throw new Error(`Monstro não encontrado: ${monsterId}`);
 
   const mInterval = BS.getMonsterAttackInterval(mob, mob.regionId);
-  const maxPct = BS.getMaxHitPctForContext(level, { isBoss: mob.isBoss || mob.isMiniBoss, regionId: mob.regionId });
+  const maxPct = BS.getMonsterHitCapPct
+    ? BS.getMonsterHitCapPct(level, mob.level, { isBoss: mob.isBoss || mob.isMiniBoss, regionId: mob.regionId })
+    : BS.getMaxHitPctForContext(level, { isBoss: mob.isBoss || mob.isMiniBoss, regionId: mob.regionId });
   const stance = CM.getStance("balanced");
   const tierBal = BS.getTierBalance(level);
 
@@ -274,13 +394,18 @@ function simulateScenario({ level = 1, stars = null, charId = "pegasus", monster
   let hitsReceivedSum = 0;
   let maxDmgReceived = 0;
   let capBreaches = 0;
+  let cosmoSpent = 0;
+  let cosmoTime = 0;
+  let cosmoEndPct = 0;
+  const strikeCtx = { mob, level, pStats, maxPct, mInterval, stance };
 
   for (let c = 0; c < combats; c++) {
     let pHp = pStats.maxHp;
     let mHp = mob.hp;
     let t = 0;
     const attacker = createEnginePlayerAttacker({ state, pStats, charId, mob });
-    let mCd = mInterval * 0.5;
+    const striker = makeStriker(strikeCtx, attacker.essRt);
+    let mCd = striker.interval * 0.5;
     let invuln = 0;
     const dt = 0.02;
 
@@ -290,62 +415,50 @@ function simulateScenario({ level = 1, stars = null, charId = "pegasus", monster
       if (invuln > 0) invuln = Math.max(0, invuln - dt);
 
       mHp -= attacker.step(dt);
+      if (ESS && attacker.essRt && mHp < mob.hp) {
+        const ah = ESS.afterHurt(attacker.essRt, mHp);
+        if (ah.healHp > 0) mHp = Math.min(mob.hp, Math.max(0, mHp) + ah.healHp);
+      }
+      pHp -= striker.tickDot(dt, pHp);
 
       if (mHp > 0 && mCd <= 0) {
-        mCd += mInterval;
+        mCd += striker.interval;
         if (invuln <= 0) {
-          const evade = CM.computeHitAndDodge({
-            attackerLv: mob.level,
-            defenderLv: level,
-            dodgeBonus: pStats.dodgeBonus || 0,
-            stance,
-            isPlayerAttacking: false
-          });
-          if (evade.hit && !evade.dodged) {
-            const roll = BS.computeDamage({
-              attackerAtk: mob.atk,
-              defenderDef: pStats.def,
-              targetMaxHp: pStats.maxHp,
-              maxHitPctHp: maxPct
-            });
+          const side = { healMob: 0, cosmoDrain: 0 };
+          for (const dmg of striker.strike(t, side)) {
             hitsReceivedCount++;
-            hitsReceivedSum += roll.damage;
-            if (roll.damage > maxDmgReceived) maxDmgReceived = roll.damage;
-            if (roll.damage > Math.floor(pStats.maxHp * maxPct) + 1) capBreaches++;
-            pHp -= roll.damage;
-            const inv = BS.isHeavyHitForInvuln(roll.damage, pStats.maxHp);
+            hitsReceivedSum += dmg;
+            if (dmg > maxDmgReceived) maxDmgReceived = dmg;
+            if (dmg > Math.floor(pStats.maxHp * maxPct) + 1) capBreaches++;
+            pHp -= dmg;
+            const inv = BS.isHeavyHitForInvuln(dmg, pStats.maxHp);
             if (inv.trigger) invuln = inv.durationSec;
           }
+          if (side.healMob > 0) mHp = Math.min(mob.hp, mHp + side.healMob);
+          if (side.cosmoDrain > 0) attacker.rt.cosmo = Math.max(0, attacker.rt.cosmo - side.cosmoDrain);
         }
       }
     }
 
+    cosmoSpent += attacker.rt.cosmoSpent;
+    cosmoTime += t;
+    cosmoEndPct += attacker.rt.cosmo / Math.max(1, pStats.maxCosmo);
     if (pHp <= 0) playerDeaths++;
     else totalTtk += t;
 
     let sHp = pStats.maxHp;
     let st = 0;
     let sInv = 0;
+    const standEss = ESS ? ESS.createRuntime(mob) : null;
+    const standStriker = makeStriker(strikeCtx, standEss);
     while (sHp > 0 && st < 400) {
-      st += mInterval;
-      if (sInv > 0) sInv = Math.max(0, sInv - mInterval);
+      st += standStriker.interval;
+      sHp -= standStriker.tickDot(standStriker.interval, sHp);
+      if (sInv > 0) sInv = Math.max(0, sInv - standStriker.interval);
       if (sInv <= 0) {
-        const evade = CM.computeHitAndDodge({
-          attackerLv: mob.level,
-          defenderLv: level,
-          dodgeBonus: pStats.dodgeBonus || 0,
-          stance,
-          isPlayerAttacking: false
-        });
-        if (evade.hit && !evade.dodged) {
-          const roll = BS.computeDamage({
-            attackerAtk: mob.atk,
-            defenderDef: pStats.def,
-            targetMaxHp: pStats.maxHp,
-            maxHitPctHp: maxPct
-          });
-          sHp -= roll.damage;
-          const inv = BS.isHeavyHitForInvuln(roll.damage, pStats.maxHp);
+        for (const dmg of standStriker.strike(st, null)) {
+          sHp -= dmg;
+          const inv = BS.isHeavyHitForInvuln(dmg, pStats.maxHp);
           if (inv.trigger) sInv = inv.durationSec;
         }
       }
@@ -372,7 +485,10 @@ function simulateScenario({ level = 1, stars = null, charId = "pegasus", monster
     maxDmgPctHp: Number(((maxDmgReceived / pStats.maxHp) * 100).toFixed(2)),
     capPctHp: Number((maxPct * 100).toFixed(1)),
     playerDeathPct: Number(((playerDeaths / combats) * 100).toFixed(2)),
-    capBreaches
+    capBreaches,
+    cosmoSpentPerSec: Number((cosmoSpent / Math.max(0.01, cosmoTime)).toFixed(1)),
+    cosmoEndPct: Number(((cosmoEndPct / combats) * 100).toFixed(1)),
+    essence: ESS && ESS.resolve(mob) ? ESS.resolve(mob).name : null
   };
 }
 
