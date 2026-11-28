@@ -25,6 +25,90 @@
     return (sk && sk.cosmoPct != null) ? Number(sk.cosmoPct) : 0;
   }
 
+  // ---------- ícones: recorte 128x128 da folha (ETAPA 2) ----------
+  var CELL = 128;
+  var ICON_COL = 3; // coluna preferida = impacto máximo (x=256)
+  var iconCache = {}; // chave "saintId:slot" -> dataURL
+
+  function getIconFallback(sk) {
+    // fallback: ícone de reserva com a inicial da skill
+    var canvas = document.createElement("canvas");
+    canvas.width = CELL;
+    canvas.height = CELL;
+    var ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#0a0d1c";
+    ctx.fillRect(0, 0, CELL, CELL);
+    ctx.strokeStyle = "#5a6a96";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(2, 2, CELL - 4, CELL - 4);
+    ctx.fillStyle = "#8fa8d8";
+    ctx.font = "bold 56px monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    var init = (sk && sk.name ? sk.name : "?").charAt(0).toUpperCase();
+    ctx.fillText(init, CELL / 2, CELL / 2 + 4);
+    try { return canvas.toDataURL(); } catch (e) { return ""; }
+  }
+
+  // recorta uma célula e detecta se tem conteúdo (pixels com alpha > 0)
+  function cropCell(sheet, col, row) {
+    var canvas = document.createElement("canvas");
+    canvas.width = CELL;
+    canvas.height = CELL;
+    var ctx = canvas.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, CELL, CELL);
+    ctx.drawImage(sheet, col * CELL, row * CELL, CELL, CELL, 0, 0, CELL, CELL);
+    var hasContent = false;
+    try {
+      var data = ctx.getImageData(0, 0, CELL, CELL).data;
+      for (var p = 3; p < data.length; p += 4) {
+        if (data[p] > 0) { hasContent = true; break; }
+      }
+    } catch (e) { hasContent = true; /* falha ao ler: assume conteúdo */ }
+    return { canvas: canvas, hasContent: hasContent };
+  }
+
+  function getSkillIcon(sk, idx) {
+    if (!sk) return "";
+    var saintId = sk.fxSheet || "";
+    var row = Number.isFinite(sk.fxRow) ? sk.fxRow : idx;
+    var key = saintId + ":" + row;
+    if (iconCache[key]) return iconCache[key];
+
+    // tenta a folha de ícones (enviada); senão a folha de fx padrão
+    var sheet = null;
+    var engine = window.GameEngine;
+    if (engine && engine.getIconFxSheet) sheet = engine.getIconFxSheet(saintId);
+    if (!sheet && engine && engine.getFxSheet) sheet = engine.getFxSheet(saintId);
+    if (!sheet || typeof sheet.width !== "number") {
+      var fb = getIconFallback(sk);
+      if (fb) iconCache[key] = fb;
+      return fb;
+    }
+
+    var cols = Math.max(1, Math.floor(sheet.width / CELL));
+    // preferência: coluna 3 (impacto máximo); senão a primeira coluna com conteúdo
+    var order = [];
+    if (ICON_COL < cols) order.push(ICON_COL);
+    for (var c = 0; c < cols; c++) { if (c !== ICON_COL) order.push(c); }
+
+    for (var i2 = 0; i2 < order.length; i2++) {
+      try {
+        var res = cropCell(sheet, order[i2], row);
+        if (res.hasContent) {
+          var url = res.canvas.toDataURL();
+          iconCache[key] = url;
+          return url;
+        }
+      } catch (e) { /* continua tentando */ }
+    }
+
+    var fb2 = getIconFallback(sk);
+    if (fb2) iconCache[key] = fb2;
+    return fb2;
+  }
+
   // ---------- DOM ----------
   function mk(tag, cls, id) {
     var el = document.createElement(tag);
@@ -154,8 +238,8 @@
         var stateKey = sk.id + ":" + (s ? (s.ready ? "r" : (s.noCosmo ? "n" : (s.locked ? "l" : "c"))) + (s.rem || 0) : "?");
         st += stateKey + ";";
 
-        // ícone (ETAPA 2: recorte da folha; aqui só garante o src)
-        var iconUrl = sk.iconUrl || "";
+        // ícone: recorte da folha (ETAPA 2); fallback com inicial
+        var iconUrl = getSkillIcon(sk, i);
         if (slot.icon.getAttribute("data-src") !== iconUrl) {
           slot.icon.setAttribute("data-src", iconUrl);
           if (iconUrl) {

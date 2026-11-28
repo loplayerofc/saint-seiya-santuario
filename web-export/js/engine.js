@@ -5906,6 +5906,7 @@ window.GameEngine = (function () {
     assets.auras = loadedAssets.auras || {};
     assets.buffAuras = loadedAssets.buffAuras || null;
     assets.seiyaFx = loadedAssets.seiyaFx || null;
+    assets.iconFxSheets = loadedAssets.iconFxSheets || {};
     assets.fxSheets = Object.assign(
       { seiya: loadedAssets.seiyaFx || null, dragon: loadedAssets.dragonFx || null },
       loadedAssets.fxSheets || {}
@@ -6240,6 +6241,7 @@ window.GameEngine = (function () {
     getComputedStats,
     getActiveSkills,
     getFxSheet: (name) => (assets.fxSheets && assets.fxSheets[name]) || null,
+    getIconFxSheet: (name) => (assets.iconFxSheets && assets.iconFxSheets[name]) || null,
     getState: () => state,
     getInstanceBonuses,
     switchActiveCharacter,

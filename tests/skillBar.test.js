@@ -37,6 +37,31 @@ function makeEl(tag) {
     removeAttribute() {},
     setAttribute(k, v) { this[k] = v; },
     getAttribute(k) { return this[k]; },
+    getContext(type) {
+      if (type === "2d") {
+        return {
+          imageSmoothingEnabled: true,
+          fillStyle: "",
+          strokeStyle: "",
+          lineWidth: 1,
+          font: "",
+          textAlign: "",
+          textBaseline: "",
+          fillRect() {},
+          strokeRect() {},
+          fillText() {},
+          drawImage() {},
+          getImageData(x, y, w, h) {
+            var n = w * h * 4;
+            var data = new Uint8ClampedArray(n);
+            for (var i = 3; i < n; i += 4) data[i] = 255; // alpha > 0 = tem conteúdo
+            return { data: data };
+          },
+        };
+      }
+      return null;
+    },
+    toDataURL() { return "data:image/png;base64,RECORTADO"; },
     querySelector(sel) {
       // busca recursiva por classe/id
       const wantClass = sel.startsWith(".") ? sel.slice(1) : null;
@@ -83,6 +108,8 @@ for (let i = 0; i < 6; i++) {
     slot: i,
     name: "Skill " + i,
     iconUrl: "assets/ui/icon_" + i + ".png",
+    fxSheet: "seiya",
+    fxRow: i,
     cost: i === 5 ? 50 : 10,
     cosmoPct: i === 5 ? 50 : 10,
     cooldown: 3,
@@ -108,12 +135,14 @@ const SkillSystem = {
   },
 };
 
+const sheetImg = { width: 1024, height: 1536, getContext: () => ({ imageSmoothingEnabled: true, fillRect() {}, strokeRect() {}, fillText() {}, drawImage() {} }), toDataURL: () => "data:image/png;base64,RECORTADO" };
 const GameEngine = {
   getState: () => state,
   getActiveSkills: () => skills,
   getPlayerRuntime: () => ({ cosmo: 90, hp: 100, maxHp: 200, maxCosmo: 100 }),
   isInCombat: () => true,
   triggerSkill(idx) { return triggerResult; },
+  getIconFxSheet: (name) => (name === "seiya" ? sheetImg : null),
 };
 
 const CharacterManager = {
@@ -159,7 +188,7 @@ const slots = walk(barEl);
 assert.strictEqual(slots.length, 6, "6 slots na barra");
 
 for (let i = 0; i < 6; i++) {
-  assert.strictEqual(slots[i].querySelector(".sk-icon").src, "assets/ui/icon_" + i + ".png", "ícone do slot " + i);
+  assert.strictEqual(slots[i].querySelector(".sk-icon").src, "data:image/png;base64,RECORTADO", "ícone recortado do slot " + i);
   assert.strictEqual(slots[i].querySelector(".sk-cost").textContent, (i === 5 ? "50" : "10") + "%", "custo do slot " + i);
 }
 
