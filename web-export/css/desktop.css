@@ -197,6 +197,20 @@ body.layout-desktop .skill-slot-btn.no-cosmo {
   box-shadow: inset 0 0 10px rgba(220, 40, 40, 0.72) !important;
 }
 
+/* Exaustoa de grupo (heavy): escurecimento curto nos slots bloqueados */
+body.layout-desktop .skill-slot-btn.on-exhaust {
+  filter: brightness(0.6) saturate(0.6);
+}
+body.layout-desktop .skill-slot-btn.on-exhaust .skill-cd-badge {
+  background: rgba(6, 10, 22, 0.5);
+  color: #c8a0ff;
+}
+
+/* Cast ativo (preparacao -> impacto -> recuperacao): brilho leve sem FX novo */
+body.layout-desktop .skill-slot-btn.casting {
+  box-shadow: inset 0 0 12px rgba(255, 210, 90, 0.7) !important;
+}
+
 body.layout-desktop .potions-hotbar {
   display: flex;
   gap: 5px;

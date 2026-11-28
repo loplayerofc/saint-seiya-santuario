@@ -3542,10 +3542,7 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
       return true;
     }
     applySkillImpact(idx, skill, chainMult, skillMapScale);
-    // hook para interface (flash curto na barra ao disparar)
-    if (window.SkillBar && typeof window.SkillBar.onSkillCast === "function") {
-      try { window.SkillBar.onSkillCast(idx); } catch (e) { /* noop */ }
-    }    return true;
+    return true;
   }
 
   function readSignpost(sign) {
