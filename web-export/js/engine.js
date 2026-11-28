@@ -3426,7 +3426,9 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
       return false;
     }
 
-    // Custo de Cosmo preservado do original (com multiplicador do rift)
+    // Custo de Cosmo preservado do original (com multiplicador do rift).
+    // cosmoBeforeCast alimenta a Relíquia da Torre (Véu Lunar) mais abaixo.
+    const cosmoBeforeCast = player.cosmo;
     player.cosmo -= Math.ceil(skill.cost * (rift ? rift.cosmoCostMult() : 1));
     if (SkSys) SkSys.markSkillCast(idx, skill, buffRun);
     skillCooldowns[idx] = timing.cooldown;

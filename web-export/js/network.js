@@ -737,7 +737,14 @@ window.NetworkSync = (function () {
   function reportCombatHit(charId, stance, damage) {
     if (!onlineMode || !token) return;
     const now = Date.now();
-    if (now - lastTelemetryAt.hit < 450) return;
+    // Mesmo piso do servidor (/api/combat/hit: max(750, intervalo×800) ms) + folga:
+    // com buffs de velocidade o golpe básico sai mais rápido que isso e o envio
+    // anterior (450 ms) gerava 429 em sequência no console. É só telemetria,
+    // então basta não enviar acima do ritmo aceito.
+    const CMgr = window.CombatManager;
+    const intervalSec = CMgr && CMgr.getAttackIntervalSec ? Number(CMgr.getAttackIntervalSec(charId)) || 2 : 2;
+    const minGapMs = Math.max(750, Math.round(intervalSec * 800)) + 120;
+    if (now - lastTelemetryAt.hit < minGapMs) return;
     lastTelemetryAt.hit = now;
     apiFetch("/combat/hit", {
       method: "POST",

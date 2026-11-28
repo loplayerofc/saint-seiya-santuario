@@ -474,6 +474,18 @@ window.MetaUI = (function () {
     });
 
     atlasCanvas = win.body.querySelector("#atlas-sky-canvas");
+
+    // Barra de ações fixa com o resumo do Atlas
+    renderActionFoot("atlas", `
+      <div class="meta-foot-info">
+        <span><b>${done}</b>/${(atlasCfg.constellations || []).length} constelações</span>
+        <span><b>${fmt(totalShards)}</b>/${fmt(needed)} estilhaços</span>
+      </div>
+      <button class="meta-foot-btn meta-btn" id="btn-atlas-travel">🌌 Viajar para o Santuário</button>
+    `);
+    const at = win.root.querySelector("#btn-atlas-travel");
+    if (at) at.onclick = () => travelToRegion("sanctuary_athena");
+
     drawAtlasSky(atlasCfg);
   }
 
@@ -572,17 +584,6 @@ window.MetaUI = (function () {
         Estrelas acesas: <b class="meta-desc-num">${Math.min(have, need)}/${need}</b> — Estilhaços: <b class="meta-desc-num">${have}/${need}</b><br>
         Bônus ao completar: <b class="meta-desc-num">${esc(k.bonusLabel || "—")}</b>${completed ? " <span class='meta-pill ok'>COMPLETA ✓</span>" : ""}`;
     }
-
-    // Barra de ações fixa com o resumo do Atlas
-    renderActionFoot("atlas", `
-      <div class="meta-foot-info">
-        <span><b>${done}</b>/${(atlasCfg.constellations || []).length} constelações</span>
-        <span><b>${fmt(totalShards)}</b>/${fmt(needed)} estilhaços</span>
-      </div>
-      <button class="meta-foot-btn meta-btn" id="btn-atlas-travel">🌌 Viajar para o Santuário</button>
-    `);
-    const at = win.root.querySelector("#btn-atlas-travel");
-    if (at) at.onclick = () => travelToRegion("sanctuary_athena");
   }
 
   /* ---------------- Janela: CAMPANHA (Casas + Sagas) ---------------- */

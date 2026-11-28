@@ -164,6 +164,42 @@ test("3. SkillSystem merges skills, keeps skills independent (zero group cooldow
   assert.strictEqual(stNoCosmo.noCosmo, true);
 });
 
+test("3b. markSkillCast aceita os multiplicadores de buff do engine sem quebrar (regressão)", () => {
+  const skillState = {
+    saintId: "pegasus",
+    level: 250,
+    stars: 3,
+    characters: { pegasus: { unlocked: true, stars: 3 } },
+    fragments: {}
+  };
+  const skills = SkS.getMergedSkills(skillState, "pegasus", 400);
+  SkS.resetCooldowns();
+  // O engine passa { cdMult, atkSpeedMult } (getBuffRuntime) — não é um armazenamento de recargas.
+  const buffRun = { cdMult: 1, atkSpeedMult: 1 };
+  assert.doesNotThrow(() => SkS.markSkillCast(0, skills[0], buffRun));
+  assert.doesNotThrow(() => SkS.markSkillCast(1, skills[1], buffRun));
+  const st0 = SkS.getSkillState(0, skills[0], 999, buffRun);
+  assert.strictEqual(st0.ready, false, "a recarga vai para o estado interno");
+  assert.strictEqual(st0.reason, "cooldown");
+  // Burst ativa a exaustão do grupo heavy: outro heavy fica bloqueado.
+  const st2 = SkS.getSkillState(2, skills[2], 999);
+  assert.strictEqual(st2.ready, false);
+  assert.strictEqual(st2.reason, "group_cooldown");
+  // Buff de recarga encurta o cooldown, respeitando o piso de 50%.
+  SkS.resetCooldowns();
+  const fastCd = SkS.markSkillCast(1, skills[1], { cdMult: 0.64, atkSpeedMult: 1 }).cooldown;
+  SkS.resetCooldowns();
+  const baseCd = SkS.markSkillCast(1, skills[1], buffRun).cooldown;
+  assert.ok(fastCd < baseCd && fastCd >= baseCd * 0.5, `cd com buff ${fastCd} vs base ${baseCd}`);
+  // Armazenamento externo (simulações) continua isolado do estado interno.
+  SkS.resetCooldowns();
+  const store = { indivCooldowns: Array(6).fill(0), cdMult: 1 };
+  SkS.markSkillCast(0, skills[0], store);
+  assert.ok(store.indivCooldowns[0] > 0);
+  assert.strictEqual(SkS.getSkillState(0, skills[0], 999).ready, true);
+  SkS.resetCooldowns();
+});
+
 test("4. SkillSystem area shapes (single, line, circle, self) & LoS filtering", () => {
   // Mock map: 10x10, wall at (3, 2)
   const grid = Array.from({ length: 10 }, () => Array(10).fill(0));

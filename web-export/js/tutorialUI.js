@@ -7,7 +7,7 @@ window.TutorialUI = (function () {
       summary: "Domine a movimentação, golpes cósmicos e sobrevivência antes de entrar nas batalhas.",
       whatToDo: [
         "<b>Movimento:</b> Use <b>WASD / Setas</b> (ou o Joystick no mobile) para explorar o Santuário.",
-        "<b>Ataque & Habilidades:</b> Aperte <b>Espaço</b> (ou toque em Atacar) e use as teclas <b>1 a =</b> para disparar técnicas como o Meteoro de Pégaso.",
+        "<b>Ataque & Habilidades:</b> Aperte <b>Espaço</b> (ou toque em Atacar) e use as teclas <b>1 a 6</b> para disparar as 6 técnicas (1 rápida, 2 burst, 2 especiais e a suprema), como o Meteoro de Pégaso como o Meteoro de Pégaso.",
         "<b>Poções (HP e Cosmo):</b> Use as poções da barra inferior em emergências — elas recuperam <b>% da sua Vida e Cosmo</b>."
       ],
       importance: "Sem controlar suas poções e habilidades, monstros de nível mais alto podem derrubá-lo rapidamente. Fora de combate, sua regeneração percentual passiva recupera HP e Cosmo sozinha."

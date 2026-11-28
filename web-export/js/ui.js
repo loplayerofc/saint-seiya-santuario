@@ -591,7 +591,7 @@ window.GameUI = (function () {
         }
       });
       el("btn-char-talents")?.addEventListener("click", () => {
-        closeDrawer();
+        closePanel();
         window.TalentUI?.open?.();
       });
       el("btn-char-unlock")?.addEventListener("click", () => openEvolutionConfirm("unlock", selCh));
@@ -1648,20 +1648,26 @@ window.GameUI = (function () {
     return { slotNum, skType, shape, dmgType, tier, glyph, tierLabel, accent };
   }
 
+  // Quantos botões de skill o cluster mobile tem (6 = todos os slots, sem paginação).
+  function mobileSkillsPerPage() {
+    return Math.max(1, document.querySelectorAll("#mobile-combat-cluster .touch-skill-btn").length || 6);
+  }
+
   function renderMobileSkillCluster(skills) {
-    const pageCount = Math.max(1, Math.ceil((skills.length || 4) / 4));
+    const perPage = mobileSkillsPerPage();
+    const pageCount = Math.max(1, Math.ceil((skills.length || perPage) / perPage));
     if (mobileSkillPage >= pageCount) mobileSkillPage = 0;
-    const baseIdx = mobileSkillPage * 4;
+    const baseIdx = mobileSkillPage * perPage;
     const pageBtn = el("btn-mobile-skill-page");
     if (pageBtn) {
       pageBtn.classList.toggle("hidden", pageCount <= 1);
-      pageBtn.textContent = `${baseIdx + 1}-${Math.min(skills.length, baseIdx + 4)} ↻`;
+      pageBtn.textContent = `${baseIdx + 1}-${Math.min(skills.length, baseIdx + perPage)} ↻`;
     }
     const saint = (window.CharacterManager && window.CharacterManager.getCharacterDef(state.saintId))
       || C.SAINTS.find((s) => s.id === state.saintId)
       || C.SAINTS[0];
     const tierClasses = ["sk-tier-signature", "sk-tier-shield", "sk-tier-buff", "sk-tier-line", "sk-tier-core", "sk-tier-gold", "sk-tier-ring", "sk-tier-ultimate"];
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < perPage; i++) {
       const realIdx = baseIdx + i;
       const sk = skills[realIdx];
       const mBtn = document.querySelector(`.touch-skill-btn[data-skill-slot="${i}"]`) || document.querySelector(`.touch-skill-btn[data-skill="${i}"]`);
@@ -2534,7 +2540,8 @@ window.GameUI = (function () {
     });
     el("btn-mobile-skill-page")?.addEventListener("click", () => {
       const skills = window.GameEngine.getActiveSkills ? window.GameEngine.getActiveSkills() : [];
-      const pageCount = Math.max(1, Math.ceil((skills.length || 4) / 4));
+      const perPage = mobileSkillsPerPage();
+      const pageCount = Math.max(1, Math.ceil((skills.length || perPage) / perPage));
       mobileSkillPage = (mobileSkillPage + 1) % pageCount;
       renderMobileSkillCluster(skills);
       updateHudRuntime();

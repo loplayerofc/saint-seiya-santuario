@@ -24,7 +24,7 @@ MMORPG 2D de **mundo aberto top-down** exclusivo para navegadores web via HTTPS 
      - **Ilha da Rainha da Morte** (`48×38` tiles): região avançada com Cavaleiros Negros e Cérberos.
 
 2. **Movimentação em 8 Direções & Colisões (`js/engine.js`)**:
-   - **Desktop**: `WASD` ou `Setas` (8 direções normalizadas), `Shift` para correr, `Espaço` para atacar, `1–9`/`0`/`-`/`=` habilidades (editáveis nas Configurações), `Tab` para alternar alvo, `F` para interagir com NPCs/portais.
+   - **Desktop**: `WASD` ou `Setas` (8 direções normalizadas), `Shift` para correr, `Espaço` para atacar, `1`–`6` habilidades (editáveis nas Configurações), `Tab` para alternar alvo, `F` para interagir com NPCs/portais.
    - **Mobile**: **Joystick Virtual Analógico** suave no canto inferior esquerdo + botões grandes de ataque e habilidades no canto inferior direito. O menu **☰ Mais** centraliza os sistemas meta (**✦ Despertar**, 🌌 Atlas, 🏛️ Campanha e 🛡️ Armadura), com janelas e o modal de confirmação do ritual adaptados para touch. As janelas meta ganharam **barra de navegação entre abas** (Despertar/Atlas/Campanha/Armadura, com aba ativa destacada) e **barra de ações fixa** na base (o botão **🔮 REALIZAR DESPERTAR 🔮** fica sempre à vista, em mobile e desktop). Correção do **`renderWindow`**: o dispatch que gera o corpo das janelas meta era chamado pelo `toggleWindow` mas não existia, o que deixava o **Despertar travado** (janela sem conteúdo e sem o botão); agora está definido e o fluxo funciona.
    - Colisão deslizante contra paredes, árvores, rios, montanhas, estátuas e colunas, com câmera suave seguindo o jogador.
 
@@ -63,7 +63,7 @@ MMORPG 2D de **mundo aberto top-down** exclusivo para navegadores web via HTTPS 
 
 10. **Atalhos de Habilidade Editáveis (`js/keybinds.js`)**:
    - A numeração da barra inferior agora vem da **mesma fonte** usada pelo teclado: não há mais divergência entre o número exibido e a tecla que dispara a habilidade.
-   - Padrão: `1–9`, `0`, `-`, `=` para os 12 slots. Em **Configurações → Atalhos das Habilidades** é possível clicar em um slot e pressionar qualquer tecla (Esc cancela), trocar teclas em conflito automaticamente e restaurar o padrão.
+   - Padrão: `1`–`6` para os 6 slots (1 Fast, 2 Burst, 2 Especiais, 1 Ultimate). Em **Configurações → Atalhos das Habilidades** é possível clicar em um slot e pressionar qualquer tecla (Esc cancela), trocar teclas em conflito automaticamente e restaurar o padrão.
    - A numeração permanece visível mesmo com a habilidade em recarga ou bloqueada por nível.
 
 11. **Acesso só com conta criada (`js/authGate.js`, `portal.html`, `backend/src/static.js`)**:
@@ -132,4 +132,5 @@ node tests/ranking.test.js          # ranking: nível nunca vazio/defasado, skil
 node tests/pvpBonus.test.js         # bônus PvP: +50% XP e +50% chance de drop
 node tests/authGate.test.js         # acesso ao jogo: só entra quem criou conta
 node tests/versionSync.test.js      # deploy/reload automático dos clientes conectados
+node tests/skillServerTiming.test.js # servidor aceita o ritmo das 6 skills (timing de skills.json)
 ```

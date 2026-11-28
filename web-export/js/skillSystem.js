@@ -60,6 +60,8 @@
    * Retorna o timing resolvido de uma skill, aplicando buffs de velocidade
    * (multiplicadores sobre cooldown/intervalo) e os mínimos de config.
    * runtimeOverride: { cdMult, atkSpeedMult } — fornecido pelo engine.
+   *   cdMult multiplica a recarga (0,8 = 20% mais curta); atkSpeedMult divide o
+   *   intervalo do fast (1,25 = 25% mais rápido).
    */
   function getSkillTiming(slotIdx, skillDef, runtimeOverride = null) {
     const t = getTiming();
@@ -76,7 +78,7 @@
       cooldown = Math.max(Number(min.fastInterval || 0.6), cooldown);
     } else {
       const orig = Number(base.cooldown || 3);
-      cooldown = orig / Math.max(0.1, cdMult);
+      cooldown = orig * Math.max(0, cdMult);
       // Piso: nunca abaixo de ~50% do cooldown original
       cooldown = Math.max(orig * Number(min.cooldownFloorPct || 0.5), cooldown);
     }
@@ -179,14 +181,30 @@
     });
   }
 
+  /**
+   * `runtimeOverride` tem dois usos: multiplicadores de buff ({ cdMult, atkSpeedMult },
+   * vindos de engine.getBuffRuntime) e, opcionalmente, um armazenamento de recargas
+   * próprio ({ indivCooldowns, indivTotals, groupCooldowns, groupTotals }, usado por
+   * simulações). Só usamos o armazenamento externo quando ele existe de verdade;
+   * caso contrário caímos no estado interno — antes, passar só os buffs fazia
+   * `markSkillCast` quebrar com "Cannot set properties of undefined" e a magia
+   * nunca disparava.
+   */
+  function resolveStore(runtimeOverride) {
+    const ro = runtimeOverride && typeof runtimeOverride === "object" ? runtimeOverride : null;
+    const hasStore = Boolean(ro && Array.isArray(ro.indivCooldowns));
+    if (!hasStore) return { ic: indivCooldowns, it: indivTotals, gc: groupCooldowns, gt: groupTotals };
+    if (!Array.isArray(ro.indivTotals)) ro.indivTotals = Array(ro.indivCooldowns.length || MAX_SLOTS).fill(1);
+    if (!ro.groupCooldowns || typeof ro.groupCooldowns !== "object") ro.groupCooldowns = { heavy: 0, fast: 0 };
+    if (!ro.groupTotals || typeof ro.groupTotals !== "object") ro.groupTotals = { heavy: 0, fast: 0 };
+    return { ic: ro.indivCooldowns, it: ro.indivTotals, gc: ro.groupCooldowns, gt: ro.groupTotals };
+  }
+
   function getSkillState(slotIdx, skillDef, cosmoCur = 0, runtimeOverride = null) {
     if (!skillDef) {
       return { ready: false, reason: "missing", indivRem: 0, groupRem: 0, rem: 0, totalCd: 1, pct: 0, noCosmo: false, locked: true, groupId: "attack", type: "special" };
     }
-    const ic = runtimeOverride ? runtimeOverride.indivCooldowns : indivCooldowns;
-    const it = runtimeOverride ? runtimeOverride.indivTotals : indivTotals;
-    const gc = runtimeOverride ? runtimeOverride.groupCooldowns : groupCooldowns;
-    const gt = runtimeOverride ? runtimeOverride.groupTotals : groupTotals;
+    const { ic, it, gc, gt } = resolveStore(runtimeOverride);
 
     const timing = getSkillTiming(slotIdx, skillDef, runtimeOverride);
     const groupId = timing.isHeavy ? "heavy" : "fast";
@@ -228,10 +246,7 @@
   }
 
   function markSkillCast(slotIdx, skillDef, runtimeOverride = null) {
-    const ic = runtimeOverride ? runtimeOverride.indivCooldowns : indivCooldowns;
-    const it = runtimeOverride ? runtimeOverride.indivTotals : indivTotals;
-    const gc = runtimeOverride ? runtimeOverride.groupCooldowns : groupCooldowns;
-    const gt = runtimeOverride ? runtimeOverride.groupTotals : groupTotals;
+    const { ic, it, gc, gt } = resolveStore(runtimeOverride);
 
     const timing = getSkillTiming(slotIdx, skillDef, runtimeOverride);
     const cd = timing.cooldown;
