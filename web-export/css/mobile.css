@@ -126,18 +126,18 @@ body.layout-mobile .mobile-combat-cluster {
   bottom: calc(62px + var(--safe-bottom));
   z-index: 30;
   display: grid;
-  grid-template-columns: repeat(3, 50px);
-  gap: 7px;
+  grid-template-columns: repeat(4, 48px);
+  gap: 6px;
   align-items: center;
 }
 
 body.layout-mobile .touch-atk-btn {
-  grid-column: 3;
+  grid-column: 4;
   grid-row: 1 / span 2;
-  width: 60px;
-  height: 60px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
-  font-size: 25px;
+  font-size: 24px;
   background: linear-gradient(135deg, #c62828, #ef5350);
   border: 2px solid #ffcdd2;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);

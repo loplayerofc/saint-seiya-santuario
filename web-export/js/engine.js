@@ -3427,6 +3427,7 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
     }
 
     // Custo de Cosmo preservado do original (com multiplicador do rift)
+    const cosmoBeforeCast = player.cosmo;
     player.cosmo -= Math.ceil(skill.cost * (rift ? rift.cosmoCostMult() : 1));
     if (SkSys) SkSys.markSkillCast(idx, skill, buffRun);
     skillCooldowns[idx] = timing.cooldown;

@@ -25,10 +25,10 @@ body.layout-desktop .desktop-bottom-bar {
 
 body.layout-desktop .skill-bar-frame-wrap {
   position: relative;
-  width: min(720px, calc(100vw - 140px));
+  width: min(448px, calc(100vw - 140px));
   flex-shrink: 0;
   user-select: none;
-  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.85));
+  filter: drop-shadow(0 8px 20px rgba(0,  0, 0, 0.85));
 }
 
 body.layout-desktop .skill-bar-art {
@@ -65,19 +65,14 @@ body.layout-desktop .skills-row {
   bottom: var(--sb-bottom, 20%);
   z-index: 1;
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 2px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 3px;
   align-items: stretch;
   background: rgba(6, 9, 16, 0.9);
   border-radius: 4px;
 }
 
-body.layout-desktop .skills-row.combo-12 {
-  gap: 2px;
-}
-
-body.layout-desktop .skill-slot-btn,
-body.layout-desktop .skills-row.combo-12 .skill-slot-btn {
+body.layout-desktop .skill-slot-btn {
   position: relative;
   width: 100%;
   height: 100%;
@@ -106,8 +101,7 @@ body.layout-desktop .skill-slot-btn:hover:not(.locked) {
   z-index: 3;
 }
 
-body.layout-desktop .skill-slot-btn img,
-body.layout-desktop .skills-row.combo-12 .skill-slot-btn img {
+body.layout-desktop .skill-slot-btn img {
   position: relative;
   z-index: 0;
   width: 100%;

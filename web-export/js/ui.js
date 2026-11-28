@@ -1598,7 +1598,6 @@ window.GameUI = (function () {
   }
 
   let renderedSkillsCharKey = "";
-  let mobileSkillPage = 0;
   const SKILL_HOTKEYS = ["1", "2", "3", "4", "5", "6"];
 
   function getSkillVisualMeta(sk, idx, saint) {
@@ -1649,29 +1648,20 @@ window.GameUI = (function () {
   }
 
   function renderMobileSkillCluster(skills) {
-    const pageCount = Math.max(1, Math.ceil((skills.length || 4) / 4));
-    if (mobileSkillPage >= pageCount) mobileSkillPage = 0;
-    const baseIdx = mobileSkillPage * 4;
-    const pageBtn = el("btn-mobile-skill-page");
-    if (pageBtn) {
-      pageBtn.classList.toggle("hidden", pageCount <= 1);
-      pageBtn.textContent = `${baseIdx + 1}-${Math.min(skills.length, baseIdx + 4)} ↻`;
-    }
     const saint = (window.CharacterManager && window.CharacterManager.getCharacterDef(state.saintId))
       || C.SAINTS.find((s) => s.id === state.saintId)
       || C.SAINTS[0];
     const tierClasses = ["sk-tier-signature", "sk-tier-shield", "sk-tier-buff", "sk-tier-line", "sk-tier-core", "sk-tier-gold", "sk-tier-ring", "sk-tier-ultimate"];
-    for (let i = 0; i < 4; i++) {
-      const realIdx = baseIdx + i;
-      const sk = skills[realIdx];
+    for (let i = 0; i < 6; i++) {
+      const sk = skills[i];
       const mBtn = document.querySelector(`.touch-skill-btn[data-skill-slot="${i}"]`) || document.querySelector(`.touch-skill-btn[data-skill="${i}"]`);
       if (!mBtn) continue;
       mBtn.dataset.skillSlot = String(i);
-      mBtn.dataset.skill = String(realIdx);
+      mBtn.dataset.skill = String(i);
       mBtn.classList.toggle("hidden", !sk);
       mBtn.classList.remove(...tierClasses);
       if (sk) {
-        const meta = getSkillVisualMeta(sk, realIdx, saint);
+        const meta = getSkillVisualMeta(sk, i, saint);
         mBtn.classList.add(`sk-tier-${meta.tier}`);
         mBtn.dataset.skillType = meta.skType;
         mBtn.dataset.damageType = meta.dmgType;
@@ -1698,7 +1688,6 @@ window.GameUI = (function () {
       ? window.GameEngine.getActiveSkills()
       : [];
     renderedSkillsCharKey = `${state.saintId}_${state.level}_${state.stars || 1}`;
-    row.classList.toggle("combo-12", skills.length > 6);
 
     skills.forEach((sk, idx) => {
       const fallbackFile = idx === 0 && saint.id === "phoenix" ? "skill_fire.png" : `skill_${Math.min(3, idx)}.png`;
@@ -2531,13 +2520,6 @@ window.GameUI = (function () {
 
     document.querySelectorAll(".touch-skill-btn").forEach((b) => {
       b.addEventListener("click", () => window.GameEngine.triggerSkill(Number(b.dataset.skill)));
-    });
-    el("btn-mobile-skill-page")?.addEventListener("click", () => {
-      const skills = window.GameEngine.getActiveSkills ? window.GameEngine.getActiveSkills() : [];
-      const pageCount = Math.max(1, Math.ceil((skills.length || 4) / 4));
-      mobileSkillPage = (mobileSkillPage + 1) % pageCount;
-      renderMobileSkillCluster(skills);
-      updateHudRuntime();
     });
 
     el("btn-zoom-in").addEventListener("click", () => window.GameEngine.adjustZoom(1.15));
