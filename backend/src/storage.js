@@ -7,6 +7,7 @@ const fs = require("fs");
 const path = require("path");
 const { DATA_DIR, DATABASE_URL } = require("./config");
 const { extractRankingMetrics } = require("./world/ranking");
+const WORLD_RESET = require("./worldReset");
 
 const DB_FILE = path.join(DATA_DIR, "db.json");
 const DB_TMP_FILE = `${DB_FILE}.tmp`;
@@ -88,6 +89,16 @@ function flushPersistDbSync() {
   }
 }
 
+// Reset geral pedido pelo painel (RESET_MUNDO), banco JSON: aplica antes de
+// o servidor atender qualquer requisição. Ver src/worldReset.js.
+if (!pgPool && process.env[WORLD_RESET.ENV_VAR]) {
+  try {
+    if (WORLD_RESET.applyJsonReset(db, DATA_DIR, process.env[WORLD_RESET.ENV_VAR]).applied) flushPersistDbSync();
+  } catch (err) {
+    console.error("[Reset do mundo] Falhou; o servidor segue com os dados atuais:", err.message);
+  }
+}
+
 async function initPostgresIfConfigured() {
   if (!pgPool) return;
   try {
@@ -95,6 +106,11 @@ async function initPostgresIfConfigured() {
     if (fs.existsSync(schemaPath)) {
       const sql = fs.readFileSync(schemaPath, "utf8");
       await pgPool.query(sql);
+    }
+    if (process.env[WORLD_RESET.ENV_VAR]) {
+      // Antes de carregar contas/saves para a memória. Se falhar, a transação
+      // é desfeita e o servidor sobe normalmente com os dados intactos.
+      await WORLD_RESET.applyPostgresReset(pgPool, process.env[WORLD_RESET.ENV_VAR]).catch(() => {});
     }
     const uRes = await pgPool.query("SELECT username, email, password_hash, created_at FROM users");
     for (const r of uRes.rows) {

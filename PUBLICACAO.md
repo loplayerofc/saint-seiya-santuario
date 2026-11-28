@@ -132,3 +132,12 @@ Use `scripts/reset_world.js` no mesmo ambiente do servidor (com o mesmo `DATABAS
 
 No disco efêmero do Render, copie o arquivo de backup para fora antes de reiniciar. No PostgreSQL, faça também um backup pelo painel do provedor. Os jogadores que tiverem um save antigo no navegador não o reenviam: ao recriar a conta, o cliente percebe que o save local é mais antigo que a conta, guarda uma cópia e começa do zero.
 
+#### Sem terminal (Render gratuito): reset pela variável `RESET_MUNDO`
+
+1. No painel do Render → **Environment**, adicione `RESET_MUNDO` com o valor `RESETAR-TUDO` (apaga contas, personagens/ranking e chat) ou `RESETAR-PERSONAGENS` (mantém contas e senhas).
+2. Salve: o Render reinicia o serviço (ou use **Manual Deploy → Deploy latest commit**). O reset roda na inicialização, **antes** de o servidor atender qualquer jogador.
+3. Confira nos **Logs** a linha `[Reset do mundo] "RESETAR-TUDO" APLICADO: …` ou abra `/api/health` (campo `worldReset`).
+4. Remova a variável. Mesmo que fique, o mesmo valor **não roda de novo** (fica registrado no banco). Para um novo reset no futuro, use outro valor, por exemplo `RESETAR-TUDO-2`.
+
+Backup automático antes de apagar: no PostgreSQL vai para a tabela `world_resets` (coluna `backup`) do próprio banco; no JSON vai para `DATA_DIR/reset-backups/`. Se algo falhar no meio, a transação é desfeita e nada é apagado. Valores diferentes dos dois acima são ignorados com um aviso no log.
+

@@ -1,12 +1,14 @@
 {
-  "version": "1.2.0",
+  "version": "1.3.0",
   "storageMode": "perCharacter",
-  "maxSkillLevel": 150,
+  "maxSkillLevel": 200,
   "startingSkillLevel": 1,
-  "softCapHalfLife": 80,
+  "softCapHalfLife": 400,
   "curve": {
     "basePoints": 20,
-    "growthRate": 1.055
+    "growthRate": 1.055,
+    "lateLevel": 150,
+    "lateGrowthRate": 1.008
   },
   "levelCompatibility": {
     "minDiff": -15,
@@ -22,8 +24,8 @@
       "icon": "✨",
       "desc": "Sobe muito mais rápido treinando técnicas nos Trainers. Aumenta Dano das Magias, Cosmo Máx. e Regeneração.",
       "pointsPerCosmoSpent": 0.22,
-      "skillDmgPctPerLevel": 0.010,
-      "maxCosmoPctPerLevel": 0.0075,
+      "skillDmgPctPerLevel": 0.0065,
+      "maxCosmoPctPerLevel": 0.0050,
       "cosmoRegenPctPerLevel": 0.0006,
       "cosmoRegenPerLevel": 0.10
     },
@@ -31,9 +33,9 @@
       "id": "attackSpeed",
       "name": "Vel. de Ataque",
       "icon": "⚡",
-      "desc": "Sobe muito mais rápido golpeando os Trainers. Aumenta a Velocidade dos Ataques Básicos.",
+      "desc": "Sobe muito mais rápido golpeando os Trainers. Cada nível deixa o Golpe Básico e a técnica Fast (slot 1) mais rápidos.",
       "pointsPerAction": 3.2,
-      "attackSpeedPctPerLevel": 0.0115
+      "attackSpeedPctPerLevel": 0.0090
     },
     {
       "id": "melee",
@@ -41,8 +43,8 @@
       "icon": "⚔️",
       "desc": "Sobe ao treinar golpes físicos nos Trainers ou monstros. Aumenta Dano Físico e Chance de Acerto.",
       "pointsPerAction": 2.6,
-      "dmgPctPerLevel": 0.0075,
-      "hitPctPerLevel": 0.0025
+      "dmgPctPerLevel": 0.0055,
+      "hitPctPerLevel": 0.0020
     },
     {
       "id": "shielding",
@@ -50,9 +52,9 @@
       "icon": "🛡️",
       "desc": "Sobe muito mais rápido no sparring dos Trainers ou bloqueando monstros. Aumenta Defesa e Mitigação.",
       "pointsPerHit": 3.0,
-      "defPctPerLevel": 0.0085,
-      "blockMitPerLevel": 0.0015,
-      "maxBlockMitBonus": 0.10
+      "defPctPerLevel": 0.0065,
+      "blockMitPerLevel": 0.0012,
+      "maxBlockMitBonus": 0.15
     },
     {
       "id": "dodge",
@@ -61,7 +63,7 @@
       "desc": "Sobe ao esquivar ou enfrentar golpes no treino e combate. Aumenta Chance de Esquiva.",
       "pointsOnDodge": 5.5,
       "pointsOnHitTaken": 1.4,
-      "dodgePctPerLevel": 0.0025
+      "dodgePctPerLevel": 0.0016
     }
   ]
 }

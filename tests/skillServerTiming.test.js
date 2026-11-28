@@ -53,11 +53,11 @@ test("3. fast tem grupo prÃ³prio; burst/especial/ultimate compartilham a exaustÃ
   }
 });
 
-test("4. continua barrando cliente adulterado (fast < 0,5 s, burst < 3,4 s)", () => {
+test("4. continua barrando cliente adulterado (fast < 0,33 s, burst < 3,4 s)", () => {
   const fast = getSkillServerWindow(skillsData, 0, seiya.skills[0]);
   const burst = getSkillServerWindow(skillsData, 1, seiya.skills[1]);
   const ult = getSkillServerWindow(skillsData, 5, seiya.skills[5]);
-  assert.ok(fast.slotMs >= 500, `fast ${fast.slotMs}`);
+  assert.ok(fast.slotMs >= 330, `fast ${fast.slotMs}`);
   assert.ok(burst.slotMs >= 3400, `burst ${burst.slotMs}`);
   assert.ok(ult.slotMs >= 30000, `ultimate ${ult.slotMs}`);
 });

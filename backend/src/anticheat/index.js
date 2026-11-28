@@ -98,6 +98,29 @@ function validateTalentsAndRunes(sd) {
   }
 }
 
+// Teto de subida das skills de treino por save, pelo tempo decorrido (estilo
+// Tibia: dá para deixar treinando nos Trainers, inclusive offline por até 12 h).
+// Ritmo máximo legítimo bem folgado: golpe básico no piso (0,3 s) × 4,2 pts ×
+// trainerMult 2,25 ≈ 32 pts/s → usamos 60 pts/s. Sempre permite ao menos +20
+// níveis (comportamento antigo) para não punir saves esporádicos.
+const TRAINING_MAX_PTS_PER_SEC = 60;
+const TRAINING_MIN_LEVEL_JUMP = 20;
+function maxTrainingLevelReachable(prevLv, prevPts, elapsedSec) {
+  const maxSkill = Number(TRAINING_DATA.maxSkillLevel || 150);
+  const TS = G.TrainingSystem;
+  let lv = Math.max(1, Math.floor(prevLv));
+  let budget = Math.max(0, prevPts) + Math.max(0, elapsedSec) * TRAINING_MAX_PTS_PER_SEC;
+  if (TS && typeof TS.getPointsRequired === "function") {
+    while (lv < maxSkill) {
+      const req = TS.getPointsRequired(lv);
+      if (!(req > 0) || budget < req) break;
+      budget -= req;
+      lv += 1;
+    }
+  }
+  return Math.min(maxSkill, Math.max(lv, Math.floor(prevLv) + TRAINING_MIN_LEVEL_JUMP));
+}
+
 function sanitizeIncomingSave(incomingRaw, prevSave, meta = {}) {
   const sd = stripUnsafeKeys(incomingRaw);
   delete sd._srv; // estado da guarda: só o servidor escreve
@@ -106,6 +129,9 @@ function sanitizeIncomingSave(incomingRaw, prevSave, meta = {}) {
   sd.stars = Math.max(1, Math.min(21, Math.floor(Number(sd.stars || 1))));
   sd.gold = Math.max(0, Math.floor(Number(sd.gold || 0)));
   if (prevSave) {
+    const nowMs = Number(meta.now) || Date.now();
+    const prevMs = Number(meta.prevServerTime) || nowMs;
+    const elapsedSec = Math.max(0, (nowMs - prevMs) / 1000);
     if (sd.trainingByChar && typeof sd.trainingByChar === "object") {
       for (const [cid, blk] of Object.entries(sd.trainingByChar)) {
         if (!blk || typeof blk !== "object") continue;
@@ -113,8 +139,10 @@ function sanitizeIncomingSave(incomingRaw, prevSave, meta = {}) {
         for (const skId of ["cosmo", "attackSpeed", "melee", "shielding", "dodge"]) {
           if (!blk[skId] || typeof blk[skId] !== "object") continue;
           const prevSkLv = Math.max(1, Number((prevBlk[skId] && prevBlk[skId].level) || 1));
+          const prevPts = Math.max(0, Number((prevBlk[skId] && prevBlk[skId].points) || 0));
           let curSkLv = Math.max(1, Math.min(maxSkill, Math.floor(Number(blk[skId].level || 1))));
-          if (curSkLv - prevSkLv > 20) curSkLv = prevSkLv + 20;
+          const maxLv = maxTrainingLevelReachable(prevSkLv, prevPts, elapsedSec);
+          if (curSkLv > maxLv) curSkLv = maxLv;
           blk[skId].level = curSkLv;
         }
       }
@@ -204,6 +232,7 @@ module.exports = {
   validateDisplayName,
   levelAfterXp,
   sanitizeIncomingSave,
+  maxTrainingLevelReachable,
   isPlausibleFragmentDrop,
   getCombatCaps
 };

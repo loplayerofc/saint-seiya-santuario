@@ -643,9 +643,27 @@
     return rows;
   }
 
+  /**
+   * Velocidade de deslocamento REAL no mapa (px/s) a partir do atributo
+   * Velocidade. O atributo continua subindo com nível/sets/talentos (e é o que
+   * a progressão offline usa), mas o passo no mapa cresce bem menos e com teto
+   * suave: antes um Nv 376 corria ~500 px/s (8 tiles/s) e a folha de
+   * caminhada disparava. Agora: Nv 1 ≈ 150 px/s, Nv 376 ≈ 210, máximo 260.
+   */
+  const MOVE_SPEED = { basePx: 150, refStat: 150, slope: 0.3, kneePx: 210, slopeAfterKnee: 0.12, minPx: 110, maxPx: 260 };
+  function getMoveSpeedPx(speedStat) {
+    const M = MOVE_SPEED;
+    const s = Number(speedStat);
+    let px = M.basePx + ((Number.isFinite(s) ? s : M.refStat) - M.refStat) * M.slope;
+    if (px > M.kneePx) px = M.kneePx + (px - M.kneePx) * (M.slopeAfterKnee / M.slope);
+    return Math.max(M.minPx, Math.min(M.maxPx, px));
+  }
+
   return {
     init,
     getConfig,
+    getMoveSpeedPx,
+    MOVE_SPEED,
     getPacingConfig,
     getMaxLevel,
     getDifficultyTier,

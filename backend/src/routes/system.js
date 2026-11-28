@@ -26,6 +26,7 @@ module.exports = [
         version: BUILD_ID,
         startedAt: SERVER_STARTED_AT,
         database: pgPool ? "postgresql" : "json",
+        worldReset: require("../worldReset").getLastReset(),
         onlineCount: Math.max(activePresence.size, WORLD.players.size),
         totalAccounts: Object.keys(db.users).length,
         instances: {

@@ -25,8 +25,8 @@
       version: "1.0.0",
       slotTypes: ["fast", "burst", "burst", "special", "special", "ultimate"],
       pauseBasicDuringHeavy: true,
-      min: { fastInterval: 0.6, cooldownFloorPct: 0.5 },
-      fast: { interval: 1.5, multiHitGap: 0.08, effectFrames: 4, effectFrameMs: 50 },
+      min: { fastInterval: 0.4, cooldownFloorPct: 0.5 },
+      fast: { interval: 1.3, multiHitGap: 0.08, effectFrames: 4, effectFrameMs: 50 },
       burst: { cooldown: 8.0, exhaust: 2.0, windup: 0.25, effectFrames: 4, effectFrameMs: 90 },
       special: { cooldown: 25.0, exhaust: 2.0, windup: 0.40, effectFrames: 4, effectFrameMs: 130 },
       ultimate: { cooldown: 75.0, exhaust: 3.0, windup: 0.60, effectFrames: 4, effectFrameMs: 180 },
@@ -74,8 +74,10 @@
 
     let cooldown;
     if (type === "fast") {
-      cooldown = Number(base.interval || 1.5) / Math.max(0.1, atkMult);
-      cooldown = Math.max(Number(min.fastInterval || 0.6), cooldown);
+      // Fast: intervalo base ÷ Vel. de Ataque total (treino × talentos × buffs).
+      // Ex.: 1,3 s sem treino → ~0,63 s com Vel. de Ataque 100 → piso de 0,4 s.
+      cooldown = Number(base.interval || 1.3) / Math.max(0.1, atkMult);
+      cooldown = Math.max(Number(min.fastInterval || 0.4), cooldown);
     } else {
       const orig = Number(base.cooldown || 3);
       cooldown = orig * Math.max(0, cdMult);

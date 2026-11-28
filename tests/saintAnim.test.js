@@ -90,7 +90,7 @@ console.log("PASS: interpolação entre pacotes, previsão curta e teleporte");
   assert.ok(maxJump < 9, `salto máximo por quadro ${maxJump.toFixed(2)} px`);
   assert.strictEqual(Math.round(peer.x), 570, "para exatamente onde o jogador parou");
   assert.strictEqual(peer.moving, false);
-  assert.ok(Math.abs(peer.walkTime - 570 / SA.STEP_PX) < 2, "passos acompanham a distância percorrida");
+  assert.ok(Math.abs(peer.walkTime - 570 / SA.stepLengthFor(200)) < 2, `passos acompanham a distância percorrida (${peer.walkTime.toFixed(1)})`);
   assert.ok(tr.delay >= SA.INTERP_DELAY_MS && tr.delay <= SA.MAX_DELAY_MS);
 }
 console.log("PASS: movimento remoto contínuo com rede oscilando");
@@ -148,11 +148,14 @@ console.log("PASS: buff do cavaleiro sincronizado para os outros jogadores");
 
 // 8) Andar sem "deslizar": ritmo das pernas, golpe andando e direção estável.
 {
-  // ritmo: 6..10 trocas de quadro por segundo andando (152 px/s) e correndo (x1,38)
-  for (const v of [152, 152 * 1.38]) {
-    const perSec = v / SA.STEP_PX;
-    assert.ok(perSec >= 6 && perSec <= 10, `ritmo das pernas ${perSec.toFixed(1)}/s a ${v.toFixed(0)} px/s`);
+  // ritmo: 6..8 trocas de quadro por segundo do Nv 1 andando (150 px/s) até o
+  // teto (260 px/s correndo): acima de ~176 px/s o passo alonga em vez de acelerar
+  for (const v of [150, 150 * 1.2, 210, 260, 260 * 1.2]) {
+    const perSec = v / SA.stepLengthFor(v);
+    assert.ok(perSec >= 6 && perSec <= SA.MAX_STEPS_PER_SEC + 1e-9, `ritmo das pernas ${perSec.toFixed(1)}/s a ${v.toFixed(0)} px/s`);
   }
+  assert.strictEqual(SA.stepLengthFor(0), SA.STEP_PX);
+  assert.strictEqual(SA.stepLengthFor(NaN), SA.STEP_PX);
   // golpe parado mostra a pose de ataque; andando, as pernas continuam no passo
   const still = SA.frameFor({ facing: 3, attackAnim: 0.2, attackAnimDur: 0.28, moving: false, walkTime: 1 });
   assert.strictEqual(still.col, 3);

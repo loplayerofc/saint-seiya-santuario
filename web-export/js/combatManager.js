@@ -60,6 +60,9 @@
   let chaseMode = "stand";
   let autoTargetNext = true;
   let tickAccum = 0;
+  // Alvo validado no último tick (150 ms): o golpe básico é tentado a cada frame
+  // para não arredondar o ritmo para múltiplos de 150 ms (0,38 s virava 0,45 s).
+  let tickTarget = null;
   let attackTimer = 0;
 
   function init(cfg) {
@@ -113,6 +116,25 @@
     const c = cfg || combatCfg;
     const map = c.attackIntervalByCharacter || {};
     return Number(map[charId] || c.defaultAttackIntervalSec || 2.0);
+  }
+
+  /**
+   * Intervalo real do Golpe Básico (s). Base = intervalo do personagem ×
+   * intervalFactor, limitada a baseCapSec (0,90 s — o ritmo sem treino de sempre),
+   * e DIVIDIDA pela Velocidade de Ataque total (treino × talentos × buffs), com
+   * piso minSec. Antes havia um teto fixo de 0,90 s aplicado DEPOIS do bônus, então
+   * os primeiros ~30–55% de Vel. de Ataque não mudavam nada no golpe básico.
+   * Ex. (Fênix): sem treino 0,90 s; Vel. de Ataque 100 (+84%) ≈ 0,49 s; 200 ≈ 0,38 s.
+   */
+  function getBasicAttackIntervalSec(charId, attackSpeedMult = 1, cfg = combatCfg) {
+    const c = cfg || combatCfg;
+    const ba = c.basicAttack || {};
+    const factor = Number(ba.intervalFactor || 0.65);
+    const baseCap = Number(ba.baseCapSec || 0.90);
+    const minSec = Number(ba.minSec || 0.30);
+    const base = Math.min(baseCap, getAttackIntervalSec(charId, c) * factor);
+    const mult = Math.max(0.5, Number(attackSpeedMult) || 1);
+    return Math.max(minSec, base / mult);
   }
 
   function hasLineOfSight(map, x0, y0, x1, y1, tileSize = 64) {
@@ -382,8 +404,12 @@
     if (attackTimer > 0) attackTimer = Math.max(0, attackTimer - dt);
     const intervalSec = Number(combatCfg.tickIntervalMs || 150) / 1000;
     tickAccum += dt;
-    if (tickAccum < intervalSec) return;
+    if (tickAccum < intervalSec) {
+      if (attackTimer <= 0 && tickTarget && ctx) tryAutoAttack(tickTarget, ctx);
+      return;
+    }
     tickAccum = 0;
+    tickTarget = null;
 
     if (!ctx) return;
     const {
@@ -444,13 +470,28 @@
       clearChaseMoveTarget();
     }
 
-    if (attackTimer <= 0 && dist <= meleePx * 1.25) {
-      if (!combatCfg.lineOfSightCheck || hasLineOfSight(map, player.x, player.y, target.x, target.y, ts)) {
-        if (performAutoAttackOn && performAutoAttackOn(target)) {
-          attackTimer = getAttackIntervalSec(state?.saintId || "pegasus");
-        }
-      }
+    tickTarget = target;
+    if (attackTimer <= 0) tryAutoAttack(target, ctx);
+  }
+
+  function tryAutoAttack(target, ctx) {
+    const { state, player, map, performAutoAttackOn } = ctx;
+    if (!target || target.state === "dead" || (ctx.selectedMonsterId && target.id !== ctx.selectedMonsterId && !ctx.isBotActive)) {
+      tickTarget = null;
+      return false;
     }
+    const ts = Number(combatCfg.tileSize || 64);
+    const meleePx = Number(combatCfg.meleeRangeTiles || 1.35) * ts;
+    if (Math.hypot(target.x - player.x, target.y - player.y) > meleePx * 1.25) return false;
+    if (combatCfg.lineOfSightCheck && !hasLineOfSight(map, player.x, player.y, target.x, target.y, ts)) return false;
+    // O engine já define o próprio ritmo (resetAttackTimer com o intervalo
+    // escalado pela Vel. de Ataque). Antes este tick sobrescrevia com o
+    // intervalo bruto (1,8–2,15 s), e o ataque automático no alvo ignorava o treino.
+    if (performAutoAttackOn && performAutoAttackOn(target)) {
+      if (attackTimer <= 0) attackTimer = getBasicAttackIntervalSec(state?.saintId || "pegasus");
+      return true;
+    }
+    return false;
   }
 
   return {
@@ -464,7 +505,10 @@
     setAutoTargetNext,
     getAttackIntervalSec,
     getAttackTimer: () => attackTimer,
-    resetAttackTimer: (charId) => { attackTimer = getAttackIntervalSec(charId); },
+    getBasicAttackIntervalSec,
+    resetAttackTimer: (charId, sec = null) => {
+      attackTimer = Number.isFinite(Number(sec)) && sec !== null ? Math.max(0, Number(sec)) : getBasicAttackIntervalSec(charId);
+    },
     hasLineOfSight,
     getMonsterResistances,
     computeHitAndDodge,

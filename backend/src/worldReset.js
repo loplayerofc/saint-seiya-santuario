@@ -1,0 +1,153 @@
+"use strict";
+/**
+ * Reset geral do mundo NA INICIALIZAÇÃO do servidor, para hospedagens sem
+ * terminal (ex.: Render gratuito). Acionado pela variável de ambiente:
+ *
+ *   RESET_MUNDO=RESETAR-TUDO          apaga contas, personagens (saves/ranking) e chat
+ *   RESET_MUNDO=RESETAR-PERSONAGENS   apaga personagens e chat, MANTÉM contas e senhas
+ *
+ * O valor inteiro é o identificador do reset e cada identificador roda UMA
+ * única vez: fica registrado no próprio banco, então reinícios/hibernação não
+ * apagam de novo. Para um novo reset no futuro use outro valor, ex.:
+ * RESETAR-TUDO-2. Antes de apagar, grava um backup completo:
+ *   PostgreSQL → tabela world_resets (coluna backup), no mesmo banco
+ *   JSON       → DATA_DIR/reset-backups/ + registro em db.meta.worldResets
+ */
+const fs = require("fs");
+const path = require("path");
+
+const ENV_VAR = "RESET_MUNDO";
+
+const SEED_CHAT = () => [
+  { name: "Grande Mestre", text: "O Santuário aguarda seus Cavaleiros!", channel: "general", ts: Date.now() },
+  { name: "Marin", text: "Dúvidas sobre caça, armaduras ou Bot? Pergunte aqui!", channel: "help", ts: Date.now() },
+  { name: "Kiki", text: "Anuncie equipamentos raros, de Ouro e trocas com outros Cavaleiros!", channel: "trade", ts: Date.now() }
+];
+
+/** Último reset aplicado ou encontrado já aplicado (exibido em /api/health). */
+let lastReset = null;
+
+/**
+ * Lê o pedido de reset. Retorna null se não houver pedido ou se o valor for
+ * inválido (valor errado nunca apaga nada).
+ */
+function parseResetRequest(raw) {
+  const id = String(raw == null ? "" : raw).trim();
+  if (!id) return null;
+  if (!/^[A-Za-z0-9._:-]{1,64}$/.test(id)) return { invalid: true, id };
+  const upper = id.toUpperCase();
+  if (upper.startsWith("RESETAR-TUDO")) return { id, onlySaves: false };
+  if (upper.startsWith("RESETAR-PERSONAGENS")) return { id, onlySaves: true };
+  return { invalid: true, id };
+}
+
+function warnInvalid(req) {
+  console.warn(`[Reset do mundo] ${ENV_VAR}="${req.id}" ignorado: use RESETAR-TUDO ou RESETAR-PERSONAGENS. Nada foi apagado.`);
+}
+
+function logApplied(req, counts, where) {
+  console.log(`[Reset do mundo] "${req.id}" APLICADO: ${counts.users} contas, ${counts.saves} personagens e ${counts.chat} mensagens ` +
+    `${req.onlySaves ? "(contas mantidas) " : ""}apagados. Backup: ${where}. ` +
+    `Pode remover a variável ${ENV_VAR} do painel (mesmo se ficar, não roda de novo).`);
+}
+
+function logAlready(req, at) {
+  console.log(`[Reset do mundo] "${req.id}" já foi aplicado em ${new Date(Number(at)).toISOString()}; nada a fazer. ` +
+    `Remova ${ENV_VAR} do painel ou use outro valor (ex.: RESETAR-TUDO-2) para um novo reset.`);
+}
+
+/** Reset no banco JSON já carregado em memória (altera o objeto db no lugar). */
+function applyJsonReset(db, dataDir, rawValue) {
+  const req = parseResetRequest(rawValue);
+  if (!req) return { applied: false };
+  if (req.invalid) { warnInvalid(req); return { applied: false, invalid: true }; }
+  db.meta = db.meta && typeof db.meta === "object" ? db.meta : {};
+  const history = Array.isArray(db.meta.worldResets) ? db.meta.worldResets : [];
+  const prev = history.find((r) => r && r.id === req.id);
+  if (prev) {
+    lastReset = { id: prev.id, at: prev.at, applied: false };
+    logAlready(req, prev.at);
+    return { applied: false, already: true };
+  }
+  const counts = {
+    users: Object.keys(db.users || {}).length,
+    saves: Object.keys(db.saves || {}).length,
+    chat: Array.isArray(db.chat) ? db.chat.length : 0
+  };
+  const backupDir = path.join(dataDir, "reset-backups");
+  fs.mkdirSync(backupDir, { recursive: true });
+  const at = Date.now();
+  const backupFile = path.join(backupDir, `db-${new Date(at).toISOString().replace(/[:.]/g, "-")}.json`);
+  fs.writeFileSync(backupFile, JSON.stringify(db));
+  if (!req.onlySaves) db.users = {};
+  db.saves = {};
+  db.chat = SEED_CHAT();
+  history.push({ id: req.id, at, onlySaves: req.onlySaves, counts, backup: path.basename(backupFile) });
+  db.meta.worldResets = history;
+  lastReset = { id: req.id, at, applied: true, counts };
+  logApplied(req, counts, backupFile);
+  return { applied: true, counts, backupFile };
+}
+
+/**
+ * Reset no PostgreSQL, ANTES de carregar os dados para a memória. Tudo numa
+ * transação com trava: dois processos subindo juntos não aplicam duas vezes.
+ */
+async function applyPostgresReset(pool, rawValue) {
+  const req = parseResetRequest(rawValue);
+  if (!req) return { applied: false };
+  if (req.invalid) { warnInvalid(req); return { applied: false, invalid: true }; }
+  const client = await pool.connect();
+  try {
+    await client.query(`CREATE TABLE IF NOT EXISTS world_resets (
+      reset_id VARCHAR(64) PRIMARY KEY,
+      applied_at BIGINT NOT NULL,
+      only_saves BOOLEAN NOT NULL DEFAULT FALSE,
+      counts JSONB NOT NULL,
+      backup JSONB NOT NULL
+    )`);
+    await client.query("BEGIN");
+    await client.query("LOCK TABLE world_resets IN EXCLUSIVE MODE");
+    const prev = await client.query("SELECT applied_at FROM world_resets WHERE reset_id = $1", [req.id]);
+    if (prev.rows.length > 0) {
+      await client.query("COMMIT");
+      lastReset = { id: req.id, at: Number(prev.rows[0].applied_at), applied: false };
+      logAlready(req, prev.rows[0].applied_at);
+      return { applied: false, already: true };
+    }
+    const backup = {
+      users: (await client.query("SELECT username, email, password_hash, created_at FROM users")).rows,
+      player_saves: (await client.query("SELECT username, save_json, server_time FROM player_saves")).rows,
+      chat_messages: (await client.query("SELECT name, text, channel, ts FROM chat_messages")).rows
+    };
+    const counts = { users: backup.users.length, saves: backup.player_saves.length, chat: backup.chat_messages.length };
+    await client.query("DELETE FROM player_saves");
+    await client.query("DELETE FROM chat_messages");
+    if (!req.onlySaves) await client.query("DELETE FROM users");
+    for (const m of SEED_CHAT()) {
+      await client.query("INSERT INTO chat_messages (name, text, channel, ts) VALUES ($1, $2, $3, $4)", [m.name, m.text, m.channel, m.ts]);
+    }
+    const at = Date.now();
+    await client.query(
+      "INSERT INTO world_resets (reset_id, applied_at, only_saves, counts, backup) VALUES ($1, $2, $3, $4, $5)",
+      [req.id, at, req.onlySaves, JSON.stringify(counts), JSON.stringify(backup)]
+    );
+    await client.query("COMMIT");
+    lastReset = { id: req.id, at, applied: true, counts };
+    logApplied(req, counts, `tabela world_resets (reset_id = '${req.id}')`);
+    return { applied: true, counts };
+  } catch (err) {
+    try { await client.query("ROLLBACK"); } catch (_) { /* sem transação aberta */ }
+    console.error("[Reset do mundo] Falhou; NADA foi apagado:", err.message);
+    lastReset = { id: req.id, applied: false, error: err.message };
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+function getLastReset() {
+  return lastReset ? Object.assign({}, lastReset) : null;
+}
+
+module.exports = { ENV_VAR, SEED_CHAT, parseResetRequest, applyJsonReset, applyPostgresReset, getLastReset };
