@@ -854,7 +854,18 @@ window.GameEngine = (function () {
     if (window.GameLog) {
       window.GameLog(`[DEBUG COMBATE] ${combatDebug ? "ATIVADO (F9)" : "DESATIVADO"}`, "info");
     }
+    if (combatDebug) skillTimeline.length = 0;
     return combatDebug;
+  }
+
+  // ETAPA 5: linha do tempo de tempo das skills (só grava em modo depuração)
+  const MAX_TIMELINE = 400;
+  const skillTimeline = [];
+  let debugElapsed = 0;
+  function recordSkillTimeline(evt) {
+    if (!combatDebug) return;
+    if (skillTimeline.length >= MAX_TIMELINE) skillTimeline.shift();
+    skillTimeline.push({ t: debugElapsed, idx: evt.idx, phase: evt.phase, type: evt.type || null });
   }
 
   let lastCombatAt = 0;
@@ -3539,9 +3550,11 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
 
     if (isHeavy) {
       skillCasts[idx] = { phase: "windup", timer: timing.windup, idx, skill, timing, chainMult, skillMapScale };
+      recordSkillTimeline({ idx, phase: "windup-start", type: timing.type });
       return true;
     }
     applySkillImpact(idx, skill, chainMult, skillMapScale);
+    recordSkillTimeline({ idx, phase: "trigger", type: timing.type });
     return true;
   }
 
@@ -4196,6 +4209,7 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
 
   function update(dt) {
     if (!currentMap || !state) return;
+    debugElapsed += dt;
     if (peerPlayers.length) {
       const sNow = serverClock.now();
       const lerpT = Math.min(1, Math.max(0.05, dt * 9));
@@ -6638,6 +6652,13 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
     getSkillCooldowns: () => (window.SkillSystem ? window.SkillSystem.getCooldowns() : skillCooldowns),
     getSkillCasts: () => skillCasts.slice(),
     getSkillCastState: (idx) => (skillCasts[idx] ? { phase: skillCasts[idx].phase, timer: skillCasts[idx].timer, isHeavy: skillCasts[idx].isHeavy } : null),
+    getSkillTimeline: () => skillTimeline.slice(),
+    dumpSkillTimeline: () => {
+      if (!skillTimeline.length) { if (window.GameLog) window.GameLog("[DEBUG TEMPO] Linha do tempo vazia (ative o Debug de Combate F9 primeiro)", "info"); return []; }
+      const lines = skillTimeline.map((e) => `[${e.t.toFixed(2)}s] slot${e.idx} ${e.phase}${e.type ? " (" + e.type + ")" : ""}`);
+      if (window.GameLog) window.GameLog("[DEBUG TEMPO] Linhas: " + lines.join(" | "), "info");
+      return skillTimeline.slice();
+    },
     isHeavyCastActive: () => isHeavyCastActive(),
     getPotionCooldowns: () => ({ hp: hpPotionCd, cosmo: cosmoPotionCd }),
     getRegionReqLevel,
