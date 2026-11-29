@@ -58,9 +58,13 @@ function verifyToken(token) {
   return decoded;
 }
 
+// Token da sessão: "Authorization: Bearer ..." ou o cabeçalho próprio
+// "X-Session-Token" (alguns proxies de prévia descartam o Authorization).
 function bearerToken(req) {
   const header = req.headers.authorization || "";
-  return header.startsWith("Bearer ") ? header.slice(7) : "";
+  if (header.startsWith("Bearer ") && header.length > 7) return header.slice(7);
+  const own = req.headers["x-session-token"];
+  return typeof own === "string" ? own.trim() : "";
 }
 
 /** Conta do token "Authorization: Bearer ..." (null se inválido ou conta apagada). */

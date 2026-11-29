@@ -5,7 +5,7 @@
 const { db, pgPool, persistDb, flushPersistDbAsync, pgPersistUser } = require("../storage");
 const { TOKEN_REFRESH_AFTER_MS } = require("../config");
 const { sendJson, readBody, checkIpRateLimit } = require("../http");
-const { hashPassword, verifyPassword, signToken, verifyToken, getAuthUser, issuePlayTicket } = require("../auth");
+const { hashPassword, verifyPassword, signToken, verifyToken, bearerToken, getAuthUser, issuePlayTicket } = require("../auth");
 
 module.exports = [
   {
@@ -73,8 +73,7 @@ module.exports = [
     method: "POST",
     path: "/api/auth/refresh",
     async handler(req, res, reqUrl) {
-      const header = req.headers.authorization || "";
-      const decoded = verifyToken(header.startsWith("Bearer ") ? header.slice(7) : "");
+      const decoded = verifyToken(bearerToken(req));
       if (!decoded || !db.users[decoded.u]) return sendJson(res, 401, { error: "Sessão expirada. Entre novamente." });
       const age = Date.now() - Number(decoded.iat || 0);
       if (decoded.exp !== undefined && decoded.pv !== undefined && age < TOKEN_REFRESH_AFTER_MS) {

@@ -1049,7 +1049,7 @@
         try {
           const tr = await fetch(API_BASE + "/auth/play-ticket", {
             method: "POST",
-            headers: { Authorization: "Bearer " + getToken() },
+            headers: { Authorization: "Bearer " + getToken(), "X-Session-Token": getToken() },
             cache: "no-store"
           });
           const td = tr.ok ? await tr.json() : null;
@@ -1249,7 +1249,7 @@
         try {
           const headers = {};
           const tok = getToken();
-          if (tok) headers["Authorization"] = "Bearer " + tok;
+          if (tok) { headers["Authorization"] = "Bearer " + tok; headers["X-Session-Token"] = tok; }
           const res = await fetch(`${API_BASE}/leaderboard?category=${encodeURIComponent(activeCategory)}&limit=50`, { headers });
           const data = await res.json();
           const list = data.leaderboard || [];
@@ -1349,7 +1349,7 @@
             return;
           }
           try {
-            const res = await fetch(API_BASE + "/save", { headers: { Authorization: "Bearer " + getToken() } });
+            const res = await fetch(API_BASE + "/save", { headers: { Authorization: "Bearer " + getToken(), "X-Session-Token": getToken() } });
             if (!res.ok) throw new Error("sessão inválida");
             setSessionCookie(getToken());
             // Trava contra laço jogo ↔ portal: depois de 3 voltas em 30 s,

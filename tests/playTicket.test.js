@@ -65,6 +65,14 @@ function request(port, method, p, { headers = {}, body = null } = {}) {
     assert.strictEqual(again.status, 302, "ingresso usado volta para o portão");
     assert.strictEqual(again.headers.location, "/?entrar=1");
 
+    // Proxy de prévia que descarta Authorization e Cookie: o cabeçalho próprio basta
+    const viaOwn = await request(port, "POST", "/api/auth/play-ticket", { headers: { "X-Session-Token": token } });
+    assert.strictEqual(viaOwn.status, 200, "X-Session-Token autentica sem Authorization");
+    const refresh = await request(port, "POST", "/api/auth/refresh", { headers: { "X-Session-Token": token, "Content-Type": "application/json" }, body: "{}" });
+    assert.strictEqual(refresh.status, 200, "renovação aceita o cabeçalho próprio");
+    const badOwn = await request(port, "POST", "/api/auth/play-ticket", { headers: { "X-Session-Token": "falso.token" } });
+    assert.strictEqual(badOwn.status, 401);
+
     const bogus = await request(port, "GET", "/play?ticket=inventado");
     assert.strictEqual(bogus.status, 302);
 
@@ -82,6 +90,9 @@ function request(port, method, p, { headers = {}, body = null } = {}) {
   const gate = fs.readFileSync(path.join(ROOT, "web-export", "js", "authGate.js"), "utf8");
   assert.match(gate, /params\.delete\("ticket"\)/);
   assert.match(gate, /history\.replaceState/);
+  const net = fs.readFileSync(path.join(ROOT, "web-export", "js", "network.js"), "utf8");
+  assert.match(net, /headers\["X-Session-Token"\] = token/, "cliente envia o cabeçalho próprio");
+  assert.match(fs.readFileSync(path.join(ROOT, "backend", "src", "http.js"), "utf8"), /X-Session-Token/, "CORS libera o cabeçalho");
 
   fs.rmSync(tmp, { recursive: true, force: true });
   console.log("playTicket OK");
