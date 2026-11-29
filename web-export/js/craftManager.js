@@ -1341,6 +1341,208 @@
     };
   }
 
+  // ---------------------------------------------------------------------------
+  // EXCEDENTE DE MATERIAIS
+  // "Necessário" = soma das receitas das peças do set que ainda não foram forjadas.
+  // Tudo acima disso é excedente: pode ser refinado (3→1 no próprio set), vendido
+  // ou, em sets concluídos, convertido no material do próximo set (N→1, mesmo tier).
+  // ---------------------------------------------------------------------------
+  const SURPLUS_DEFAULTS = { convertRatio: 4, convertGoldPerTier: 600, convertMinGold: 300 };
+
+  function getSurplusConfig() {
+    return Object.assign({}, SURPLUS_DEFAULTS, (setsCfg && setsCfg.surplus) || {});
+  }
+
+  function getMaterialSellUnit(mat) {
+    if (!mat) return 0;
+    const sp = (dropsCfg && dropsCfg.sellPrices) || {};
+    let unit = Number(sp.materialsById && sp.materialsById[mat.id]) || 0;
+    if (!unit) {
+      const tier = Math.max(1, Math.min(5, Math.floor(Number(mat.tierIndex) || 1)));
+      const byTier = sp.materialsByTier || {};
+      unit = Number(byTier[tier]) || Number(byTier[1]) || 8;
+    }
+    return Math.max(1, Math.round(unit));
+  }
+
+  function getRemainingMaterialNeed(state, setId) {
+    const need = {};
+    const s = getSetById(setId);
+    if (!s || !s.craftable || s.starterSet || isSetCompleted(state, setId)) return need;
+    for (const slot of SLOTS_ORDER) {
+      if (isPieceCrafted(state, setId, slot)) continue;
+      const rec = getRecipe(setId, slot);
+      for (const [matId, q] of Object.entries((rec && rec.materials) || {})) {
+        need[matId] = (need[matId] || 0) + Math.max(1, Number(q || 1));
+      }
+    }
+    return need;
+  }
+
+  /** Materiais do set com possui / precisa / excedente / falta, ordenados por tier. */
+  function getSetMaterialStatus(state, setId) {
+    const need = getRemainingMaterialNeed(state, setId);
+    const rows = getMaterialsForSet(setId)
+      .slice()
+      .sort((a, b) => Number(a.tierIndex) - Number(b.tierIndex))
+      .map((mat) => {
+        const have = getMaterialCount(state, mat.id);
+        const n = need[mat.id] || 0;
+        const surplus = Math.max(0, have - n);
+        return { mat, tier: Number(mat.tierIndex), have, need: n, surplus, missing: Math.max(0, n - have), sellUnit: getMaterialSellUnit(mat) };
+      });
+    const surplusCount = rows.reduce((a, r) => a + r.surplus, 0);
+    const surplusGold = rows.reduce((a, r) => a + r.surplus * r.sellUnit, 0);
+    const missingCount = rows.reduce((a, r) => a + r.missing, 0);
+    return { setId, completed: isSetCompleted(state, setId), rows, surplusCount, surplusGold, missingCount };
+  }
+
+  /**
+   * Plano de refino automático: usa o excedente dos tiers baixos para cobrir o que
+   * falta nos tiers altos do MESMO set (3→1). Só converte o que vira peça de verdade.
+   */
+  function planAutoRefine(state, setId) {
+    const st = getSetMaterialStatus(state, setId);
+    const byTier = {};
+    for (const r of st.rows) byTier[r.tier] = r;
+    const sim = {};
+    const need = {};
+    for (let t = 1; t <= 5; t++) {
+      sim[t] = byTier[t] ? byTier[t].have : 0;
+      need[t] = byTier[t] ? byTier[t].need : 0;
+    }
+    const counts = { 1: 0, 2: 0, 3: 0, 4: 0 };
+    // tenta produzir exatamente n unidades do tier k (tudo ou nada)
+    const make = (k, n, simS, cnt) => {
+      if (n <= 0) return true;
+      if (k <= 1 || !getTransmuteInfo(setId, k - 1)) return false;
+      const want = TRANSMUTE_RATIO * n;
+      let spare = simS[k - 1] - need[k - 1];
+      if (spare < want && !make(k - 1, want - spare, simS, cnt)) return false;
+      spare = simS[k - 1] - need[k - 1];
+      if (spare < want) return false;
+      simS[k - 1] -= want;
+      simS[k] += n;
+      cnt[k - 1] += n;
+      return true;
+    };
+    for (let k = 5; k >= 2; k--) {
+      const deficit = need[k] - sim[k];
+      if (deficit <= 0) continue;
+      // maior quantidade que dá para produzir por completo
+      let lo = 0;
+      let hi = deficit;
+      while (lo < hi) {
+        const mid = Math.ceil((lo + hi) / 2);
+        if (make(k, mid, Object.assign({}, sim), Object.assign({}, counts))) lo = mid;
+        else hi = mid - 1;
+      }
+      if (lo > 0) make(k, lo, sim, counts);
+    }
+    const steps = [];
+    let goldCost = 0;
+    for (let t = 1; t <= 4; t++) {
+      if (!counts[t]) continue;
+      const info = getTransmuteInfo(setId, t);
+      if (!info) continue;
+      goldCost += info.goldCost * counts[t];
+      steps.push({ fromTier: t, toTier: t + 1, count: counts[t], consume: counts[t] * TRANSMUTE_RATIO, fromMat: info.fromMat, toMat: info.toMat, goldCost: info.goldCost * counts[t] });
+    }
+    const missingAfter = [];
+    for (let t = 1; t <= 5; t++) {
+      if (byTier[t] && need[t] > sim[t]) missingAfter.push({ mat: byTier[t].mat, missing: need[t] - sim[t] });
+    }
+    return { setId, steps, goldCost, missingAfter, ok: steps.length > 0 };
+  }
+
+  function autoRefineSet(state, setId) {
+    ensureState(state);
+    const plan = planAutoRefine(state, setId);
+    if (!plan.ok) return { ok: false, reasonCode: "nothing_to_refine", reason: "Nada para refinar: o excedente não cobre nenhum material que falta." };
+    if (Number(state.gold || 0) < plan.goldCost) {
+      return { ok: false, reasonCode: "no_gold", reason: `Faltam ${plan.goldCost - Number(state.gold || 0)} moedas para o refino.`, plan };
+    }
+    for (const step of plan.steps) {
+      state.materials[step.fromMat.id] = Math.max(0, getMaterialCount(state, step.fromMat.id) - step.consume);
+      state.materials[step.toMat.id] = getMaterialCount(state, step.toMat.id) + step.count;
+    }
+    state.gold = Math.max(0, Number(state.gold || 0) - plan.goldCost);
+    return { ok: true, mode: "auto_refine", setId, steps: plan.steps, goldSpent: plan.goldCost, goldGained: 0, materials: state.materials, goldRemaining: state.gold };
+  }
+
+  function sellSurplusMaterials(state, setId) {
+    ensureState(state);
+    const st = getSetMaterialStatus(state, setId);
+    if (st.surplusCount <= 0) return { ok: false, reasonCode: "no_surplus", reason: "Este set não tem material sobrando." };
+    const sold = [];
+    for (const r of st.rows) {
+      if (r.surplus <= 0) continue;
+      state.materials[r.mat.id] = r.have - r.surplus;
+      if (state.materials[r.mat.id] <= 0) delete state.materials[r.mat.id];
+      sold.push({ matId: r.mat.id, name: r.mat.name, qty: r.surplus, gold: r.surplus * r.sellUnit });
+    }
+    state.gold = Math.max(0, Number(state.gold || 0)) + st.surplusGold;
+    return { ok: true, mode: "sell", setId, sold, soldCount: st.surplusCount, goldSpent: 0, goldGained: st.surplusGold, materials: state.materials, goldRemaining: state.gold };
+  }
+
+  /** Próximo set (na ordem) que ainda não foi concluído: destino da conversão. */
+  function getSurplusConvertTarget(state, fromSetId) {
+    const from = getSetById(fromSetId);
+    if (!from) return null;
+    return getSets().find((s) => s.craftable && !s.starterSet && Number(s.order ?? 0) > Number(from.order ?? 0) && !isSetCompleted(state, s.id)) || null;
+  }
+
+  function planSurplusConversion(state, fromSetId) {
+    const from = getSetById(fromSetId);
+    if (!from || !from.craftable || from.starterSet) return { ok: false, reasonCode: "invalid_set", reason: "Conjunto inválido." };
+    if (!isSetCompleted(state, fromSetId)) {
+      return { ok: false, reasonCode: "set_incomplete", reason: "Conclua o set antes de converter os materiais dele." };
+    }
+    const target = getSurplusConvertTarget(state, fromSetId);
+    if (!target) return { ok: false, reasonCode: "no_target", reason: "Todos os sets seguintes já estão concluídos." };
+    const cfg = getSurplusConfig();
+    const ratio = Math.max(2, Math.floor(Number(cfg.convertRatio) || 4));
+    const targetMats = getMaterialsForSet(target.id);
+    const st = getSetMaterialStatus(state, fromSetId);
+    const steps = [];
+    let goldCost = 0;
+    for (const r of st.rows) {
+      const toMat = targetMats.find((m) => Number(m.tierIndex) === r.tier);
+      const qty = Math.floor(r.surplus / ratio);
+      if (!toMat || qty <= 0) continue;
+      const unitGold = Math.max(Number(cfg.convertMinGold) || 0, Math.round((Number(target.unlockLevel || 100) / 100) * Number(cfg.convertGoldPerTier || 600) * r.tier));
+      goldCost += unitGold * qty;
+      steps.push({ tier: r.tier, fromMat: r.mat, toMat, consume: qty * ratio, count: qty, goldCost: unitGold * qty });
+    }
+    if (!steps.length) {
+      return { ok: false, reasonCode: "no_surplus", reason: `É preciso ter pelo menos ${ratio} unidades do mesmo material para converter.`, target, ratio, steps, goldCost };
+    }
+    return { ok: true, target, ratio, steps, goldCost };
+  }
+
+  function convertSurplusMaterials(state, fromSetId) {
+    ensureState(state);
+    const plan = planSurplusConversion(state, fromSetId);
+    if (!plan.ok) return plan;
+    if (Number(state.gold || 0) < plan.goldCost) {
+      return { ok: false, reasonCode: "no_gold", reason: `Faltam ${plan.goldCost - Number(state.gold || 0)} moedas para a conversão.`, plan };
+    }
+    for (const step of plan.steps) {
+      state.materials[step.fromMat.id] = Math.max(0, getMaterialCount(state, step.fromMat.id) - step.consume);
+      if (state.materials[step.fromMat.id] <= 0) delete state.materials[step.fromMat.id];
+      state.materials[step.toMat.id] = getMaterialCount(state, step.toMat.id) + step.count;
+    }
+    state.gold = Math.max(0, Number(state.gold || 0) - plan.goldCost);
+    return { ok: true, mode: "convert", setId: fromSetId, targetSetId: plan.target.id, targetName: plan.target.name, steps: plan.steps, goldSpent: plan.goldCost, goldGained: 0, materials: state.materials, goldRemaining: state.gold };
+  }
+
+  function applySurplusAction(state, setId, mode) {
+    if (mode === "auto_refine") return autoRefineSet(state, setId);
+    if (mode === "sell") return sellSurplusMaterials(state, setId);
+    if (mode === "convert") return convertSurplusMaterials(state, setId);
+    return { ok: false, reasonCode: "invalid_mode", reason: "Ação inválida." };
+  }
+
   function buildCraftCostAndFarmTable(kphRates = [500, 700, 900]) {
     const cfg = (dropsCfg && dropsCfg.craftMaterialDrops) || {};
     const chances = cfg.tierChances || { "1": 0.12, "2": 0.08, "3": 0.05, "4": 0.025, "5": 0.0042 };
@@ -1435,6 +1637,17 @@
     getTransmuteInfo,
     canTransmuteMaterial,
     transmuteMaterial,
+    getSurplusConfig,
+    getMaterialSellUnit,
+    getRemainingMaterialNeed,
+    getSetMaterialStatus,
+    planAutoRefine,
+    autoRefineSet,
+    sellSurplusMaterials,
+    getSurplusConvertTarget,
+    planSurplusConversion,
+    convertSurplusMaterials,
+    applySurplusAction,
     buildCraftCostAndFarmTable
   };
 }));

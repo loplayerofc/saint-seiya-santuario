@@ -88,6 +88,11 @@ window.NetworkSync = (function () {
       if (!res.ok) {
         const error = new Error(data.error || ("HTTP " + res.status));
         error.status = res.status;
+        // Token recusado no meio do jogo (expirou, senha trocada em outro
+        // aparelho, conta apagada num reset): sai do jogo em vez de virar convidado.
+        if (res.status === 401 && headers["Authorization"] && !/^\/auth\/(login|register)\b/.test(path)) {
+          endSession("Sua sessão foi encerrada. Entre novamente para continuar.");
+        }
         throw error;
       }
       return data;
@@ -184,6 +189,10 @@ window.NetworkSync = (function () {
     return data;
   }
 
+  function authGate() {
+    return (typeof window !== "undefined" && (window.SSAuthGate || window.AuthGate)) || null;
+  }
+
   function logout() {
     token = "";
     username = "";
@@ -195,6 +204,45 @@ window.NetworkSync = (function () {
     setStatus("offline", onlineMode ? "Visitante" : "Local");
   }
 
+  /**
+   * Encerra a sessão DE VERDADE: limpa token/cookie e sai da página do jogo.
+   * Regra do produto: não existe jogar como convidado — antes, "Sair" só
+   * apagava o token e o jogo continuava rodando como "Visitante-XXXX" com o
+   * personagem da conta (e o mesmo acontecia com sessão expirada/revogada).
+   */
+  let sessionEnded = false;
+  function endSession(reason = "") {
+    if (sessionEnded) return;
+    sessionEnded = true;
+    logout();
+    const G = authGate();
+    if (G && typeof G.logout === "function") G.logout();
+    try {
+      if (typeof window.dispatchEvent === "function" && typeof CustomEvent === "function") {
+        window.dispatchEvent(new CustomEvent("ss:session-ended", { detail: { reason } }));
+      }
+    } catch (_) {}
+    const target = G && typeof G.authUrl === "function" ? G.authUrl("login") : "/?entrar=1";
+    try {
+      if (reason && typeof sessionStorage !== "undefined") sessionStorage.setItem("ss_session_end_reason", String(reason));
+    } catch (_) {}
+    if (G && typeof G.showGate === "function") {
+      try { G.showGate(reason || "Você saiu da conta. Entre novamente para jogar."); } catch (_) {}
+    }
+    if (window.location && typeof window.location.replace === "function") window.location.replace(target);
+  }
+
+  function isSessionEnded() {
+    return sessionEnded;
+  }
+
+  // "Sair" em outra aba do mesmo navegador apaga o token: esta aba também sai.
+  if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+    window.addEventListener("storage", (e) => {
+      if (e && e.key === C.TOKEN_STORAGE_KEY && !e.newValue && token) endSession("Você saiu da conta em outra aba.");
+    });
+  }
+
   // Renova a sessão ao abrir o jogo (tokens valem 30 dias). Roda ANTES de
   // fixar a sessão em memória, para a troca de token não bloquear os saves.
   async function refreshSession() {
@@ -204,13 +252,12 @@ window.NetworkSync = (function () {
       if (res && res.renewed && res.token) {
         token = res.token;
         localStorage.setItem(C.TOKEN_STORAGE_KEY, token);
-        if (window.AuthGate && window.AuthGate.setSessionCookie) window.AuthGate.setSessionCookie(token);
+        if (authGate() && authGate().setSessionCookie) authGate().setSessionCookie(token);
       }
     } catch (err) {
       if (err && err.status === 401) {
         // Sessão expirada/encerrada (ex.: senha trocada em outro aparelho).
-        logout();
-        if (window.AuthGate && window.AuthGate.logout) window.AuthGate.logout();
+        endSession("Sua sessão expirou. Entre novamente para continuar.");
       }
     }
   }
@@ -226,7 +273,7 @@ window.NetworkSync = (function () {
       const wasBound = boundSession === sessionKey();
       token = res.token;
       localStorage.setItem(C.TOKEN_STORAGE_KEY, token);
-      if (window.AuthGate && window.AuthGate.setSessionCookie) window.AuthGate.setSessionCookie(token);
+      if (authGate() && authGate().setSessionCookie) authGate().setSessionCookie(token);
       if (wasBound) boundSession = sessionKey();
     }
     return res;
@@ -725,6 +772,14 @@ window.NetworkSync = (function () {
     });
   }
 
+  async function craftSurplusRemote(setId, mode) {
+    if (!onlineMode || !token) return null;
+    return apiFetch("/craft/surplus", {
+      method: "POST",
+      body: JSON.stringify({ setId, mode })
+    });
+  }
+
   async function confirmTalentsRemote(charId, draftAdditions) {
     if (!onlineMode || !token) return null;
     const res = await apiFetch("/talents/confirm", {
@@ -784,6 +839,8 @@ window.NetworkSync = (function () {
     checkBackendHealth,
     loginOrRegister,
     logout,
+    endSession,
+    isSessionEnded,
     saveLocal,
     loadLocal,
     isStaleLocal,
@@ -818,6 +875,7 @@ window.NetworkSync = (function () {
     upgradeRarityRemote,
     enhanceItemRemote,
     transmuteMaterialRemote,
+    craftSurplusRemote,
     confirmTalentsRemote,
     resetTalentsRemote,
     exportJson,

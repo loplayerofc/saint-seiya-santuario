@@ -27,8 +27,8 @@
       "name": "Jardins Celestiais",
       "order": 1,
       "levelRange": [
-        462,
-        485
+        455,
+        478
       ],
       "maxAlive": null,
       "respawnSec": [
@@ -130,7 +130,7 @@
       "name": "Templo de Hypnos & Thanatos",
       "order": 2,
       "levelRange": [
-        485,
+        478,
         510
       ],
       "maxAlive": null,

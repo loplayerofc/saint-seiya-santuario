@@ -2,7 +2,7 @@ window.CraftUI = (function () {
   "use strict";
 
   let state = null;
-  let selectedSetId = "dragon";
+  let selectedSetId = null;
   let selectedSlotKey = "helm";
   let craftQty = 1;
   let viaNpc = false;
@@ -12,6 +12,8 @@ window.CraftUI = (function () {
   let lastDialogueTone = "normal";
   let lastForgeResult = null;
   let pendingConfirm = null;
+  let activeTab = "forge";
+  let upgradeItemId = null;
 
   const SLOT_LABELS = {
     helm: "Elmo / Diadema",
@@ -114,6 +116,16 @@ window.CraftUI = (function () {
     if (!state || !window.CraftManager) return;
     viaNpc = Boolean(opts.viaNpc);
     pendingConfirm = null;
+    const CMo = window.CraftManager;
+    if (!selectedSetId || !CMo.getSetById(selectedSetId)) selectedSetId = pickDefaultSet(CMo);
+    if (opts.setId && CMo.getSetById(opts.setId)) {
+      selectedSetId = opts.setId;
+      // material de set já completo: o que interessa é o excedente
+      if (!opts.tab && CMo.isSetCompleted(state, opts.setId)) opts.tab = "refine";
+      else if (!opts.tab) opts.tab = "forge";
+    }
+    if (opts.tab && ["forge", "upgrade", "refine"].includes(opts.tab)) activeTab = opts.tab;
+    if (opts.itemId) upgradeItemId = opts.itemId;
     const cfg = window.CraftManager.getConfig().setsCfg || {};
     const dlg = cfg.muDialogues || {};
     if (!lastDialogueText || opts.viaNpc) {
@@ -329,7 +341,7 @@ window.CraftUI = (function () {
       }
 
       if (mode === "full_set") {
-        setDialogue(`Conjunto forjado com sucesso! ${res.items.length} peça(s) adicionada(s) à Mochila.`, "epic");
+        setDialogue(`Conjunto forjado com sucesso! ${res.items.length} peça(s) nova(s) equipada(s).`, "epic");
       } else {
         setDialogue(
           res.hasHighlight
@@ -452,7 +464,8 @@ window.CraftUI = (function () {
       title: `Aprimorar Raridade — ${found.item.name}`,
       desc: `Elevar raridade de ${check.currentLabel} para ${check.nextLabel}. Novo poder: ATK ${check.preview.atk} • DEF ${check.preview.def} • HP ${check.preview.hp}.`,
       goldCost: check.goldCost,
-      matsSummary: [`${check.currentLabel} → ${check.nextLabel}`]
+      matsSummary: [`${check.currentLabel} → ${check.nextLabel}`],
+      confirmLabel: "⬆ Aprimorar"
     };
     renderConfirmOverlay();
   }
@@ -532,17 +545,11 @@ window.CraftUI = (function () {
     }
   }
 
-  async function executeTransmute(setId, fromTier) {
+  // Excedente: refino automático, venda ou conversão (servidor quando online).
+  async function executeSurplus(setId, mode) {
     if (isForging || !setId) return;
     const CM = window.CraftManager;
-    if (!CM || !state || typeof CM.canTransmuteMaterial !== "function") return;
-
-    const preCheck = CM.canTransmuteMaterial(state, setId, fromTier, 1);
-    if (!preCheck.ok) {
-      setDialogue(preCheck.reason || "Não foi possível transmutar o material.", "warn");
-      render();
-      return;
-    }
+    if (!CM || !state || typeof CM.applySurplusAction !== "function") return;
 
     isForging = true;
     render();
@@ -552,9 +559,9 @@ window.CraftUI = (function () {
       const net = window.NetworkSync;
       const auth = net && net.getAuthState ? net.getAuthState() : null;
 
-      if (net && net.transmuteMaterialRemote && auth && auth.onlineMode && auth.token) {
+      if (net && net.craftSurplusRemote && auth && auth.onlineMode && auth.token) {
         try {
-          const remote = await net.transmuteMaterialRemote(setId, fromTier, 1);
+          const remote = await net.craftSurplusRemote(setId, mode);
           if (remote && remote.ok) {
             if (typeof remote.goldRemaining === "number") state.gold = remote.goldRemaining;
             if (remote.materials && typeof remote.materials === "object") state.materials = remote.materials;
@@ -565,25 +572,32 @@ window.CraftUI = (function () {
           }
         } catch (err) {
           if (err && err.status && err.status >= 400 && err.status < 500) {
-            setDialogue(err.message || "Transmutação rejeitada pelo servidor.", "warn");
+            setDialogue(err.message || "Ação rejeitada pelo servidor.", "warn");
             return;
           }
         }
       }
 
-      if (!res) {
-        res = CM.transmuteMaterial(state, setId, fromTier, 1);
-      }
+      if (!res) res = CM.applySurplusAction(state, setId, mode);
 
       if (!res || !res.ok) {
-        setDialogue((res && res.reason) || "Transmutação indisponível.", "warn");
+        setDialogue((res && res.reason) || "Não foi possível usar o excedente.", "warn");
         return;
       }
 
-      if (window.GameLog) {
-        window.GameLog(`⚗️ Transmutado: ${res.consumedCount}x ${res.fromMatName} → ${res.gainedCount}x ${res.toMatName} (-${fmt(res.goldSpent)} Ouro)`, "loot");
+      const setName = (CM.getSetById(setId) || {}).name || setId;
+      let msg = "";
+      if (mode === "auto_refine") {
+        const made = (res.steps || []).reduce((a, s) => a + Number(s.count || 0), 0);
+        msg = `Refino concluído: ${made} material(is) superior(es) de ${setName} (-${fmt(res.goldSpent)} ouro).`;
+      } else if (mode === "sell") {
+        msg = `Excedente de ${setName} vendido: ${fmt(res.soldCount)} material(is) por ${fmt(res.goldGained)} ouro.`;
+      } else {
+        const made = (res.steps || []).reduce((a, s) => a + Number(s.count || 0), 0);
+        msg = `Conversão concluída: ${made} material(is) de ${res.targetName || "próximo set"} (-${fmt(res.goldSpent)} ouro).`;
       }
-      setDialogue(`Transmutação concluída! ${res.consumedCount}x ${res.fromMatName} refinados em ${res.gainedCount}x ${res.toMatName}.`, "success");
+      if (window.GameLog) window.GameLog(`⚗️ ${msg}`, "loot");
+      setDialogue(msg, "success");
 
       if (net) net.saveLocal(state);
       if (window.GameUI) window.GameUI.renderAll();
@@ -598,6 +612,48 @@ window.CraftUI = (function () {
         render();
       }
     }
+  }
+
+  function requestSurplus(setId, mode) {
+    if (isForging) return;
+    const CM = window.CraftManager;
+    if (!CM || !state) return;
+    const s = CM.getSetById(setId);
+    if (!s) return;
+    let title = "";
+    let desc = "";
+    let goldCost = 0;
+    let lines = [];
+    let confirmLabel = "Confirmar";
+    if (mode === "auto_refine") {
+      const plan = CM.planAutoRefine(state, setId);
+      if (!plan.ok) { setDialogue("O excedente deste set não cobre nenhum material que falta.", "warn"); render(); return; }
+      title = `Refino automático: ${s.name}`;
+      desc = "Mu funde o excedente dos tiers baixos (3 → 1) para completar o que falta nos tiers altos.";
+      goldCost = plan.goldCost;
+      lines = plan.steps.map((st) => `${st.consume}× ${st.fromMat.name} → ${st.count}× ${st.toMat.name}`);
+      confirmLabel = "⚗️ Refinar";
+    } else if (mode === "convert") {
+      const plan = CM.planSurplusConversion(state, setId);
+      if (!plan.ok) { setDialogue(plan.reason, "warn"); render(); return; }
+      title = `Converter excedente: ${s.name} → ${plan.target.name}`;
+      desc = `Troca ${plan.ratio} materiais deste set por 1 do mesmo tier do set ${plan.target.name}. O que sobrar da divisão continua com você.`;
+      goldCost = plan.goldCost;
+      lines = plan.steps.map((st) => `${st.consume}× ${st.fromMat.name} → ${st.count}× ${st.toMat.name}`);
+      confirmLabel = "🔁 Converter";
+    } else {
+      const st = CM.getSetMaterialStatus(state, setId);
+      if (st.surplusCount <= 0) return;
+      title = `Vender excedente: ${s.name}`;
+      desc = st.completed
+        ? "O set já está completo, então estes materiais não têm mais uso na forja."
+        : "Só o que passa do necessário para as peças que faltam será vendido.";
+      lines = st.rows.filter((r) => r.surplus > 0).map((r) => `${r.surplus}× ${r.mat.name} (+${fmt(r.surplus * r.sellUnit)})`);
+      lines.push(`Total: +${fmt(st.surplusGold)} ouro`);
+      confirmLabel = "💰 Vender";
+    }
+    pendingConfirm = { mode: "surplus", surplusMode: mode, setId, title, desc, goldCost, matsSummary: lines, confirmLabel, listMode: true };
+    renderConfirmOverlay();
   }
 
   function requestEnhanceItem(itemId) {
@@ -618,7 +674,8 @@ window.CraftUI = (function () {
       title: `Fortalecer Peça — ${found.item.name}`,
       desc: `Elevar fortalecimento de +${check.currentLevel} para +${check.nextLevel} (+8% atributos). Novo poder: ATK ${check.preview.atk} • DEF ${check.preview.def} • HP ${check.preview.hp}.`,
       goldCost: check.goldCost,
-      matsSummary: [`+${check.currentLevel} → +${check.nextLevel}`]
+      matsSummary: [`+${check.currentLevel} → +${check.nextLevel}`],
+      confirmLabel: "⚒ Fortalecer"
     };
     renderConfirmOverlay();
   }
@@ -659,7 +716,7 @@ window.CraftUI = (function () {
       return `${m ? m.name : matId}: ${need}`;
     });
 
-    pendingConfirm = { mode, qtyToUse: 1, title, desc, goldCost: check.totalGoldCost, matsSummary };
+    pendingConfirm = { mode, qtyToUse: 1, title, desc, goldCost: check.totalGoldCost, matsSummary, confirmLabel: "⚒ Forjar" };
     renderConfirmOverlay();
   }
 
@@ -675,18 +732,20 @@ window.CraftUI = (function () {
     ov.innerHTML = `
       <div class="craft-confirm-card">
         <div class="craft-confirm-head">
-          <span>♈ Confirmação de Forja</span>
+          <span>♈ Confirmação</span>
           <button type="button" class="close-modal-btn" id="btn-craft-confirm-cancel-x">✕</button>
         </div>
         <h4>${escapeHtml(pendingConfirm.title)}</h4>
         <p>${escapeHtml(pendingConfirm.desc)}</p>
         <div class="craft-confirm-costs">
-          <div><b>Moedas:</b> ${fmt(pendingConfirm.goldCost)} 💰</div>
-          <div><b>Materiais:</b> ${escapeHtml(pendingConfirm.matsSummary.join(" • "))}</div>
+          ${pendingConfirm.listMode
+            ? `<ul class="fg-confirm-list">${pendingConfirm.matsSummary.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ul>`
+            : `<div><b>Materiais:</b> ${escapeHtml(pendingConfirm.matsSummary.join(" • "))}</div>`}
+          ${pendingConfirm.goldCost > 0 ? `<div><b>Custo:</b> ${fmt(pendingConfirm.goldCost)} ouro</div>` : ""}
         </div>
         <div class="craft-confirm-actions">
           <button type="button" id="btn-craft-confirm-no" class="action-btn secondary">Cancelar</button>
-          <button type="button" id="btn-craft-confirm-yes" class="action-btn">⚒ Confirmar Forja</button>
+          <button type="button" id="btn-craft-confirm-yes" class="action-btn">${escapeHtml(pendingConfirm.confirmLabel || "⚒ Confirmar")}</button>
         </div>
       </div>
     `;
@@ -703,6 +762,7 @@ window.CraftUI = (function () {
       if (!cur) return;
       if (cur.mode === "upgrade_rarity") executeRarityUpgrade(cur.itemId);
       else if (cur.mode === "enhance_item") executeEnhanceItem(cur.itemId);
+      else if (cur.mode === "surplus") executeSurplus(cur.setId, cur.surplusMode);
       else executeForge(cur.mode, cur.qtyToUse || 1);
     };
   }
@@ -787,74 +847,40 @@ window.CraftUI = (function () {
     return { label: "⛔ Fabricação indisponível", cls: "disabled", disabled: true };
   }
 
-  function renderUpgradeBoxHtml(CM, targetItem) {
-    if (!targetItem) return "";
-    const upCheck = CM.canUpgradeItemRarity(state, targetItem);
-    const enhCheck = CM.canEnhanceItem(state, targetItem);
-    const curMeta = getRarityMeta(targetItem.rarity);
-    const curEnh = Math.max(0, Number(targetItem.enhanceLevel || 0));
+  // ===========================================================================
+  // RENDERIZAÇÃO — 3 abas: Forjar / Aprimorar / Refinar
+  // ===========================================================================
+  const SLOT_SHORT = { helm: "Elmo", chest: "Peitoral", gauntlets: "Manoplas", greaves: "Grevas", relic: "Relíquia" };
+  const TAB_IDS = ["forge", "upgrade", "refine"];
 
-    let rarityBlock = "";
-    if (!upCheck.nextRarity) {
-      rarityBlock = `
-        <div class="craft-upgrade-head">
-          <strong>✨ Raridade Máxima</strong>
-          <span class="craft-upg-badge" style="color:${curMeta.color};border-color:${curMeta.color};">${escapeHtml(curMeta.label)}</span>
-        </div>
-        <small>${escapeHtml(targetItem.name)} já atingiu o grau máximo Lendário!</small>
-      `;
-    } else {
-      const nextMeta = getRarityMeta(upCheck.nextRarity);
-      const goldOk = (state.gold || 0) >= upCheck.goldCost;
-      rarityBlock = `
-        <div class="craft-upgrade-head">
-          <strong>✨ Aprimorar Raridade (${escapeHtml(targetItem.name)})</strong>
-          <div class="craft-upg-chain">
-            <span class="craft-upg-badge" style="color:${curMeta.color};border-color:${curMeta.color};">${escapeHtml(curMeta.label)}</span>
-            <span>→</span>
-            <span class="craft-upg-badge" style="color:${nextMeta.color};border-color:${nextMeta.color};">${escapeHtml(nextMeta.label)}</span>
-          </div>
-        </div>
-        <div class="craft-upg-stats">
-          <span>ATK ${targetItem.atk} → <b class="up">${upCheck.preview.atk}</b></span>
-          <span>DEF ${targetItem.def} → <b class="up">${upCheck.preview.def}</b></span>
-          <span>HP ${targetItem.hp} → <b class="up">${upCheck.preview.hp}</b></span>
-        </div>
-        <button type="button" id="btn-craft-upgrade-rarity" class="action-btn full craft-upg-btn${goldOk ? "" : " miss"}" ${upCheck.ok && !isForging ? "" : "disabled"} data-upg-item-id="${escapeHtml(targetItem.id)}">
-          ⬆ Aprimorar para ${escapeHtml(nextMeta.label)} (${fmt(upCheck.goldCost)} 💰)
-        </button>
-        ${!goldOk ? `<small class="miss-txt">Faltam ${fmt(upCheck.missingGold || 0)} moedas de Ouro</small>` : ""}
-      `;
-    }
+  function pickDefaultSet(CM) {
+    const lv = getPlayerLevel();
+    const craftables = CM.getSets().filter((s) => s.craftable && !s.starterSet);
+    return (craftables.find((s) => !CM.isSetCompleted(state, s.id) && lv >= Number(s.unlockLevel || 1)) ||
+      craftables.find((s) => !CM.isSetCompleted(state, s.id)) ||
+      craftables[craftables.length - 1] || CM.getSets()[0] || {}).id;
+  }
 
-    let enhanceBlock = "";
-    if (!enhCheck.nextLevel) {
-      enhanceBlock = `
-        <div class="craft-upgrade-head" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,213,79,0.2);">
-          <strong>⚒ Fortalecimento Máximo</strong>
-          <span class="craft-upg-badge" style="color:#4de89f;border-color:#4de89f;">+${curEnh} (+${curEnh * 8}%)</span>
-        </div>
-      `;
-    } else {
-      const enhGoldOk = (state.gold || 0) >= enhCheck.goldCost;
-      enhanceBlock = `
-        <div class="craft-upgrade-head" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,213,79,0.2);">
-          <strong>⚒ Fortalecer Peça (+${curEnh} → +${enhCheck.nextLevel})</strong>
-          <span class="craft-upg-badge" style="color:#52c4ff;border-color:#52c4ff;">+${enhCheck.nextLevel * 8}% Poder</span>
-        </div>
-        <div class="craft-upg-stats">
-          <span>ATK ${targetItem.atk} → <b class="up">${enhCheck.preview.atk}</b></span>
-          <span>DEF ${targetItem.def} → <b class="up">${enhCheck.preview.def}</b></span>
-          <span>HP ${targetItem.hp} → <b class="up">${enhCheck.preview.hp}</b></span>
-        </div>
-        <button type="button" id="btn-craft-enhance" class="action-btn full craft-upg-btn${enhGoldOk ? "" : " miss"}" ${enhCheck.ok && !isForging ? "" : "disabled"} data-enh-item-id="${escapeHtml(targetItem.id)}">
-          ⚒ Fortalecer +${enhCheck.nextLevel} (${fmt(enhCheck.goldCost)} 💰)
-        </button>
-        ${!enhGoldOk ? `<small class="miss-txt">Faltam ${fmt(enhCheck.missingGold || 0)} moedas</small>` : ""}
-      `;
-    }
+  function pieceStatus(CM, set, slotKey, nearMu, lv) {
+    const ownedMap = CM.getOwnedSetSlotMap(state, set.id);
+    const isEq = Boolean(state.equipment && state.equipment[slotKey] && state.equipment[slotKey].setId === set.id);
+    const isDone = set.starterSet ? Boolean(ownedMap[slotKey]) : CM.isPieceCrafted(state, set.id, slotKey);
+    if (isEq) return { key: "eq", label: "Equipada", done: true };
+    if (isDone) return { key: "own", label: "Forjada", done: true };
+    if (set.starterSet || !set.craftable) return { key: "miss", label: "—", done: false };
+    const ok = CM.canCraftPiece(state, set.id, slotKey, 1, { nearMu, playerLevel: lv }).ok;
+    return ok ? { key: "ready", label: "Pronta", done: false } : { key: "miss", label: "Falta", done: false };
+  }
 
-    return `<div class="craft-upgrade-box${!upCheck.nextRarity && !enhCheck.nextLevel ? " max" : ""}">${rarityBlock}${enhanceBlock}</div>`;
+  function getSurplusActionable(CM, setId) {
+    const st = CM.getSetMaterialStatus(state, setId);
+    const refine = !st.completed && st.missingCount > 0 ? CM.planAutoRefine(state, setId) : { ok: false };
+    const convert = st.completed && st.surplusCount > 0 ? CM.planSurplusConversion(state, setId) : { ok: false };
+    return { st, refine, convert, any: refine.ok || convert.ok || (st.completed && st.surplusCount > 0) };
+  }
+
+  function statLine(it) {
+    return `ATK <b>${fmt(it.atk)}</b> · DEF <b>${fmt(it.def)}</b> · HP <b>${fmt(it.hp)}</b>`;
   }
 
   function render() {
@@ -863,472 +889,429 @@ window.CraftUI = (function () {
     const CM = window.CraftManager;
     CM.ensureState(state);
 
-    const sets = CM.getSets();
-    const lv = getPlayerLevel();
-    const nearMu = isNearMu() || viaNpc;
+    if (!CM.getSetById(selectedSetId)) selectedSetId = pickDefaultSet(CM);
+    if (!TAB_IDS.includes(activeTab)) activeTab = "forge";
 
-    if (!CM.getSetById(selectedSetId) && sets.length > 0) {
-      selectedSetId = (sets.find((s) => s.craftable) || sets[0]).id;
-    }
-    const activeSet = CM.getSetById(selectedSetId) || sets[0];
-    const eqCounts = CM.getEquippedSetCounts(state);
-    const rarityWeights = CM.getCraftRarityWeights();
-
-    // Header stats
     const hGold = el("craft-head-gold");
-    const hBag = el("craft-head-bag");
     const hTotal = el("craft-head-total");
-    const invLen = Array.isArray(state.inventory) ? state.inventory.length : 0;
     if (hGold) hGold.textContent = fmt(state.gold || 0);
-    if (hBag) hBag.textContent = CM.MAX_INVENTORY_SLOTS >= 9999 ? `∞ (${invLen})` : `${invLen}/${CM.MAX_INVENTORY_SLOTS}`;
     if (hTotal) hTotal.textContent = String(state.craftStats?.totalCrafted || 0);
 
-    // 1. Diálogo de Mu de Áries
     const dlgEl = el("craft-mu-dialogue");
     if (dlgEl) {
       dlgEl.textContent = lastDialogueText;
       dlgEl.dataset.tone = lastDialogueTone;
     }
-
     renderHistoryDrawer();
 
-    // 2. ÁREA ESQUERDA — CONSTELAÇÕES E CONJUNTOS
-    const setsListEl = el("craft-sets-list");
-    if (setsListEl) {
-      setsListEl.innerHTML = "";
-      for (const s of sets) {
-        const prog = CM.getSetCraftProgress(state, s.id);
-        const ownedMap = CM.getOwnedSetSlotMap(state, s.id);
-        const craftedCount = s.starterSet ? CM.SLOTS_ORDER.filter((sl) => ownedMap[sl]).length : prog.craftedCount;
-        const eqCount = eqCounts[s.id] || 0;
-        const prevSet = CM.getPreviousCraftableSet(s.id);
-        const prevDone = !prevSet || CM.isSetCompleted(state, prevSet.id);
-        const levelLocked = s.craftable && lv < Number(s.unlockLevel || 1);
-        const lockedByPrev = s.craftable && !prevDone;
-        const locked = levelLocked || lockedByPrev;
-        const completed = s.craftable && prog.completed;
-        const canAny = s.craftable && !locked && !completed && CM.SLOTS_ORDER.some((sl) => CM.canCraftPiece(state, s.id, sl, 1, { nearMu, playerLevel: lv }).ok);
+    // Abas + selos
+    const nearMu = isNearMu() || viaNpc;
+    const forgeCount = CM.hasAnyCraftablePiece(state, { nearMu });
+    const refineCount = CM.getSets().filter((s) => s.craftable && !s.starterSet && getSurplusActionable(CM, s.id).any).length;
+    modal.querySelectorAll("[data-fg-tab]").forEach((btn) => {
+      const on = btn.dataset.fgTab === activeTab;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    const setBadge = (id, n) => {
+      const b = el(id);
+      if (!b) return;
+      b.textContent = n > 9 ? "9+" : String(n);
+      b.classList.toggle("hidden", !(n > 0));
+    };
+    setBadge("fg-badge-forge", forgeCount);
+    setBadge("fg-badge-refine", refineCount);
 
-        const statusTag = s.starterSet
-          ? "Inicial"
-          : completed
-            ? "✓ Concluído"
-            : lockedByPrev
-              ? `🔒 ${prevSet.name}`
-              : levelLocked
-                ? `🔒 Nv.${s.unlockLevel}`
-                : canAny
-                  ? "Forjável!"
-                  : "Disponível";
-        const statusCls = s.starterSet ? "starter" : completed ? "complete" : locked ? "locked" : canAny ? "ready" : "open";
-        const rarityTag = s.starterSet ? "Inicial • Aprimorável" : "Incomum–Lendário";
-        const sigil = CONSTELLATION_SIGILS[s.id] || CONSTELLATION_SIGILS.pegasus;
-
-        const pipsHtml = CM.SLOTS_ORDER.map((sl) => {
-          const isEq = state.equipment && state.equipment[sl]?.setId === s.id;
-          const isCraft = s.starterSet ? ownedMap[sl] : prog.craftedMap[sl];
-          return `<span class="craft-pip${isEq ? " eq" : isCraft ? " own" : ""}"></span>`;
-        }).join("");
-
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `craft-set-card${s.id === activeSet.id ? " active" : ""}${locked ? " is-locked" : ""}${completed ? " is-complete" : ""}`;
-        btn.style.setProperty("--set-accent", s.color || "#d4a644");
-        btn.innerHTML = `
-          <div class="craft-set-ico-wrap">
-            ${getArmorIconHtml(s.armorSheetCol, 1, 36)}
-            <span class="craft-const-sigil" title="${escapeHtml(s.constellation || s.name)}">${sigil}</span>
-          </div>
-          <div class="craft-set-meta">
-            <div class="craft-set-title-row">
-              <strong>${escapeHtml(s.name)}</strong>
-              <span class="craft-status-pill ${statusCls}">${statusTag}</span>
-            </div>
-            <div class="craft-set-sub-row">
-              <span class="craft-rarity-chip ${s.starterSet ? "starter" : "crafted"}">${rarityTag}</span>
-              <span>${craftedCount}/5 peças${eqCount > 0 ? ` • ${eqCount} eq.` : ""}</span>
-            </div>
-            <div class="craft-set-pips" aria-hidden="true">${pipsHtml}</div>
-          </div>
-        `;
-        btn.onclick = () => {
-          selectedSetId = s.id;
-          craftQty = 1;
-          lastForgeResult = null;
-          render();
-        };
-        setsListEl.appendChild(btn);
-      }
-    }
-
-    // 3. ÁREA CENTRAL — VISUALIZAÇÃO DO CONJUNTO
-    const centerEl = el("craft-set-center");
-    if (centerEl && activeSet) {
-      const prog = CM.getSetCraftProgress(state, activeSet.id);
-      const ownedMap = CM.getOwnedSetSlotMap(state, activeSet.id);
-      const craftedCount = activeSet.starterSet ? CM.SLOTS_ORDER.filter((sl) => ownedMap[sl]).length : prog.craftedCount;
-      const eqCount = eqCounts[activeSet.id] || 0;
-      const prevSet = CM.getPreviousCraftableSet(activeSet.id);
-      const prevDone = !prevSet || CM.isSetCompleted(state, prevSet.id);
-      const levelLocked = activeSet.craftable && lv < Number(activeSet.unlockLevel || 1);
-      const lockedByPrev = activeSet.craftable && !prevDone;
-      const setCompleted = activeSet.craftable && prog.completed;
-      const powerLv = Number(activeSet.powerLevel || (Number(activeSet.unlockLevel || 1) + Number(CM.getConfig().setsCfg?.powerBonusLevel ?? 50)));
-      const setSigil = CONSTELLATION_SIGILS[activeSet.id] || CONSTELLATION_SIGILS.pegasus;
-      const progressPct = Math.round((craftedCount / 5) * 100);
-
-      const pedestalHtml = CM.SLOTS_ORDER.map((slotKey) => {
-        const row = CM.SLOT_ROW_MAP[slotKey] ?? 0;
-        const isEq = state.equipment && state.equipment[slotKey]?.setId === activeSet.id;
-        const isCraft = activeSet.starterSet ? ownedMap[slotKey] : prog.craftedMap[slotKey];
-        const cls = isEq ? "eq" : isCraft ? "own" : "miss";
-        const stateLbl = isEq ? "Equipado" : isCraft ? "Concluído" : "Falta";
-        return `
-          <button type="button" class="craft-pedestal-slot ${cls}${selectedSlotKey === slotKey ? " selected" : ""}" data-craft-slot="${slotKey}" title="${escapeHtml(SLOT_LABELS[slotKey] || slotKey)} • ${stateLbl}">
-            ${getArmorIconHtml(activeSet.armorSheetCol, row, 34)}
-            <span class="craft-ped-tag">${stateLbl}</span>
-          </button>
-        `;
-      }).join("");
-
-      const slotsHtml = CM.SLOTS_ORDER.map((slotKey) => {
-        const pieceName = (activeSet.slotNames && activeSet.slotNames[slotKey]) || slotKey;
-        const row = CM.SLOT_ROW_MAP[slotKey] ?? 0;
-        const isCraft = activeSet.starterSet ? ownedMap[slotKey] : prog.craftedMap[slotKey];
-        const isEquipped = state.equipment && state.equipment[slotKey]?.setId === activeSet.id;
-        const canPiece = activeSet.craftable && !isCraft && CM.canCraftPiece(state, activeSet.id, slotKey, 1, { nearMu, playerLevel: lv }).ok;
-
-        const minSt = CM.getPiecePreviewStats(activeSet.id, slotKey, activeSet.starterSet ? "common" : "uncommon");
-        const maxSt = CM.getPiecePreviewStats(activeSet.id, slotKey, activeSet.starterSet ? "common" : "epic");
-        const atkTxt = activeSet.starterSet ? `${minSt.atk}` : `${minSt.atk}–${maxSt.atk}`;
-        const defTxt = activeSet.starterSet ? `${minSt.def}` : `${minSt.def}–${maxSt.def}`;
-
-        return `
-          <button type="button" class="craft-piece-row${selectedSlotKey === slotKey ? " active" : ""}${isCraft ? " is-done" : ""}" data-craft-slot="${slotKey}">
-            <div class="craft-piece-ico-box">${getArmorIconHtml(activeSet.armorSheetCol, row, 42)}</div>
-            <div class="craft-piece-info">
-              <div class="craft-piece-name-line">
-                <strong>${escapeHtml(pieceName)}</strong>
-                <span class="craft-lv-tag">Nv.${activeSet.unlockLevel}</span>
-              </div>
-              <small>Poder ${powerLv} • ATK ${atkTxt} • DEF ${defTxt}</small>
-            </div>
-            <div class="craft-piece-badges">
-              <span class="craft-badge-pill ${isCraft || isEquipped ? "crafted" : "missing"}">${isCraft || isEquipped ? "✓ Concluído" : "Falta"}</span>
-              <span class="craft-piece-state ${isEquipped ? "eq" : isCraft ? "own" : canPiece ? "ready" : ""}">
-                ${isEquipped ? "★ Equipado" : isCraft ? "✓ Forjado (1/1)" : canPiece ? "⚡ Pronto" : "—"}
-              </span>
-            </div>
-          </button>
-        `;
-      }).join("");
-
-      const sb = activeSet.setBonuses || {};
-      const renderBonusTier = (needCount, icon, tierObj, fallbackTitle) => {
-        const active = eqCount >= needCount;
-        const text = (tierObj && tierObj.label) || fallbackTitle;
-        return `
-          <div class="craft-bonus-card${active ? " active" : ""}">
-            <span class="craft-bonus-ico">${icon}</span>
-            <div class="craft-bonus-copy">
-              <div class="craft-bonus-head">
-                <strong>${needCount} Peças Equipadas</strong>
-                <span class="craft-bonus-state">${active ? "✓ Ativo" : `(${eqCount}/${needCount})`}</span>
-              </div>
-              <p>${escapeHtml(text)}</p>
-            </div>
-          </div>
-        `;
-      };
-
-      centerEl.innerHTML = `
-        <div class="craft-set-banner" style="--set-accent:${activeSet.color};border-color:${activeSet.color}">
-          <div class="craft-banner-top">
-            <div class="craft-banner-crest">
-              <span class="craft-banner-sigil">${setSigil}</span>
-              ${getArmorIconHtml(activeSet.armorSheetCol, 1, 52)}
-            </div>
-            <div class="craft-banner-text">
-              <div class="craft-banner-title-row">
-                <h4 style="color:${activeSet.color};margin:0;">Armadura de ${escapeHtml(activeSet.name)}</h4>
-                <span class="craft-eq-counter">${setCompleted ? "✓ CONCLUÍDO" : `${eqCount}/5 equipadas`}</span>
-              </div>
-              <div class="craft-banner-chips">
-                <span class="craft-mini-chip">Constelação: ${escapeHtml(activeSet.constellation || activeSet.name)}</span>
-                <span class="craft-mini-chip">Raridade: ${activeSet.starterSet ? "Inicial (Aprimorável)" : "Incomum–Lendário"}</span>
-                <span class="craft-mini-chip">Requer Nv.${activeSet.unlockLevel}</span>
-              </div>
-              <p class="craft-set-desc">${escapeHtml(activeSet.desc || "")}</p>
-            </div>
-          </div>
-          <div class="craft-set-progress-wrap">
-            <div class="craft-set-progress-head">
-              <span>Progresso de Fabricação do Conjunto (Peças Únicas)</span>
-              <b>${craftedCount}/5 peças (${progressPct}%)</b>
-            </div>
-            <div class="craft-progress-track">
-              <div class="craft-progress-fill" style="width:${progressPct}%;background:${activeSet.color};"></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="craft-pedestal-box" aria-label="Visualização das peças equipadas e faltantes">
-          <div class="craft-pedestal-head">
-            <span>Armadura Montada</span>
-            <small><b class="leg-eq">■ Equipado</b> • <b class="leg-own">■ Concluído</b> • <b class="leg-miss">□ Falta</b></small>
-          </div>
-          <div class="craft-pedestal-grid">${pedestalHtml}</div>
-        </div>
-
-        ${lockedByPrev ? `<div class="craft-lock-alert">🔒 Bloqueado: conclua todas as 5 peças do conjunto anterior (<b>${escapeHtml(prevSet.name)}</b>) para liberar este conjunto.</div>` : (levelLocked ? `<div class="craft-lock-alert">🔒 Desbloqueia no nível ${activeSet.unlockLevel} (seu nível atual: ${lv}).</div>` : "")}
-
-        <div class="craft-pieces-list">${slotsHtml}</div>
-
-        <div class="craft-bonuses-box">
-          <div class="craft-bonuses-title">✦ Bônus da Constelação (${eqCount}/5 equipadas)</div>
-          ${renderBonusTier(2, "🛡️", sb.twoPieces, "2 peças")}
-          ${renderBonusTier(3, "⚔️", sb.threePieces, "3 peças")}
-          ${renderBonusTier(5, "✨", sb.fivePieces, "5 peças")}
-        </div>
-      `;
-
-      centerEl.querySelectorAll("[data-craft-slot]").forEach((btn) => {
-        btn.onclick = () => {
-          selectedSlotKey = btn.dataset.craftSlot;
-          render();
-        };
-      });
-    }
-
-    // 4. ÁREA DIREITA — FABRICAÇÃO & APRIMORAMENTO DE RARIDADE
-    const rightEl = el("craft-recipe-panel");
-    if (rightEl && activeSet) {
-      const slotRow = CM.SLOT_ROW_MAP[selectedSlotKey] ?? 0;
-      const pieceName = (activeSet.slotNames && activeSet.slotNames[selectedSlotKey]) || selectedSlotKey;
-      const eqItem = state.equipment ? state.equipment[selectedSlotKey] : null;
-      const ownedPieceMatch = CM.findOwnedSetPiece(state, activeSet.id, selectedSlotKey);
-      const upgradeTargetItem = (ownedPieceMatch && ownedPieceMatch.item) || eqItem;
-      const isCrafted = activeSet.starterSet ? Boolean(ownedPieceMatch) : CM.isPieceCrafted(state, activeSet.id, selectedSlotKey);
-      const upgradeHtml = renderUpgradeBoxHtml(CM, upgradeTargetItem);
-
-      if (!activeSet.craftable || activeSet.starterSet) {
-        const stPreview = CM.getPiecePreviewStats(activeSet.id, selectedSlotKey, "common");
-        rightEl.innerHTML = `
-          <div id="craft-forge-stage" class="craft-forge-stage" style="--set-accent:${activeSet.color};">
-            <div class="craft-stage-preview">${getArmorIconHtml(activeSet.armorSheetCol, slotRow, 64)}</div>
-            <div class="craft-stage-meta">
-              <h4 style="margin:0;">${escapeHtml(pieceName)}</h4>
-              <small>Conjunto Inicial de Atena • Nv.1</small>
-              <div class="craft-stage-stats">
-                <span>Poder ${stPreview.powerLv}</span>
-                <span>ATK ~${stPreview.atk}</span>
-                <span>DEF ~${stPreview.def}</span>
-                <span>HP ~${stPreview.hp}</span>
-                <span>+${(stPreview.hpRegenPct * 100).toFixed(2)}% HP/s</span>
-                <span>+${(stPreview.cosmoRegenPct * 100).toFixed(2)}% Cosmo/s</span>
-              </div>
-            </div>
-          </div>
-          ${upgradeHtml}
-          <div class="craft-starter-note">
-            O conjunto de <b>Pégaso</b> é o único kit inicial — já vem equipado no personagem até o nível 99. Você pode <b>aprimorar a raridade</b> das suas peças com Ouro acima, ou selecionar <b>Dragão (Nv.100+)</b> para forjar novos conjuntos em sequência!
-          </div>
-          <button type="button" class="action-btn full" disabled>⛔ Fabricação indisponível (Kit Inicial)</button>
-        `;
-        const btnUpg = el("btn-craft-upgrade-rarity");
-        if (btnUpg) btnUpg.onclick = () => requestRarityUpgrade(btnUpg.dataset.upgItemId);
-        const btnEnh = el("btn-craft-enhance");
-        if (btnEnh) btnEnh.onclick = () => requestEnhanceItem(btnEnh.dataset.enhItemId);
-      } else {
-        const rec = CM.getRecipe(activeSet.id, selectedSlotKey);
-        const check = CM.canCraftPiece(state, activeSet.id, selectedSlotKey, 1, { nearMu, playerLevel: lv });
-        const fullCheck = CM.canCraftFullSet(state, activeSet.id, { nearMu, playerLevel: lv });
-        const minSt = CM.getPiecePreviewStats(activeSet.id, selectedSlotKey, "uncommon");
-        const maxSt = CM.getPiecePreviewStats(activeSet.id, selectedSlotKey, "epic");
-
-        const deltaStr = (lbl, est, cur) => {
-          const d = est - (cur || 0);
-          return `<span class="craft-cmp-chip">${lbl} ~${est} <b class="${d >= 0 ? "up" : "down"}">(${d >= 0 ? "+" : ""}${d})</b></span>`;
-        };
-
-        const matEntries = Object.entries((rec && rec.materials) || {});
-        let readyMatTypes = 0;
-        const matsHtml = matEntries.map(([matId, baseNeed]) => {
-          const mat = CM.getMaterialById(matId);
-          const need = Number(baseNeed || 1);
-          const have = CM.getMaterialCount(state, matId);
-          const missing = Math.max(0, need - have);
-          const enough = have >= need;
-          if (enough) readyMatTypes++;
-          const rKey = mat?.rarity || "common";
-          const rMeta = getRarityMeta(rKey);
-          return `
-            <div class="craft-mat-row ${enough ? "ok" : "miss"}" data-rarity="${escapeHtml(rKey)}">
-              ${mat ? getMatIconHtml(mat.sheetCol, mat.sheetRow, 36) : ""}
-              <div class="craft-mat-info">
-                <div class="craft-mat-name-line">
-                  <strong>${escapeHtml(mat ? mat.name : matId)}</strong>
-                  <span class="craft-mat-rarity" style="color:${rMeta.color};">${escapeHtml(rMeta.label)}</span>
-                </div>
-                <small>Dropa Nv.${activeSet.dropMinLevel}–${activeSet.dropMaxLevel} • Possui: <b>${have}</b> • Nec.: <b>${need}</b>${missing > 0 ? ` • <span class="miss-txt">Faltam: ${missing}</span>` : ""}</small>
-              </div>
-              <span class="craft-mat-count ${enough ? "ok" : "miss"}">${have} / ${need}</span>
-            </div>
-          `;
-        }).join("");
-
-        const prevPieceInfo = typeof CM.findPreviousTierPiece === "function"
-          ? CM.findPreviousTierPiece(state, activeSet.id, selectedSlotKey)
-          : { required: false };
-        const prevPieceRowHtml = (prevPieceInfo && prevPieceInfo.required)
-          ? `<div class="craft-mat-row ${prevPieceInfo.found ? "ok" : "miss"}" data-rarity="rare">
-              ${getArmorIconHtml(prevPieceInfo.prevSet.armorSheetCol, slotRow, 36)}
-              <div class="craft-mat-info">
-                <div class="craft-mat-name-line">
-                  <strong>${escapeHtml(prevPieceInfo.prevPieceName)}</strong>
-                  <span class="craft-mat-rarity" style="color:${prevPieceInfo.prevSet.color || "#ffd54f"};">Peça Anterior (Consumida)</span>
-                </div>
-                <small>${prevPieceInfo.found ? (prevPieceInfo.source === "equipment" ? "Equipada no personagem (será substituída pela evolução)" : "Na Mochila (será consumida na forja)") : `Necessário possuir ${escapeHtml(prevPieceInfo.prevPieceName)} para evoluir`}</small>
-              </div>
-              <span class="craft-mat-count ${prevPieceInfo.found ? "ok" : "miss"}">${prevPieceInfo.found ? "1 / 1" : "0 / 1"}</span>
-            </div>`
-          : "";
-
-        const recipePct = matEntries.length > 0 ? Math.round((readyMatTypes / matEntries.length) * 100) : 100;
-        const goldNeed = rec ? Number(rec.goldCost || 0) : 0;
-        const goldOk = (state.gold || 0) >= goldNeed;
-        const protectChecked = state.craftAutoSellProtect !== false;
-        const btnState = getPieceButtonState(CM, activeSet, selectedSlotKey, check, isCrafted);
-
-        const lastOutcomeHtml = lastForgeResult && Array.isArray(lastForgeResult.items) && lastForgeResult.items.length > 0
-          ? `<div class="craft-outcome-banner${lastForgeResult.hasHighlight ? " rare" : ""}">
-              <span>${lastForgeResult.hasHighlight ? "🌟 Despertar!" : "✓ Concluído:"}</span>
-              <b>${lastForgeResult.items.map((it) => `${escapeHtml(it.name)} (${escapeHtml(getRarityMeta(it.rarity).label)})`).join(", ")}</b>
-            </div>`
-          : "";
-
-        let transmuteHtml = "";
-        if (typeof CM.getTransmuteInfo === "function") {
-          const transRows = [1, 2, 3, 4].map((t) => {
-            const trCheck = CM.canTransmuteMaterial(state, activeSet.id, t, 1);
-            const info = trCheck.info || CM.getTransmuteInfo(activeSet.id, t);
-            if (!info) return "";
-            const haveFrom = CM.getMaterialCount(state, info.fromMat.id);
-            const canDo = trCheck.ok && !isForging;
-            return `
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 0;border-top:1px solid rgba(255,255,255,0.06);">
-                <span style="font-size:11px;line-height:1.25;">
-                  <b>${info.ratio}×</b> ${escapeHtml(info.fromMat.name)} <span style="opacity:.7">(${haveFrom})</span> → <b>1×</b> ${escapeHtml(info.toMat.name)}
-                </span>
-                <button type="button" class="action-btn secondary" style="padding:3px 8px;font-size:11px;white-space:nowrap;" data-transmute-tier="${t}" ${canDo ? "" : "disabled"} title="${escapeHtml(trCheck.reason || "")}">
-                  ⚗️ Fundir (${fmt(info.goldCost)} 💰)
-                </button>
-              </div>
-            `;
-          }).filter(Boolean).join("");
-          if (transRows) {
-            transmuteHtml = `
-              <div class="craft-compare-box" style="margin-top:8px;">
-                <div class="craft-cmp-title">⚗️ Refinar Materiais Sobrando (3 → 1 superior)</div>
-                ${transRows}
-              </div>
-            `;
-          }
-        }
-
-        rightEl.innerHTML = `
-          <div id="craft-forge-stage" class="craft-forge-stage" style="--set-accent:${activeSet.color};">
-            <div class="craft-stage-preview">${getArmorIconHtml(activeSet.armorSheetCol, slotRow, 64)}</div>
-            <div class="craft-stage-meta">
-              <div class="craft-stage-title-row">
-                <h4 style="margin:0;">${escapeHtml(pieceName)}</h4>
-                <span class="craft-lv-tag">Nv.${activeSet.unlockLevel}+</span>
-              </div>
-              <div class="craft-stage-stats">
-                <span>Poder ${minSt.powerLv}</span>
-                <span>ATK ${minSt.atk}–${maxSt.atk}</span>
-                <span>DEF ${minSt.def}–${maxSt.def}</span>
-                <span>HP ${minSt.hp}–${maxSt.hp}</span>
-                <span>Regen ${(minSt.hpRegenPct * 100).toFixed(2)}%–${(maxSt.hpRegenPct * 100).toFixed(2)}% HP/s</span>
-                <span>Regen ${(minSt.cosmoRegenPct * 100).toFixed(2)}%–${(maxSt.cosmoRegenPct * 100).toFixed(2)}% Cosmo/s</span>
-              </div>
-              <div class="craft-chance-pills" title="Chances iniciais ao forjar (aprimore até Lendário com Ouro)">
-                <span class="ch-pill unc">Incomum ${rarityWeights.uncommon}%</span>
-                <span class="ch-pill rar">Raro ${rarityWeights.rare}%</span>
-                <span class="ch-pill epi">Épico ${rarityWeights.epic}%</span>
-              </div>
-            </div>
-          </div>
-
-          ${lastOutcomeHtml}
-          ${upgradeHtml}
-
-          <div class="craft-compare-box">
-            <div class="craft-cmp-title">Comparação vs. equipado (${eqItem ? escapeHtml(eqItem.name) : "Slot vazio"})</div>
-            <div class="craft-cmp-row">
-              ${deltaStr("ATK", minSt.atk, eqItem?.atk)}
-              ${deltaStr("DEF", minSt.def, eqItem?.def)}
-              ${deltaStr("HP", minSt.hp, eqItem?.hp)}
-            </div>
-          </div>
-
-          <div class="craft-recipe-progress">
-            <div class="craft-set-progress-head">
-              <span>Materiais Necessários (Forja Única 1/1)</span>
-              <b>${readyMatTypes}/${matEntries.length} prontos (${recipePct}%)</b>
-            </div>
-            <div class="craft-progress-track">
-              <div class="craft-progress-fill" style="width:${recipePct}%;background:${recipePct === 100 ? "#4ade80" : "#52c4ff"};"></div>
-            </div>
-          </div>
-
-          <div class="craft-mats-list">${prevPieceRowHtml}${matsHtml}</div>
-
-          <div class="craft-cost-bar">
-            <span>Custo: <b class="${goldOk ? "ok" : "miss"}">${fmt(goldNeed)} 💰</b> <small>(Possui ${fmt(state.gold)})</small></span>
-            <span>Mochila: <b class="ok">${invLen} (∞)</b></span>
-          </div>
-
-          <div class="craft-actions-col">
-            <button type="button" id="btn-craft-piece" class="action-btn full craft-main-btn ${btnState.cls}" ${btnState.disabled ? "disabled" : ""} title="${escapeHtml(check.reason)}">
-              ${escapeHtml(btnState.label)}
-            </button>
-            <button type="button" id="btn-craft-full-set" class="action-btn secondary full" ${(fullCheck.ok && !isForging) ? "" : "disabled"} title="${escapeHtml(fullCheck.reason)}">
-              ${fullCheck.reasonCode === "already_complete" ? "✓ Conjunto Concluído (5/5)" : `✨ Fabricar Set Completo (${fullCheck.missingSlots?.length || 0} faltando • ${fmt(fullCheck.totalGoldCost || 0)} 💰)`}
-            </button>
-          </div>
-          ${!check.ok ? `<div class="craft-reason-note">${escapeHtml(check.reason)}</div>` : ""}
-
-          <label class="craft-protect-toggle">
-            <input type="checkbox" id="craft-autosell-protect" ${protectChecked ? "checked" : ""} />
-            <span>Proteger materiais contra auto-venda do Bot</span>
-          </label>
-          ${transmuteHtml}
-        `;
-
-        const btnPiece = el("btn-craft-piece");
-        if (btnPiece) btnPiece.onclick = () => requestForge("piece", 1);
-        const btnFull = el("btn-craft-full-set");
-        if (btnFull) btnFull.onclick = () => requestForge("full_set", 1);
-        const btnUpg = el("btn-craft-upgrade-rarity");
-        if (btnUpg) btnUpg.onclick = () => requestRarityUpgrade(btnUpg.dataset.upgItemId);
-        const btnEnh = el("btn-craft-enhance");
-        if (btnEnh) btnEnh.onclick = () => requestEnhanceItem(btnEnh.dataset.enhItemId);
-        rightEl.querySelectorAll("[data-transmute-tier]").forEach((btn) => {
-          btn.onclick = () => executeTransmute(activeSet.id, Number(btn.dataset.transmuteTier));
-        });
-        const chkProt = el("craft-autosell-protect");
-        if (chkProt) {
-          chkProt.onchange = (e) => {
-            state.craftAutoSellProtect = Boolean(e.target.checked);
-            if (window.NetworkSync) window.NetworkSync.saveLocal(state);
-          };
-        }
-      }
+    const body = el("craft-body");
+    if (body) {
+      body.dataset.tab = activeTab;
+      if (activeTab === "upgrade") renderUpgradeTab(CM, body);
+      else if (activeTab === "refine") renderRefineTab(CM, body);
+      else renderForgeTab(CM, body);
     }
 
     renderConfirmOverlay();
     updateHudBadge();
+  }
+
+  function renderSetStrip(CM, lv, nearMu) {
+    return `<div class="fg-set-strip" role="list">${CM.getSets().map((s) => {
+      const prog = CM.getSetCraftProgress(state, s.id);
+      const owned = CM.getOwnedSetSlotMap(state, s.id);
+      const count = s.starterSet ? CM.SLOTS_ORDER.filter((sl) => owned[sl]).length : prog.craftedCount;
+      const prev = CM.getPreviousCraftableSet(s.id);
+      const locked = s.craftable && (lv < Number(s.unlockLevel || 1) || (prev && !CM.isSetCompleted(state, prev.id)));
+      const done = s.craftable && prog.completed;
+      const ready = s.craftable && !locked && !done && CM.SLOTS_ORDER.some((sl) => CM.canCraftPiece(state, s.id, sl, 1, { nearMu, playerLevel: lv }).ok);
+      const tag = s.starterSet ? "Inicial" : done ? "✓" : locked ? `🔒 ${s.unlockLevel}` : `${count}/5`;
+      return `
+        <button type="button" role="listitem" class="fg-set-chip${s.id === selectedSetId ? " active" : ""}${locked ? " locked" : ""}${done ? " done" : ""}${ready ? " ready" : ""}"
+          data-fg-set="${escapeHtml(s.id)}" style="--set-accent:${s.color || "#d4a644"}" title="${escapeHtml(`${s.name} • Nv.${s.unlockLevel}`)}">
+          ${getArmorIconHtml(s.armorSheetCol, 1, 26)}
+          <span class="fg-set-name">${escapeHtml(s.name)}</span>
+          <span class="fg-set-tag">${tag}</span>
+        </button>`;
+    }).join("")}</div>`;
+  }
+
+  function renderForgeTab(CM, body) {
+    const lv = getPlayerLevel();
+    const nearMu = isNearMu() || viaNpc;
+    const set = CM.getSetById(selectedSetId) || CM.getSets()[0];
+    if (!set) return;
+    if (!CM.SLOTS_ORDER.includes(selectedSlotKey)) selectedSlotKey = CM.SLOTS_ORDER[0];
+    const prog = CM.getSetCraftProgress(state, set.id);
+    const owned = CM.getOwnedSetSlotMap(state, set.id);
+    const count = set.starterSet ? CM.SLOTS_ORDER.filter((sl) => owned[sl]).length : prog.craftedCount;
+    const eqCount = CM.getEquippedSetCounts(state)[set.id] || 0;
+    const prevSet = CM.getPreviousCraftableSet(set.id);
+    const lockedByPrev = set.craftable && prevSet && !CM.isSetCompleted(state, prevSet.id);
+    const levelLocked = set.craftable && lv < Number(set.unlockLevel || 1);
+    const pct = Math.round((count / 5) * 100);
+
+    const pieces = CM.SLOTS_ORDER.map((slotKey) => {
+      const ps = pieceStatus(CM, set, slotKey, nearMu, lv);
+      return `
+        <button type="button" class="fg-piece ${ps.key}${selectedSlotKey === slotKey ? " selected" : ""}" data-fg-slot="${slotKey}" title="${escapeHtml((set.slotNames && set.slotNames[slotKey]) || slotKey)}">
+          <span class="fg-piece-ico">${getArmorIconHtml(set.armorSheetCol, CM.SLOT_ROW_MAP[slotKey] ?? 0, 46)}</span>
+          <span class="fg-piece-name">${SLOT_SHORT[slotKey] || slotKey}</span>
+          <span class="fg-piece-state">${ps.key === "eq" ? "★ " : ps.key === "own" ? "✓ " : ps.key === "ready" ? "⚡ " : ""}${ps.label}</span>
+        </button>`;
+    }).join("");
+
+    const sb = set.setBonuses || {};
+    const bonusRow = (n, tier) => {
+      const on = eqCount >= n;
+      return `<li class="${on ? "on" : ""}"><span class="fg-bonus-n">${n}</span><span>${escapeHtml((tier && tier.label) || `${n} peças`)}</span><span class="fg-bonus-st">${on ? "✓" : `${Math.min(eqCount, n)}/${n}`}</span></li>`;
+    };
+
+    const lockHtml = lockedByPrev
+      ? `<div class="fg-alert">🔒 Complete as 5 peças de <b>${escapeHtml(prevSet.name)}</b> para liberar este set.</div>`
+      : levelLocked ? `<div class="fg-alert">🔒 Libera no nível ${set.unlockLevel} (você está no ${lv}).</div>` : "";
+
+    body.innerHTML = `
+      ${renderSetStrip(CM, lv, nearMu)}
+      <div class="fg-forge-grid">
+        <section class="fg-panel fg-set-panel" style="--set-accent:${set.color || "#d4a644"}">
+          <header class="fg-set-head">
+            <div class="fg-set-crest">${getArmorIconHtml(set.armorSheetCol, 1, 44)}</div>
+            <div class="fg-set-title">
+              <h4>Armadura de ${escapeHtml(set.name)}</h4>
+              <small>${set.starterSet ? "Kit inicial" : `Requer Nv.${set.unlockLevel} • materiais de monstros Nv.${set.dropMinLevel}–${set.dropMaxLevel}`}</small>
+            </div>
+            <div class="fg-set-count"><b>${count}</b>/5</div>
+          </header>
+          <div class="fg-progress"><span style="width:${pct}%"></span></div>
+          ${lockHtml}
+          <div class="fg-pieces">${pieces}</div>
+          <div class="fg-bonuses">
+            <div class="fg-sub">Bônus do conjunto <small>(${eqCount}/5 equipadas)</small></div>
+            <ul>${bonusRow(2, sb.twoPieces)}${bonusRow(3, sb.threePieces)}${bonusRow(5, sb.fivePieces)}</ul>
+          </div>
+        </section>
+        <section class="fg-panel fg-detail" id="craft-forge-stage" style="--set-accent:${set.color || "#d4a644"}">
+          ${renderPieceDetail(CM, set, lv, nearMu)}
+        </section>
+      </div>
+    `;
+
+    body.querySelectorAll("[data-fg-set]").forEach((b) => {
+      b.onclick = () => { selectedSetId = b.dataset.fgSet; lastForgeResult = null; render(); };
+    });
+    body.querySelectorAll("[data-fg-slot]").forEach((b) => {
+      b.onclick = () => { selectedSlotKey = b.dataset.fgSlot; lastForgeResult = null; render(); };
+    });
+    const btnPiece = el("btn-craft-piece");
+    if (btnPiece) btnPiece.onclick = () => requestForge("piece", 1);
+    const btnFull = el("btn-craft-full-set");
+    if (btnFull) btnFull.onclick = () => requestForge("full_set", 1);
+    body.querySelectorAll("[data-fg-goto-upgrade]").forEach((b) => {
+      b.onclick = () => { upgradeItemId = b.dataset.fgGotoUpgrade; activeTab = "upgrade"; render(); };
+    });
+    body.querySelectorAll("[data-fg-goto-refine]").forEach((b) => {
+      b.onclick = () => { activeTab = "refine"; render(); };
+    });
+  }
+
+  function renderPieceDetail(CM, set, lv, nearMu) {
+    const slotKey = selectedSlotKey;
+    const slotRow = CM.SLOT_ROW_MAP[slotKey] ?? 0;
+    const pieceName = (set.slotNames && set.slotNames[slotKey]) || slotKey;
+    const ps = pieceStatus(CM, set, slotKey, nearMu, lv);
+    const ownedMatch = CM.findOwnedSetPiece(state, set.id, slotKey);
+    const ownedItem = ownedMatch && ownedMatch.item;
+
+    const outcome = lastForgeResult && Array.isArray(lastForgeResult.items) && lastForgeResult.items.length
+      ? `<div class="fg-outcome${lastForgeResult.hasHighlight ? " rare" : ""}">${lastForgeResult.hasHighlight ? "🌟" : "✓"} ${lastForgeResult.items.map((it) => `<b style="color:${getRarityMeta(it.rarity).color}">${escapeHtml(it.name)}</b>`).join(", ")}</div>`
+      : "";
+
+    const head = (sub) => `
+      <div class="fg-detail-head">
+        <div class="fg-detail-ico">${getArmorIconHtml(set.armorSheetCol, slotRow, 60)}</div>
+        <div>
+          <h4>${escapeHtml(pieceName)}</h4>
+          <small>${sub}</small>
+        </div>
+        <span class="fg-state-chip ${ps.key}">${ps.label}</span>
+      </div>`;
+
+    // Peça já forjada (ou kit inicial): mostra a peça real e leva ao aprimoramento.
+    if (ps.done || set.starterSet || !set.craftable) {
+      if (!ownedItem) {
+        return `${head(set.starterSet ? "Kit inicial" : `Nv.${set.unlockLevel}`)}
+          <p class="fg-note">${set.starterSet ? "Esta peça do kit inicial já foi substituída por uma evolução." : "Esta peça foi forjada e depois evoluída para o próximo set."}</p>`;
+      }
+      const rm = getRarityMeta(ownedItem.rarity);
+      const enh = Math.max(0, Number(ownedItem.enhanceLevel || 0));
+      return `${head(`<span style="color:${rm.color}">${escapeHtml(rm.label)}</span>${enh ? ` · +${enh}` : ""} · ${ownedMatch.location === "equipment" || ps.key === "eq" ? "equipada" : "na mochila"}`)}
+        ${outcome}
+        <div class="fg-stats">${statLine(ownedItem)}</div>
+        <p class="fg-note">${set.starterSet ? "O kit inicial não é forjado, mas pode ser aprimorado." : "Cada peça é forjada uma única vez. Para deixá-la mais forte, aprimore a raridade ou o nível."}</p>
+        <button type="button" class="action-btn full fg-main-btn" data-fg-goto-upgrade="${escapeHtml(ownedItem.id)}">✨ Aprimorar esta peça</button>
+        ${set.starterSet ? `<p class="fg-note small">O primeiro set forjável é <b>Dragão</b> (Nv.100).</p>` : ""}`;
+    }
+
+    const check = CM.canCraftPiece(state, set.id, slotKey, 1, { nearMu, playerLevel: lv });
+    const fullCheck = CM.canCraftFullSet(state, set.id, { nearMu, playerLevel: lv });
+    const rec = CM.getRecipe(set.id, slotKey);
+    const minSt = CM.getPiecePreviewStats(set.id, slotKey, "uncommon");
+    const maxSt = CM.getPiecePreviewStats(set.id, slotKey, "epic");
+    const w = CM.getCraftRarityWeights();
+    const eqItem = state.equipment ? state.equipment[slotKey] : null;
+    const delta = (lbl, v, cur) => {
+      const d = Math.round(v - Number(cur || 0));
+      return `<span class="${d >= 0 ? "up" : "down"}">${lbl} ${d >= 0 ? "+" : ""}${fmt(d)}</span>`;
+    };
+
+    const prevInfo = typeof CM.findPreviousTierPiece === "function" ? CM.findPreviousTierPiece(state, set.id, slotKey) : { required: false };
+    const prevRow = prevInfo && prevInfo.required
+      ? `<li class="${prevInfo.found ? "ok" : "miss"}">
+          ${getArmorIconHtml(prevInfo.prevSet.armorSheetCol, slotRow, 26)}
+          <span class="fg-mat-name">${escapeHtml(prevInfo.prevPieceName)} <small>(evolui)</small></span>
+          <span class="fg-mat-qty">${prevInfo.found ? "✓" : "0/1"}</span>
+        </li>`
+      : "";
+    const matRows = Object.entries((rec && rec.materials) || {}).map(([matId, q]) => {
+      const mat = CM.getMaterialById(matId);
+      const need = Number(q || 1);
+      const have = CM.getMaterialCount(state, matId);
+      const ok = have >= need;
+      return `<li class="${ok ? "ok" : "miss"}" title="${escapeHtml(mat ? mat.desc || "" : "")}">
+          ${mat ? getMatIconHtml(mat.sheetCol, mat.sheetRow, 26) : ""}
+          <span class="fg-mat-name">${escapeHtml(mat ? mat.name : matId)}</span>
+          <span class="fg-mat-qty">${fmt(Math.min(have, need))}/${fmt(need)}</span>
+        </li>`;
+    }).join("");
+    const goldNeed = rec ? Number(rec.goldCost || 0) : 0;
+    const goldOk = Number(state.gold || 0) >= goldNeed;
+    const btn = getPieceButtonState(CM, set, slotKey, check, false);
+    const refinePlan = check.reasonCode === "no_materials" ? CM.planAutoRefine(state, set.id) : { ok: false };
+
+    return `${head(`Nv.${set.unlockLevel} · Incomum ${w.uncommon}% · Raro ${w.rare}% · Épico ${w.epic}%`)}
+      ${outcome}
+      <div class="fg-stats">ATK <b>${fmt(minSt.atk)}–${fmt(maxSt.atk)}</b> · DEF <b>${fmt(minSt.def)}–${fmt(maxSt.def)}</b> · HP <b>${fmt(minSt.hp)}–${fmt(maxSt.hp)}</b></div>
+      ${eqItem ? `<div class="fg-delta" title="Comparado com a peça mínima (Incomum)">vs. ${escapeHtml(eqItem.name)}: ${delta("ATK", minSt.atk, eqItem.atk)} ${delta("DEF", minSt.def, eqItem.def)} ${delta("HP", minSt.hp, eqItem.hp)}</div>` : ""}
+      <div class="fg-sub">Materiais</div>
+      <ul class="fg-mats">${prevRow}${matRows}</ul>
+      <div class="fg-cost ${goldOk ? "ok" : "miss"}"><span>Custo</span><b>${fmt(goldNeed)} ouro</b></div>
+      ${refinePlan.ok ? `<button type="button" class="fg-hint" data-fg-goto-refine="1">⚗️ Você tem material sobrando que pode ser refinado para cobrir parte do que falta →</button>` : ""}
+      <button type="button" id="btn-craft-piece" class="action-btn full fg-main-btn craft-main-btn ${btn.cls}" ${btn.disabled ? "disabled" : ""} title="${escapeHtml(check.reason || "")}">${escapeHtml(btn.label)}</button>
+      ${fullCheck.ok && (fullCheck.missingSlots || []).length > 1 ? `<button type="button" id="btn-craft-full-set" class="action-btn secondary full" ${isForging ? "disabled" : ""}>Forjar as ${fullCheck.missingSlots.length} peças restantes (${fmt(fullCheck.totalGoldCost || 0)} ouro)</button>` : ""}
+    `;
+  }
+
+  function listUpgradeItems(CM) {
+    const out = [];
+    for (const slot of CM.SLOTS_ORDER) {
+      const it = state.equipment && state.equipment[slot];
+      if (it && it.id) out.push({ item: it, where: "eq" });
+    }
+    for (const it of Array.isArray(state.inventory) ? state.inventory : []) {
+      if (it && it.id && it.slot && CM.SLOTS_ORDER.includes(it.slot)) out.push({ item: it, where: "bag" });
+    }
+    return out;
+  }
+
+  function renderUpgradeTab(CM, body) {
+    const items = listUpgradeItems(CM);
+    if (!items.find((e) => e.item.id === upgradeItemId)) upgradeItemId = items.length ? items[0].item.id : null;
+
+    const list = items.map(({ item, where }) => {
+      const rm = getRarityMeta(item.rarity);
+      const set = item.setId ? CM.getSetById(item.setId) : null;
+      const enh = Math.max(0, Number(item.enhanceLevel || 0));
+      const up = CM.canUpgradeItemRarity(state, item);
+      const en = CM.canEnhanceItem(state, item);
+      const canDo = (up.ok || en.ok) && !isForging;
+      return `
+        <button type="button" class="fg-upg-item${item.id === upgradeItemId ? " selected" : ""}" data-fg-item="${escapeHtml(item.id)}" style="--rar:${rm.color}">
+          ${set ? getArmorIconHtml(set.armorSheetCol, CM.SLOT_ROW_MAP[item.slot] ?? 0, 36) : `<span class="fg-ico-ph"></span>`}
+          <span class="fg-upg-meta">
+            <b>${escapeHtml(item.name)}${enh ? ` <span class="fg-enh">+${enh}</span>` : ""}</b>
+            <small><span style="color:${rm.color}">${escapeHtml(rm.label)}</span> · ${where === "eq" ? "Equipada" : "Mochila"}</small>
+          </span>
+          ${canDo ? `<span class="fg-dot" title="Pode aprimorar"></span>` : ""}
+        </button>`;
+    }).join("");
+
+    let detail = `<p class="fg-note">Nenhuma peça para aprimorar.</p>`;
+    const found = upgradeItemId ? CM.findOwnedItemById(state, upgradeItemId) : null;
+    if (found && found.item) {
+      const it = found.item;
+      const rm = getRarityMeta(it.rarity);
+      const set = it.setId ? CM.getSetById(it.setId) : null;
+      const enh = Math.max(0, Number(it.enhanceLevel || 0));
+      const up = CM.canUpgradeItemRarity(state, it);
+      const en = CM.canEnhanceItem(state, it);
+      const preview = (p) => `ATK ${fmt(it.atk)} → <b class="up">${fmt(p.atk)}</b> · DEF ${fmt(it.def)} → <b class="up">${fmt(p.def)}</b> · HP ${fmt(it.hp)} → <b class="up">${fmt(p.hp)}</b>`;
+
+      const rarBox = !up.nextRarity
+        ? `<div class="fg-upg-box max"><div class="fg-upg-title">Raridade <span style="color:${rm.color}">${escapeHtml(rm.label)}</span></div><small>Raridade máxima.</small></div>`
+        : (() => {
+          const nm = getRarityMeta(up.nextRarity);
+          const goldOk = Number(state.gold || 0) >= up.goldCost;
+          return `<div class="fg-upg-box">
+            <div class="fg-upg-title">Raridade <span style="color:${rm.color}">${escapeHtml(rm.label)}</span> → <span style="color:${nm.color}">${escapeHtml(nm.label)}</span></div>
+            <div class="fg-upg-prev">${preview(up.preview)}</div>
+            <button type="button" id="btn-craft-upgrade-rarity" class="action-btn full${goldOk ? "" : " miss"}" ${up.ok && !isForging ? "" : "disabled"} data-upg-item-id="${escapeHtml(it.id)}">⬆ Aprimorar raridade · ${fmt(up.goldCost)} ouro</button>
+            ${!goldOk ? `<small class="miss-txt">Faltam ${fmt(up.missingGold || (up.goldCost - Number(state.gold || 0)))} de ouro</small>` : ""}
+          </div>`;
+        })();
+
+      const enhBox = !en.nextLevel
+        ? `<div class="fg-upg-box max"><div class="fg-upg-title">Nível +${enh}</div><small>Nível máximo de fortalecimento.</small></div>`
+        : (() => {
+          const goldOk = Number(state.gold || 0) >= en.goldCost;
+          return `<div class="fg-upg-box">
+            <div class="fg-upg-title">Fortalecer +${enh} → +${en.nextLevel} <small>(+8% por nível)</small></div>
+            <div class="fg-upg-prev">${preview(en.preview)}</div>
+            <button type="button" id="btn-craft-enhance" class="action-btn full${goldOk ? "" : " miss"}" ${en.ok && !isForging ? "" : "disabled"} data-enh-item-id="${escapeHtml(it.id)}">⚒ Fortalecer · ${fmt(en.goldCost)} ouro</button>
+            ${!goldOk ? `<small class="miss-txt">Faltam ${fmt(en.missingGold || (en.goldCost - Number(state.gold || 0)))} de ouro</small>` : ""}
+          </div>`;
+        })();
+
+      const outcome = lastForgeResult && Array.isArray(lastForgeResult.items) && lastForgeResult.items.some((x) => x && x.id === it.id)
+        ? `<div class="fg-outcome${lastForgeResult.hasHighlight ? " rare" : ""}">✓ Aprimorado!</div>` : "";
+
+      detail = `
+        <div class="fg-detail-head">
+          <div class="fg-detail-ico">${set ? getArmorIconHtml(set.armorSheetCol, CM.SLOT_ROW_MAP[it.slot] ?? 0, 60) : ""}</div>
+          <div>
+            <h4 style="color:${rm.color}">${escapeHtml(it.name)}${enh ? ` +${enh}` : ""}</h4>
+            <small>${escapeHtml(rm.label)} · ${escapeHtml(SLOT_LABELS[it.slot] || it.slot)}${set ? ` · ${escapeHtml(set.name)}` : ""}</small>
+          </div>
+        </div>
+        ${outcome}
+        <div class="fg-stats">${statLine(it)}</div>
+        ${rarBox}
+        ${enhBox}
+      `;
+    }
+
+    body.innerHTML = `
+      <div class="fg-upg-grid">
+        <section class="fg-panel fg-upg-list">
+          <div class="fg-sub">Suas peças</div>
+          ${list || `<p class="fg-note">Você ainda não tem peças.</p>`}
+        </section>
+        <section class="fg-panel fg-detail" id="craft-forge-stage">${detail}</section>
+      </div>
+    `;
+    body.querySelectorAll("[data-fg-item]").forEach((b) => {
+      b.onclick = () => { upgradeItemId = b.dataset.fgItem; lastForgeResult = null; render(); };
+    });
+    const btnUpg = el("btn-craft-upgrade-rarity");
+    if (btnUpg) btnUpg.onclick = () => requestRarityUpgrade(btnUpg.dataset.upgItemId);
+    const btnEnh = el("btn-craft-enhance");
+    if (btnEnh) btnEnh.onclick = () => requestEnhanceItem(btnEnh.dataset.enhItemId);
+  }
+
+  function renderRefineTab(CM, body) {
+    const lv = getPlayerLevel();
+    const sets = CM.getSets().filter((s) => s.craftable && !s.starterSet);
+    const cards = [];
+    let totalSurplus = 0;
+    let totalGold = 0;
+    for (const s of sets) {
+      const a = getSurplusActionable(CM, s.id);
+      const st = a.st;
+      const haveAny = st.rows.some((r) => r.have > 0);
+      const isCurrent = s.id === pickDefaultSet(CM);
+      if (!haveAny && !isCurrent) continue;
+      totalSurplus += st.surplusCount;
+      totalGold += st.surplusGold;
+      const prog = CM.getSetCraftProgress(state, s.id);
+      const prevS = CM.getPreviousCraftableSet(s.id);
+      const status = st.completed
+        ? "✓ Completo: tudo é excedente"
+        : prevS && !CM.isSetCompleted(state, prevS.id)
+          ? `🔒 Depois de ${prevS.name} · ${prog.craftedCount}/5`
+          : lv < Number(s.unlockLevel || 1)
+            ? `🔒 Nv.${s.unlockLevel} · ${prog.craftedCount}/5`
+            : `Em andamento · ${prog.craftedCount}/5`;
+      const chips = st.rows.map((r) => `
+        <div class="fg-mat-chip${r.missing > 0 ? " miss" : ""}${r.surplus > 0 ? " extra" : ""}" title="${escapeHtml(`${r.mat.name}: possui ${r.have}${st.completed ? "" : `, precisa ${r.need}`}`)}">
+          ${getMatIconHtml(r.mat.sheetCol, r.mat.sheetRow, 30)}
+          <b>${fmt(r.have)}</b>
+          <small>${st.completed ? `T${r.tier}` : `/${fmt(r.need)}`}</small>
+          ${r.surplus > 0 && !st.completed ? `<em>+${fmt(r.surplus)}</em>` : ""}
+        </div>`).join("");
+
+      const actions = [];
+      if (!st.completed) {
+        if (a.refine.ok) {
+          const made = a.refine.steps.map((x) => `+${x.count} ${escapeHtml(x.toMat.name)}`).join(", ");
+          actions.push(`<button type="button" class="action-btn" data-fg-surplus="auto_refine" data-set="${escapeHtml(s.id)}" ${isForging ? "disabled" : ""}>⚗️ Refino automático <small>${made} · ${fmt(a.refine.goldCost)} ouro</small></button>`);
+        } else if (st.missingCount > 0) {
+          actions.push(`<span class="fg-note small">Refino 3→1: ainda não há excedente suficiente para cobrir o que falta.</span>`);
+        }
+      } else if (a.convert.ok) {
+        const made = a.convert.steps.reduce((x, y) => x + y.count, 0);
+        actions.push(`<button type="button" class="action-btn" data-fg-surplus="convert" data-set="${escapeHtml(s.id)}" ${isForging ? "disabled" : ""}>🔁 Converter para ${escapeHtml(a.convert.target.name)} <small>${a.convert.ratio}:1 · ${made} materiais · ${fmt(a.convert.goldCost)} ouro</small></button>`);
+      } else if (st.surplusCount > 0 && a.convert.reasonCode === "no_target") {
+        actions.push(`<span class="fg-note small">Todos os sets seguintes já estão completos.</span>`);
+      }
+      if (st.surplusCount > 0) {
+        actions.push(`<button type="button" class="action-btn secondary" data-fg-surplus="sell" data-set="${escapeHtml(s.id)}" ${isForging ? "disabled" : ""}>💰 Vender excedente <small>+${fmt(st.surplusGold)} ouro</small></button>`);
+      }
+
+      cards.push(`
+        <article class="fg-panel fg-refine-card${st.completed ? " done" : ""}" style="--set-accent:${s.color || "#d4a644"}">
+          <header>
+            ${getArmorIconHtml(s.armorSheetCol, 1, 30)}
+            <div><b>${escapeHtml(s.name)}</b><small>${status}</small></div>
+            ${st.surplusCount > 0 ? `<span class="fg-surplus-pill">${fmt(st.surplusCount)} sobrando</span>` : ""}
+          </header>
+          <div class="fg-mat-chips">${chips}</div>
+          ${actions.length ? `<div class="fg-refine-actions">${actions.join("")}</div>` : ""}
+        </article>`);
+    }
+
+    const protectChecked = state.craftAutoSellProtect !== false;
+    body.innerHTML = `
+      <div class="fg-refine-top">
+        <div>
+          <b>Materiais sobrando</b>
+          <small>${totalSurplus > 0 ? `${fmt(totalSurplus)} material(is) além do que suas próximas peças precisam (vale ${fmt(totalGold)} ouro na venda).` : "Nada sobrando no momento: tudo que você tem ainda será usado."}</small>
+        </div>
+        <label class="fg-toggle" title="Quando ligado, o bot não vende materiais de forja automaticamente">
+          <input type="checkbox" id="craft-autosell-protect" ${protectChecked ? "checked" : ""} />
+          <span>Bot não vende materiais</span>
+        </label>
+      </div>
+      <p class="fg-note small fg-refine-help"><b>Refino automático</b>: transforma 3 materiais de um tier em 1 do tier acima, só o necessário para as peças que faltam. <b>Converter</b>: depois que um set fica completo, troca o material dele pelo do próximo set. <b>Vender</b>: só vende o que já não tem uso.</p>
+      <div class="fg-refine-list">${cards.join("") || `<p class="fg-note">Você ainda não tem materiais de forja.</p>`}</div>
+    `;
+    body.querySelectorAll("[data-fg-surplus]").forEach((b) => {
+      b.onclick = () => requestSurplus(b.dataset.set, b.dataset.fgSurplus);
+    });
+    const chk = el("craft-autosell-protect");
+    if (chk) {
+      chk.onchange = (e) => {
+        state.craftAutoSellProtect = Boolean(e.target.checked);
+        if (window.NetworkSync) window.NetworkSync.saveLocal(state);
+      };
+    }
   }
 
   function init(initialState) {
@@ -1345,6 +1328,15 @@ window.CraftUI = (function () {
     const topBtn = el("btn-top-craft");
     if (topBtn) {
       topBtn.addEventListener("click", () => toggle({ viaNpc: false }));
+    }
+    if (modal) {
+      modal.querySelectorAll("[data-fg-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeTab = btn.dataset.fgTab;
+          lastForgeResult = null;
+          render();
+        });
+      });
     }
     const histBtn = el("btn-craft-history-toggle");
     if (histBtn) {

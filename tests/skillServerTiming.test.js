@@ -53,11 +53,12 @@ test("3. fast tem grupo próprio; burst/especial/ultimate compartilham a exaust�
   }
 });
 
-test("4. continua barrando cliente adulterado (fast < 0,33 s, burst < 3,4 s)", () => {
+test("4. continua barrando cliente adulterado (fast < 0,29 s, burst < 3,4 s)", () => {
   const fast = getSkillServerWindow(skillsData, 0, seiya.skills[0]);
   const burst = getSkillServerWindow(skillsData, 1, seiya.skills[1]);
   const ult = getSkillServerWindow(skillsData, 5, seiya.skills[5]);
-  assert.ok(fast.slotMs >= 330, `fast ${fast.slotMs}`);
+  // Combate v4: piso da magia rápida 0,35 s × folga 0,85 ≈ 0,30 s
+  assert.ok(fast.slotMs >= 290, `fast ${fast.slotMs}`);
   assert.ok(burst.slotMs >= 3400, `burst ${burst.slotMs}`);
   assert.ok(ult.slotMs >= 30000, `ultimate ${ult.slotMs}`);
 });

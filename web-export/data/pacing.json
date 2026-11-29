@@ -334,7 +334,7 @@
   ]
  },
  "difficultyTiers": {
-  "_doc": "Dificuldade por fase (aprovado em 2026-11-28: curva progressiva + ~260 h até o Nv600). Alvos contra o jogador de referência do MESMO nível (scripts/simulate_combat.js, sem talentos/Despertar): TTK = tempo para matar, TTD = tempo para morrer parado apanhando, deathPct = chance de perder para o chefe sem poção. Os valores são interpolados em linha reta entre os pontos [nível, valor]. Aplicado por scripts/rebalance_difficulty_tiers.js (HP pelo TTK, ATQ pelo TTD/derrota, XP/ouro compensados e ritmo de XP por faixa).",
+  "_doc": "Dificuldade por fase (aprovado em 2026-11-28: curva progressiva + ~260 h até o Nv600). Alvos contra o jogador de referência do MESMO nível (scripts/simulate_combat.js, sem talentos/Despertar): TTK = tempo para matar, TTD = tempo para morrer parado apanhando, deathPct = chance de perder para o chefe sem poção. Os valores são interpolados em linha reta entre os pontos [nível, valor]. Aplicado por scripts/rebalance_difficulty_tiers.js (HP pelo TTK, ATQ pelo TTD/derrota, XP/ouro compensados e ritmo de XP por faixa). Combate v4 (2026-11-28): o jogador achou os monstros 'extremamente difíceis de matar' — TTK reduzido (comum 8→11 s, mini 11→18 s, chefe 14→25 s), agora com custo de Cosmo nas magias e Essência por monstro.",
   "tiers": [
    {
     "id": "early",
@@ -362,27 +362,27 @@
    "ttkSec": [
     [
      1,
-     14
+     8
     ],
     [
      99,
-     14
+     8.5
     ],
     [
      100,
-     14.5
+     9
     ],
     [
      399,
-     15.5
+     10
     ],
     [
      400,
-     16
+     10
     ],
     [
      600,
-     18
+     11
     ]
    ],
    "ttdSec": [
@@ -420,27 +420,27 @@
    "ttkSec": [
     [
      1,
-     16
+     11
     ],
     [
      99,
-     18
+     12
     ],
     [
      100,
-     20
+     13
     ],
     [
      399,
-     24
+     15
     ],
     [
      400,
-     24
+     16
     ],
     [
      600,
-     26
+     18
     ]
    ],
    "deathPct": [
@@ -474,27 +474,27 @@
    "ttkSec": [
     [
      1,
-     18
+     14
     ],
     [
      99,
-     22
+     16
     ],
     [
      100,
-     26
+     18
     ],
     [
      399,
-     30
+     21
     ],
     [
      400,
-     30
+     22
     ],
     [
      600,
-     34
+     25
     ]
    ],
    "deathPct": [

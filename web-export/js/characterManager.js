@@ -482,6 +482,40 @@
     };
   }
 
+  /** Bloco skillTuning de characters.json (Combate v4) normalizado, ou null nos dados antigos. */
+  function getSkillTuning(cfg = charsCfg) {
+    const t = cfg && cfg.skillTuning;
+    if (!t || !Array.isArray(t.slotTypes) || !t.typePower || !t.cosmoCost) return null;
+    return {
+      slotTypes: t.slotTypes,
+      typePower: t.typePower,
+      classPower: t.classPower || {},
+      cosmoCost: t.cosmoCost,
+      costLevelScale: Number(t.cosmoCostLevelScale || 0),
+      costLevelCurve: Array.isArray(t.cosmoCostLevelCurve) && t.cosmoCostLevelCurve.length ? t.cosmoCostLevelCurve : null,
+      cooldownSec: t.cooldownSec || {}
+    };
+  }
+
+  /** Interpola em linha reta pontos [nível, valor]; fallback quando não há pontos. */
+  function interpLevelPoints(pts, level, fallback = 1) {
+    if (!Array.isArray(pts) || !pts.length) return fallback;
+    const lv = Math.max(1, Number(level) || 1);
+    if (lv <= pts[0][0]) return Number(pts[0][1]) || fallback;
+    for (let i = 1; i < pts.length; i++) {
+      const [l1, v1] = pts[i];
+      const [l0, v0] = pts[i - 1];
+      if (lv <= l1) return Number(v0) + (Number(v1) - Number(v0)) * ((lv - l0) / Math.max(1, l1 - l0));
+    }
+    return Number(pts[pts.length - 1][1]) || fallback;
+  }
+
+  /** Multiplicador do golpe básico por nível (characters.json > skillTuning.basicAttackPower). 1 nos dados antigos. */
+  function getBasicAttackPower(level, cfg = charsCfg) {
+    const bp = cfg && cfg.skillTuning && cfg.skillTuning.basicAttackPower;
+    return interpLevelPoints(bp && bp.points, level, 1);
+  }
+
   function getCharacterSkills(state, charId = null, maxCosmo = 100, cfg = charsCfg, deps = null) {
     const { SS, TalSys, RuneSys } = getDeps(deps);
     const ch = getCharacterDef(charId || state?.saintId, cfg);
@@ -496,10 +530,15 @@
       : null;
 
     const rawSkills = (ch && Array.isArray(ch.skills)) ? ch.skills : [];
+    const tuning = getSkillTuning(cfg);
     return rawSkills.map((sk, idx) => {
       const slot = sk.slot ?? idx;
       const unlockLv = Number(sk.unlockLevel || 1);
-      const baseMult = Number(sk.baseMult || 2.0);
+      const slotType = tuning ? (tuning.slotTypes[slot] || "special") : null;
+      // Combate v4: poder por tipo de slot x identidade de classe (characters.json > skillTuning)
+      const baseMult = tuning
+        ? Number(tuning.typePower[slotType] || 1) * Number(((tuning.classPower[ch?.id] || {})[slotType]) || 1)
+        : Number(sk.baseMult || 2.0);
       const lvScale = 1 + (lv - 1) * Number(sk.scalePerLevel || 0);
       const starSlotBonus = Number((starBonus.skillSlotBonuses && starBonus.skillSlotBonuses[slot]) || 0);
       const skTal = (TalSys && typeof TalSys.getSkillTalentModifier === "function")
@@ -512,14 +551,26 @@
       const totalDmgMult = 1 + starSlotBonus + Number(starBonus.allSkillDmgBonusPct || 0) + passiveSkillBonus + talSkillDmg;
       const mult = Number((baseMult * lvScale * totalDmgMult).toFixed(3));
 
-      const baseCost = Number(sk.cost || 18);
-      const cosmoPct = Number(sk.cosmoPct ?? (0.10 + idx * 0.04));
-      const rawCost = Math.max(baseCost, Math.round(baseCost * 0.4 + poolCosmo * cosmoPct));
+      // Custo de Cosmo (mana): flat + % do Cosmo máximo por tipo de slot
+      const costDef = tuning ? (tuning.cosmoCost[slotType] || null) : null;
+      // levelScale: a regen de Cosmo cresce mais rápido que o Cosmo máximo nos níveis altos;
+      // o % do custo sobe junto (até +levelScale no Nv.600) para o gasto continuar sendo sentido.
+      // Curva por nível (cosmoCostLevelCurve) acompanha a razão regen/Cosmo máximo, que cai no meio do jogo.
+      const costLvMult = !tuning ? 1 : (tuning.costLevelCurve
+        ? interpLevelPoints(tuning.costLevelCurve, lv, 1)
+        : 1 + Number(tuning.costLevelScale || 0) * Math.min(1, Math.max(0, (lv - 1) / 599)));
+      const cosmoPct = costDef ? Number(costDef.pctMax || 0) * costLvMult : Number(sk.cosmoPct ?? (0.10 + idx * 0.04));
+      const baseCost = costDef ? Number(costDef.flat || 0) : Number(sk.cost || 18);
+      const rawCost = costDef
+        ? Math.max(1, Math.round(baseCost + poolCosmo * cosmoPct))
+        : Math.max(baseCost, Math.round(baseCost * 0.4 + poolCosmo * cosmoPct));
       const costRed = Math.min(0.50, Math.max(0, Number(skTal?.costReductionPct || 0)));
       const cost = costRed > 0 ? Math.max(1, Math.round(rawCost * (1 - costRed))) : rawCost;
 
       const totalCdr = Math.min(0.60, Number(starBonus.cooldownReductionPct || 0) + Math.max(0, Number(skTal?.cooldownReductionPct || 0)));
-      const cooldown = Number((Number(sk.cooldown || 5) * (1 - totalCdr)).toFixed(2));
+      // Recarga de referência (telas/offline). A real vem de SkillSystem.getSkillTiming (+ cdrPct).
+      const refCd = tuning && slotType !== "fast" ? Number(tuning.cooldownSec[slotType] || sk.cooldown || 5) : (tuning ? Number(tuning.cooldownSec.fast || 1.05) : Number(sk.cooldown || 5));
+      const cooldown = Number((slotType === "fast" ? refCd * (1 - Math.min(0.3, totalCdr)) : refCd * Math.max(0.5, 1 - totalCdr)).toFixed(2));
       const rangeMult = 1 + Math.max(0, Number(skTal?.rangePct || 0));
       const radiusMult = 1 + Math.max(0, Number(skTal?.radiusPct || 0));
 
@@ -535,7 +586,10 @@
         unlockLevel: unlockLv,
         unlocked: lv >= unlockLv,
         cost,
+        cosmoPct: Number(cosmoPct.toFixed(4)),
         cooldown,
+        cdrPct: Number(totalCdr.toFixed(3)),
+        slotType,
         mult,
         range: Math.round(Number(sk.range || 200) * rangeMult),
         talentRangeMult: rangeMult,
@@ -579,6 +633,8 @@
     unlockCharacter,
     evolveCharacterStar,
     computeCharacterStats,
-    getCharacterSkills
+    getCharacterSkills,
+    getSkillTuning,
+    getBasicAttackPower
   };
 }));

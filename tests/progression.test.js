@@ -3,6 +3,7 @@ const fs = require("fs");
 const path = require("path");
 
 const PS = require("../web-export/js/progression.js");
+const charsCfgForBasic = JSON.parse(fs.readFileSync(path.join(__dirname, "../web-export/data/characters.json"), "utf8"));
 const WorldMaps = require("../web-export/js/maps.js");
 const progCfg = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "web-export", "data", "progression.json"), "utf8"));
 const monstersCfg = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "web-export", "data", "monsters.json"), "utf8"));
@@ -237,7 +238,18 @@ test("10. Balanceamento de Dano, HP, Defesa e Mana/Cosmo em todo o ciclo 1-600",
     const st = PS.computePlayerStats(state, saint, tiers[0], slots, {});
 
     const mob = monstersCfg.monsters.filter((m) => !m.isBoss && !m.isMiniBoss).reduce((a, b) => Math.abs(b.level - lv) < Math.abs(a.level - lv) ? b : a);
-    const pHit = PS.computeDamage({ attackerAtk: st.atk, defenderDef: mob.def, skillMult: 1, isCrit: false }).damage;
+    // Golpe básico com o multiplicador por nível do Combate v4 (characters.json > skillTuning.basicAttackPower)
+    const basicPts = (charsCfgForBasic.skillTuning && charsCfgForBasic.skillTuning.basicAttackPower && charsCfgForBasic.skillTuning.basicAttackPower.points) || [[1, 1]];
+    let basicPow = basicPts[basicPts.length - 1][1];
+    for (let i = 0; i < basicPts.length; i++) {
+      if (lv <= basicPts[i][0]) {
+        const p0 = basicPts[Math.max(0, i - 1)];
+        const p1 = basicPts[i];
+        basicPow = i === 0 ? p1[1] : p0[1] + (p1[1] - p0[1]) * ((lv - p0[0]) / (p1[0] - p0[0]));
+        break;
+      }
+    }
+    const pHit = PS.computeDamage({ attackerAtk: st.atk * basicPow, defenderDef: mob.def, skillMult: 1, isCrit: false }).damage;
     const mHit = PS.computeDamage({ attackerAtk: mob.atk, defenderDef: st.def, skillMult: 1, isCrit: false }).damage;
     const hitsToKill = mob.hp / pHit;
     const mobDmgPct = mHit / st.maxHp;
@@ -246,7 +258,8 @@ test("10. Balanceamento de Dano, HP, Defesa e Mana/Cosmo em todo o ciclo 1-600",
     // (scripts/rebalance_mob_durability.js) os monstros têm ~3x mais HP: em combate
     // real as magias encadeadas derrubam o mob em 6–9s (ver combat.test.js).
     const minHits = lv <= 14 ? 4 : 8;
-    const maxHits = lv >= 200 ? 115 : 70;
+    // Combate v4: as magias ficaram mais fortes e o HP dos mobs subiu junto (TTK real 8–11s)
+    const maxHits = lv >= 400 ? 140 : (lv >= 100 ? 110 : 70);
     const minDmgPct = (lv <= 14 || lv === 100) ? 0.012 : 0.025;
     assert.ok(hitsToKill >= minHits && hitsToKill <= maxHits, `Lv ${lv}: hitsToKill fora da faixa (${hitsToKill.toFixed(1)})`);
     assert.ok(mobDmgPct >= minDmgPct && mobDmgPct <= 0.25, `Lv ${lv}: mobDmgPct fora da faixa (${(mobDmgPct * 100).toFixed(1)}%)`);

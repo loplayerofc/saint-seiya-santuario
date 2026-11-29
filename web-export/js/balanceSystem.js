@@ -21,6 +21,12 @@
       heavyHitThresholdPctHp: 0.14,
       durationSec: 0.45
     },
+    hitCap: {
+      overLevelGrace: 4,
+      perLevelOver: 0.01,
+      regularCeilPct: 0.34,
+      bossCeilPct: 0.45
+    },
     playerDefaults: {
       attackIntervalSec: 1.90
     },
@@ -130,6 +136,20 @@
       : Number(tier.maxHitPctHp || 0.09);
   }
 
+  /**
+   * Teto de dano de UM golpe de monstro (fração do HP máximo do jogador).
+   * Base = teto da faixa do jogador; monstro mais alto soma perLevelOver por nível
+   * acima da tolerância, sempre limitado pelo teto absoluto (sem hit-kill).
+   */
+  function getMonsterHitCapPct(playerLevel, monsterLevel, { isBoss = false, regionId = null } = {}, cfg = balCfg) {
+    const c = cfg || balCfg;
+    const hc = Object.assign({}, DEFAULT_BALANCE.hitCap, c.hitCap || {});
+    const base = getMaxHitPctForContext(playerLevel, { isBoss, regionId }, c);
+    const over = Math.max(0, Number(monsterLevel || 1) - Number(playerLevel || 1) - Number(hc.overLevelGrace || 0));
+    const ceil = Number(isBoss ? hc.bossCeilPct : hc.regularCeilPct) || 0.4;
+    return Math.max(0.01, Math.min(Math.max(base, ceil), base + over * Number(hc.perLevelOver || 0)));
+  }
+
   function getMonsterAttackInterval(monster, regionId = null, cfg = balCfg) {
     const c = cfg || balCfg;
     if (monster && Number(monster.attackIntervalSec) > 0) {
@@ -220,6 +240,7 @@
     getConfig,
     getTierBalance,
     getMaxHitPctForContext,
+    getMonsterHitCapPct,
     getMonsterAttackInterval,
     computeDamage,
     isHeavyHitForInvuln

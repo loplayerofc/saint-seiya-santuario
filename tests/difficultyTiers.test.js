@@ -43,10 +43,10 @@ test("1. Fases cobrem 1–600 e os alvos sobem de fase em fase", () => {
   mono(DT.boss.ttkSec, 1, "TTK chefe sobe");
   mono(DT.boss.deathPct, 1, "derrota p/ chefe sobe");
   mono(DT.miniBoss.deathPct, 1, "derrota p/ mini sobe");
-  // Médias aprovadas: early 14s/32s, mid 15s/26s, end 17s/20s
-  assert.ok(Math.abs(SIM.tierTarget("regular", "ttkSec", 50) - 14) < 0.5);
-  assert.ok(Math.abs(SIM.tierTarget("regular", "ttkSec", 250) - 15) < 0.5);
-  assert.ok(Math.abs(SIM.tierTarget("regular", "ttkSec", 500) - 17) < 0.5);
+  // Combate v4 (monstros mais rápidos de matar): early ~8,3s/32s, mid ~9,5s/26s, end ~10,5s/20s
+  assert.ok(Math.abs(SIM.tierTarget("regular", "ttkSec", 50) - 8.25) < 0.5);
+  assert.ok(Math.abs(SIM.tierTarget("regular", "ttkSec", 250) - 9.5) < 0.5);
+  assert.ok(Math.abs(SIM.tierTarget("regular", "ttkSec", 500) - 10.5) < 0.5);
   assert.ok(Math.abs(SIM.tierTarget("regular", "ttdSec", 500) - 20) < 0.5);
 });
 

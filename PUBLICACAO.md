@@ -134,7 +134,11 @@ No disco efêmero do Render, copie o arquivo de backup para fora antes de reinic
 
 #### Sem terminal (Render gratuito): reset pela variável `RESET_MUNDO`
 
-1. No painel do Render → **Environment**, adicione `RESET_MUNDO` com o valor `RESETAR-TUDO` (apaga contas, personagens/ranking e chat) ou `RESETAR-PERSONAGENS` (mantém contas e senhas).
+1. No painel do Render → **Environment** → **Add Environment Variable**, preencha os **dois campos separados**:
+   - **Key:** `RESET_MUNDO`
+   - **Value:** `RESETAR-TUDO` (apaga contas, personagens/ranking e chat) ou `RESETAR-PERSONAGENS` (mantém contas e senhas). Para um reset novo, acrescente um número: `RESETAR-PERSONAGENS-2`, `-3`…
+
+   O servidor aceita a chave em minúsculas (`reset_mundo`), o valor em minúsculas e até a linha inteira `RESET_MUNDO=RESETAR-PERSONAGENS-2` colada num dos campos. Nos **Logs** aparece `[Reset do mundo] Pedido encontrado na variável …` mostrando o que foi lido.
 2. Salve: o Render reinicia o serviço (ou use **Manual Deploy → Deploy latest commit**). O reset roda na inicialização, **antes** de o servidor atender qualquer jogador.
 3. Confira nos **Logs** a linha `[Reset do mundo] "RESETAR-TUDO" APLICADO: …` ou abra `/api/health` (campo `worldReset`).
 4. Remova a variável. Mesmo que fique, o mesmo valor **não roda de novo** (fica registrado no banco). Para um novo reset no futuro, use outro valor, por exemplo `RESETAR-TUDO-2`.

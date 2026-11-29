@@ -9,9 +9,9 @@
   <title>Saint Seiya Open World MMORPG 2D — Santuário</title>
   <link rel="manifest" href="manifest.webmanifest?v=20261120y" />
   <link rel="stylesheet" href="css/tokens.css?v=20261123af" />
-  <link rel="stylesheet" href="css/base.css?v=20261126-b1" />
+  <link rel="stylesheet" href="css/base.css?v=20261128-combate4" />
   <!-- ETAPA 4: nova barra de skills removida; usa apenas a barra antiga (desktop-skills-row / touch-skill-btn) -->
-  <link rel="stylesheet" href="css/desktop.css?v=20261123af" />
+  <link rel="stylesheet" href="css/desktop.css?v=20261128-bar6" />
   <link rel="stylesheet" href="css/mobile.css?v=20261125-mob1" />
   <link rel="stylesheet" href="css/drawer.css?v=20261128-rebal" />
   <link rel="stylesheet" href="css/theme-ouro.css?v=20261123af" />
@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="css/meta.css?v=20261128-runas" />
   <link rel="stylesheet" href="css/ui-animations.css?v=20261123af" />
   <link rel="stylesheet" href="css/rift.css?v=20261126-r3" />
+  <link rel="stylesheet" href="css/forge.css?v=20261128-forja" />
   <!-- Portão de acesso: só entra quem criou conta (ver js/authGate.js) -->
   <script src="js/authGate.js?v=20261123ag"></script>
 </head>
@@ -203,6 +204,7 @@
             <div class="tp-bar-track" id="target-hp-track" role="progressbar" aria-label="Vida do alvo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
               <div id="target-hp-fill" class="tp-bar-fill" style="width:100%"></div>
             </div>
+            <div id="target-essence" class="tp-essence hidden" title=""></div>
           </div>
         </section>
 
@@ -246,7 +248,7 @@
       <footer id="desktop-bottom-bar" class="desktop-bottom-bar desktop-only saint-pegasus">
         <div class="skill-bar-frame-wrap">
           <div class="skills-row" id="desktop-skills-row"></div>
-          <img id="skill-bar-art" class="skill-bar-art" src="assets/ui/skill_bar_pegasus.png?v=20261122ax" alt="" aria-hidden="true" />
+          <img id="skill-bar-art" class="skill-bar-art" src="assets/ui/skill_bar6_pegasus.png?v=20261128-bar6" alt="" aria-hidden="true" />
         </div>
       </footer>
 
@@ -943,36 +945,27 @@
 
   <!-- MODAL FERRARIA / CRAFT DE ARMADURAS (MU DE ÁRIES) -->
   <div id="modal-craft" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Ferraria de Mu de Áries">
-    <div class="modal-card craft-modal-card">
-      <div class="modal-head">
-        <h3>⚒ Oficina da Ferraria — Mu de Áries</h3>
+    <div class="modal-card craft-modal-card fg-card">
+      <div class="modal-head fg-head">
+        <h3>⚒ Ferraria de Mu</h3>
+        <nav class="fg-tabs" role="tablist" aria-label="Seções da Ferraria">
+          <button type="button" class="fg-tab active" role="tab" data-fg-tab="forge">⚒ Forjar <span id="fg-badge-forge" class="fg-tab-badge hidden">0</span></button>
+          <button type="button" class="fg-tab" role="tab" data-fg-tab="upgrade">✨ Aprimorar</button>
+          <button type="button" class="fg-tab" role="tab" data-fg-tab="refine">⚗️ Refinar <span id="fg-badge-refine" class="fg-tab-badge hidden">0</span></button>
+        </nav>
         <div class="craft-head-right">
-          <div class="craft-head-stats">
-            <span class="craft-head-pill" title="Moedas de Ouro"><img src="assets/ui/icon_gold.png" alt="" style="width:14px;height:14px;vertical-align:-2px;"> <b id="craft-head-gold">0</b></span>
-            <span class="craft-head-pill" title="Espaço na Mochila">🎒 <b id="craft-head-bag">0/24</b></span>
-            <button type="button" id="btn-craft-history-toggle" class="mini-btn craft-hist-btn" title="Ver histórico recente da oficina">📜 Histórico (<span id="craft-head-total">0</span>)</button>
-          </div>
-          <span class="craft-shortcut-hint">Atalho: K • ESC</span>
+          <span class="craft-head-pill" title="Moedas de Ouro"><img src="assets/ui/icon_gold.png" alt="" style="width:14px;height:14px;vertical-align:-2px;"> <b id="craft-head-gold">0</b></span>
+          <button type="button" id="btn-craft-history-toggle" class="mini-btn craft-hist-btn" title="Histórico da oficina (atalho da Ferraria: K)">📜 <span id="craft-head-total">0</span></button>
           <button class="close-modal-btn" id="btn-close-craft" title="Fechar (ESC)">✕</button>
         </div>
       </div>
-      <div class="craft-mu-bar">
+      <div class="craft-mu-bar fg-mu">
         <span class="craft-mu-avatar">♈</span>
-        <div class="craft-mu-text-wrap">
-          <strong class="craft-mu-name">Mu de Áries • Restaurador de Armaduras</strong>
-          <p id="craft-mu-dialogue" class="craft-mu-dialogue">Bem-vindo à Ferraria de Áries! Traga os materiais de cada constelação para forjar armaduras lendárias.</p>
-        </div>
+        <p id="craft-mu-dialogue" class="craft-mu-dialogue">Bem-vindo à Ferraria de Áries!</p>
       </div>
       <div id="craft-history-drawer" class="craft-history-drawer hidden" aria-label="Histórico de Fabricação"></div>
-      <div class="craft-layout">
-        <aside class="craft-col craft-col-left">
-          <div class="craft-col-head">Constelações e Conjuntos</div>
-          <div id="craft-sets-list" class="craft-sets-list"></div>
-        </aside>
-        <section class="craft-col craft-col-center" id="craft-set-center"></section>
-        <section class="craft-col craft-col-right" id="craft-recipe-panel"></section>
-      </div>
-      <div id="craft-confirm-overlay" class="craft-confirm-overlay hidden" role="alertdialog" aria-modal="true" aria-label="Confirmar Fabricação Especial"></div>
+      <div id="craft-body" class="fg-body"></div>
+      <div id="craft-confirm-overlay" class="craft-confirm-overlay hidden" role="alertdialog" aria-modal="true" aria-label="Confirmar ação da Ferraria"></div>
     </div>
   </div>
 
@@ -1124,7 +1117,7 @@
     </div>
   </div>
 
-  <script src="js/balanceSystem.js?v=20261122ax"></script>
+  <script src="js/balanceSystem.js?v=20261128-combate4"></script>
   <script src="js/awakeningSystem.js?v=20261128-runas"></script>
   <script src="js/gearSets.js?v=20261128-rebal"></script>
   <script src="js/constellationSystem.js?v=20261125-meta1"></script>
@@ -1137,18 +1130,18 @@
   <script src="js/fragmentSystem.js?v=20261122ax"></script>
   <script src="js/trainingSystem.js?v=20261128-treino"></script>
   <script src="js/talentSystem.js?v=20261128-fases"></script>
-  <script src="js/characterManager.js?v=20261128-runas"></script>
-  <script src="js/craftManager.js?v=20261122ax"></script>
-  <script src="js/skillSystem.js?v=20261128-treino"></script>
+  <script src="js/characterManager.js?v=20261128-combate4"></script>
+  <script src="js/craftManager.js?v=20261128-forja"></script>
+  <script src="js/skillSystem.js?v=20261128-combate4"></script>
   <script src="js/combatManager.js?v=20261128-treino2"></script>
   <script src="js/config.js?v=20261126-b1"></script>
   <script src="js/remakePieces.js?v=20261126-b1"></script>
   <script src="js/compactMaps.js?v=20261126-b1"></script>
   <script src="js/compactRegions.js?v=20261126-b1"></script>
   <script src="js/maps.js?v=20261126-b1"></script>
-  <script src="js/offlineSystem.js?v=20261128-treino"></script>
+  <script src="js/offlineSystem.js?v=20261128-combate4"></script>
   <script src="js/responsive.js?v=20261122ax"></script>
-  <script src="js/network.js?v=20261128-reset2"></script>
+  <script src="js/network.js?v=20261128-forja"></script>
   <script src="js/keybinds.js?v=20261123af"></script>
   <script src="js/bot/botConfig.js?v=20261122ax"></script>
   <script src="js/bot/pathfinder.js?v=20261122ax"></script>
@@ -1166,6 +1159,7 @@
   <script src="js/saintAnim.js?v=20261128-mov"></script>
   <script src="js/buffAuraFx.js?v=20261126-b1"></script>
   <script src="js/skillEffects.js?v=20261126-p1"></script>
+  <script src="js/mobEssence.js?v=20261128-combate4"></script>
   <script src="js/runeSystem.js?v=20261128-fases"></script>
   <script src="js/statPipeline.js?v=20261126-p1"></script>
   <script src="js/riftSystem.js?v=20261128-rebal"></script>
@@ -1175,16 +1169,16 @@
   <script src="js/abyssRelics.js?v=20261126-r2"></script>
   <script src="js/relicEffects.js?v=20261126-r2"></script>
   <script src="js/relicUI.js?v=20261126-r2"></script>
-  <script src="js/engine.js?v=20261128-treino2"></script>
+  <script src="js/engine.js?v=20261128-combate4"></script>
   <script src="js/worldSync.js?v=20261123af"></script>
   <script src="js/ui/drawerComponents.js?v=20261122ax"></script>
-  <script src="js/craftUI.js?v=20261125-tal3"></script>
+  <script src="js/craftUI.js?v=20261128-forja"></script>
   <script src="js/talentUI.js?v=20261125-tal3"></script>
   <script src="js/tutorialUI.js?v=20261122ax"></script>
-  <script src="js/ui.js?v=20261128-rebal"></script>
+  <script src="js/ui.js?v=20261128-bar6"></script>
   <script src="js/ui-animations.js?v=20261122ax"></script>
   <script src="js/metaUI.js?v=20261128-fases"></script>
   <script src="js/versionSync.js?v=20261123af"></script>
-  <script src="js/main.js?v=20261128-treino"></script>
+  <script src="js/main.js?v=20261128-bar6"></script>
 </body>
 </html>

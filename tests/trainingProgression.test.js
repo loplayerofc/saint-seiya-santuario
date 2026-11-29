@@ -68,14 +68,15 @@ test("3. golpe básico fica mais rápido a cada nível de Vel. de Ataque (com pi
   assert.ok(CM.getBasicAttackIntervalSec("phoenix", 10) >= 0.30, "piso");
 });
 
-test("4. técnica Fast acompanha a Vel. de Ataque até o piso de 0,4 s", () => {
+test("4. técnica Fast acompanha a Vel. de Ataque até o piso de 0,35 s", () => {
   const fastIdx = SkS.getSlotTypes().indexOf("fast");
   const t1 = SkS.getSkillTiming(fastIdx, {}, { atkSpeedMult: 1 }).cooldown;
   const t2 = SkS.getSkillTiming(fastIdx, {}, { atkSpeedMult: 2 }).cooldown;
   const tMax = SkS.getSkillTiming(fastIdx, {}, { atkSpeedMult: 9 }).cooldown;
-  assert.ok(Math.abs(t1 - 1.3) < 1e-9, `base ${t1}`);
-  assert.ok(Math.abs(t2 - 0.65) < 1e-9, `x2 ${t2}`);
-  assert.ok(Math.abs(tMax - 0.4) < 1e-9, `piso ${tMax}`);
+  // Combate v4: magia rápida 1,05 s (antes 1,3 s), piso 0,35 s
+  assert.ok(Math.abs(t1 - 1.05) < 1e-9, `base ${t1}`);
+  assert.ok(Math.abs(t2 - 0.525) < 1e-9, `x2 ${t2}`);
+  assert.ok(Math.abs(tMax - 0.35) < 1e-9, `piso ${tMax}`);
 });
 
 test("5. tick de combate não sobrescreve o ritmo do engine com o intervalo bruto", () => {

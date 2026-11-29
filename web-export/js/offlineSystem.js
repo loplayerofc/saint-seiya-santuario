@@ -238,10 +238,11 @@
     };
   }
 
+  // Mesma escala do engine (skills.json > mapScale via SkillSystem; Combate v4 = 1,0)
   function getSkillMapScale(regionId) {
-    if (regionId === "sanctuary_athena" || regionId === "death_forest") return 0.68;
-    if (regionId === "asgard" || regionId === "queen_island") return 0.56;
-    return 0.46;
+    const g = typeof window !== "undefined" ? window : globalThis;
+    const SkS = (g && g.SkillSystem) || null;
+    return SkS && typeof SkS.getSkillMapScale === "function" ? SkS.getSkillMapScale(regionId) : 1;
   }
 
   /**
@@ -310,9 +311,10 @@
     const critChance = Math.min(0.75, Math.max(0.05, Number(stats.critChance || 0.1)));
     const critFactor = 1 + critChance * (0.55 + Number(stats.critDmgBonus || 0));
 
+    const basicPow = (CM && typeof CM.getBasicAttackPower === "function") ? CM.getBasicAttackPower(playerLv) : 1;
     const basicRoll = (PS && typeof PS.computeDamage === "function")
-      ? PS.computeDamage({ attackerAtk: effAtk, defenderDef: avgDef, stanceMult: stanceAtkMult }).damage
-      : Math.max(1, Math.round(effAtk * stanceAtkMult * (100 / (100 + avgDef))));
+      ? PS.computeDamage({ attackerAtk: effAtk * basicPow, defenderDef: avgDef, stanceMult: stanceAtkMult }).damage
+      : Math.max(1, Math.round(effAtk * basicPow * stanceAtkMult * (100 / (100 + avgDef))));
     const basicActionsPerSec = Math.max(0.55, (Number(stats.attackSpeedMult || 1) * activeBuffSpdMult) / 0.88);
     const basicDpsSingle = basicRoll * critFactor * basicActionsPerSec;
 

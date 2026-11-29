@@ -24,6 +24,25 @@ const SEED_CHAT = () => [
   { name: "Kiki", text: "Anuncie equipamentos raros, de Ouro e trocas com outros Cavaleiros!", channel: "trade", ts: Date.now() }
 ];
 
+/**
+ * Lê o pedido de reset das variáveis de ambiente. Aceita a chave em qualquer
+ * caixa (RESET_MUNDO, reset_mundo, Reset-Mundo) e também o caso em que a linha
+ * inteira foi colada no campo da CHAVE (ex.: chave "RESET_MUNDO=RESETAR-PERSONAGENS-2").
+ * Devolve { key, value } ou null.
+ */
+function readResetEnv(env = process.env) {
+  const e = env || {};
+  if (e[ENV_VAR] != null && String(e[ENV_VAR]).trim()) return { key: ENV_VAR, value: String(e[ENV_VAR]) };
+  for (const k of Object.keys(e)) {
+    if (/^reset[_-]?mundo$/i.test(k.trim()) && String(e[k] || "").trim()) return { key: k, value: String(e[k]) };
+  }
+  for (const k of Object.keys(e)) {
+    const m = /^\s*reset[_-]?mundo\s*=\s*(.+)$/i.exec(k);
+    if (m) return { key: k, value: m[1] };
+  }
+  return null;
+}
+
 /** Último reset aplicado ou encontrado já aplicado (exibido em /api/health). */
 let lastReset = null;
 
@@ -67,7 +86,10 @@ async function loadPostgresEpoch(pool) {
  * inválido (valor errado nunca apaga nada).
  */
 function parseResetRequest(raw) {
-  const id = String(raw == null ? "" : raw).trim();
+  // Tolerante ao que se cola no painel: aspas, espaços, minúsculas e a linha inteira
+  // "RESET_MUNDO=RESETAR-PERSONAGENS-2" colada no campo do VALOR.
+  let id = String(raw == null ? "" : raw).trim().replace(/^["']+|["']+$/g, "").trim();
+  id = id.replace(/^reset[_-]?mundo\s*[=:]\s*/i, "").replace(/^["']+|["']+$/g, "").trim().toUpperCase();
   if (!id) return null;
   if (!/^[A-Za-z0-9._:-]{1,64}$/.test(id)) return { invalid: true, id };
   const upper = id.toUpperCase();
@@ -98,7 +120,7 @@ function applyJsonReset(db, dataDir, rawValue) {
   if (req.invalid) { warnInvalid(req); return { applied: false, invalid: true }; }
   db.meta = db.meta && typeof db.meta === "object" ? db.meta : {};
   const history = Array.isArray(db.meta.worldResets) ? db.meta.worldResets : [];
-  const prev = history.find((r) => r && r.id === req.id);
+  const prev = history.find((r) => r && String(r.id).toUpperCase() === req.id);
   if (prev) {
     lastReset = { id: prev.id, at: prev.at, applied: false };
     logAlready(req, prev.at);
@@ -144,7 +166,7 @@ async function applyPostgresReset(pool, rawValue) {
     )`);
     await client.query("BEGIN");
     await client.query("LOCK TABLE world_resets IN EXCLUSIVE MODE");
-    const prev = await client.query("SELECT applied_at FROM world_resets WHERE reset_id = $1", [req.id]);
+    const prev = await client.query("SELECT applied_at FROM world_resets WHERE UPPER(reset_id) = $1", [req.id]);
     if (prev.rows.length > 0) {
       await client.query("COMMIT");
       lastReset = { id: req.id, at: Number(prev.rows[0].applied_at), applied: false };
@@ -188,4 +210,4 @@ function getLastReset() {
   return worldEpoch ? { epoch: worldEpoch } : null;
 }
 
-module.exports = { ENV_VAR, SEED_CHAT, parseResetRequest, applyJsonReset, applyPostgresReset, getLastReset, getWorldEpoch, loadJsonEpoch, loadPostgresEpoch };
+module.exports = { ENV_VAR, SEED_CHAT, readResetEnv, parseResetRequest, applyJsonReset, applyPostgresReset, getLastReset, getWorldEpoch, loadJsonEpoch, loadPostgresEpoch };

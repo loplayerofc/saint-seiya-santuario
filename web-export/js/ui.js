@@ -1011,7 +1011,7 @@ window.GameUI = (function () {
           <button type="button" class="ds-btn primary" id="btn-detail-open-craft">⚒ Abrir Ferraria</button>
         </div>
       `;
-      el("btn-detail-open-craft").onclick = () => { if (window.CraftUI) window.CraftUI.open({ viaNpc: false }); };
+      el("btn-detail-open-craft").onclick = () => { if (window.CraftUI) window.CraftUI.open({ viaNpc: false, setId: mat.setId }); };
       return;
     }
 
@@ -1291,7 +1291,7 @@ window.GameUI = (function () {
         });
         btn.addEventListener("mouseleave", hideTooltip);
         btn.addEventListener("click", () => { selectedInvKey = entry.key; renderInventory(); });
-        btn.addEventListener("dblclick", () => { hideTooltip(); if (window.CraftUI) window.CraftUI.open({ viaNpc: false }); });
+        btn.addEventListener("dblclick", () => { hideTooltip(); if (window.CraftUI) window.CraftUI.open({ viaNpc: false, setId: mat.setId }); });
       } else {
         const item = entry.item;
         const idx = entry.invIndex;
@@ -1753,11 +1753,11 @@ window.GameUI = (function () {
     const saint = (window.CharacterManager && window.CharacterManager.getCharacterDef(state.saintId))
       || C.SAINTS.find((s) => s.id === state.saintId)
       || C.SAINTS[0];
-    const skills = window.GameEngine.getActiveSkills
+    // Barra com exatamente as 6 magias do personagem (sem espaços vazios)
+    const skills = (window.GameEngine.getActiveSkills
       ? window.GameEngine.getActiveSkills()
-      : [];
+      : []).slice(0, 6);
     renderedSkillsCharKey = `${state.saintId}_${state.level}_${state.stars || 1}`;
-    row.classList.toggle("combo-12", skills.length > 6);
 
     skills.forEach((sk, idx) => {
       const fallbackFile = idx === 0 && saint.id === "phoenix" ? "skill_fire.png" : `skill_${Math.min(3, idx)}.png`;
@@ -1915,8 +1915,8 @@ window.GameUI = (function () {
       }
       const skillBarImg = el("skill-bar-art");
       if (skillBarImg) {
-        const barUrl = saint.skillBarUrl || `assets/ui/skill_bar_${themeId}.png`;
-        skillBarImg.src = barUrl + (barUrl.includes("?") ? "&" : "?") + "v=20261121ak";
+        const barUrl = saint.skillBarUrl || `assets/ui/skill_bar6_${themeId}.png`;
+        skillBarImg.src = barUrl + (barUrl.includes("?") ? "&" : "?") + "v=20261128-bar6";
       }
     }
     const portraitSrc = saint.portraitUrl || saint.spriteUrl;
@@ -1986,6 +1986,26 @@ window.GameUI = (function () {
       el("target-hp-fill").style.width = tPct + "%";
       el("target-hp-track")?.setAttribute("aria-valuenow", String(tHp));
       el("target-hp-track")?.setAttribute("aria-valuemax", String(tMax));
+      // Essência do alvo: nome + mecânicas no tooltip
+      const tEss = el("target-essence");
+      if (tEss) {
+        const essKey = `${sel.templateId || sel.id}|${sel.name}`;
+        if (tEss.dataset.key !== essKey) {
+          tEss.dataset.key = essKey;
+          const ME = window.MobEssence;
+          const ess = ME && !sel.isTrainer ? ME.resolve(sel) : null;
+          if (ess) {
+            const lines = ME.describe(ess);
+            tEss.textContent = `${ess.icon} Essência: ${ess.name} — ${lines.map((l) => l.label).join(" · ")}`;
+            tEss.title = lines.map((l) => `• ${l.label}: ${l.text}`).join("\n");
+            tEss.classList.remove("hidden");
+          } else {
+            tEss.textContent = "";
+            tEss.title = "";
+            tEss.classList.add("hidden");
+          }
+        }
+      }
       const tIcon = el("target-icon-img");
       if (tIcon) {
         const nextSrc = sel.isBoss ? "assets/ui/icon_skull.png" : "assets/ui/icon_target.png";
@@ -2812,11 +2832,18 @@ window.GameUI = (function () {
         el("auth-feedback").textContent = "Não foi possível carregar a nuvem: " + err.message;
       }
     });
-    el("btn-logout").addEventListener("click", () => {
-      window.NetworkSync.logout();
-      if (window.WorldSync) window.WorldSync.refreshIdentity();
-      updateAccountModal();
-      updateAccountIdentityUi();
+    el("btn-logout").addEventListener("click", async () => {
+      const btn = el("btn-logout");
+      if (btn) { btn.disabled = true; btn.textContent = "Saindo..."; }
+      // Salva o progresso e sai do mundo ANTES de encerrar a sessão; depois
+      // volta para a tela de login (não existe continuar como convidado).
+      const withTimeout = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), new Promise((r) => setTimeout(r, ms))]);
+      try {
+        await withTimeout(window.NetworkSync.saveProgress(state, true), 3500);
+        if (window.WorldSync && window.WorldSync.leave) await withTimeout(window.WorldSync.leave(), 1500);
+      } finally {
+        window.NetworkSync.endSession();
+      }
     });
     el("change-password-form")?.addEventListener("submit", async (ev) => {
       ev.preventDefault();
