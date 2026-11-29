@@ -223,7 +223,7 @@
         fetch("data/progression.json?v=20261128-fases").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/monsters.json?v=20261128-combate4").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/drops.json?v=20261125-mkt1").then((r) => r.ok ? r.json() : null).catch(() => null),
-        fetch("data/characters.json?v=20261128-combate4").then((r) => r.ok ? r.json() : null).catch(() => null),
+        fetch("data/characters.json?v=20261128-bar6").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/stars.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/fragment_drops.json?v=20261125-mkt1").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/combat.json?v=20261128-treino").then((r) => r.ok ? r.json() : null).catch(() => null),

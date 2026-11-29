@@ -25,7 +25,8 @@ body.layout-desktop .desktop-bottom-bar {
 
 body.layout-desktop .skill-bar-frame-wrap {
   position: relative;
-  width: min(720px, calc(100vw - 140px));
+  /* Barra de 6 magias (assets/ui/skill_bar6_<tema>.png): largura = largura da arte */
+  width: min(var(--sb-art-w, 410px), calc(100vw - 140px));
   flex-shrink: 0;
   user-select: none;
   filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.85));
@@ -40,21 +41,21 @@ body.layout-desktop .skill-bar-art {
   pointer-events: none;
 }
 
-/* Mapeamento exato das 12 janelas transparentes de cada arte de Barra de Skills */
+/* Mapeamento exato das 6 janelas transparentes de cada arte (scripts/build_skill_bar6.js) */
 body.layout-desktop .desktop-bottom-bar.saint-pegasus .skill-bar-frame-wrap {
-  --sb-left: 3.1%; --sb-right: 2.9%; --sb-top: 12%; --sb-bottom: 17%;
+  --sb-art-w: 403px; --sb-left: 6.7%; --sb-right: 6.2%; --sb-top: 12%; --sb-bottom: 17%;
 }
 body.layout-desktop .desktop-bottom-bar.saint-dragon .skill-bar-frame-wrap {
-  --sb-left: 5.5%; --sb-right: 5.4%; --sb-top: 18%; --sb-bottom: 20%;
+  --sb-art-w: 423px; --sb-left: 10.17%; --sb-right: 9.69%; --sb-top: 18%; --sb-bottom: 20%;
 }
 body.layout-desktop .desktop-bottom-bar.saint-cygnus .skill-bar-frame-wrap {
-  --sb-left: 6.8%; --sb-right: 3.4%; --sb-top: 21%; --sb-bottom: 34%;
+  --sb-art-w: 422px; --sb-left: 12.32%; --sb-right: 6.16%; --sb-top: 21%; --sb-bottom: 34%;
 }
 body.layout-desktop .desktop-bottom-bar.saint-andromeda .skill-bar-frame-wrap {
-  --sb-left: 5.9%; --sb-right: 5.8%; --sb-top: 31%; --sb-bottom: 34%;
+  --sb-art-w: 428px; --sb-left: 10.51%; --sb-right: 10.28%; --sb-top: 31%; --sb-bottom: 34%;
 }
 body.layout-desktop .desktop-bottom-bar.saint-phoenix .skill-bar-frame-wrap {
-  --sb-left: 5.3%; --sb-right: 5.3%; --sb-top: 27%; --sb-bottom: 20%;
+  --sb-art-w: 420px; --sb-left: 10.71%; --sb-right: 10.48%; --sb-top: 27%; --sb-bottom: 20%;
 }
 
 body.layout-desktop .skills-row {
@@ -65,7 +66,7 @@ body.layout-desktop .skills-row {
   bottom: var(--sb-bottom, 20%);
   z-index: 1;
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 2px;
   align-items: stretch;
   background: rgba(6, 9, 16, 0.9);

@@ -100,7 +100,7 @@
       "spriteUrl": "assets/sprites/saints/pegasus.png",
       "portraitUrl": "assets/ui/seiya_portrait.png",
       "hudFrameUrl": "assets/ui/hud_frame_blank.png",
-      "skillBarUrl": "assets/ui/skill_bar_pegasus.png",
+      "skillBarUrl": "assets/ui/skill_bar6_pegasus.png",
       "hudTheme": "pegasus",
       "color": "#52c4ff",
       "baseStats": {
@@ -266,7 +266,7 @@
       "spriteUrl": "assets/sprites/saints/dragon.png",
       "portraitUrl": "assets/ui/dragon_portrait.png",
       "hudFrameUrl": "assets/ui/hud_frame_dragon.png",
-      "skillBarUrl": "assets/ui/skill_bar_dragon.png",
+      "skillBarUrl": "assets/ui/skill_bar6_dragon.png",
       "hudTheme": "dragon",
       "color": "#4de89f",
       "baseStats": {
@@ -431,7 +431,7 @@
       "spriteUrl": "assets/sprites/saints/cygnus.png",
       "portraitUrl": "assets/ui/cygnus_portrait.png",
       "hudFrameUrl": "assets/ui/hud_frame_cygnus.png",
-      "skillBarUrl": "assets/ui/skill_bar_cygnus.png",
+      "skillBarUrl": "assets/ui/skill_bar6_cygnus.png",
       "hudTheme": "cygnus",
       "color": "#9ae5ff",
       "baseStats": {
@@ -609,7 +609,7 @@
       "spriteUrl": "assets/sprites/saints/andromeda.png",
       "portraitUrl": "assets/ui/andromeda_portrait.png",
       "hudFrameUrl": "assets/ui/hud_frame_andromeda.png",
-      "skillBarUrl": "assets/ui/skill_bar_andromeda.png",
+      "skillBarUrl": "assets/ui/skill_bar6_andromeda.png",
       "hudTheme": "andromeda",
       "color": "#ff80b5",
       "baseStats": {
@@ -781,7 +781,7 @@
       "spriteUrl": "assets/sprites/saints/phoenix.png",
       "portraitUrl": "assets/ui/phoenix_portrait.png",
       "hudFrameUrl": "assets/ui/hud_frame_phoenix.png",
-      "skillBarUrl": "assets/ui/skill_bar_phoenix.png",
+      "skillBarUrl": "assets/ui/skill_bar6_phoenix.png",
       "hudTheme": "phoenix",
       "color": "#ff9b42",
       "baseStats": {

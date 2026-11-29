@@ -1753,11 +1753,11 @@ window.GameUI = (function () {
     const saint = (window.CharacterManager && window.CharacterManager.getCharacterDef(state.saintId))
       || C.SAINTS.find((s) => s.id === state.saintId)
       || C.SAINTS[0];
-    const skills = window.GameEngine.getActiveSkills
+    // Barra com exatamente as 6 magias do personagem (sem espaços vazios)
+    const skills = (window.GameEngine.getActiveSkills
       ? window.GameEngine.getActiveSkills()
-      : [];
+      : []).slice(0, 6);
     renderedSkillsCharKey = `${state.saintId}_${state.level}_${state.stars || 1}`;
-    row.classList.toggle("combo-12", skills.length > 6);
 
     skills.forEach((sk, idx) => {
       const fallbackFile = idx === 0 && saint.id === "phoenix" ? "skill_fire.png" : `skill_${Math.min(3, idx)}.png`;
@@ -1915,8 +1915,8 @@ window.GameUI = (function () {
       }
       const skillBarImg = el("skill-bar-art");
       if (skillBarImg) {
-        const barUrl = saint.skillBarUrl || `assets/ui/skill_bar_${themeId}.png`;
-        skillBarImg.src = barUrl + (barUrl.includes("?") ? "&" : "?") + "v=20261121ak";
+        const barUrl = saint.skillBarUrl || `assets/ui/skill_bar6_${themeId}.png`;
+        skillBarImg.src = barUrl + (barUrl.includes("?") ? "&" : "?") + "v=20261128-bar6";
       }
     }
     const portraitSrc = saint.portraitUrl || saint.spriteUrl;
