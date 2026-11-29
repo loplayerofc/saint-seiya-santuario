@@ -1,5 +1,5 @@
 {
-  "_doc": "Torre do Abismo (evento raro de waves). Números aprovados em 2026-11-26 (versão \"mais difícil\": 12 waves, fúria em 3 min, limite de 40). Lido por js/riftSystem.js no navegador e no servidor (anti-trapaça). Dano das mecânicas = % da vida máxima do jogador.",
+  "_doc": "Torre do Abismo (evento raro de waves). Números aprovados em 2026-11-26 (versão \"mais difícil\": 12 waves, fúria em 3 min, limite de 40). Lido por js/riftSystem.js no navegador e no servidor (anti-trapaça). Dano das mecânicas = % da vida máxima do jogador. 2026-11-29: vida x2 (hpMultBase 2) e dano x2 em relação ao anterior (atkMultBase 1,533 sobre o monstro de referência, que já ganhou +50% de dano).",
   "version": 1,
   "spawn": {
     "_doc": "Chance a cada respawn de GRUPO (cluster inteiro limpo que volta; mapas sem grupos usam chance/4 por respawn). Recarga mínima por conta, também cobrada pelo servidor. Rota de Elite (3º Despertar): recarga eliteCooldownMin.",
@@ -24,9 +24,9 @@
     "fieldCap": 14,
     "overflowFail": 40,
     "spawnStaggerSec": 0.35,
-    "hpMultBase": 1.0,
+    "hpMultBase": 2.0,
     "hpMultPerWave": 0.12,
-    "atkMultBase": 1.15,
+    "atkMultBase": 1.533,
     "atkMultPerWave": 0.05,
     "eliteWaves": { "3": 2, "6": 3, "8": 3, "9": 4, "11": 4 },
     "miniBossWaves": [5, 10, 12],

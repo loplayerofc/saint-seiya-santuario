@@ -108,9 +108,27 @@ function logApplied(req, counts, where) {
     `Pode remover a variável ${ENV_VAR} do painel (mesmo se ficar, não roda de novo).`);
 }
 
-function logAlready(req, at) {
-  console.log(`[Reset do mundo] "${req.id}" já foi aplicado em ${new Date(Number(at)).toISOString()}; nada a fazer. ` +
-    `Remova ${ENV_VAR} do painel ou use outro valor (ex.: RESETAR-TUDO-2) para um novo reset.`);
+/**
+ * Próximo valor ainda não usado para repetir o mesmo tipo de reset
+ * (RESETAR-PERSONAGENS → RESETAR-PERSONAGENS-2 → -3 ...).
+ */
+function suggestNextId(id, usedIds) {
+  const used = new Set((usedIds || []).map((x) => String(x || "").toUpperCase()));
+  const base = String(id || "").toUpperCase().replace(/-\d+$/, "") || "RESETAR-PERSONAGENS";
+  for (let n = 2; n < 1000; n++) {
+    const cand = `${base}-${n}`;
+    if (!used.has(cand)) return cand;
+  }
+  return `${base}-${Date.now()}`;
+}
+
+function logAlready(req, at, usedIds) {
+  const next = suggestNextId(req.id, usedIds || [req.id]);
+  console.log(`[Reset do mundo] "${req.id}" já foi aplicado em ${new Date(Number(at)).toISOString()}; nada a fazer ` +
+    `(cada valor só roda UMA vez, não importa maiúsculas/minúsculas). ` +
+    `PARA RESETAR DE NOVO: troque o valor de ${ENV_VAR} para ${next} e faça o redeploy. ` +
+    `Se não quer outro reset, remova ${ENV_VAR} do painel.`);
+  return next;
 }
 
 /** Reset no banco JSON já carregado em memória (altera o objeto db no lugar). */
@@ -122,9 +140,9 @@ function applyJsonReset(db, dataDir, rawValue) {
   const history = Array.isArray(db.meta.worldResets) ? db.meta.worldResets : [];
   const prev = history.find((r) => r && String(r.id).toUpperCase() === req.id);
   if (prev) {
-    lastReset = { id: prev.id, at: prev.at, applied: false };
-    logAlready(req, prev.at);
-    return { applied: false, already: true };
+    const next = logAlready(req, prev.at, history.map((r) => r && r.id));
+    lastReset = { id: prev.id, at: prev.at, applied: false, nextValue: next };
+    return { applied: false, already: true, nextValue: next };
   }
   const counts = {
     users: Object.keys(db.users || {}).length,
@@ -168,10 +186,11 @@ async function applyPostgresReset(pool, rawValue) {
     await client.query("LOCK TABLE world_resets IN EXCLUSIVE MODE");
     const prev = await client.query("SELECT applied_at FROM world_resets WHERE UPPER(reset_id) = $1", [req.id]);
     if (prev.rows.length > 0) {
+      const all = await client.query("SELECT reset_id FROM world_resets");
       await client.query("COMMIT");
-      lastReset = { id: req.id, at: Number(prev.rows[0].applied_at), applied: false };
-      logAlready(req, prev.rows[0].applied_at);
-      return { applied: false, already: true };
+      const next = logAlready(req, prev.rows[0].applied_at, all.rows.map((r) => r.reset_id));
+      lastReset = { id: req.id, at: Number(prev.rows[0].applied_at), applied: false, nextValue: next };
+      return { applied: false, already: true, nextValue: next };
     }
     const backup = {
       users: (await client.query("SELECT username, email, password_hash, created_at FROM users")).rows,
@@ -210,4 +229,4 @@ function getLastReset() {
   return worldEpoch ? { epoch: worldEpoch } : null;
 }
 
-module.exports = { ENV_VAR, SEED_CHAT, readResetEnv, parseResetRequest, applyJsonReset, applyPostgresReset, getLastReset, getWorldEpoch, loadJsonEpoch, loadPostgresEpoch };
+module.exports = { ENV_VAR, SEED_CHAT, readResetEnv, parseResetRequest, suggestNextId, applyJsonReset, applyPostgresReset, getLastReset, getWorldEpoch, loadJsonEpoch, loadPostgresEpoch };

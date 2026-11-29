@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="css/theme-ouro.css?v=20261123af" />
   <link rel="stylesheet" href="css/theme-tibia-rustic.css?v=20261125-tal3" />
   <link rel="stylesheet" href="css/talents.css?v=20261125-tal3" />
-  <link rel="stylesheet" href="css/meta.css?v=20261128-runas" />
+  <link rel="stylesheet" href="css/meta.css?v=20261129-despertar" />
   <link rel="stylesheet" href="css/ui-animations.css?v=20261123af" />
   <link rel="stylesheet" href="css/rift.css?v=20261126-r3" />
   <link rel="stylesheet" href="css/forge.css?v=20261128-forja" />
@@ -107,6 +107,7 @@
             </div>
             <span class="ps-num ps-num-xp" id="hud-xp-text">0/80</span>
           </header>
+          <button type="button" id="hud-armor-alert" class="hud-armor-alert hidden" title="Abrir Armadura: reparar com ouro">🛡️ Armadura — Reparar</button>
         </div>
 
         <!-- CENTRO-TOPO: ÍCONES RÁPIDOS TRANSLÚCIDOS -->
@@ -437,6 +438,9 @@
           <div class="bot-row-between" style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.08);">
             <label class="bot-check"><input type="checkbox" id="bot-hunt-boss-prio" checked /> <b>👑 Priorizar Chefes Spawnados</b> (para de andar/lure, segue o Boss e ataca)</label>
             <span id="bot-hunt-boss-progress" class="muted-note" style="margin:0;color:#ffd54f;font-weight:700;">Boss: 0/500</span>
+          </div>
+          <div class="bot-row-between" style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.08);">
+            <label class="bot-check"><input type="checkbox" id="bot-hunt-abyss" /> <b>🗼 Ativar Torre do Abismo sozinho</b> (quando a Torre surgir no mapa, o bot vai até ela, ativa com os últimos modificadores que você usou e luta dentro da arena)</label>
           </div>
           <div class="bot-row-between" style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.08);">
             <label class="bot-check"><input type="checkbox" id="bot-hunt-lure" /> <b>Modo Lure</b> (anda pelo mapa juntando monstros na tela e atacando durante o trajeto)</label>
@@ -952,6 +956,7 @@
           <button type="button" class="fg-tab active" role="tab" data-fg-tab="forge">⚒ Forjar <span id="fg-badge-forge" class="fg-tab-badge hidden">0</span></button>
           <button type="button" class="fg-tab" role="tab" data-fg-tab="upgrade">✨ Aprimorar</button>
           <button type="button" class="fg-tab" role="tab" data-fg-tab="refine">⚗️ Refinar <span id="fg-badge-refine" class="fg-tab-badge hidden">0</span></button>
+          <button type="button" class="fg-tab" id="btn-fg-repair" title="Reparar a durabilidade da armadura (só ouro)">🔨 Reparar</button>
         </nav>
         <div class="craft-head-right">
           <span class="craft-head-pill" title="Moedas de Ouro"><img src="assets/ui/icon_gold.png" alt="" style="width:14px;height:14px;vertical-align:-2px;"> <b id="craft-head-gold">0</b></span>
@@ -1125,7 +1130,7 @@
   <script src="js/sagasSystem.js?v=20261125-meta1"></script>
   <script src="js/armorSystem.js?v=20261125-meta1"></script>
   <script src="js/metaBonus.js?v=20261128-rebal"></script>
-  <script src="js/progression.js?v=20261129-casas"></script>
+  <script src="js/progression.js?v=20261129-despertar"></script>
   <script src="js/starSystem.js?v=20261122ax"></script>
   <script src="js/fragmentSystem.js?v=20261122ax"></script>
   <script src="js/trainingSystem.js?v=20261128-treino"></script>
@@ -1137,9 +1142,9 @@
   <script src="js/config.js?v=20261126-b1"></script>
   <script src="js/remakePieces.js?v=20261126-b1"></script>
   <script src="js/compactMaps.js?v=20261126-b1"></script>
-  <script src="js/compactRegions.js?v=20261129-casas"></script>
-  <script src="js/maps.js?v=20261129-casas"></script>
-  <script src="js/offlineSystem.js?v=20261129-casas"></script>
+  <script src="js/compactRegions.js?v=20261129-despertar"></script>
+  <script src="js/maps.js?v=20261129-despertar"></script>
+  <script src="js/offlineSystem.js?v=20261129-despertar"></script>
   <script src="js/responsive.js?v=20261122ax"></script>
   <script src="js/network.js?v=20261128-forja"></script>
   <script src="js/keybinds.js?v=20261123af"></script>
@@ -1169,7 +1174,7 @@
   <script src="js/abyssRelics.js?v=20261126-r2"></script>
   <script src="js/relicEffects.js?v=20261126-r2"></script>
   <script src="js/relicUI.js?v=20261126-r2"></script>
-  <script src="js/engine.js?v=20261129-casas"></script>
+  <script src="js/engine.js?v=20261129-despertar"></script>
   <script src="js/worldSync.js?v=20261123af"></script>
   <script src="js/ui/drawerComponents.js?v=20261122ax"></script>
   <script src="js/craftUI.js?v=20261128-forja"></script>
@@ -1179,6 +1184,6 @@
   <script src="js/ui-animations.js?v=20261122ax"></script>
   <script src="js/metaUI.js?v=20261128-fases"></script>
   <script src="js/versionSync.js?v=20261123af"></script>
-  <script src="js/main.js?v=20261129-casas"></script>
+  <script src="js/main.js?v=20261129-despertar"></script>
 </body>
 </html>

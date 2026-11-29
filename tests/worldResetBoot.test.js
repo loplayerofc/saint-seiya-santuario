@@ -65,6 +65,7 @@ function boot(tmp, resetValue, extraEnv = null) {
     fs.writeFileSync(path.join(tmp, "db.json"), JSON.stringify(db));
     const out2 = boot(tmp, "RESETAR-TUDO");
     assert.ok(/já foi aplicado/.test(out2), out2);
+    assert.ok(/RESETAR-TUDO-2/.test(out2), "o log diz qual valor usar para resetar de novo: " + out2);
     const db2 = JSON.parse(fs.readFileSync(path.join(tmp, "db.json"), "utf8"));
     assert.deepStrictEqual(Object.keys(db2.users), ["Novo"]);
 
@@ -122,6 +123,7 @@ function boot(tmp, resetValue, extraEnv = null) {
         if (s === "COMMIT") { state.inTx = false; return { rows: [] }; }
         if (s === "ROLLBACK") { if (state.snapshot) state.tables = JSON.parse(state.snapshot); Object.assign(tables, state.tables); state.inTx = false; return { rows: [] }; }
         if (s.startsWith("LOCK TABLE")) return { rows: [] };
+        if (s === "SELECT reset_id FROM world_resets") return { rows: state.tables.world_resets.map((r) => ({ reset_id: r.reset_id })) };
         if (s.startsWith("SELECT applied_at FROM world_resets")) return { rows: state.tables.world_resets.filter((r) => String(r.reset_id).toUpperCase() === params[0]) };
         if (s.startsWith("SELECT username, email")) return { rows: state.tables.users.slice() };
         if (s.startsWith("SELECT username, save_json")) return { rows: state.tables.player_saves.slice() };
@@ -157,7 +159,13 @@ function boot(tmp, resetValue, extraEnv = null) {
       const r2 = await WR.applyPostgresReset(pool, "RESETAR-TUDO");
       assert.strictEqual(r2.applied, false);
       assert.strictEqual(r2.already, true);
+      assert.strictEqual(r2.nextValue, "RESETAR-TUDO-2");
       assert.strictEqual(WR.getLastReset().id, "RESETAR-TUDO");
+      // Depois do -2 aplicado, quem repetir o -2 é orientado a usar o -3
+      await WR.applyPostgresReset(pool, "resetar-tudo-2");
+      const r3 = await WR.applyPostgresReset(pool, "RESETAR-TUDO-2");
+      assert.strictEqual(r3.nextValue, "RESETAR-TUDO-3");
+      assert.strictEqual(WR.suggestNextId("RESETAR-PERSONAGENS", ["RESETAR-PERSONAGENS"]), "RESETAR-PERSONAGENS-2");
     } finally { console.log = origLog; }
   });
 

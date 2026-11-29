@@ -7,7 +7,11 @@
   "deathDurLossMax": 12,
   "brokenPieceStatFactor": 0.25,
   "repair": {
-    "goldPerDurPoint": 55,
+    "_doc": "2026-11-29: reparo só com OURO (pode reparar em qualquer lugar; longe do Mu custa +25%). Ouro por ponto = goldPerDurPoint + nível × goldPerDurPointPerLevel (Nv120 ≈ 1 abate de ouro a cada 9 pontos; Nv600 ≈ 1 a cada 16). Sangue de Cavaleiro virou OPCIONAL: o 'reparo reforçado' gasta 1 Sangue por peça e dá o bônus permanente da Armadura Renascida.",
+    "goldPerDurPoint": 10,
+    "goldPerDurPointPerLevel": 4,
+    "bloodOptional": true,
+    "bloodPerReinforcedPiece": 1,
     "bloodPerRepairBase": 1,
     "bloodPerRepairAbove50": 2,
     "ariesDiscountPct": 0.20,

@@ -55,22 +55,29 @@ test("1. Fator de XP por renascimento: 1/(1+0.15×N) com piso 0.5", () => {
   assert.strictEqual(AW.getXpRateFactor(s1, CFG), 0.5, "piso 0.5 em N=10 (1/2.5=0.4 < piso)");
 });
 
-test("2. Bônus de Legado crescente: 2%·N^1,5 ATK/HP, 1,5%·N^1,5 Cosmo", () => {
+test("2. Bônus automático do Despertar: 4%·N^1,3 Dano/HP/Cosmo + 1%·N^1,3 vel. de ataque (teto 35%)", () => {
   const s = lv600State(true);
   AW.ensureState(s, CFG);
   assert.deepStrictEqual(AW.getRebirthBonus(s, CFG), {}, "N=0: sem bônus");
   s.awakening.level = 3;
   const b = AW.getRebirthBonus(s, CFG);
-  const f3 = Math.pow(3, 1.5);
-  assert.ok(Math.abs(b.atkPct - 0.02 * f3) < 1e-5, `ATK N=3 ≈ 10,4% (got ${b.atkPct})`);
-  assert.ok(Math.abs(b.hpPct - 0.02 * f3) < 1e-5, "HP N=3 ≈ 10,4%");
-  assert.ok(Math.abs(b.cosmoPct - 0.015 * f3) < 1e-5, "Cosmo N=3 ≈ 7,8%");
-  // Fraco no começo, forte só com muitos Despertares
+  const f3 = Math.pow(3, 1.3);
+  assert.ok(Math.abs(b.atkPct - 0.04 * f3) < 1e-5, `Dano N=3 ≈ 16,7% (got ${b.atkPct})`);
+  assert.ok(Math.abs(b.hpPct - 0.04 * f3) < 1e-5, "HP N=3 ≈ 16,7%");
+  assert.ok(Math.abs(b.cosmoPct - 0.04 * f3) < 1e-5, "Cosmo N=3 ≈ 16,7%");
+  assert.ok(Math.abs(b.attackSpeedPct - 0.01 * f3) < 1e-5, "Vel. de ataque N=3 ≈ 4,2%");
+  // Só os 4 bônus: nada de XP, drop, offline, regen., crítico, roubo de vida ou talentos
+  assert.deepStrictEqual(Object.keys(b).sort(), ["atkPct", "attackSpeedPct", "cosmoPct", "hpPct"]);
   s.awakening.level = 1;
-  assert.ok(Math.abs(AW.getRebirthBonus(s, CFG).atkPct - 0.02) < 1e-9, "N=1: só +2%");
+  assert.ok(Math.abs(AW.getRebirthBonus(s, CFG).atkPct - 0.04) < 1e-9, "N=1: +4%");
   s.awakening.level = 20;
-  const b20 = AW.getRebirthBonus(s, CFG).atkPct;
-  assert.ok(b20 > 1.7 && b20 < 1.8, `N=20 ≈ +179% (got ${b20})`);
+  const b20 = AW.getRebirthBonus(s, CFG);
+  assert.ok(b20.atkPct > 1.9 && b20.atkPct < 2.0, `N=20 ≈ +196% (got ${b20.atkPct})`);
+  assert.strictEqual(b20.attackSpeedPct, 0.35, "vel. de ataque com teto de 35%");
+  // Árvore removida: ranks antigos no save não valem nada
+  s.awakening.spent = { xp_boost: 10, talent_point: 5, legacy_crit: 5, legacy_haste: 5 };
+  assert.deepStrictEqual(AW.getTreeBonus(s, CFG), {}, "árvore antiga não dá bônus");
+  assert.strictEqual(AW.buyNode(s, "xp_boost", CFG).ok, false, "não há mais nós para comprar");
   const t = AW.getLegacyBonusTable(CFG, 20);
   for (let i = 2; i < t.length; i++) {
     assert.ok(t[i].atkPct - t[i - 1].atkPct >= t[i - 1].atkPct - (i >= 2 ? t[i - 2].atkPct : 0) - 1e-9, "ganho por Despertar cresce (curva convexa)");
@@ -117,23 +124,24 @@ test("4. performAwaken respeita o gate e aplica o novo ciclo", () => {
   assert.strictEqual(CFG.progression.catchUpXpMult, 3, "aprovado ×3");
 });
 
-test("5. metaBonus agrega o bônus de renascimento (soma com árvore/casas)", () => {
+test("5. metaBonus agrega o bônus de renascimento (soma com as Casas)", () => {
   const s = lv600State(true);
   s.houses.grandMaster = {}; // isola: sem bônus do GM neste teste
   AW.ensureState(s, CFG);
   s.awakening.level = 2;
   const b = MetaBonus.getBonus(s);
-  // Árvore vazia: bônus vem só do Legado (N=2 → 2%·2^1,5 ≈ 5,66%)
-  const f2 = Math.pow(2, 1.5);
-  assert.ok(Math.abs(b.atkPct - 0.02 * f2) < 1e-5, `atkPct ≈5,66% (got ${b.atkPct})`);
-  assert.ok(Math.abs(b.hpPct - 0.02 * f2) < 1e-5, `hpPct ≈5,66% (got ${b.hpPct})`);
-  assert.ok(Math.abs(b.cosmoPct - 0.015 * f2) < 1e-5, `cosmoPct ≈4,24% (got ${b.cosmoPct})`);
+  // Sem árvore: bônus vem só do Despertar automático (N=2 → 4%·2^1,3 ≈ 9,85%)
+  const f2 = Math.pow(2, 1.3);
+  assert.ok(Math.abs(b.atkPct - 0.04 * f2) < 1e-5, `atkPct ≈9,85% (got ${b.atkPct})`);
+  assert.ok(Math.abs(b.hpPct - 0.04 * f2) < 1e-5, `hpPct ≈9,85% (got ${b.hpPct})`);
+  assert.ok(Math.abs(b.cosmoPct - 0.04 * f2) < 1e-5, `cosmoPct ≈9,85% (got ${b.cosmoPct})`);
+  assert.ok(Math.abs(b.attackSpeedPct - 0.01 * f2) < 1e-5, `attackSpeedPct ≈2,46% (got ${b.attackSpeedPct})`);
   // Com o GM derrotado, o bônus de renascimento SOMA com o das Casas
   const s2 = lv600State(true);
   AW.ensureState(s2, CFG);
   s2.awakening.level = 2;
   const b2 = MetaBonus.getBonus(s2);
-  assert.ok(Math.abs(b2.atkPct - (0.02 * f2 + 0.05)) < 1e-5, `Legado + 5% GM (got ${b2.atkPct})`);
+  assert.ok(Math.abs(b2.atkPct - (0.04 * f2 + 0.05)) < 1e-5, `Despertar + 5% GM (got ${b2.atkPct})`);
 });
 
 test("6. Config data-driven: piso e percentuais ajustáveis sem tocar em código", () => {

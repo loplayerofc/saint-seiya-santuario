@@ -338,6 +338,7 @@ window.BotUI = (function () {
     if (el("bot-hunt-follow")) el("bot-hunt-follow").checked = cfg.hunt.followAttack !== false;
     if (el("bot-hunt-boss-prio")) el("bot-hunt-boss-prio").checked = cfg.hunt.prioritizeBoss !== false;
     if (el("bot-hunt-lure")) el("bot-hunt-lure").checked = Boolean(cfg.hunt.lureEnabled);
+    if (el("bot-hunt-abyss")) el("bot-hunt-abyss").checked = Boolean(cfg.hunt.autoAbyssTower);
     if (el("bot-hunt-lure-count")) el("bot-hunt-lure-count").value = String(cfg.hunt.lureMinMonsters || 4);
     const bpEl = el("bot-hunt-boss-progress");
     if (bpEl && window.GameEngine && window.GameEngine.getMapKillProgress) {
@@ -544,6 +545,10 @@ window.BotUI = (function () {
     });
     el("bot-hunt-boss-prio")?.addEventListener("change", (e) => {
       window.BotManager.getConfig().hunt.prioritizeBoss = e.target.checked;
+      window.BotManager.saveConfig();
+    });
+    el("bot-hunt-abyss")?.addEventListener("change", (e) => {
+      window.BotManager.getConfig().hunt.autoAbyssTower = e.target.checked;
       window.BotManager.saveConfig();
     });
     el("bot-hunt-lure")?.addEventListener("change", (e) => {

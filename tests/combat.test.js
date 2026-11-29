@@ -355,13 +355,14 @@ test("6. BalanceSystem formula 100/(100+def), starter zone safety (Mapa 1 Nv 1-1
   const sim1 = simulateScenario({ level: 1, stars: 1, charId: "pegasus", monsterId: "m_map1_01", combats: 1000 });
   assert.strictEqual(sim1.capBreaches, 0);
   assert.strictEqual(sim1.playerDeathPct, 0);
-  assert.ok(sim1.avgTtdSec >= 35, `TTD Nv.1 muito baixo: ${sim1.avgTtdSec}`);
+  // 2026-11-29: dano dos mobs +50% (alvo TTD Nv1 ~30s, antes ~45s)
+  assert.ok(sim1.avgTtdSec >= 23, `TTD Nv.1 muito baixo: ${sim1.avgTtdSec}`);
   assert.ok(sim1.maxDmgPctHp <= 8.0, `Dano máx Nv.1 passou de 8%: ${sim1.maxDmgPctHp}%`);
 
   const sim2 = simulateScenario({ level: 20, stars: 1, charId: "pegasus", monsterId: "m_map2_02", combats: 1000 });
   assert.strictEqual(sim2.capBreaches, 0);
   assert.ok(sim2.avgTtkSec >= 4.5 && sim2.avgTtkSec <= 15.5, `TTK Nv.20 fora: ${sim2.avgTtkSec}`);
-  assert.ok(sim2.avgTtdSec >= 26, `TTD Nv.20 muito baixo: ${sim2.avgTtdSec}`);
+  assert.ok(sim2.avgTtdSec >= 17, `TTD Nv.20 muito baixo: ${sim2.avgTtdSec}`);
 });
 
 test("7. Resistência dos monstros: TTK real (modelo fiel ao engine) e XP/ouro compensados", () => {

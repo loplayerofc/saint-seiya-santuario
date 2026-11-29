@@ -55,15 +55,16 @@ test("3. Ritmo de horas por faixa e sub-janelas do pacing.json (0 alertas)", () 
   const rep = generateBalanceReport(false);
   const byId = Object.fromEntries(rep.winResults.map((w) => [w.id, w]));
 
-  assert.ok(byId.lv_1_10.h700 >= 0.21 && byId.lv_1_10.h700 <= 0.34, `1->10 fora: ${byId.lv_1_10.h700}h`);
-  assert.ok(byId.lv_10_20.h700 >= 0.47 && byId.lv_10_20.h700 <= 0.87, `10->20 fora: ${byId.lv_10_20.h700}h`);
-  assert.ok(byId.lv_20_40.h700 >= 2.67 && byId.lv_20_40.h700 <= 4.0, `20->40 fora: ${byId.lv_20_40.h700}h`);
+  assert.ok(byId.lv_1_10.h700 >= 0.14 && byId.lv_1_10.h700 <= 0.23, `1->10 fora: ${byId.lv_1_10.h700}h`);
+  assert.ok(byId.lv_10_20.h700 >= 0.31 && byId.lv_10_20.h700 <= 0.58, `10->20 fora: ${byId.lv_10_20.h700}h`);
+  assert.ok(byId.lv_20_40.h700 >= 1.78 && byId.lv_20_40.h700 <= 2.67, `20->40 fora: ${byId.lv_20_40.h700}h`);
+  // 2026-11-29: XP base dos mobs +50% → todas as faixas ~1/1,5 das horas anteriores.
   // 40->70 e 501->600 ajustados à dificuldade por fase (progression.json > xpRequiredPacing, 2026-11-28)
-  assert.ok(byId.lv_40_70.h700 >= 9.5 && byId.lv_40_70.h700 <= 12.5, `40->70 fora: ${byId.lv_40_70.h700}h`);
-  assert.ok(byId.lv_70_100.h700 >= 16.0 && byId.lv_70_100.h700 <= 21.4, `70->100 fora: ${byId.lv_70_100.h700}h`);
-  assert.ok(byId.lv_101_400.h700 >= 200.0 && byId.lv_101_400.h700 <= 334.0, `101->400 fora: ${byId.lv_101_400.h700}h`);
-  assert.ok(byId.lv_401_500.h700 >= 200.0 && byId.lv_401_500.h700 <= 334.0, `401->500 fora: ${byId.lv_401_500.h700}h`);
-  assert.ok(byId.lv_501_600.h700 >= 300.0 && byId.lv_501_600.h700 <= 450.0, `501->600 fora: ${byId.lv_501_600.h700}h`);
+  assert.ok(byId.lv_40_70.h700 >= 6.3 && byId.lv_40_70.h700 <= 8.4, `40->70 fora: ${byId.lv_40_70.h700}h`);
+  assert.ok(byId.lv_70_100.h700 >= 10.7 && byId.lv_70_100.h700 <= 14.3, `70->100 fora: ${byId.lv_70_100.h700}h`);
+  assert.ok(byId.lv_101_400.h700 >= 133.0 && byId.lv_101_400.h700 <= 223.0, `101->400 fora: ${byId.lv_101_400.h700}h`);
+  assert.ok(byId.lv_401_500.h700 >= 133.0 && byId.lv_401_500.h700 <= 223.0, `401->500 fora: ${byId.lv_401_500.h700}h`);
+  assert.ok(byId.lv_501_600.h700 >= 200.0 && byId.lv_501_600.h700 <= 300.0, `501->600 fora: ${byId.lv_501_600.h700}h`);
   assert.strictEqual(rep.warnings.length, 0, `Alertas inesperados: ${rep.warnings.join("; ")}`);
 });
 
@@ -262,7 +263,10 @@ test("10. Balanceamento de Dano, HP, Defesa e Mana/Cosmo em todo o ciclo 1-600",
     const maxHits = lv >= 400 ? 140 : (lv >= 100 ? 110 : 70);
     const minDmgPct = (lv <= 14 || lv === 100) ? 0.012 : 0.025;
     assert.ok(hitsToKill >= minHits && hitsToKill <= maxHits, `Lv ${lv}: hitsToKill fora da faixa (${hitsToKill.toFixed(1)})`);
-    assert.ok(mobDmgPct >= minDmgPct && mobDmgPct <= 0.25, `Lv ${lv}: mobDmgPct fora da faixa (${(mobDmgPct * 100).toFixed(1)}%)`);
+    // 2026-11-29: dano dos mobs +50%. Golpe CRU (atributos base, sem armadura) pode passar
+    // de 25% — no Nv400 o regular mais próximo é o Espectro Celestial Nv455 (55 níveis acima);
+    // no jogo o teto por golpe (balance.json > hitCap) e a armadura cortam (sem hit-kill).
+    assert.ok(mobDmgPct >= minDmgPct && mobDmgPct <= 0.38, `Lv ${lv}: mobDmgPct fora da faixa (${(mobDmgPct * 100).toFixed(1)}%)`);
 
     const sks = PS.getSkillsForSaint(saint, lv, progCfg, st.maxCosmo);
     assert.ok(sks[0].cost >= st.maxCosmo * 0.08 && sks[0].cost <= st.maxCosmo * 0.25, `Lv ${lv}: custo mana skill 1 desproporcional (${sks[0].cost}/${st.maxCosmo})`);

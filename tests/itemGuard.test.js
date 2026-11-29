@@ -118,7 +118,7 @@ const after = (sec) => ({ now: T0 + sec * 1000 });
     assert.strictEqual(helm.hp, cap.hp);
     assert.strictEqual(helm.def, cap.def);
     assert.ok(helm.hpRegenPct <= cap.hpRegenPct + 1e-9);
-    assert.strictEqual(helm.levelReq, 100);
+    assert.strictEqual(helm.levelReq, 50);
     assert.ok(!("critChance" in helm), "campo extra removido");
     assert.ok(out.corrections.equipment, "cliente recebe correção");
   });
@@ -279,7 +279,7 @@ const after = (sec) => ({ now: T0 + sec * 1000 });
   await test("Peça acima do nível não fica equipada (vai para a mochila)", () => {
     const prev = serverSave(150, { materials: RECIPE_MATS("dragon") });
     Craft.craftItem(prev, "dragon", "helm", 1, {}, () => 0.1);
-    prev.level = 99; // ex.: nível cortado pela guarda
+    prev.level = 49; // ex.: nível cortado pela guarda
     const s = clone(prev);
     const out = G.guard(s, prev, after(15));
     assert.strictEqual(out.save.equipment.helm, null);

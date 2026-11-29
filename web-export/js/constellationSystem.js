@@ -84,8 +84,11 @@
   function grantRandomShard(state, cfg, qty, rng) {
     const c = normalizeCfg(cfg);
     const rngFn = rng || Math.random;
-    const list = c.constellations || [];
-    if (!list.length) return null;
+    const all = c.constellations || [];
+    if (!all.length) return null;
+    // Só sorteia entre as constelações ainda incompletas (estilhaço nunca é desperdiçado)
+    const open = all.filter((x) => !isCompleted(state, x.id));
+    const list = open.length ? open : all;
     const k = list[Math.floor(rngFn() * list.length)];
     const res = addShards(state, k.id, qty, cfg);
     if (res && res.completed) return { id: k.id, name: k.name, completed: true, qty };

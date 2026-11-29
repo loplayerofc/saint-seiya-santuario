@@ -25,97 +25,8 @@
   "starterGold": 80,
   "starterShards": 6
  },
- "tree": {
-  "xp_boost": {
-   "name": "Chama Ascendente",
-   "icon": "xp",
-   "desc": "+{v}% de XP ganho em todas as fontes, por rank.",
-   "maxRanks": 10,
-   "baseCost": 4,
-   "costStep": 3,
-   "valuePerRank": 0.05,
-   "format": "pct"
-  },
-  "drop_boost": {
-   "name": "Dom da Sorte Estelar",
-   "icon": "drop",
-   "desc": "+{v}% de chance em todos os drops, por rank.",
-   "maxRanks": 10,
-   "baseCost": 5,
-   "costStep": 3,
-   "valuePerRank": 0.04,
-   "format": "pct"
-  },
-  "offline_boost": {
-   "name": "Sonho do Cosmo",
-   "icon": "offline",
-   "desc": "+{v}% de ganhos offline (XP, ouro e fragmentos), por rank.",
-   "maxRanks": 10,
-   "baseCost": 4,
-   "costStep": 2,
-   "valuePerRank": 0.06,
-   "format": "pct"
-  },
-  "cosmo_regen": {
-   "name": "Ressurgir do Cosmo",
-   "icon": "cosmo",
-   "desc": "+{v}% de regeneração de Cosmo (do Cosmo máximo), por rank.",
-   "maxRanks": 8,
-   "baseCost": 3,
-   "costStep": 2,
-   "valuePerRank": 0.03,
-   "format": "pct"
-  },
-  "talent_point": {
-   "name": "Dádiva do Oitavo Sentido",
-   "icon": "talent",
-   "desc": "+{v} ponto de talento para cada Cavaleiro, por rank.",
-   "maxRanks": 5,
-   "baseCost": 25,
-   "costStep": 15,
-   "valuePerRank": 1,
-   "format": "int"
-  },
-  "legacy_crit": {
-   "name": "Olhar do Legado",
-   "icon": "xp",
-   "desc": "+{v}% de chance de crítico, por rank. (Ramo de Legado — 2º Despertar)",
-   "maxRanks": 5,
-   "baseCost": 12,
-   "costStep": 6,
-   "valuePerRank": 0.01,
-   "format": "pct",
-   "bonusKey": "critChancePct",
-   "reqAwakening": 2,
-   "branch": "legacy"
-  },
-  "legacy_haste": {
-   "name": "Passo do Legado",
-   "icon": "cosmo",
-   "desc": "+{v}% de velocidade de ataque, por rank. (Ramo de Legado — 2º Despertar)",
-   "maxRanks": 5,
-   "baseCost": 12,
-   "costStep": 6,
-   "valuePerRank": 0.02,
-   "format": "pct",
-   "bonusKey": "attackSpeedPct",
-   "reqAwakening": 2,
-   "branch": "legacy"
-  },
-  "legacy_drain": {
-   "name": "Sangue do Legado",
-   "icon": "drop",
-   "desc": "+{v}% de roubo de vida, por rank. (Ramo de Legado — 2º Despertar)",
-   "maxRanks": 4,
-   "baseCost": 15,
-   "costStep": 8,
-   "valuePerRank": 0.005,
-   "format": "pct",
-   "bonusKey": "lifeDrainPct",
-   "reqAwakening": 2,
-   "branch": "legacy"
-  }
- },
+ "_treeDoc": "Árvore do Despertar removida em 2026-11-29: o Despertar dá só aura + bônus automático de HP/Cosmo, dano e velocidade de ataque (legacyBonus). Ranks antigos (awakening.spent) ficam no save mas não valem mais nada.",
+ "tree": {},
  "aura": {
   "sheet": "assets/meta/auras/awakening_auras.png",
   "frameSize": 96,
@@ -161,15 +72,17 @@
   "hpPctPerAwakening": 0.08,
   "cosmoPctPerAwakening": 0.06,
   "firstAwakenRequiresGrandMaster": true,
-  "_doc": "Fase B: abaixo do nível recorde (o maior nível com que você já despertou) o XP rende catchUpXpMult× (aprovado ×3 em 2026-11-28) e os mapas ficam liberados até o recorde. No recorde ou acima vale a penalidade 1/(1+0.15*N), piso 0.5. O bônus permanente agora vem de legacyBonus (os campos *PerAwakening ficam só como modelo antigo). O 1º Despertar exige o Grande Mestre derrotado (12 Casas).",
+  "_doc": "Fase B: abaixo do nível recorde (o maior nível com que você já despertou) o XP rende catchUpXpMult× (aprovado ×3 em 2026-11-28) e os mapas ficam liberados até o recorde. No recorde ou acima vale a penalidade 1/(1+0.15*N), piso 0.5. O bônus permanente vem de legacyBonus (HP/Cosmo, dano e vel. de ataque; os campos *PerAwakening ficam só como modelo antigo). O 1º Despertar exige o Grande Mestre derrotado (12 Casas).",
   "catchUpXpMult": 3
  },
  "legacyBonus": {
-  "atkPct": 0.02,
-  "hpPct": 0.02,
-  "cosmoPct": 0.015,
-  "exponent": 1.5,
-  "_doc": "Bônus de Legado = base × N^1.5 (N = nº de Despertares). Crescente de propósito: fraco nos primeiros resets, forte só com muitos (pedido de 2026-11-28). ATQ/HP: N1 +2%, N3 +10%, N5 +22%, N10 +63%, N20 +179%. No PvP vale 50% (balance.json → pvp.metaSourceWeights.awakening)."
+  "atkPct": 0.04,
+  "hpPct": 0.04,
+  "cosmoPct": 0.04,
+  "attackSpeedPct": 0.01,
+  "attackSpeedCap": 0.35,
+  "exponent": 1.3,
+  "_doc": "Bônus automático do Despertar (2026-11-29) = base × N^1.3 (N = nº de Despertares): +Dano (ATQ), +HP, +Cosmo e +Velocidade de ataque (teto 35%). N1 +4% / +1% vel.; N3 +16,7% / +4,2%; N5 +32,4% / +8,1%; N10 +79,8% / +20%; N20 +196% / +35%. Cada Despertar também libera uma aura nova (1 a 5). No PvP vale 50% (balance.json → pvp.metaSourceWeights.awakening)."
  },
  "unlocks": [
   {
@@ -177,12 +90,6 @@
    "id": "quick_swap",
    "name": "Troca Rápida de Armadura",
    "desc": "Salve 2 conjuntos de armadura na Mochila e troque com um clique."
-  },
-  {
-   "at": 2,
-   "id": "legacy_branch",
-   "name": "Ramo de Legado",
-   "desc": "Libera 3 nós novos na Árvore do Despertar: crítico, velocidade de ataque e roubo de vida."
   },
   {
    "at": 3,

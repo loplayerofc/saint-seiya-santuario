@@ -62,7 +62,9 @@ function buildBenchmarkState(level, stars = 1, charId = "pegasus") {
   const lv = Math.max(1, Math.min(600, Math.floor(level)));
   const upLv = lv === 1 ? 1 : Math.max(1, Math.round(lv * 0.5));
   let eq = {};
-  const unlockedSets = CM_Craft.getSets().filter((s) => s.craftable && lv >= Number(s.unlockLevel || 1));
+  // Jogador de referência: monta o set no nível de custo (ouro + faixa de drop dos materiais),
+  // não no nível mínimo de forja (2026-11-29 a forja liberou 50% antes; quem corre atrás ganha vantagem).
+  const unlockedSets = CM_Craft.getSets().filter((s) => s.craftable && lv >= Number(s.costLevel || s.unlockLevel || 1));
   if (lv < 100 || unlockedSets.length === 0) {
     eq = {
       helm: { atk: 2, def: 1, hp: 12, setId: "pegasus" },
