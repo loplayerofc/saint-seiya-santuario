@@ -209,10 +209,16 @@
       "id": "house_scorpio_lm_2",
       "name": "Altar de Milo de Escorpião",
       "x": 16,
-      "y": 10
+      "y": 9
     },
     {
       "id": "house_scorpio_lm_3",
+      "name": "Cauda do Escorpião",
+      "x": 16,
+      "y": 22
+    },
+    {
+      "id": "house_scorpio_lm_4",
       "name": "Entrada (Escorpião)",
       "x": 16,
       "y": 38
@@ -279,5 +285,5 @@
       }
     ]
   },
-  "layoutVersion": "compact-v2"
+  "layoutVersion": "compact-v3"
 }

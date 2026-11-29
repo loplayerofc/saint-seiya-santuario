@@ -202,10 +202,16 @@
       "id": "house_aquarius_lm_2",
       "name": "Altar de Camus de Aquário",
       "x": 16,
-      "y": 10
+      "y": 9
     },
     {
       "id": "house_aquarius_lm_3",
+      "name": "Lago do Zero Absoluto",
+      "x": 16,
+      "y": 22
+    },
+    {
+      "id": "house_aquarius_lm_4",
       "name": "Entrada (Aquário)",
       "x": 16,
       "y": 38
@@ -272,5 +278,5 @@
       }
     ]
   },
-  "layoutVersion": "compact-v2"
+  "layoutVersion": "compact-v3"
 }

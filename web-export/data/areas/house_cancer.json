@@ -209,10 +209,16 @@
       "id": "house_cancer_lm_2",
       "name": "Altar de Máscara da Morte de Câncer",
       "x": 16,
-      "y": 10
+      "y": 9
     },
     {
       "id": "house_cancer_lm_3",
+      "name": "Abismo do Yomotsu",
+      "x": 16,
+      "y": 22
+    },
+    {
+      "id": "house_cancer_lm_4",
       "name": "Entrada (Câncer)",
       "x": 16,
       "y": 38
@@ -279,5 +285,5 @@
       }
     ]
   },
-  "layoutVersion": "compact-v2"
+  "layoutVersion": "compact-v3"
 }

@@ -16,11 +16,11 @@ function pngSizeAndType(relPath) {
   return { w: b.readUInt32BE(16), h: b.readUInt32BE(20), colorType: b.readUInt8(25) };
 }
 
-// 1. Os 13 atlas existem, são RGBA e têm o tamanho declarado
+// 1. Os 14 atlas existem (13 de mapa + "casas", monumentos das Casas do Zodíaco), são RGBA e têm o tamanho declarado
 const expectedMaps = [
   "asgard", "colinaestrelas", "coliseu", "dozecasas", "elisio",
   "grandemestre", "hades", "ilharainha", "jamir", "poseidon",
-  "rodorio", "rozan", "santuario"
+  "rodorio", "rozan", "santuario", "casas"
 ];
 assert.deepStrictEqual(Object.keys(RP.ATLASES).sort(), expectedMaps.slice().sort(), "atlas declarados");
 const atlasDims = {};

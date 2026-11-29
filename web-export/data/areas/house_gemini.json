@@ -202,10 +202,22 @@
       "id": "house_gemini_lm_2",
       "name": "Altar de Ilusão de Gêmeos",
       "x": 16,
-      "y": 10
+      "y": 9
     },
     {
       "id": "house_gemini_lm_3",
+      "name": "Caminho da Luz",
+      "x": 6,
+      "y": 26
+    },
+    {
+      "id": "house_gemini_lm_4",
+      "name": "Caminho das Trevas",
+      "x": 26,
+      "y": 26
+    },
+    {
+      "id": "house_gemini_lm_5",
       "name": "Entrada (Gêmeos)",
       "x": 16,
       "y": 38
@@ -272,5 +284,5 @@
       }
     ]
   },
-  "layoutVersion": "compact-v2"
+  "layoutVersion": "compact-v3"
 }

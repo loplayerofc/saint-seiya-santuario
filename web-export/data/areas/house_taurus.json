@@ -201,10 +201,16 @@
       "id": "house_taurus_lm_2",
       "name": "Altar de Aldebaran de Touro",
       "x": 16,
-      "y": 10
+      "y": 22
     },
     {
       "id": "house_taurus_lm_3",
+      "name": "Arena do Touro",
+      "x": 16,
+      "y": 22
+    },
+    {
+      "id": "house_taurus_lm_4",
       "name": "Entrada (Touro)",
       "x": 16,
       "y": 38
@@ -271,5 +277,5 @@
       }
     ]
   },
-  "layoutVersion": "compact-v2"
+  "layoutVersion": "compact-v3"
 }

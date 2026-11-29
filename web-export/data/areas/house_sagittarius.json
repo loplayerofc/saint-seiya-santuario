@@ -202,10 +202,16 @@
       "id": "house_sagittarius_lm_2",
       "name": "Altar de Aiolos de Sagitário",
       "x": 16,
-      "y": 10
+      "y": 9
     },
     {
       "id": "house_sagittarius_lm_3",
+      "name": "Terraços do Arqueiro",
+      "x": 16,
+      "y": 22
+    },
+    {
+      "id": "house_sagittarius_lm_4",
       "name": "Entrada (Sagitário)",
       "x": 16,
       "y": 38
@@ -272,5 +278,5 @@
       }
     ]
   },
-  "layoutVersion": "compact-v2"
+  "layoutVersion": "compact-v3"
 }
