@@ -121,6 +121,27 @@ Os novos clientes incluem a revisão recebida do servidor ao salvar. Clientes an
 
 Para produção, configure `DATABASE_URL` em um PostgreSQL persistente com backups independentes. Sem isso, o backend usa `backend/data/db.json` (ou `DATA_DIR`); em sistemas com disco efêmero, como uma implantação gratuita típica no Render, o arquivo pode desaparecer após reinício ou deploy. A resposta positiva para uma gravação JSON confirma o arquivo local, **não** sua durabilidade em disco efêmero. Se PostgreSQL for configurado e não inicializar, o servidor para em vez de usar silenciosamente um banco temporário. Um salvamento já sobrescrito antes desta correção não pode ser reconstruído automaticamente: verifique backup do banco ou exporte o save do navegador original sem limpar seus dados.
 
+### Conta de teste com tudo no máximo
+
+Use `scripts/create_test_account.js` para testar o fim de jogo antes de publicar. Ele roda no mesmo ambiente do servidor, com o mesmo `DATABASE_URL` ou `DATA_DIR`:
+
+1. **Pare o servidor**, pelo mesmo motivo do reset abaixo.
+2. Simule: `node scripts/create_test_account.js`. Mostra o que seria criado e não grava nada.
+3. Crie: `node scripts/create_test_account.js --confirm CRIAR-CONTA-TESTE`. Cria a conta `teste_max` com a senha `Santuario600`.
+   - `--usuario` e `--senha` trocam o login e a senha.
+   - `--sobrescrever` refaz uma conta que já existe.
+4. Inicie o servidor e entre com a conta.
+
+O que a conta recebe:
+- Os 5 Cavaleiros no Nv. 600, com 21 estrelas e treinos no máximo.
+- Despertar 20/20 e 30 pontos de talento livres por Cavaleiro.
+- Armadura de Fênix Lendária +5.
+- Atlas, 12 Casas, Grande Mestre e Sagas completos.
+- Todas as Relíquias da Torre no nível 5.
+- 5 bilhões de ouro, poções e materiais.
+
+No servidor oficial, use uma senha própria e apague a conta depois dos testes.
+
 ### Reset geral do mundo (contas e personagens do zero)
 
 Use `scripts/reset_world.js` no mesmo ambiente do servidor (com o mesmo `DATABASE_URL` ou `DATA_DIR`):
