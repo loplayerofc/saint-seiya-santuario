@@ -2626,7 +2626,7 @@
     {
       id: "house_cancer", name: "4ª Casa: Câncer", shortName: "Câncer", seed: 804,
       floor: "cobble", wingFloor: "dark_earth", aisleFloor: "cobble",
-      guardName: "Alma do Yomotsu", eliteName: "Sentinelas Fúnebres", guardLevel: 304, bossName: "Máscara da Morte de Câncer", bossLevel: 320,
+      guardName: "Alma do Yomotsu", eliteName: "Sentinelas Fúnebres", guardLevel: 306, bossName: "Máscara da Morte de Câncer", bossLevel: 320,
       torchTile: 392, decorProps: [{ x: 11, y: 14, tile: 342 }, { x: 45, y: 14, tile: 342 }],
       chestTitle: "Chama Azul de Seki Shiki", chestGold: 30000, chestShards: 32, chestXp: 146000,
       lore: "4ª Casa do Zodíaco: O portal para a Colina do Yomotsu arde em chamas espectrais!",
@@ -2635,7 +2635,7 @@
     },
     {
       id: "house_leo", name: "5ª Casa: Leão", shortName: "Leão", seed: 805,
-      guardName: "Sentinela de Leão", eliteName: "Paladino Solar", guardLevel: 324, bossName: "Aiolia de Leão", bossLevel: 340,
+      guardName: "Sentinela de Leão", eliteName: "Paladino Solar", guardLevel: 326, bossName: "Aiolia de Leão", bossLevel: 340,
       torchTile: 408, decorProps: [{ x: 24, y: 15, tile: 388 }, { x: 32, y: 15, tile: 388 }],
       chestTitle: "Relíquia do Relâmpago de Plasma", chestGold: 33000, chestShards: 34, chestXp: 165000,
       lore: "5ª Casa do Zodíaco: Aiolia de Leão desfere golpes na velocidade da luz!",
@@ -2645,7 +2645,7 @@
     {
       id: "house_virgo", name: "6ª Casa: Virgem", shortName: "Virgem", seed: 806,
       wingFloor: "grass", aisleFloor: "marble",
-      guardName: "Sacerdote de Virgem", eliteName: "Monge do Tesouro", guardLevel: 344, bossName: "Shaka de Virgem", bossLevel: 360,
+      guardName: "Sacerdote de Virgem", eliteName: "Monge do Tesouro", guardLevel: 346, bossName: "Shaka de Virgem", bossLevel: 360,
       torchTile: 408, decorProps: [{ x: 28, y: 15, tile: 328 }],
       chestTitle: "Rosário das 108 Contas", chestGold: 36000, chestShards: 36, chestXp: 184000,
       lore: "6ª Casa do Zodíaco: Sob as Árvores Sala Gêmeas, Shaka domina o oitavo sentido.",
@@ -2654,7 +2654,7 @@
     },
     {
       id: "house_libra", name: "7ª Casa: Libra", shortName: "Libra", seed: 807,
-      guardName: "Guardião da Balança", eliteName: "Armeiro Dourado", guardLevel: 364, bossName: "Dohko de Libra", bossLevel: 380,
+      guardName: "Guardião da Balança", eliteName: "Armeiro Dourado", guardLevel: 366, bossName: "Dohko de Libra", bossLevel: 380,
       torchTile: 408, decorProps: [{ x: 24, y: 12, tile: 396 }, { x: 32, y: 12, tile: 396 }],
       chestTitle: "Armas Sagradas de Libra", chestGold: 39000, chestShards: 38, chestXp: 205000,
       lore: "7ª Casa do Zodíaco: As doze armas de ouro de Libra repousam na balança da justiça.",

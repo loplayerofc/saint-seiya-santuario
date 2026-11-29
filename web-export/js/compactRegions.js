@@ -394,13 +394,13 @@
       s0: 13,
       roadTerrain: (x, y, K) => (K.__isJamiel && K.__isJamiel(x, y) ? "stone_path" : "dirt"),
       zones: [
-        { id: "df_rodorio_gate", name: "Entrada de Rodório", order: 1, levelRange: [15, 22], respawnSec: [10, 14], clusterSizes: [4, 3, 3, 4],
+        { id: "df_rodorio_gate", name: "Entrada de Rodório", order: 1, levelRange: [16, 20], respawnSec: [10, 14], clusterSizes: [4, 3, 3, 4],
           mobs: [{ monsterId: "m_map2_01", weight: 55 }, { monsterId: "m_map2_02", weight: 45 }] },
-        { id: "df_mountain_trails", name: "Trilhas da Montanha", order: 2, levelRange: [22, 29], respawnSec: [11, 15], clusterSizes: [3, 4, 3],
+        { id: "df_mountain_trails", name: "Trilhas da Montanha", order: 2, levelRange: [20, 28], respawnSec: [11, 15], clusterSizes: [3, 4, 3],
           mobs: [{ monsterId: "m_map2_02", weight: 25 }, { monsterId: "m_map2_03", weight: 45 }, { monsterId: "m_map2_04", weight: 30 }] },
-        { id: "df_jamiel_ruins", name: "Ruínas de Jamiel", order: 3, levelRange: [28, 33], respawnSec: [12, 16], clusterSizes: [3, 4, 3], minis: ["m_map2_06"],
+        { id: "df_jamiel_ruins", name: "Ruínas de Jamiel", order: 3, levelRange: [28, 31], respawnSec: [12, 16], clusterSizes: [3, 4, 3], minis: ["m_map2_06"],
           mobs: [{ monsterId: "m_map2_04", weight: 45 }, { monsterId: "m_map2_05", weight: 55 }] },
-        { id: "df_jamiel_sanctum", name: "Santuário Oculto de Jamiel", order: 4, levelRange: [31, 35], respawnSec: [12, 17], clusterSizes: [4, 3, 3],
+        { id: "df_jamiel_sanctum", name: "Santuário Oculto de Jamiel", order: 4, levelRange: [31, 34], respawnSec: [12, 17], clusterSizes: [4, 3, 3],
           mobs: [{ monsterId: "m_map2_05", weight: 45 }, { monsterId: "m_map2_07", weight: 55 }] }
       ],
       noSpawn: [{ x0: 31, y0: 10, x1: 38, y1: 17 }, { x0: 18, y0: 22, x1: 27, y1: 28 }],
@@ -493,7 +493,7 @@
         { name: "Capela de Rodório", x: 4, y: 30 }
       ],
       signposts: [
-        { x: 7, y: 21, title: "Vila de Rodório (Grécia)", text: "Trilha de caça: Rodório (oeste/sul, Nv.15–29) → Ruínas de Jamiel (leste, Nv.28–33) → Santuário Oculto (norte, Nv.31–35). Leste: Asgard (Nv.35+)." }
+        { x: 7, y: 21, title: "Vila de Rodório (Grécia)", text: "Trilha de caça: Rodório (oeste/sul, Nv.16–28) → Ruínas de Jamiel (leste, Nv.28–32) → Santuário Oculto (norte, Nv.31–35). Leste: Asgard (Nv.35+)." }
       ],
       subAreas: [
         { id: "pz", name: "Portão de Rodório (PZ)", role: "entrada", rect: STD.pz },
@@ -520,13 +520,13 @@
       s0: 9,
       roadTerrain: "asgard_trail",
       zones: [
-        { id: "asg_ice_pass", name: "Desfiladeiro Gelado", order: 1, levelRange: [35, 43], respawnSec: [10, 14], clusterSizes: [4, 3, 3, 4],
+        { id: "asg_ice_pass", name: "Desfiladeiro Gelado", order: 1, levelRange: [37, 42], respawnSec: [10, 14], clusterSizes: [4, 3, 3, 4],
           mobs: [{ monsterId: "m_map3_01", weight: 55 }, { monsterId: "m_map3_02", weight: 45 }] },
-        { id: "asg_fenrir_woods", name: "Bosque de Fenrir", order: 2, levelRange: [42, 50], respawnSec: [11, 15], clusterSizes: [3, 4, 3],
+        { id: "asg_fenrir_woods", name: "Bosque de Fenrir", order: 2, levelRange: [42, 47], respawnSec: [11, 15], clusterSizes: [3, 4, 3],
           mobs: [{ monsterId: "m_map3_02", weight: 40 }, { monsterId: "m_map3_03", weight: 60 }] },
-        { id: "asg_snow_wall", name: "Muralha das Neves", order: 3, levelRange: [49, 57], respawnSec: [12, 16], clusterSizes: [3, 4, 3], minis: ["m_map3_06"],
+        { id: "asg_snow_wall", name: "Muralha das Neves", order: 3, levelRange: [51, 55], respawnSec: [12, 16], clusterSizes: [3, 4, 3], minis: ["m_map3_06"],
           mobs: [{ monsterId: "m_map3_04", weight: 55 }, { monsterId: "m_map3_05", weight: 45 }] },
-        { id: "asg_valhalla", name: "Altar de Valhalla", order: 4, levelRange: [55, 60], respawnSec: [12, 17], clusterSizes: [4, 3, 3],
+        { id: "asg_valhalla", name: "Altar de Valhalla", order: 4, levelRange: [55, 58], respawnSec: [12, 17], clusterSizes: [4, 3, 3],
           mobs: [{ monsterId: "m_map3_05", weight: 45 }, { monsterId: "m_map3_07", weight: 55 }] }
       ],
       noSpawn: [{ x0: 20, y0: 1, x1: 36, y1: 4 }, { x0: 24, y0: 11, x1: 31, y1: 15 }],
@@ -628,13 +628,13 @@
       s0: 9,
       roadTerrain: "cobble",
       zones: [
-        { id: "qi_volcanic_shore", name: "Costa Vulcânica", order: 1, levelRange: [60, 72], respawnSec: [10, 14], clusterSizes: [4, 3, 3, 4],
+        { id: "qi_volcanic_shore", name: "Costa Vulcânica", order: 1, levelRange: [63, 70], respawnSec: [10, 14], clusterSizes: [4, 3, 3, 4],
           mobs: [{ monsterId: "m_map4_01", weight: 55 }, { monsterId: "m_map4_02", weight: 45 }] },
-        { id: "qi_sea_temple", name: "Templo do Mar", order: 2, levelRange: [72, 85], respawnSec: [11, 15], clusterSizes: [3, 4, 3],
+        { id: "qi_sea_temple", name: "Templo do Mar", order: 2, levelRange: [77, 84], respawnSec: [11, 15], clusterSizes: [3, 4, 3],
           mobs: [{ monsterId: "m_map4_03", weight: 52 }, { monsterId: "m_map4_04", weight: 48 }] },
-        { id: "qi_coral_abyss", name: "Abismo Submerso", order: 3, levelRange: [84, 94], respawnSec: [12, 16], clusterSizes: [3, 3, 3], minis: ["m_map4_05"],
+        { id: "qi_coral_abyss", name: "Abismo Submerso", order: 3, levelRange: [84, 91], respawnSec: [12, 16], clusterSizes: [3, 3, 3], minis: ["m_map4_05"],
           mobs: [{ monsterId: "m_map4_04", weight: 40 }, { monsterId: "m_map4_06", weight: 60 }] },
-        { id: "qi_black_crater", name: "Cratera da Rainha Negra", order: 4, levelRange: [92, 100], respawnSec: [12, 17], clusterSizes: [4, 3, 3], minis: ["m_map4_07"],
+        { id: "qi_black_crater", name: "Cratera da Rainha Negra", order: 4, levelRange: [91, 97], respawnSec: [12, 17], clusterSizes: [4, 3, 3], minis: ["m_map4_07"],
           mobs: [{ monsterId: "m_map4_06", weight: 40 }, { monsterId: "m_map4_08", weight: 60 }] }
       ],
       noSpawn: [{ x0: 23, y0: 14, x1: 33, y1: 26 }],
@@ -727,13 +727,13 @@
       s0: 9,
       roadTerrain: "marble",
       zones: [
-        { id: "sc_crypt_entry", name: "Entrada da Cripta", order: 1, levelRange: [100, 140], respawnSec: [10, 14], clusterSizes: [4, 3, 3, 4],
+        { id: "sc_crypt_entry", name: "Entrada da Cripta", order: 1, levelRange: [103, 120], respawnSec: [10, 14], clusterSizes: [4, 3, 3, 4],
           mobs: [{ monsterId: "m_map5_01", weight: 52 }, { monsterId: "m_map5_02", weight: 48 }] },
-        { id: "sc_dark_galeries", name: "Galerias de Poseidon", order: 2, levelRange: [140, 185], respawnSec: [11, 15], clusterSizes: [3, 4, 3], minis: ["m_map5_04"],
+        { id: "sc_dark_galeries", name: "Galerias de Poseidon", order: 2, levelRange: [120, 145], respawnSec: [11, 15], clusterSizes: [3, 4, 3], minis: ["m_map5_04"],
           mobs: [{ monsterId: "m_map5_02", weight: 35 }, { monsterId: "m_map5_03", weight: 65 }] },
-        { id: "sc_abyss_chasm", name: "Fenda Abissal", order: 3, levelRange: [185, 228], respawnSec: [12, 16], clusterSizes: [3, 3, 3], minis: ["m_map5_07"],
+        { id: "sc_abyss_chasm", name: "Fenda Abissal", order: 3, levelRange: [170, 198], respawnSec: [12, 16], clusterSizes: [3, 3, 3], minis: ["m_map5_07"],
           mobs: [{ monsterId: "m_map5_05", weight: 55 }, { monsterId: "m_map5_06", weight: 45 }] },
-        { id: "sc_deep_altar", name: "Santuário da Sacerdotisa", order: 4, levelRange: [225, 250], respawnSec: [12, 17], clusterSizes: [4, 3, 3],
+        { id: "sc_deep_altar", name: "Santuário da Sacerdotisa", order: 4, levelRange: [198, 225], respawnSec: [12, 17], clusterSizes: [4, 3, 3],
           mobs: [{ monsterId: "m_map5_06", weight: 35 }, { monsterId: "m_map5_08", weight: 65 }] }
       ],
       noSpawn: [{ x0: 23, y0: 14, x1: 32, y1: 25 }],
@@ -810,7 +810,7 @@
   }
 
   // ===================================================================
-  // 5. ÁRIES & ESCADARIA DAS 12 CASAS (Nv.250–450)
+  // 5. ÁRIES & ESCADARIA DAS 12 CASAS (Nv.250–270)
   // ===================================================================
   function specTwelveHouses() {
     const SEED = 2601;
@@ -827,13 +827,13 @@
       roads: [[[6, 22], [14, 22]], [[43, 22], [55, 22]], [[27, 4], [27, 10]]],
       roadTerrain: "stone_path",
       zones: [
-        { id: "th_aries_hall", name: "Câmara de Áries", order: 1, levelRange: [250, 310], respawnSec: [10, 14], clusterSizes: [4, 3, 3, 4],
+        { id: "th_aries_hall", name: "Câmara de Áries", order: 1, levelRange: [250, 255], respawnSec: [10, 14], clusterSizes: [4, 3, 3, 4],
           mobs: [{ monsterId: "m_map6_01", weight: 52 }, { monsterId: "m_map6_02", weight: 48 }] },
-        { id: "th_taurus_hall", name: "Câmara de Touro & Leão", order: 2, levelRange: [310, 360], respawnSec: [11, 15], clusterSizes: [3, 3, 3], minis: ["m_map6_04"],
+        { id: "th_taurus_hall", name: "Câmara de Touro & Leão", order: 2, levelRange: [255, 258], respawnSec: [11, 15], clusterSizes: [3, 3, 3], minis: ["m_map6_04"],
           mobs: [{ monsterId: "m_map6_02", weight: 35 }, { monsterId: "m_map6_03", weight: 65 }] },
-        { id: "th_gemini_hall", name: "Câmara de Gêmeos & Virgem", order: 3, levelRange: [360, 420], respawnSec: [12, 16], clusterSizes: [3, 4, 3], minis: ["m_map6_07"],
+        { id: "th_gemini_hall", name: "Câmara de Gêmeos & Virgem", order: 3, levelRange: [261, 265], respawnSec: [12, 16], clusterSizes: [3, 4, 3], minis: ["m_map6_07"],
           mobs: [{ monsterId: "m_map6_05", weight: 52 }, { monsterId: "m_map6_06", weight: 48 }] },
-        { id: "th_pope_chamber", name: "Salão do Grande Mestre", order: 4, levelRange: [420, 450], respawnSec: [12, 17], clusterSizes: [4, 3, 3],
+        { id: "th_pope_chamber", name: "Salão do Grande Mestre", order: 4, levelRange: [265, 268], respawnSec: [12, 17], clusterSizes: [4, 3, 3],
           mobs: [{ monsterId: "m_map6_06", weight: 35 }, { monsterId: "m_map6_08", weight: 65 }] }
       ],
       noSpawn: [{ x0: 22, y0: 15, x1: 33, y1: 29 }, { x0: 22, y0: 1, x1: 33, y1: 8 }],
@@ -932,13 +932,13 @@
       roads: [[[6, 20], [14, 20]], [[14, 20], [43, 20]], [[10, 32], [14, 32]], [[10, 32], [10, 39]]],
       roadTerrain: (x) => (x >= RIVER_X ? "asgard_trail" : "stone_path"),
       zones: [
-        { id: "ely_outer_gardens", name: "Jardins Celestiais", order: 1, levelRange: [450, 495], respawnSec: [10, 14], clusterSizes: [4, 3, 3, 4],
+        { id: "ely_outer_gardens", name: "Jardins Celestiais", order: 1, levelRange: [455, 478], respawnSec: [10, 14], clusterSizes: [4, 3, 3, 4],
           mobs: [{ monsterId: "m_map7_01", weight: 52 }, { monsterId: "m_map7_02", weight: 48 }] },
-        { id: "ely_sleep_temple", name: "Templo de Hypnos & Thanatos", order: 2, levelRange: [495, 545], respawnSec: [11, 15], clusterSizes: [3, 3, 3], minis: ["m_map7_04"],
+        { id: "ely_sleep_temple", name: "Templo de Hypnos & Thanatos", order: 2, levelRange: [478, 510], respawnSec: [11, 15], clusterSizes: [3, 3, 3], minis: ["m_map7_04"],
           mobs: [{ monsterId: "m_map7_02", weight: 35 }, { monsterId: "m_map7_03", weight: 65 }] },
-        { id: "ely_divine_shadow", name: "Bosque das Sombras Divinas", order: 3, levelRange: [545, 580], respawnSec: [12, 16], clusterSizes: [3, 4, 3], minis: ["m_map7_07"],
+        { id: "ely_divine_shadow", name: "Bosque das Sombras Divinas", order: 3, levelRange: [554, 572], respawnSec: [12, 16], clusterSizes: [3, 4, 3], minis: ["m_map7_07"],
           mobs: [{ monsterId: "m_map7_05", weight: 55 }, { monsterId: "m_map7_06", weight: 45 }] },
-        { id: "ely_hades_mausoleum", name: "Mausoléu de Hades", order: 4, levelRange: [580, 600], respawnSec: [12, 17], clusterSizes: [4, 3, 3],
+        { id: "ely_hades_mausoleum", name: "Mausoléu de Hades", order: 4, levelRange: [572, 590], respawnSec: [12, 17], clusterSizes: [4, 3, 3],
           mobs: [{ monsterId: "m_map7_06", weight: 35 }, { monsterId: "m_map7_08", weight: 65 }] }
       ],
       noSpawn: [{ x0: 31, y0: 0, x1: 52, y1: 5 }],

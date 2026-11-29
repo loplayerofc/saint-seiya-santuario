@@ -10,7 +10,7 @@
   "lockSeed": true,
   "levelRange": [
     60,
-    90
+    100
   ],
   "recommendedLevel": 60,
   "fragmentDrops": [
@@ -65,7 +65,7 @@
       "mobType": "Acólito das Chamas",
       "levelRange": [
         60,
-        70
+        73
       ],
       "center": {
         "x": 16,
@@ -83,8 +83,8 @@
       "name": "Costa Negra Oeste",
       "mobType": "Cavaleiro Negro de Elite",
       "levelRange": [
-        64,
-        74
+        65,
+        79
       ],
       "center": {
         "x": 18,
@@ -102,8 +102,8 @@
       "name": "Templo do Mar (Mestre da Ilha)",
       "mobType": "Mestre da Ilha Negra",
       "levelRange": [
-        68,
-        78
+        71,
+        84
       ],
       "center": {
         "x": 25,
@@ -121,8 +121,8 @@
       "name": "Campos de Brasas Norte",
       "mobType": "Acólito das Chamas",
       "levelRange": [
-        72,
-        82
+        76,
+        89
       ],
       "center": {
         "x": 66,
@@ -140,8 +140,8 @@
       "name": "Margem do Rio de Lava",
       "mobType": "Cavaleiro Negro de Elite",
       "levelRange": [
-        76,
-        86
+        81,
+        95
       ],
       "center": {
         "x": 70,
@@ -159,8 +159,8 @@
       "name": "Rochedo de Treino de Ikki",
       "mobType": "General da Ilha",
       "levelRange": [
-        80,
-        90
+        87,
+        100
       ],
       "center": {
         "x": 68,

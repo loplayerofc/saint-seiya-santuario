@@ -10,8 +10,8 @@
   "seed": 811,
   "lockSeed": true,
   "levelRange": [
-    445,
-    475
+    425,
+    445
   ],
   "recommendedLevel": 425,
   "fragmentDrops": [
@@ -62,8 +62,8 @@
       "name": "Ala Sudoeste de Aquário",
       "mobType": "Guardião de Aquário",
       "levelRange": [
-        445,
-        455
+        425,
+        432
       ],
       "center": {
         "x": 14,
@@ -81,8 +81,8 @@
       "name": "Ala Sudeste de Aquário",
       "mobType": "Guardião de Aquário",
       "levelRange": [
-        448,
-        457
+        427,
+        433
       ],
       "center": {
         "x": 42,
@@ -100,8 +100,8 @@
       "name": "Salão Central Oeste",
       "mobType": "Guardião de Aquário",
       "levelRange": [
-        451,
-        461
+        429,
+        436
       ],
       "center": {
         "x": 14,
@@ -119,8 +119,8 @@
       "name": "Salão Central Leste",
       "mobType": "Golem de Gelo",
       "levelRange": [
-        455,
-        465
+        432,
+        438
       ],
       "center": {
         "x": 42,
@@ -138,8 +138,8 @@
       "name": "Antecâmara Oeste",
       "mobType": "Golem de Gelo",
       "levelRange": [
-        459,
-        469
+        434,
+        441
       ],
       "center": {
         "x": 14,
@@ -157,8 +157,8 @@
       "name": "Antecâmara Leste",
       "mobType": "Golem de Gelo",
       "levelRange": [
-        463,
-        475
+        437,
+        445
       ],
       "center": {
         "x": 42,
@@ -176,8 +176,8 @@
       "name": "Sala do Guardião (Camus de Aquário)",
       "mobType": "Camus de Aquário",
       "levelRange": [
-        467,
-        475
+        440,
+        445
       ],
       "center": {
         "x": 28,

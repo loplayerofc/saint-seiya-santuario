@@ -10,7 +10,7 @@
   "lockSeed": true,
   "levelRange": [
     1,
-    31
+    15
   ],
   "recommendedLevel": 1,
   "fragmentDrops": [
@@ -95,7 +95,7 @@
       "mobType": "Soldado Aprendiz",
       "levelRange": [
         1,
-        5
+        3
       ],
       "center": {
         "x": 8,
@@ -113,8 +113,8 @@
       "name": "Pátio de Treino Sul",
       "mobType": "Guarda de Treino",
       "levelRange": [
-        4,
-        10
+        2,
+        5
       ],
       "center": {
         "x": 24,
@@ -132,8 +132,8 @@
       "name": "Bosque das Oliveiras",
       "mobType": "Guarda de Treino",
       "levelRange": [
-        8,
-        15
+        4,
+        8
       ],
       "center": {
         "x": 44,
@@ -151,8 +151,8 @@
       "name": "Campos Externos Leste",
       "mobType": "Soldado do Santuário",
       "levelRange": [
-        12,
-        20
+        6,
+        10
       ],
       "center": {
         "x": 52,
@@ -170,8 +170,8 @@
       "name": "Ruínas Dóricas Norte",
       "mobType": "Soldado do Santuário",
       "levelRange": [
-        16,
-        25
+        8,
+        12
       ],
       "center": {
         "x": 76,
@@ -189,8 +189,8 @@
       "name": "Fronteira do Santuário",
       "mobType": "Capitão da Guarda",
       "levelRange": [
-        22,
-        31
+        11,
+        15
       ],
       "center": {
         "x": 80,

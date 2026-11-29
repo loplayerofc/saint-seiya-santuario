@@ -11,7 +11,7 @@
   "lockSeed": true,
   "levelRange": [
     365,
-    395
+    380
   ],
   "recommendedLevel": 365,
   "fragmentDrops": [
@@ -62,7 +62,7 @@
       "mobType": "Guardião de Libra",
       "levelRange": [
         365,
-        375
+        370
       ],
       "center": {
         "x": 14,
@@ -80,8 +80,8 @@
       "name": "Ala Sudeste de Libra",
       "mobType": "Guardião de Libra",
       "levelRange": [
-        368,
-        377
+        366,
+        371
       ],
       "center": {
         "x": 42,
@@ -99,8 +99,8 @@
       "name": "Salão Central Oeste",
       "mobType": "Guardião de Libra",
       "levelRange": [
-        371,
-        381
+        368,
+        373
       ],
       "center": {
         "x": 14,
@@ -118,8 +118,8 @@
       "name": "Salão Central Leste",
       "mobType": "Autômato da Balança",
       "levelRange": [
-        375,
-        385
+        370,
+        375
       ],
       "center": {
         "x": 42,
@@ -137,8 +137,8 @@
       "name": "Antecâmara Oeste",
       "mobType": "Autômato da Balança",
       "levelRange": [
-        379,
-        389
+        372,
+        377
       ],
       "center": {
         "x": 14,
@@ -156,8 +156,8 @@
       "name": "Antecâmara Leste",
       "mobType": "Autômato da Balança",
       "levelRange": [
-        383,
-        395
+        374,
+        380
       ],
       "center": {
         "x": 42,
@@ -175,8 +175,8 @@
       "name": "Sala do Guardião (Dohko de Libra)",
       "mobType": "Dohko de Libra",
       "levelRange": [
-        387,
-        395
+        376,
+        380
       ],
       "center": {
         "x": 28,

@@ -99,11 +99,13 @@ async function test(name, fn) {
       const poolInfo = OfflineSystem.selectZoneMonsterPool(st, { ProgressionSystem: PS, WorldMaps: Maps });
       const sampleMob = poolInfo.pool[0];
       const onlineSingleKillXp = PS.computeMonsterXpGain(sc.lv, sampleMob).xp * 1.0;
-      const expectedOnlineHourMin = onlineSingleKillXp * 350;
+      // Casas do Zodíaco: só 18 guardas por Casa, calibrados como regulares da fase (TTK ~10 s)
+      const minKills = /^house_/.test(sc.regionId) ? 200 : 350;
+      const expectedOnlineHourMin = onlineSingleKillXp * minKills;
 
       const rep = OfflineSystem.simulateAndApply(st, 3600, { xpRateMult: 1.0, seed: 42 });
       assert.ok(rep, `Relatório deve existir para ${sc.regionId}`);
-      assert.ok(rep.kills >= 350 && rep.kills <= 7500, `Kills/h (${rep.kills}) em ${sc.regionId} deve refletir caça AoE online em tempo real`);
+      assert.ok(rep.kills >= minKills && rep.kills <= 7500, `Kills/h (${rep.kills}) em ${sc.regionId} deve refletir caça AoE online em tempo real`);
       assert.ok(rep.xpEarned >= expectedOnlineHourMin, `XP/h offline (${rep.xpEarned}) deve igualar o ritmo online em ${sc.regionId}`);
       assert.ok(rep.goldEarned > 0 && st.gold === rep.goldEarned, "Ouro offline deve ser creditado no save");
       assert.ok(Object.keys(rep.materialsEarned).length > 0, `Deve farmar materiais de craft offline em ${sc.regionId}`);

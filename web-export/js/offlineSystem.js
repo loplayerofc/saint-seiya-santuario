@@ -165,6 +165,8 @@
       if (m) {
         mapName = m.name || regionId;
         spawners = Array.isArray(m.spawners) ? m.spawners : [];
+        // Guardas/chefes das Casas: mesma resistência e recompensa do jogo online
+        if (PS && typeof PS.applySpawnerDurability === "function") spawners = spawners.map((s) => PS.applySpawnerDurability(s));
       }
     }
 

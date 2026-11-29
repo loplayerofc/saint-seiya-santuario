@@ -10,8 +10,8 @@
   "seed": 812,
   "lockSeed": true,
   "levelRange": [
-    465,
-    495
+    440,
+    460
   ],
   "recommendedLevel": 440,
   "fragmentDrops": [
@@ -69,8 +69,8 @@
       "name": "Ala Sudoeste de Peixes",
       "mobType": "Jardineiro das Rosas",
       "levelRange": [
-        465,
-        475
+        440,
+        447
       ],
       "center": {
         "x": 14,
@@ -88,8 +88,8 @@
       "name": "Ala Sudeste de Peixes",
       "mobType": "Jardineiro das Rosas",
       "levelRange": [
-        468,
-        477
+        442,
+        448
       ],
       "center": {
         "x": 42,
@@ -107,8 +107,8 @@
       "name": "Salão Central Oeste",
       "mobType": "Jardineiro das Rosas",
       "levelRange": [
-        471,
-        481
+        444,
+        451
       ],
       "center": {
         "x": 14,
@@ -126,8 +126,8 @@
       "name": "Salão Central Leste",
       "mobType": "Rosa Demoníaca",
       "levelRange": [
-        475,
-        485
+        447,
+        453
       ],
       "center": {
         "x": 42,
@@ -145,8 +145,8 @@
       "name": "Antecâmara Oeste",
       "mobType": "Rosa Demoníaca",
       "levelRange": [
-        479,
-        489
+        449,
+        456
       ],
       "center": {
         "x": 14,
@@ -164,8 +164,8 @@
       "name": "Antecâmara Leste",
       "mobType": "Rosa Demoníaca",
       "levelRange": [
-        483,
-        495
+        452,
+        460
       ],
       "center": {
         "x": 42,
@@ -183,8 +183,8 @@
       "name": "Sala do Guardião (Afrodite de Peixes)",
       "mobType": "Afrodite de Peixes",
       "levelRange": [
-        487,
-        495
+        455,
+        460
       ],
       "center": {
         "x": 28,

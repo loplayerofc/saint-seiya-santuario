@@ -21,6 +21,7 @@
  *   node scripts/rebalance_difficulty_tiers.js --dry      (só mostra a tabela)
  *   node scripts/rebalance_difficulty_tiers.js --restore  (volta ao baseline)
  *   node scripts/rebalance_difficulty_tiers.js --only=m_map7_09,m_map6_05 --dry
+ *   node scripts/rebalance_difficulty_tiers.js --only=houses   (só as Casas do Zodíaco)
  */
 "use strict";
 const fs = require("fs");
@@ -234,9 +235,85 @@ for (const r of rows.sort((a, b) => a.m.level - b.m.level)) {
 }
 console.log(`\n${rows.length} monstros em ${((Date.now() - t0) / 1000).toFixed(0)}s.`);
 
+// ---------------------------------------------------------------------------
+// Casas do Zodíaco (guardas e chefes gerados em maps.js). Com a Escadaria das
+// 12 Casas em Nv. 250–270, as Casas viraram a caça de Nv. 270–460: mesmas metas
+// de TTK/TTD/derrota da fase e XP/ouro compensados pelos abates/h, gravados em
+// pacing.json > mobDurability > houseGuardCurve/houseBossCurve (pontos por nível).
+// ---------------------------------------------------------------------------
+const HOUSES = !ONLY.length || ONLY.includes("houses");
+let houseOut = null;
+if (HOUSES) {
+  const mapsSrc = fs.readFileSync(path.join(JS, "maps.js"), "utf8");
+  const defs = [...mapsSrc.matchAll(/guardLevel:\s*(\d+),\s*bossName:\s*"[^"]*",\s*bossLevel:\s*(\d+)/g)].map((m) => ({ g: Number(m[1]), b: Number(m[2]) }));
+  const md = pacing.mobDurability || {};
+  const goldComp = Number(md.goldCompensation || 1);
+  // Ajuste fino de XP/ouro das Casas (pacing.json > mobDurability.houseRewardScale) para o
+  // ritmo de 270–460 bater com a meta das janelas e ficar perto do XP/ouro por abate dos regulares
+  const houseRewardScale = Number(md.houseRewardScale || 1);
+  // Fórmulas de maps.js > makeHouseGuardSpawner / makeHouseBossSpawner (sem multiplicadores)
+  const guardOf = (lv) => ({ id: `__house_guard_${lv}`, name: `Guarda da Casa ${lv}`, regionId: "twelve_houses", level: lv,
+    hp: Math.round((3800 + (lv - 250) * 24) * 1.55), atk: Math.round((12500 + (lv - 250) * 260) * 1.85),
+    def: Math.min(440, Math.round(270 + (lv - 250) * 0.9)), attackIntervalSec: 1.4, xpBase: Math.round(1800 + (lv - 250) * 10),
+    goldBase: Math.round(1450 + (lv - 250) * 9), behavior: "patrol", isBoss: false, isMiniBoss: false });
+  const bossOf = (lv) => ({ id: `__house_boss_${lv}`, name: `Cavaleiro de Ouro ${lv}`, regionId: "twelve_houses", level: lv,
+    hp: Math.round((10500 + (lv - 265) * 48) * 1.55), atk: Math.round((28000 + (lv - 265) * 280) * 1.75), def: 420,
+    attackIntervalSec: 1.35, xpBase: Math.round(9200 + (lv - 265) * 42), goldBase: Math.round(4800 + (lv - 265) * 24),
+    behavior: "boss", isBoss: true, isMiniBoss: false });
+  const spk = (mob, hp) => {
+    const st = SIM.buildBenchmarkState(mob.level, null, "pegasus");
+    st.saintId = "pegasus";
+    return OS.estimateKillTiming(st, [Object.assign({}, mob, { hp })], deps, mob.regionId, 60).secPerKill;
+  };
+  const r3 = (v) => Number(v.toFixed(3));
+  const guardCurve = [];
+  const bossCurve = [];
+  console.log("\nCasas do Zodíaco".padEnd(36), "Nv", "  xHP", " xATQ", "   TTK", "  TTD/derrota", " abates÷", "  xXP", " xOuro");
+  for (const d of defs) {
+    const g = guardOf(d.g);
+    simMobs.push(g);
+    const gHp = solveHp(g, g.hp, curve(DT.regular.ttkSec, g.level));
+    g.hp = Math.round(gHp);
+    const gb = { atk: g.atk };
+    const gAtkF = solveAtkFactor(g, gb, () => scenario(g, 80, 99).avgTtdSec, curve(DT.regular.ttdSec, g.level));
+    setAtk(g, gb, gAtkF);
+    const kf = spk(g, gHp) / Math.max(0.01, spk(g, guardOf(d.g).hp));
+    const pace = curve(DT.xpPacing && DT.xpPacing.bands, g.level) || 1;
+    const gp = { level: d.g, hpMult: r3(gHp / guardOf(d.g).hp), atkMult: r3(gAtkF), xpMult: r3(Math.max(1, kf * pace * houseRewardScale)), goldMult: r3(Math.max(1, kf * goldComp * houseRewardScale)), killFactor: r3(kf) };
+    guardCurve.push(gp);
+    console.log(`  guarda ${d.g}`.padEnd(36), String(d.g), gp.hpMult.toFixed(2).padStart(5), gp.atkMult.toFixed(2).padStart(5),
+      ttkAt(g, g.hp).toFixed(1).padStart(6), (scenario(g, 120, 5).avgTtdSec.toFixed(1) + "s").padStart(13), kf.toFixed(2).padStart(8), gp.xpMult.toFixed(2).padStart(5), gp.goldMult.toFixed(2).padStart(6));
+
+    const bo = bossOf(d.b);
+    simMobs.push(bo);
+    const bHp = solveHp(bo, bo.hp, curve(DT.boss.ttkSec, bo.level));
+    bo.hp = Math.round(bHp);
+    const bb = { atk: bo.atk };
+    const bAtkF = solveAtkFactor(bo, bb, () => -scenario(bo, 500, 99).playerDeathPct, -curve(DT.boss.deathPct, bo.level), [0.05, 2]);
+    setAtk(bo, bb, bAtkF);
+    // Chefe não é limitado por abates/h: acompanha o guarda da Casa, sem render menos
+    const bkf = Math.max(1, Math.min(kf, bHp / bossOf(d.b).hp));
+    const bp = { level: d.b, hpMult: r3(bHp / bossOf(d.b).hp), atkMult: r3(bAtkF), xpMult: r3(Math.max(1, bkf * pace * houseRewardScale)), goldMult: r3(Math.max(1, bkf * goldComp * houseRewardScale)), killFactor: r3(bkf) };
+    bossCurve.push(bp);
+    console.log(`  chefe ${d.b}`.padEnd(36), String(d.b), bp.hpMult.toFixed(2).padStart(5), bp.atkMult.toFixed(2).padStart(5),
+      ttkAt(bo, bo.hp).toFixed(1).padStart(6), (scenario(bo, 800, 5).playerDeathPct.toFixed(1) + "%").padStart(13), bkf.toFixed(2).padStart(8), bp.xpMult.toFixed(2).padStart(5), bp.goldMult.toFixed(2).padStart(6));
+  }
+  houseOut = { guardCurve, bossCurve };
+}
+
 if (DRY) {
   console.log("(--dry) nada foi gravado.");
   process.exit(0);
+}
+
+if (houseOut) {
+  const md = pacing.mobDurability || (pacing.mobDurability = {});
+  md.houseCurveDoc = "Guardas/chefes das Casas do Zodíaco por nível (scripts/rebalance_difficulty_tiers.js): xHP pelo TTK da fase, xATQ pelo TTD (guarda) ou pela derrota (chefe), XP/ouro x queda de abates/h (killFactor) x ritmo de XP x houseRewardScale. Interpolado em linha reta; os multiplicadores fixos house*Mult ficam só de reserva.";
+  md.houseGuardCurve = houseOut.guardCurve;
+  md.houseBossCurve = houseOut.bossCurve;
+  fs.writeFileSync(PACING_PATH, JSON.stringify(pacing, null, 1) + "\n", "utf8");
+  console.log(`pacing.json atualizado (Casas: ${houseOut.guardCurve.length} guardas, ${houseOut.bossCurve.length} chefes).`);
+  if (ONLY.length === 1) process.exit(0);
 }
 
 const factorsOut = {};

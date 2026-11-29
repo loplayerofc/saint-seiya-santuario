@@ -9,7 +9,7 @@
       "layoutType": "open_field",
       "levelRange": [
         1,
-        31
+        15
       ]
     },
     {
@@ -19,7 +19,7 @@
       "layoutType": "open_field",
       "levelRange": [
         15,
-        45
+        35
       ]
     },
     {
@@ -29,7 +29,7 @@
       "layoutType": "open_field",
       "levelRange": [
         35,
-        65
+        60
       ]
     },
     {
@@ -39,7 +39,7 @@
       "layoutType": "open_field",
       "levelRange": [
         60,
-        90
+        100
       ]
     },
     {
@@ -49,7 +49,7 @@
       "layoutType": "cavern",
       "levelRange": [
         100,
-        130
+        250
       ]
     },
     {
@@ -59,7 +59,7 @@
       "layoutType": "zodiac_house",
       "levelRange": [
         250,
-        280
+        270
       ]
     },
     {
@@ -69,7 +69,7 @@
       "layoutType": "zodiac_house",
       "levelRange": [
         265,
-        295
+        285
       ]
     },
     {
@@ -79,7 +79,7 @@
       "layoutType": "zodiac_house",
       "levelRange": [
         285,
-        315
+        305
       ]
     },
     {
@@ -89,7 +89,7 @@
       "layoutType": "zodiac_house",
       "levelRange": [
         305,
-        335
+        325
       ]
     },
     {
@@ -99,7 +99,7 @@
       "layoutType": "zodiac_house",
       "levelRange": [
         325,
-        355
+        345
       ]
     },
     {
@@ -109,7 +109,7 @@
       "layoutType": "zodiac_house",
       "levelRange": [
         345,
-        375
+        365
       ]
     },
     {
@@ -119,7 +119,7 @@
       "layoutType": "zodiac_house",
       "levelRange": [
         365,
-        395
+        380
       ]
     },
     {
@@ -128,8 +128,8 @@
       "file": "house_scorpio.json",
       "layoutType": "zodiac_house",
       "levelRange": [
-        385,
-        415
+        380,
+        400
       ]
     },
     {
@@ -138,8 +138,8 @@
       "file": "house_sagittarius.json",
       "layoutType": "zodiac_house",
       "levelRange": [
-        405,
-        435
+        395,
+        415
       ]
     },
     {
@@ -148,8 +148,8 @@
       "file": "house_capricorn.json",
       "layoutType": "zodiac_house",
       "levelRange": [
-        425,
-        455
+        410,
+        430
       ]
     },
     {
@@ -158,8 +158,8 @@
       "file": "house_aquarius.json",
       "layoutType": "zodiac_house",
       "levelRange": [
-        445,
-        475
+        425,
+        445
       ]
     },
     {
@@ -168,8 +168,8 @@
       "file": "house_pisces.json",
       "layoutType": "zodiac_house",
       "levelRange": [
-        465,
-        495
+        440,
+        460
       ]
     },
     {
@@ -178,7 +178,7 @@
       "file": "elysium.json",
       "layoutType": "open_field",
       "levelRange": [
-        495,
+        450,
         600
       ]
     }

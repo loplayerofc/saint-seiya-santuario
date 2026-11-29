@@ -11,7 +11,7 @@
   "lockSeed": true,
   "levelRange": [
     325,
-    355
+    345
   ],
   "recommendedLevel": 325,
   "fragmentDrops": [
@@ -62,7 +62,7 @@
       "mobType": "Guardião de Leão",
       "levelRange": [
         325,
-        335
+        332
       ],
       "center": {
         "x": 14,
@@ -80,8 +80,8 @@
       "name": "Ala Sudeste de Leão",
       "mobType": "Guardião de Leão",
       "levelRange": [
-        328,
-        337
+        327,
+        333
       ],
       "center": {
         "x": 42,
@@ -99,8 +99,8 @@
       "name": "Salão Central Oeste",
       "mobType": "Guardião de Leão",
       "levelRange": [
-        331,
-        341
+        329,
+        336
       ],
       "center": {
         "x": 14,
@@ -118,8 +118,8 @@
       "name": "Salão Central Leste",
       "mobType": "Leão Dourado",
       "levelRange": [
-        335,
-        345
+        332,
+        338
       ],
       "center": {
         "x": 42,
@@ -137,8 +137,8 @@
       "name": "Antecâmara Oeste",
       "mobType": "Leão Dourado",
       "levelRange": [
-        339,
-        349
+        334,
+        341
       ],
       "center": {
         "x": 14,
@@ -156,8 +156,8 @@
       "name": "Antecâmara Leste",
       "mobType": "Leão Dourado",
       "levelRange": [
-        343,
-        355
+        337,
+        345
       ],
       "center": {
         "x": 42,
@@ -175,8 +175,8 @@
       "name": "Sala do Guardião (Aiolia de Leão)",
       "mobType": "Aiolia de Leão",
       "levelRange": [
-        347,
-        355
+        340,
+        345
       ],
       "center": {
         "x": 28,

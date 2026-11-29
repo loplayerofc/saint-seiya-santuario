@@ -11,7 +11,7 @@
   "lockSeed": true,
   "levelRange": [
     305,
-    335
+    325
   ],
   "recommendedLevel": 305,
   "fragmentDrops": [
@@ -70,7 +70,7 @@
       "mobType": "Alma do Yomotsu",
       "levelRange": [
         305,
-        315
+        312
       ],
       "center": {
         "x": 14,
@@ -88,8 +88,8 @@
       "name": "Ala Sudeste de Câncer",
       "mobType": "Alma do Yomotsu",
       "levelRange": [
-        308,
-        317
+        307,
+        313
       ],
       "center": {
         "x": 42,
@@ -107,8 +107,8 @@
       "name": "Salão Central Oeste",
       "mobType": "Alma do Yomotsu",
       "levelRange": [
-        311,
-        321
+        309,
+        316
       ],
       "center": {
         "x": 14,
@@ -126,8 +126,8 @@
       "name": "Salão Central Leste",
       "mobType": "Sentinelas Fúnebres",
       "levelRange": [
-        315,
-        325
+        312,
+        318
       ],
       "center": {
         "x": 42,
@@ -145,8 +145,8 @@
       "name": "Antecâmara Oeste",
       "mobType": "Sentinelas Fúnebres",
       "levelRange": [
-        319,
-        329
+        314,
+        321
       ],
       "center": {
         "x": 14,
@@ -164,8 +164,8 @@
       "name": "Antecâmara Leste",
       "mobType": "Sentinelas Fúnebres",
       "levelRange": [
-        323,
-        335
+        317,
+        325
       ],
       "center": {
         "x": 42,
@@ -183,8 +183,8 @@
       "name": "Sala do Guardião (Máscara da Morte de Câncer)",
       "mobType": "Máscara da Morte de Câncer",
       "levelRange": [
-        327,
-        335
+        320,
+        325
       ],
       "center": {
         "x": 28,

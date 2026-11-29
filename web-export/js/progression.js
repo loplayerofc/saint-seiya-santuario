@@ -135,6 +135,59 @@
     return pacingCfg;
   }
 
+  /**
+   * Resistência/recompensa dos spawners gerados em código (guardas e chefes das
+   * Casas do Zodíaco). pacing.json > mobDurability > houseGuardCurve/houseBossCurve
+   * (pontos por nível, gerados por scripts/rebalance_difficulty_tiers.js) com
+   * fallback nos multiplicadores fixos antigos. Usado pelo engine, pelo offline e
+   * pelo anti-trapaça (killLedger), para os três calcularem igual.
+   */
+  function curveAt(points, lv, key, fallback) {
+    const pts = (Array.isArray(points) ? points : []).filter((p) => p && Number.isFinite(Number(p.level)) && Number.isFinite(Number(p[key])))
+      .sort((a, b) => a.level - b.level);
+    if (!pts.length) return fallback;
+    if (lv <= pts[0].level) return Number(pts[0][key]);
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1];
+      const b = pts[i];
+      if (lv <= b.level) return Number(a[key]) + (Number(b[key]) - Number(a[key])) * ((lv - a.level) / Math.max(1e-9, b.level - a.level));
+    }
+    return Number(pts[pts.length - 1][key]);
+  }
+
+  function getSpawnerDurability(sp, pacing = pacingCfg) {
+    const md = pacing && pacing.mobDurability;
+    if (!sp || !sp.durabilityGroup || sp.isTrainer || !md) return null;
+    const isBoss = sp.durabilityGroup === "house_boss";
+    const curve = isBoss ? md.houseBossCurve : md.houseGuardCurve;
+    const lv = Math.max(1, Number(sp.level || 1));
+    const legacyHp = Number((isBoss ? md.houseBossHpMult : md.houseGuardHpMult) || 1);
+    return {
+      hpMult: Math.max(1, curveAt(curve, lv, "hpMult", legacyHp)),
+      atkMult: Math.max(0.05, curveAt(curve, lv, "atkMult", 1)),
+      xpMult: Math.max(1, curveAt(curve, lv, "xpMult", Number(md.houseGuardXpMult || 1))),
+      goldMult: Math.max(1, curveAt(curve, lv, "goldMult", Number(md.houseGuardGoldMult || 1))),
+      killFactor: Math.max(1, curveAt(curve, lv, "killFactor", Number(md.houseGuardXpMult || 1)))
+    };
+  }
+
+  function applySpawnerDurability(sp, pacing = pacingCfg) {
+    if (!sp || sp.durabilityApplied) return sp;
+    const f = getSpawnerDurability(sp, pacing);
+    if (!f) return sp;
+    const xp = Math.round(Number(sp.xpBase ?? sp.xp ?? 20) * f.xpMult);
+    const out = Object.assign({}, sp, {
+      hp: Math.round(Number(sp.hp || 1) * f.hpMult),
+      atk: Math.max(1, Math.round(Number(sp.atk || 1) * f.atkMult)),
+      xpBase: xp,
+      xp,
+      gold: Math.round(Number(sp.gold || 0) * f.goldMult),
+      durabilityApplied: true
+    });
+    if (Array.isArray(sp.dmgRange)) out.dmgRange = sp.dmgRange.map((v) => Math.max(1, Math.round(Number(v) * f.atkMult)));
+    return out;
+  }
+
   function getMaxLevel(cfg = progCfg) {
     return Number((cfg && cfg.maxLevel) || 600);
   }
@@ -665,6 +718,8 @@
     getMoveSpeedPx,
     MOVE_SPEED,
     getPacingConfig,
+    getSpawnerDurability,
+    applySpawnerDurability,
     getMaxLevel,
     getDifficultyTier,
     getXpRequired,

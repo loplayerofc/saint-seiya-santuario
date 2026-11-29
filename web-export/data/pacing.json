@@ -331,7 +331,189 @@
     "maxLevel": 600,
     "ttdSec": 26
    }
-  ]
+  ],
+  "houseCurveDoc": "Guardas/chefes das Casas do Zodíaco por nível (scripts/rebalance_difficulty_tiers.js): xHP pelo TTK da fase, xATQ pelo TTD (guarda) ou pela derrota (chefe), XP/ouro x queda de abates/h (killFactor) x ritmo de XP x houseRewardScale. Interpolado em linha reta; os multiplicadores fixos house*Mult ficam só de reserva.",
+  "houseGuardCurve": [
+   {
+    "level": 268,
+    "hpMult": 12.615,
+    "atkMult": 0.512,
+    "xpMult": 6.291,
+    "goldMult": 8.493,
+    "killFactor": 8.987
+   },
+   {
+    "level": 286,
+    "hpMult": 12.352,
+    "atkMult": 0.477,
+    "xpMult": 6.179,
+    "goldMult": 8.342,
+    "killFactor": 8.827
+   },
+   {
+    "level": 306,
+    "hpMult": 14.028,
+    "atkMult": 0.615,
+    "xpMult": 6.757,
+    "goldMult": 9.122,
+    "killFactor": 9.653
+   },
+   {
+    "level": 326,
+    "hpMult": 13.285,
+    "atkMult": 0.582,
+    "xpMult": 6.529,
+    "goldMult": 8.815,
+    "killFactor": 9.328
+   },
+   {
+    "level": 346,
+    "hpMult": 12.762,
+    "atkMult": 0.545,
+    "xpMult": 6.379,
+    "goldMult": 8.612,
+    "killFactor": 9.113
+   },
+   {
+    "level": 366,
+    "hpMult": 12.446,
+    "atkMult": 0.563,
+    "xpMult": 6.252,
+    "goldMult": 8.44,
+    "killFactor": 8.931
+   },
+   {
+    "level": 380,
+    "hpMult": 12.34,
+    "atkMult": 0.559,
+    "xpMult": 6.26,
+    "goldMult": 8.451,
+    "killFactor": 8.943
+   },
+   {
+    "level": 396,
+    "hpMult": 12.077,
+    "atkMult": 0.549,
+    "xpMult": 6.18,
+    "goldMult": 8.343,
+    "killFactor": 8.829
+   },
+   {
+    "level": 412,
+    "hpMult": 13.634,
+    "atkMult": 0.777,
+    "xpMult": 6.739,
+    "goldMult": 9.097,
+    "killFactor": 9.627
+   },
+   {
+    "level": 426,
+    "hpMult": 13.276,
+    "atkMult": 0.786,
+    "xpMult": 6.593,
+    "goldMult": 8.901,
+    "killFactor": 9.419
+   },
+   {
+    "level": 442,
+    "hpMult": 13.235,
+    "atkMult": 0.774,
+    "xpMult": 6.61,
+    "goldMult": 8.923,
+    "killFactor": 9.443
+   }
+  ],
+  "houseBossCurve": [
+   {
+    "level": 280,
+    "hpMult": 6.874,
+    "atkMult": 0.329,
+    "xpMult": 4.812,
+    "goldMult": 6.496,
+    "killFactor": 6.874
+   },
+   {
+    "level": 300,
+    "hpMult": 8.166,
+    "atkMult": 0.448,
+    "xpMult": 5.716,
+    "goldMult": 7.717,
+    "killFactor": 8.166
+   },
+   {
+    "level": 320,
+    "hpMult": 8.323,
+    "atkMult": 0.418,
+    "xpMult": 5.826,
+    "goldMult": 7.865,
+    "killFactor": 8.323
+   },
+   {
+    "level": 340,
+    "hpMult": 8.523,
+    "atkMult": 0.396,
+    "xpMult": 5.966,
+    "goldMult": 8.054,
+    "killFactor": 8.523
+   },
+   {
+    "level": 360,
+    "hpMult": 8.748,
+    "atkMult": 0.431,
+    "xpMult": 6.123,
+    "goldMult": 8.267,
+    "killFactor": 8.748
+   },
+   {
+    "level": 380,
+    "hpMult": 9.12,
+    "atkMult": 0.406,
+    "xpMult": 6.252,
+    "goldMult": 8.44,
+    "killFactor": 8.931
+   },
+   {
+    "level": 396,
+    "hpMult": 9.259,
+    "atkMult": 0.411,
+    "xpMult": 6.26,
+    "goldMult": 8.451,
+    "killFactor": 8.943
+   },
+   {
+    "level": 412,
+    "hpMult": 11.002,
+    "atkMult": 0.519,
+    "xpMult": 6.18,
+    "goldMult": 8.343,
+    "killFactor": 8.829
+   },
+   {
+    "level": 426,
+    "hpMult": 11.245,
+    "atkMult": 0.531,
+    "xpMult": 6.739,
+    "goldMult": 9.097,
+    "killFactor": 9.627
+   },
+   {
+    "level": 440,
+    "hpMult": 11.642,
+    "atkMult": 0.516,
+    "xpMult": 6.593,
+    "goldMult": 8.901,
+    "killFactor": 9.419
+   },
+   {
+    "level": 458,
+    "hpMult": 13.044,
+    "atkMult": 0.651,
+    "xpMult": 6.61,
+    "goldMult": 8.923,
+    "killFactor": 9.443
+   }
+  ],
+  "houseRewardScale": 0.7
  },
  "difficultyTiers": {
   "_doc": "Dificuldade por fase (aprovado em 2026-11-28: curva progressiva + ~260 h até o Nv600). Alvos contra o jogador de referência do MESMO nível (scripts/simulate_combat.js, sem talentos/Despertar): TTK = tempo para matar, TTD = tempo para morrer parado apanhando, deathPct = chance de perder para o chefe sem poção. Os valores são interpolados em linha reta entre os pontos [nível, valor]. Aplicado por scripts/rebalance_difficulty_tiers.js (HP pelo TTK, ATQ pelo TTD/derrota, XP/ouro compensados e ritmo de XP por faixa). Combate v4 (2026-11-28): o jogador achou os monstros 'extremamente difíceis de matar' — TTK reduzido (comum 8→11 s, mini 11→18 s, chefe 14→25 s), agora com custo de Cosmo nas magias e Essência por monstro.",
