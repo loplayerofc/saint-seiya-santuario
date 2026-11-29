@@ -657,7 +657,7 @@ window.GameEngine = (function () {
       remakeAtlasImgs[slug] = { img, ready: false };
       img.onload = () => { remakeAtlasImgs[slug].ready = true; clearMapChunks(); scheduleMinimapRebuild(); };
       img.onerror = () => console.warn(`[Remake] Falha ao carregar ${meta.image}`);
-      img.src = `${meta.image}?v=20261129-polimento`;
+      img.src = `${meta.image}?v=20261129-mapas2`;
     }
   }
   function remakeImg(slug) {
@@ -1907,18 +1907,18 @@ window.GameEngine = (function () {
    * Miniatura fiel do mapa (chão + objetos do remake + marcos) para mapas
    * compactos. Mapas grandes antigos continuam no minimapa de cores.
    */
-  function buildMinimapPicture() {
+  function buildMinimapPicture(target = minimapBaseCanvas, pxPerTile = MINIMAP_PICTURE_PX) {
     if (!currentMap || typeof document === "undefined") return false;
-    if (!(currentMap.compact || currentMap.width * currentMap.height <= 3600)) return false;
-    const px = MINIMAP_PICTURE_PX;
+    if (target === minimapBaseCanvas && !(currentMap.compact || currentMap.width * currentMap.height <= 3600)) return false;
+    const px = pxPerTile;
     const scale = px / TS;
-    minimapBaseCanvas.width = currentMap.width * px;
-    minimapBaseCanvas.height = currentMap.height * px;
-    const bctx = minimapBaseCanvas.getContext("2d");
+    target.width = currentMap.width * px;
+    target.height = currentMap.height * px;
+    const bctx = target.getContext("2d");
     bctx.setTransform(1, 0, 0, 1, 0, 0);
     bctx.fillStyle = "#080d1d";
-    bctx.fillRect(0, 0, minimapBaseCanvas.width, minimapBaseCanvas.height);
-    bctx.imageSmoothingEnabled = true;
+    bctx.fillRect(0, 0, target.width, target.height);
+    bctx.imageSmoothingEnabled = px < TS;
     if ("imageSmoothingQuality" in bctx) bctx.imageSmoothingQuality = "high";
     bctx.setTransform(scale, 0, 0, scale, 0, 0);
     const list = [];
@@ -1957,8 +1957,15 @@ window.GameEngine = (function () {
       }
     }
     bctx.setTransform(1, 0, 0, 1, 0, 0);
-    minimapPxPerTile = px;
+    if (target === minimapBaseCanvas) minimapPxPerTile = px;
     return true;
+  }
+
+  /** Visão geral do mapa inteiro (revisão de layout): devolve um canvas com N px por tile. */
+  function renderMapOverview(pxPerTile = 16) {
+    if (typeof document === "undefined" || !currentMap) return null;
+    const c = document.createElement("canvas");
+    return buildMinimapPicture(c, Math.max(2, Math.min(TS, pxPerTile))) ? c : null;
   }
 
   function buildMinimapBase() {
@@ -7020,6 +7027,7 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
     applyXpGain,
     getPlayerRuntime: () => player,
     getCurrentMap: () => currentMap,
+    renderMapOverview,
     isPlayerInSafeZone: () => isInSafeZone(player.x, player.y),
     getSkillCooldowns: () => (window.SkillSystem ? window.SkillSystem.getCooldowns() : skillCooldowns),
     getSkillCasts: () => skillCasts.slice(),

@@ -34,6 +34,8 @@
     magma_river:     { priority: 0, solid: true,  tiles: [150, 150, 150, 150], color: "#F25818", edgeHi: "#FFD050" },
     // Terrenos rústicos estilo Tibia (Vila/Montanha & Santuário de Atena)
     sanctuary_dirt:  { priority: 1, solid: false, tiles: [164], color: "#5C4735", edgeHi: "#7C624A" },
+    // Planalto de Jamiel: terra de montanha contínua (terreno 297–299, scripts/polish_sanctuary_art.js)
+    jamiel_highland: { priority: 1, solid: false, tiles: [297, 298, 299], color: "#7D4E31", edgeHi: "#9C6A46" },
     sanctuary_grass: { priority: 2, solid: false, tiles: [166], color: "#3A4D2A", edgeHi: "#56703D" },
     sanctuary_cobble:{ priority: 4, solid: false, tiles: [165], color: "#544D46", edgeHi: "#786F64" },
     sanctuary_rock:  { priority: 3, solid: false, tiles: [241, 242, 243], color: "#3E3730", edgeHi: "#5B5146" },

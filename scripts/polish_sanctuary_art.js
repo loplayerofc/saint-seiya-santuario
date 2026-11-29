@@ -8,6 +8,8 @@
  *    então qualquer combinação encaixa sem costura.
  *  - Caminho de pedra (terreno idx 37..40, inclusive a areia lisa 38 que virava quadrado solto): lajotas irregulares em "running bond"
  *    com bisel, rejunte e desgaste, no lugar dos retângulos vazados estilo UI.
+ *  - Planalto de Jamiel (terreno idx 97..99, células livres): terra de montanha
+ *    contínua em 3 variações (terreno `jamiel_highland` em maps.js).
  *  - Cipreste (objetos idx 104): redesenhado com volume (folhagem em tufos, rampa de
  *    5 verdes, luz de cima/esquerda, contorno) e sem a sombra embutida (o motor já
  *    desenha a sombra elíptica sob o objeto).
@@ -276,6 +278,71 @@ function cypress() {
   return out; // null = transparente
 }
 
+// ---------- planalto de Jamiel (terreno idx 97..99, células livres) ----------
+// Terra avermelhada da montanha com manchas de poeira, pedrinhas com volume e
+// tufos de capim seco. Base periódica comum às 3 variações (encaixam entre si);
+// as variações só mudam detalhes no miolo. Substitui o bioma 164, um tile único
+// com pedrinhas em grade diagonal que se repetia igual no mapa inteiro.
+const HIGH = ["#4E2E1C", "#5E3823", "#6E432A", "#7D4E31", "#8C5B3A", "#9C6A46", "#AE7C56"].map(hex);
+const PEBBLE = ["#3C3330", "#5A4D46", "#7A6A5E", "#9A8A7C", "#B9AA9A"].map(hex);
+const TUFT = ["#5E5A2A", "#7E7838", "#A09848"].map(hex);
+function highlandTile(variant) {
+  const out = new Array(T * T);
+  for (let y = 0; y < T; y++) {
+    for (let x = 0; x < T; x++) {
+      const n = periodicNoise(x, y, 4, T, 61) * 0.55 + periodicNoise(x, y, 8, T, 67) * 0.3 + periodicNoise(x, y, 16, T, 71) * 0.15;
+      const bayer = [[0, 0.5], [0.75, 0.25]][y & 1][x & 1];
+      let lv = 1.2 + n * 4.2 + (bayer - 0.4) * 0.7;
+      // estrias de erosão diagonais suaves
+      lv += Math.sin((x + y * 0.6) * 0.35 + periodicNoise(x, y, 4, T, 73) * 4) * 0.25;
+      out[y * T + x] = HIGH[clamp(Math.floor(lv), 0, HIGH.length - 1)];
+    }
+  }
+  // pedrinhas com volume (periódicas: centros de Worley com período 64)
+  const stone = (cx, cy, r, seed) => {
+    for (let dy = -r - 1; dy <= r + 1; dy++) {
+      for (let dx = -r - 1; dx <= r + 1; dx++) {
+        const d = Math.hypot(dx * 0.9, dy * 1.15);
+        const xx = mod(Math.round(cx + dx), T), yy = mod(Math.round(cy + dy), T);
+        if (d <= r + 0.6 && d > r - 0.4 && dy >= 0) { out[yy * T + xx] = PEBBLE[0]; continue; } // contorno/sombra embaixo
+        if (d > r) continue;
+        const l = 2.2 - (dx + dy) / Math.max(1, r) * 1.1 + (hash(xx, yy, seed) - 0.5) * 0.6;
+        out[yy * T + xx] = PEBBLE[clamp(Math.round(l), 1, 4)];
+      }
+    }
+    // sombra projetada para baixo/direita
+    for (let dx = -r + 1; dx <= r + 1; dx++) {
+      const xx = mod(Math.round(cx + dx), T), yy = mod(Math.round(cy + r + 1), T);
+      const c = out[yy * T + xx];
+      if (!PEBBLE.includes(c)) out[yy * T + xx] = c.map((v) => Math.max(0, v - 22));
+    }
+  };
+  for (let k = 0; k < 9; k++) {
+    const cx = hash(k, 1, 81) * T, cy = hash(k, 2, 81) * T;
+    stone(cx, cy, hash(k, 3, 81) > 0.7 ? 2 : 1, 90 + k);
+  }
+  const tuft = (cx, cy, seed) => {
+    for (let i = -2; i <= 2; i++) {
+      const h = 2 + Math.floor(hash(seed, i) * 3) - Math.abs(i);
+      for (let j = 0; j < h; j++) {
+        const xx = mod(cx + i, T), yy = mod(cy - j, T);
+        out[yy * T + xx] = TUFT[clamp(j, 0, 2)];
+      }
+    }
+  };
+  for (let k = 0; k < 4; k++) tuft(Math.floor(hash(k, 5, 83) * T), Math.floor(hash(k, 6, 83) * T), 100 + k);
+  // detalhes do miolo por variação (longe das bordas => sem costura)
+  if (variant >= 1) {
+    for (let k = 0; k < 5; k++) stone(10 + hash(variant, k, 7) * 44, 10 + hash(variant, k, 8) * 44, 1, 200 + k);
+    tuft(14 + Math.floor(hash(variant, 9, 9) * 36), 16 + Math.floor(hash(variant, 10, 9) * 34), 300 + variant);
+  }
+  if (variant === 2) {
+    stone(32, 30, 4, 400);   // laje de pedra maior
+    stone(40, 36, 2, 401);
+  }
+  return out;
+}
+
 // ---------- execução ----------
 function writeCells(file, cells) {
   const img = PNG.sync.read(fs.readFileSync(file));
@@ -294,7 +361,12 @@ function writeCells(file, cells) {
 
 writeCells(TERRENO, [
   [49, waterTile(0)], [50, waterTile(1)], [51, waterTile(2)], [52, waterTile(3)],
-  [37, stoneTile(0)], [38, stoneTile(3)], [39, stoneTile(1)], [40, stoneTile(2)]
+  [37, stoneTile(0)], [38, stoneTile(3)], [39, stoneTile(1)], [40, stoneTile(2)],
+  [97, highlandTile(0)], [98, highlandTile(1)], [99, highlandTile(2)]
+]);
+// as células novas também na folha original (fallback quando o remake não carrega)
+writeCells(path.join(__dirname, "..", "web-export", "assets", "tiles", "terrain_atlas_64.png"), [
+  [97, highlandTile(0)], [98, highlandTile(1)], [99, highlandTile(2)]
 ]);
 writeCells(OBJETOS, [[104, cypress()]]);
 
@@ -315,4 +387,4 @@ writeCells(OBJETOS, [[104, cypress()]]);
   if (a !== 0) throw new Error("laje da coluna_004 não removida");
   fs.writeFileSync(ATLAS_SANT, PNG.sync.write(img));
 }
-console.log("OK: água/pedra (terreno), cipreste (objetos) e coluna_004 (atlas do santuário) atualizados.");
+console.log("OK: água/pedra/planalto (terreno), cipreste (objetos) e coluna_004 (atlas do santuário) atualizados.");

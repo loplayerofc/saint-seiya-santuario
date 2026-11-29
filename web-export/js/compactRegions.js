@@ -382,9 +382,11 @@
   function specDeathForest() {
     const SEED = 2201;
     // Jamiel (rocha/montanha) ao norte e leste; Rodório (vila grega) a sudoeste.
-    // Jamiel (montanha) = metade leste + faixa norte; Rodório (vila) = oeste/sul.
-    // Divisa em retângulos alinhados à grade (nada de manchas aleatórias).
-    const isJamiel = (H, x, y) => x >= 30 || (x >= 18 && y <= 5);
+    // Divisa em degraus de retângulos alinhados à grade (o planalto "desce" para
+    // a vila), em vez de uma linha reta que partia o mapa ao meio; a borda entre
+    // os dois terrenos é suavizada pelo motor.
+    const isJamiel = (H, x, y) => (y <= 5 && x >= 18) || (y <= 12 && x >= 27) || (y <= 27 && x >= 30) ||
+      (y <= 33 && x >= 33) || x >= 36;
     return Object.assign({}, STD, {
       id: "death_forest",
       name: "Vila de Rodório & Jamiel (Tibete)",
@@ -418,7 +420,7 @@
         K.__isJamiel = (x, y) => isJamiel(H, x, y);
         for (let y = 0; y < K.h; y++) {
           for (let x = 0; x < K.w; x++) {
-            K.terrain[y][x] = isJamiel(H, x, y) ? "sanctuary_dirt" : "greece_dry_grass";
+            K.terrain[y][x] = isJamiel(H, x, y) ? "jamiel_highland" : "greece_dry_grass";
           }
         }
         // Praça do mercado (retângulo de pedra) e pátio da Torre de Mu
@@ -461,6 +463,15 @@
         must(K, "jamir_objeto_008", 37, 17, { light: L.blue });
         must(K, "jamir_estrutura_007", 30, 19, {});
         must(K, "jamir_objeto_011", 32, 19, { light: L.warm });
+        // Olival de Rodório: fileiras alinhadas à grade no miolo norte do anel
+        // (antes: árvores soltas ao acaso num gramado vazio)
+        for (let gy = 10; gy <= 18; gy += 4) {
+          for (let gx = 17; gx <= 26; gx += 3) {
+            const id = ["rodorio_vegetacao_001", "rodorio_vegetacao_002"][(gx + gy) % 2];
+            K.place(id, gx, gy, { flip: ((gx / 3) | 0) % 2 === 1 });
+          }
+        }
+        for (const [x, y] of [[16, 20], [28, 20], [16, 10], [28, 10]]) K.placeProp("greek_cypress", x, y);
         // Cemitério de Armaduras (sudeste, fora do anel)
         for (const [x, y] of [[47, 26], [49, 26], [51, 26], [47, 28], [49, 28], [51, 28], [48, 30], [50, 30]]) K.placeProp("armor_grave", x, y);
         K.place("jamir_objeto_009", 52, 31, {});
@@ -478,7 +489,8 @@
           picks: (x, y, c) => (c.K_isJamiel(x, y)
             ? ["jamir_estrutura_001", "jamir_estrutura_002", "jamir_objeto_001", "dark_boulder", "jamir_objeto_003"]
             : ["rodorio_vegetacao_001", "rodorio_vegetacao_002", "rodorio_vegetacao_004", "greek_cypress", "olive_tree", "bush_flowers"]) },
-        { area: { x0: 15, y0: 10, x1: 40, y1: 29 }, step: 2, density: 0.55, mask: (x, y, c) => c.isInner(x, y),
+        { area: { x0: 15, y0: 10, x1: 40, y1: 29 }, step: 2, density: 0.55,
+          mask: (x, y, c) => c.isInner(x, y) && !(x >= 15 && x <= 29 && y >= 8 && y <= 20), // olival fica limpo
           picks: (x, y, c) => (c.K_isJamiel(x, y)
             ? ["jamir_estrutura_001", "jamir_objeto_001", "jamir_objeto_003", "dark_boulder"]
             : ["rodorio_vegetacao_002", "rodorio_vegetacao_001", "greek_cypress", "bush_green", { decor: "garden_flowers" }]) },
