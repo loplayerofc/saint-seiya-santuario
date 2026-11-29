@@ -239,23 +239,18 @@
         fetch("data/areas/index.json?v=20261129-mapas2").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/talents/config.json?v=20261128-rebal").then((r) => r.ok ? r.json() : null).catch(() => null)
       ]);
-      // Descoberta 100% data-driven: carrega automaticamente data/talents/<charId>.json para cada personagem
+      // Árvore de Atributos GLOBAL: um único data/talents/attributes.json é
+      // registrado para TODOS os Cavaleiros (substitui as árvores temáticas por
+      // personagem). Cada jogador ancora seus pontos por personagem em state.talentsByChar.
       if (window.TalentSystem) {
         const charListForTalents = (charRes && Array.isArray(charRes.characters)) ? charRes.characters : [];
-        const talentTreeEntries = await Promise.all(
-          charListForTalents.map((ch) =>
-            fetch(`data/talents/${ch.id}.json?v=20261128-rebal`)
-              .then((r) => r.ok ? r.json() : null)
-              .catch(() => null)
-          )
-        );
+        const attrTree = await fetch(`data/talents/attributes.json?v=20261129-atributos`)
+          .then((r) => r.ok ? r.json() : null)
+          .catch(() => null);
         const talentTreesMap = {};
-        charListForTalents.forEach((ch, idx) => {
-          const treeJson = talentTreeEntries[idx];
-          if (treeJson && Array.isArray(treeJson.paths)) {
-            talentTreesMap[treeJson.characterId || ch.id] = treeJson;
-          }
-        });
+        if (attrTree && Array.isArray(attrTree.paths)) {
+          for (const ch of charListForTalents) talentTreesMap[ch.id] = attrTree;
+        }
         window.TalentSystem.init(talentCfgRes, talentTreesMap);
       }
       if (areasIndexRes && Array.isArray(areasIndexRes.areas) && window.WorldMaps && window.WorldMaps.applyAreaConfigs) {

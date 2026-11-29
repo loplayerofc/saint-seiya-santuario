@@ -521,6 +521,7 @@
     let metaOfflinePct = 0;
     let metaDropPct = 0;
     let metaXpPct = 0;
+    let talDropPct = 0;
     try {
       if (typeof window !== "undefined" && window.MetaBonus && typeof window.MetaBonus.getBonus === "function") {
         const mb = window.MetaBonus.getBonus(state) || {};
@@ -529,7 +530,12 @@
         metaXpPct = Number(mb.xpPct || 0);
       }
     } catch (_) {}
-    const dropChanceMult = (pvpActive ? 2.0 : 1.0) * (1 + metaDropPct);
+    try {
+      if (typeof window !== "undefined" && window.TalentSystem && typeof window.TalentSystem.computeTalentBonuses === "function") {
+        talDropPct = Number((window.TalentSystem.computeTalentBonuses(state).dropPct) || 0);
+      }
+    } catch (_) {}
+    const dropChanceMult = (pvpActive ? 2.0 : 1.0) * (1 + metaDropPct) * (1 + talDropPct);
     const dropOpts = { chanceMult: Math.max(0.1, dropChanceMult) };
 
     // Auto-venda de equipamentos dropados (mesma economia do Bot online)

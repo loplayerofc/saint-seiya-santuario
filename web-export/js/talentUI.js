@@ -532,7 +532,7 @@ window.TalentUI = (function () {
       viewport.innerHTML = `
         <div class="talent-empty-tree">
           <h4>🌌 Constelação de ${escapeHtml(chDef?.name || activeCharId)} em Preparação</h4>
-          <p>Esta árvore é 100% data-driven: basta adicionar <code>data/talents/${escapeHtml(activeCharId)}.json</code> para habilitar os 3 caminhos exclusivos deste Cavaleiro sem alterar código.</p>
+          <p>Árvore de Atributos global e compartilhada: <code>data/talents/attributes.json</code> define os 3 caminhos (Combate, Sobrevivência, Misticismo). Seus pontos são ancorados por Cavaleiro em <code>state.talentsByChar</code>.</p>
           <p style="margin-top:8px;color:#ffd54f;">Pontos acumulados de ${escapeHtml(chDef?.name || activeCharId)}: <b>${summary.totalPoints}</b></p>
         </div>
       `;

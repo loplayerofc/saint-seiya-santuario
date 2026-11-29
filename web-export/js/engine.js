@@ -2480,8 +2480,11 @@ window.GameEngine = (function () {
 
     const instanceBonus = getInstanceBonuses(monster);
     const metaDropMult = 1 + (window.MetaBonus ? Number(window.MetaBonus.getBonus(state).dropPct || 0) : 0);
-    const dropOpts = instanceBonus.dropMult > 1 || metaDropMult > 1
-      ? { chanceMult: Math.max(0.1, instanceBonus.dropMult * metaDropMult) }
+    const talDropMult = (window.TalentSystem && typeof window.TalentSystem.computeTalentBonuses === "function")
+      ? 1 + Number((window.TalentSystem.computeTalentBonuses(state).dropPct) || 0)
+      : 1;
+    const dropOpts = (instanceBonus.dropMult > 1 || metaDropMult > 1 || talDropMult > 1)
+      ? { chanceMult: Math.max(0.1, instanceBonus.dropMult * metaDropMult * talDropMult) }
       : null;
 
     if (window.ProgressionSystem) {
