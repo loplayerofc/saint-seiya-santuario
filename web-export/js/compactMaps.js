@@ -122,7 +122,8 @@
       const s = opts.scale || 1;
       const footX = (tx + 0.5 + (opts.dx || 0)) * TS;
       const footY = (ty + 1 + (opts.dy || 0)) * TS - 4;
-      const left = footX - p.ax * s;
+      // flip espelha em torno da âncora (o pé continua no tile pedido)
+      const left = footX - (opts.flip ? p.w - p.ax : p.ax) * s;
       const top = footY - p.ay * s;
       const o = {
         id, atlas: p.atlas, x: Math.round(footX), y: Math.round(footY), s, flip: Boolean(opts.flip),
@@ -190,7 +191,7 @@
       const s = opts.scale || 1;
       const footX = (tx + 0.5 + (opts.dx || 0)) * TS;
       const footY = (ty + 1 + (opts.dy || 0)) * TS - 4;
-      const left = footX - p.ax * s;
+      const left = footX - (opts.flip ? p.w - p.ax : p.ax) * s;
       const top = footY - p.ay * s;
       const out = new Set();
       const solid = opts.solid != null ? opts.solid : p.solid;

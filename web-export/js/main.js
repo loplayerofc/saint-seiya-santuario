@@ -123,7 +123,7 @@
         const remake = REMAKE_ASSETS[item.key];
         if (remake) {
           try {
-            raw[item.key] = await fetchImageWithProgress(`assets/remake/${remake}?v=20261125-v4`, progress);
+            raw[item.key] = await fetchImageWithProgress(`assets/remake/${remake}?v=20261129-polimento`, progress);
             if (item.key.startsWith("aura_")) raw[item.key].remakeAura = true;
           } catch (err) {
             console.warn(`Remake indisponível para ${item.key}; usando o original.`, err);
@@ -221,7 +221,7 @@
       const [loadedAssets, progRes, mobRes, dropRes, charRes, starRes, fragRes, combatRes, skillRes, trainRes, balanceRes, pacingRes, zonesRes, mapThemesRes, craftSetsRes, craftRecipesRes, craftMatsRes, areasIndexRes, talentCfgRes] = await Promise.all([
         loadAllAssetsProgressively(),
         fetch("data/progression.json?v=20261128-fases").then((r) => r.ok ? r.json() : null).catch(() => null),
-        fetch("data/monsters.json?v=20261129-despertar").then((r) => r.ok ? r.json() : null).catch(() => null),
+        fetch("data/monsters.json?v=20261129-polimento").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/drops.json?v=20261125-mkt1").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/characters.json?v=20261128-bar6").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/stars.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
@@ -230,13 +230,13 @@
         fetch("data/skills.json?v=20261128-combate4").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/training.json?v=20261128-treino").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/balance.json?v=20261128-combate4").then((r) => r.ok ? r.json() : null).catch(() => null),
-        fetch("data/pacing.json?v=20261129-despertar").then((r) => r.ok ? r.json() : null).catch(() => null),
-        fetch("data/zones.json?v=20261129-despertar").then((r) => r.ok ? r.json() : null).catch(() => null),
+        fetch("data/pacing.json?v=20261129-polimento").then((r) => r.ok ? r.json() : null).catch(() => null),
+        fetch("data/zones.json?v=20261129-polimento").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/maps/theme.json?v=20261123aj").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/craft_sets.json?v=20261128-rebal").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/craft_recipes.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/craft_materials.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
-        fetch("data/areas/index.json?v=20261129-despertar").then((r) => r.ok ? r.json() : null).catch(() => null),
+        fetch("data/areas/index.json?v=20261129-polimento").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/talents/config.json?v=20261128-rebal").then((r) => r.ok ? r.json() : null).catch(() => null)
       ]);
       // Descoberta 100% data-driven: carrega automaticamente data/talents/<charId>.json para cada personagem
@@ -261,7 +261,7 @@
       if (areasIndexRes && Array.isArray(areasIndexRes.areas) && window.WorldMaps && window.WorldMaps.applyAreaConfigs) {
         const areaEntries = await Promise.all(
           areasIndexRes.areas.map((a) =>
-            fetch(`data/areas/${a.file}?v=20261129-despertar`).then((r) => r.ok ? r.json() : null).catch(() => null)
+            fetch(`data/areas/${a.file}?v=20261129-polimento`).then((r) => r.ok ? r.json() : null).catch(() => null)
           )
         );
         const areaCfgMap = {};
@@ -323,9 +323,9 @@
       // Spawn por pontos: data/spawns/<mapa>.json (mapas sem arquivo usam zones.json)
       if (window.WorldMaps && window.WorldMaps.setSpawnFiles) {
         try {
-          const idx = await fetch("data/spawns/index.json?v=20261129-despertar").then((r) => r.ok ? r.json() : null).catch(() => null);
+          const idx = await fetch("data/spawns/index.json?v=20261129-polimento").then((r) => r.ok ? r.json() : null).catch(() => null);
           const files = (idx && Array.isArray(idx.files)) ? idx.files : [];
-          const loaded = await Promise.all(files.map((f) => fetch(`data/spawns/${f}?v=20261129-despertar`)
+          const loaded = await Promise.all(files.map((f) => fetch(`data/spawns/${f}?v=20261129-polimento`)
             .then((r) => r.ok ? r.json() : null)
             .catch((err) => { console.warn(`[Spawns] ${f}: falha ao carregar`, err); return null; })));
           const byMap = {};
