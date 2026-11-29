@@ -20,13 +20,13 @@ const seed = () => ({
 });
 
 // Sobe só a camada de armazenamento (como o server.js faz ao iniciar) num processo novo.
-function boot(tmp, resetValue) {
+function boot(tmp, resetValue, extraEnv = null) {
   const env = Object.assign({}, process.env, {
     DATA_DIR: path.relative(path.join(ROOT, "backend"), tmp),
     DATABASE_URL: "",
     TOKEN_SECRET: "teste-reset-boot-1234567890",
     RESET_MUNDO: resetValue == null ? "" : resetValue
-  });
+  }, extraEnv || {});
   const code = `require(${JSON.stringify(path.join(ROOT, "backend/src/storage.js"))});`;
   return execFileSync(process.execPath, ["-e", code], { env, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
 }
@@ -36,7 +36,10 @@ function boot(tmp, resetValue) {
     assert.strictEqual(WR.parseResetRequest(""), null);
     assert.strictEqual(WR.parseResetRequest(undefined), null);
     assert.deepStrictEqual(WR.parseResetRequest("RESETAR-TUDO"), { id: "RESETAR-TUDO", onlySaves: false });
-    assert.deepStrictEqual(WR.parseResetRequest(" resetar-personagens-2 "), { id: "resetar-personagens-2", onlySaves: true });
+    assert.deepStrictEqual(WR.parseResetRequest(" resetar-personagens-2 "), { id: "RESETAR-PERSONAGENS-2", onlySaves: true });
+    // Linha inteira colada no campo do valor, com aspas
+    assert.deepStrictEqual(WR.parseResetRequest("RESET_MUNDO=RESETAR-PERSONAGENS-2"), { id: "RESETAR-PERSONAGENS-2", onlySaves: true });
+    assert.deepStrictEqual(WR.parseResetRequest(" reset_mundo = \"resetar-tudo-2\" "), { id: "RESETAR-TUDO-2", onlySaves: false });
     assert.ok(WR.parseResetRequest("sim").invalid);
     assert.ok(WR.parseResetRequest("RESETAR TUDO; DROP").invalid);
   });
@@ -86,6 +89,27 @@ function boot(tmp, resetValue) {
     assert.deepStrictEqual(db.saves, {});
   });
 
+  await test("Painel do Render: chave em minúsculas (reset_mundo) ou linha inteira colada também funcionam", () => {
+    const e = { reset_mundo: "resetar-personagens-2" };
+    assert.deepStrictEqual(WR.readResetEnv(e), { key: "reset_mundo", value: "resetar-personagens-2" });
+    assert.deepStrictEqual(WR.readResetEnv({ "RESET_MUNDO=RESETAR-PERSONAGENS-2": "" }).value, "RESETAR-PERSONAGENS-2");
+    assert.strictEqual(WR.readResetEnv({ RESET_MUNDO: "  " }), null);
+    assert.strictEqual(WR.readResetEnv({ OUTRA: "x" }), null);
+
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "reset-boot-"));
+    fs.writeFileSync(path.join(tmp, "db.json"), JSON.stringify(seed()));
+    const out = boot(tmp, "", { reset_mundo: "resetar-personagens-2" });
+    assert.ok(/reset_mundo/.test(out) && /APLICADO/.test(out), out);
+    const db = JSON.parse(fs.readFileSync(path.join(tmp, "db.json"), "utf8"));
+    assert.deepStrictEqual(Object.keys(db.users), ["Ana", "Beto"]);
+    assert.deepStrictEqual(db.saves, {});
+    assert.strictEqual(db.meta.worldResets[0].id, "RESETAR-PERSONAGENS-2");
+    // Mesmo valor em maiúsculas não roda de novo
+    fs.writeFileSync(path.join(tmp, "db.json"), JSON.stringify(Object.assign(db, { saves: { Ana: { saveData: { level: 5 }, serverTime: 3 } } })));
+    boot(tmp, "RESETAR-PERSONAGENS-2");
+    assert.ok(JSON.parse(fs.readFileSync(path.join(tmp, "db.json"), "utf8")).saves.Ana, "não reaplica");
+  });
+
   // PostgreSQL: pool falso em memória que entende as consultas usadas pelo reset.
   function fakePool(tables, { failOn = null } = {}) {
     const state = { tables, inTx: false, snapshot: null };
@@ -98,7 +122,7 @@ function boot(tmp, resetValue) {
         if (s === "COMMIT") { state.inTx = false; return { rows: [] }; }
         if (s === "ROLLBACK") { if (state.snapshot) state.tables = JSON.parse(state.snapshot); Object.assign(tables, state.tables); state.inTx = false; return { rows: [] }; }
         if (s.startsWith("LOCK TABLE")) return { rows: [] };
-        if (s.startsWith("SELECT applied_at FROM world_resets")) return { rows: state.tables.world_resets.filter((r) => r.reset_id === params[0]) };
+        if (s.startsWith("SELECT applied_at FROM world_resets")) return { rows: state.tables.world_resets.filter((r) => String(r.reset_id).toUpperCase() === params[0]) };
         if (s.startsWith("SELECT username, email")) return { rows: state.tables.users.slice() };
         if (s.startsWith("SELECT username, save_json")) return { rows: state.tables.player_saves.slice() };
         if (s.startsWith("SELECT name, text")) return { rows: state.tables.chat_messages.slice() };
