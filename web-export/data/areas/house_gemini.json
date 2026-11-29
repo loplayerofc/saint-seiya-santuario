@@ -11,7 +11,7 @@
   "lockSeed": true,
   "levelRange": [
     285,
-    315
+    305
   ],
   "recommendedLevel": 285,
   "fragmentDrops": [
@@ -63,7 +63,7 @@
       "mobType": "Espectro de Gêmeos",
       "levelRange": [
         285,
-        295
+        292
       ],
       "center": {
         "x": 14,
@@ -81,8 +81,8 @@
       "name": "Ala Sudeste de Gêmeos",
       "mobType": "Espectro de Gêmeos",
       "levelRange": [
-        288,
-        297
+        287,
+        293
       ],
       "center": {
         "x": 42,
@@ -100,8 +100,8 @@
       "name": "Salão Central Oeste",
       "mobType": "Espectro de Gêmeos",
       "levelRange": [
-        291,
-        301
+        289,
+        296
       ],
       "center": {
         "x": 14,
@@ -119,8 +119,8 @@
       "name": "Salão Central Leste",
       "mobType": "Sombra Ilusória",
       "levelRange": [
-        295,
-        305
+        292,
+        298
       ],
       "center": {
         "x": 42,
@@ -138,8 +138,8 @@
       "name": "Antecâmara Oeste",
       "mobType": "Sombra Ilusória",
       "levelRange": [
-        299,
-        309
+        294,
+        301
       ],
       "center": {
         "x": 14,
@@ -157,8 +157,8 @@
       "name": "Antecâmara Leste",
       "mobType": "Sombra Ilusória",
       "levelRange": [
-        303,
-        315
+        297,
+        305
       ],
       "center": {
         "x": 42,
@@ -176,8 +176,8 @@
       "name": "Sala do Guardião (Ilusão de Gêmeos)",
       "mobType": "Ilusão de Gêmeos",
       "levelRange": [
-        307,
-        315
+        300,
+        305
       ],
       "center": {
         "x": 28,

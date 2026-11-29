@@ -104,28 +104,22 @@ assert.strictEqual(typeof AwakeningSystem.canAwaken, "function", "AwakeningSyste
 }
 
 {
-  // Árvore: comprar nós gasta marcas e produz bônus data-driven
+  // Árvore removida (2026-11-29): o Despertar dá só aura + HP/Cosmo + dano + vel. de ataque, automático
   const s = oldSave();
   AwakeningSystem.ensureState(s, CFG.awakening);
   s.awakening.marks = 100;
-  const r1 = AwakeningSystem.buyNode(s, "xp_boost", CFG.awakening);
-  assert.strictEqual(r1.ok, true, "compra rank 1 de xp_boost (custo 4)");
-  assert.strictEqual(s.awakening.spent.xp_boost, 1);
-  assert.strictEqual(s.awakening.marks, 96);
-  const r2 = AwakeningSystem.buyNode(s, "xp_boost", CFG.awakening);
-  assert.strictEqual(r2.ok, true);
-  assert.strictEqual(s.awakening.marks, 89, "rank 2 custa 7 (4+3)");
-  const bonus = AwakeningSystem.getTreeBonus(s, CFG.awakening);
-  assert.strictEqual(bonus.xpPct, 0.10, "2 ranks de +5% XP = +10%");
-  const r3 = AwakeningSystem.buyNode(s, "talent_point", CFG.awakening);
-  assert.strictEqual(r3.ok, true, "talent_point custa 25 e há 89 marcas");
-  assert.strictEqual(s.awakening.marks, 64, "89 - 25 = 64 marcas restantes");
-  const bonusTalent = AwakeningSystem.getTreeBonus(s, CFG.awakening);
-  assert.strictEqual(bonusTalent.talentPoints, 1, "+1 ponto de talento por rank");
-  // Sem marcas não compra
-  s.awakening.marks = 0;
-  const r4 = AwakeningSystem.buyNode(s, "xp_boost", CFG.awakening);
-  assert.strictEqual(r4.ok, false, "sem marcas a compra falha");
+  assert.strictEqual(AwakeningSystem.buyNode(s, "xp_boost", CFG.awakening).ok, false, "não há nós para comprar");
+  assert.strictEqual(s.awakening.marks, 100, "nada é gasto");
+  s.awakening.spent = { xp_boost: 3, talent_point: 2 };
+  assert.deepStrictEqual(AwakeningSystem.getTreeBonus(s, CFG.awakening), {}, "ranks antigos não valem mais");
+  s.awakening.level = 2;
+  const b = MetaBonus.getBonus(s);
+  assert.ok(b.atkPct > 0 && b.hpPct > 0 && b.cosmoPct > 0 && b.attackSpeedPct > 0, "4 bônus automáticos");
+  assert.strictEqual(b.xpPct, 0, "sem XP do Despertar");
+  assert.strictEqual(b.dropPct, 0, "sem drop do Despertar");
+  assert.strictEqual(b.offlinePct, 0, "sem offline do Despertar");
+  assert.strictEqual(b.talentPoints, 0, "sem pontos de talento do Despertar");
+  assert.strictEqual(b.critChancePct, 0, "sem crítico do Despertar");
 }
 
 {
@@ -280,7 +274,19 @@ assert.strictEqual(typeof AwakeningSystem.canAwaken, "function", "AwakeningSyste
   // Custo de reparo com desconto de Áries
   s.houses = { cleared: { aries: { count: 1 } }, weekly: {}, grandMaster: {}, titlesEarned: [] };
   const cost = ArmorSystem.getRepairCost(s, CFG.armorRepair, { nearMu: true });
-  assert.ok(cost.gold > 0 && cost.blood > 0, "custo em ouro + Sangue de Cavaleiro");
+  assert.ok(cost.gold > 0, "custo em ouro");
+  assert.strictEqual(cost.blood, 0, "reparo normal não exige Sangue de Cavaleiro (2026-11-29)");
+  assert.ok(cost.reinforcedBlood > 0, "reparo reforçado pede Sangue");
+  // Ouro escala com o nível: Nv1 barato, Nv600 caro
+  const lowLv = ArmorSystem.getRepairCost(Object.assign({}, s, { level: 1 }), CFG.armorRepair, { nearMu: true });
+  const highLv = ArmorSystem.getRepairCost(Object.assign({}, s, { level: 600 }), CFG.armorRepair, { nearMu: true });
+  assert.ok(highLv.gold > lowLv.gold * 50, "custo cresce com o nível");
+  // Reparo normal restaura sem bônus Renascida
+  const s2 = JSON.parse(JSON.stringify(s));
+  const plain = ArmorSystem.applyRepair(s2, CFG.armorRepair, {});
+  assert.ok(plain.ok && !plain.reborn, "reparo normal não acumula Renascida");
+  assert.strictEqual(ArmorSystem.countBroken(s2), 0, "reparo normal conserta tudo");
+  assert.strictEqual(ArmorSystem.getRebornBonusPct(s2, CFG.armorRepair), 0);
   assert.strictEqual(cost.discountPct, 0.20, "desconto de Áries de 20%");
   const costRemote = ArmorSystem.getRepairCost(s, CFG.armorRepair, { nearMu: false });
   assert.ok(costRemote.gold > cost.gold, "reparo longe do Mu custa +25%");
@@ -292,7 +298,7 @@ assert.strictEqual(typeof AwakeningSystem.canAwaken, "function", "AwakeningSyste
   cfgCheap.repair.bloodPerRepairAbove50 = 0;
   for (let i = 0; i < 30; i++) {
     for (let j = 0; j < 100; j++) ArmorSystem.onPlayerDeath(s, cfgCheap, { rng: () => 0.5 });
-    ArmorSystem.applyRepair(s, cfgCheap, {});
+    ArmorSystem.applyRepair(s, cfgCheap, { reinforced: true });
   }
   const reborn = ArmorSystem.getRebornBonusPct(s, cfgCheap, "helm");
   assert.strictEqual(reborn, CFG.armorRepair.reborn.maxBonusPctPerPiece, "Renascida respeita o teto de 6%");
@@ -312,7 +318,7 @@ assert.strictEqual(typeof AwakeningSystem.canAwaken, "function", "AwakeningSyste
   s.houses.cleared.aries = { count: 1, firstAt: Date.now() };
   s.sagas.chapters.gal_1 = { at: Date.now() };
   for (let i = 0; i < 20; i++) ArmorSystem.onPlayerDeath(s, CFG.armorRepair, { rng: () => 0.99 });
-  ArmorSystem.applyRepair(s, CFG.armorRepair, {});
+  ArmorSystem.applyRepair(s, CFG.armorRepair, { reinforced: true });
   const bonus = MetaBonus.getBonus(s);
   assert.strictEqual(bonus.attackSpeedPct, 0.03 + 0.08, "Leão do Atlas + Casa de Leão somam vel. de ataque");
   assert.strictEqual(bonus.maxCosmoPct, 0.05, "Áries casa → cosmo");
@@ -320,9 +326,9 @@ assert.strictEqual(typeof AwakeningSystem.canAwaken, "function", "AwakeningSyste
   assert.strictEqual(bonus.cosmoPct, 0.065, "capítulo gal_1 (1,5%) + Áries casa (+5% cosmo máx)");
   assert.ok(bonus.atkPct > 0, "Armadura Renascida contribui com atk");
   const sig1 = MetaBonus.signature(s);
-  s.awakening.spent.xp_boost = 3;
+  s.awakening.level = 1;
   const sig2 = MetaBonus.signature(s);
-  assert.notStrictEqual(sig1, sig2, "assinatura muda com a árvore (invalida cache)");
+  assert.notStrictEqual(sig1, sig2, "assinatura muda com o Despertar (invalida cache)");
 }
 
 {

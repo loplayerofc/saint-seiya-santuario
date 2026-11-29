@@ -1262,7 +1262,7 @@
     const fromMat = mats.find((m) => Number(m.tierIndex) === tier);
     const toMat = mats.find((m) => Number(m.tierIndex) === tier + 1);
     if (!fromMat || !toMat) return null;
-    const goldCost = Math.max(500, Math.round((Number(s.unlockLevel || 100) / 100) * 1500 * tier));
+    const goldCost = Math.max(500, Math.round((Number(s.costLevel || s.unlockLevel || 100) / 100) * 1500 * tier));
     return {
       setId,
       fromTier: tier,
@@ -1510,7 +1510,7 @@
       const toMat = targetMats.find((m) => Number(m.tierIndex) === r.tier);
       const qty = Math.floor(r.surplus / ratio);
       if (!toMat || qty <= 0) continue;
-      const unitGold = Math.max(Number(cfg.convertMinGold) || 0, Math.round((Number(target.unlockLevel || 100) / 100) * Number(cfg.convertGoldPerTier || 600) * r.tier));
+      const unitGold = Math.max(Number(cfg.convertMinGold) || 0, Math.round((Number(target.costLevel || target.unlockLevel || 100) / 100) * Number(cfg.convertGoldPerTier || 600) * r.tier));
       goldCost += unitGold * qty;
       steps.push({ tier: r.tier, fromMat: r.mat, toMat, consume: qty * ratio, count: qty, goldCost: unitGold * qty });
     }

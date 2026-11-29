@@ -301,6 +301,71 @@ window.BotHuntController = (function () {
     return true;
   }
 
+  /**
+   * Torre do Abismo:
+   *  - durante a Torre (ativada pelo bot OU pelo jogador): luta só dentro da arena, chefe primeiro, e volta ao centro entre as waves;
+   *  - com "Ativar Torre do Abismo sozinho" marcado: anda até o portal e ativa (sem a janela de modificadores).
+   */
+  function handleAbyssTower(cfg, player, monsters, map, engine, tickDt) {
+    const rift = engine && engine.getRift ? engine.getRift() : null;
+    if (!rift || !map) return null;
+    const arena = rift.getArena ? rift.getArena() : null;
+    if (arena) {
+      const ax = arena.x;
+      const ay = arena.y;
+      const R = Math.max(TS * 2, arena.r);
+      const foes = monsters.filter((m) => m.state !== "dead" && m.isRift && Math.hypot(m.x - ax, m.y - ay) <= R + TS);
+      foes.sort((a, b) => {
+        const ra = a.isBoss ? 0 : (a.isMiniBoss ? 1 : 2);
+        const rb = b.isBoss ? 0 : (b.isMiniBoss ? 1 : 2);
+        if (ra !== rb) return ra - rb;
+        return Math.hypot(a.x - player.x, a.y - player.y) - Math.hypot(b.x - player.x, b.y - player.y);
+      });
+      currentPatrolGoal = null;
+      lureHoldTimer = 0;
+      const t = foes[0];
+      if (t) {
+        if (currentTargetId !== t.id) {
+          currentTargetId = t.id;
+          pathWaypoints = [];
+          pathRecalcTimer = 0;
+        }
+        engine.selectMonster(t.id);
+        const d = Math.hypot(t.x - player.x, t.y - player.y);
+        const engage = cfg.hunt.keepDistance ? 148 : 88;
+        if (d <= engage) {
+          engine.clearBotMoveTarget();
+          return { stopped: false, movingToTarget: false, activity: `🗼 Torre: atacando ${t.name}` };
+        }
+        // aproxima sem sair da arena
+        const ang = Math.atan2(t.y - ay, t.x - ax);
+        const dc = Math.min(Math.hypot(t.x - ax, t.y - ay), R - 24);
+        const gx = ax + Math.cos(ang) * dc;
+        const gy = ay + Math.sin(ang) * dc;
+        if (!stepAlongPath(map, player, Math.floor(gx / TS), Math.floor(gy / TS), engine, tickDt)) engine.setBotMoveTarget(gx, gy);
+        return { stopped: false, movingToTarget: true, activity: `🗼 Torre: indo até ${t.name}` };
+      }
+      if (Math.hypot(player.x - ax, player.y - ay) > R * 0.45) {
+        if (!stepAlongPath(map, player, Math.floor(ax / TS), Math.floor(ay / TS), engine, tickDt)) engine.setBotMoveTarget(ax, ay);
+        return { stopped: false, movingToTarget: true, activity: "🗼 Torre: voltando ao centro da arena" };
+      }
+      engine.clearBotMoveTarget();
+      return { stopped: false, movingToTarget: false, activity: arena.phase === "countdown" ? "🗼 Torre: preparando..." : "🗼 Torre: aguardando a próxima wave" };
+    }
+    if (!cfg.hunt.autoAbyssTower || !rift.getPortal) return null;
+    const portal = rift.getPortal();
+    if (!portal || portal.region !== map.id || portal.expiresAt <= Date.now()) return null;
+    if (rift.nearPortal && rift.nearPortal()) {
+      engine.clearBotMoveTarget();
+      if (rift.botStart) rift.botStart();
+      return { stopped: false, movingToTarget: false, activity: "🗼 Ativando a Torre do Abismo..." };
+    }
+    const ok = stepAlongPath(map, player, Math.floor(portal.x / TS), Math.floor((portal.y + 40) / TS), engine, tickDt);
+    if (!ok) return null; // portal inalcançável: segue caçando
+    currentPatrolGoal = null;
+    return { stopped: false, movingToTarget: true, activity: "🗼 Indo até a Torre do Abismo" };
+  }
+
   function tick(ctx) {
     const { cfg, state, player, monsters, map, engine, tickDt } = ctx;
     if (!cfg.hunt.enabled) return { stopped: false };
@@ -318,6 +383,9 @@ window.BotHuntController = (function () {
 
     const center = ensureCenter(cfg, player, map);
     if (!center) return { stopped: false, activity: "Ocioso" };
+
+    const towerRes = handleAbyssTower(cfg, player, monsters, map, engine, tickDt);
+    if (towerRes) return towerRes;
 
     if (maybeAutoAdvanceRegion(cfg, state, player, monsters, map, engine)) {
       return { stopped: false, activity: "Avançando para nova região..." };

@@ -10,8 +10,8 @@
   "seed": 810,
   "lockSeed": true,
   "levelRange": [
-    425,
-    455
+    410,
+    430
   ],
   "recommendedLevel": 410,
   "fragmentDrops": [
@@ -62,8 +62,8 @@
       "name": "Ala Sudoeste de Capricórnio",
       "mobType": "Guardião de Capricórnio",
       "levelRange": [
-        425,
-        435
+        410,
+        417
       ],
       "center": {
         "x": 14,
@@ -81,8 +81,8 @@
       "name": "Ala Sudeste de Capricórnio",
       "mobType": "Guardião de Capricórnio",
       "levelRange": [
-        428,
-        437
+        412,
+        418
       ],
       "center": {
         "x": 42,
@@ -100,8 +100,8 @@
       "name": "Salão Central Oeste",
       "mobType": "Guardião de Capricórnio",
       "levelRange": [
-        431,
-        441
+        414,
+        421
       ],
       "center": {
         "x": 14,
@@ -119,8 +119,8 @@
       "name": "Salão Central Leste",
       "mobType": "Lâmina Sagrada",
       "levelRange": [
-        435,
-        445
+        417,
+        423
       ],
       "center": {
         "x": 42,
@@ -138,8 +138,8 @@
       "name": "Antecâmara Oeste",
       "mobType": "Lâmina Sagrada",
       "levelRange": [
-        439,
-        449
+        419,
+        426
       ],
       "center": {
         "x": 14,
@@ -157,8 +157,8 @@
       "name": "Antecâmara Leste",
       "mobType": "Lâmina Sagrada",
       "levelRange": [
-        443,
-        455
+        422,
+        430
       ],
       "center": {
         "x": 42,
@@ -176,8 +176,8 @@
       "name": "Sala do Guardião (Shura de Capricórnio)",
       "mobType": "Shura de Capricórnio",
       "levelRange": [
-        447,
-        455
+        425,
+        430
       ],
       "center": {
         "x": 28,

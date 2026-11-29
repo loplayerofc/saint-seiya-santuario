@@ -10,8 +10,8 @@
   "seed": 808,
   "lockSeed": true,
   "levelRange": [
-    385,
-    415
+    380,
+    400
   ],
   "recommendedLevel": 380,
   "fragmentDrops": [
@@ -69,8 +69,8 @@
       "name": "Ala Sudoeste de Escorpião",
       "mobType": "Escorpião Carmesim",
       "levelRange": [
-        385,
-        395
+        380,
+        387
       ],
       "center": {
         "x": 14,
@@ -88,8 +88,8 @@
       "name": "Ala Sudeste de Escorpião",
       "mobType": "Escorpião Carmesim",
       "levelRange": [
-        388,
-        397
+        382,
+        388
       ],
       "center": {
         "x": 42,
@@ -107,8 +107,8 @@
       "name": "Salão Central Oeste",
       "mobType": "Escorpião Carmesim",
       "levelRange": [
-        391,
-        401
+        384,
+        391
       ],
       "center": {
         "x": 14,
@@ -126,8 +126,8 @@
       "name": "Salão Central Leste",
       "mobType": "Guardião de Escorpião",
       "levelRange": [
-        395,
-        405
+        387,
+        393
       ],
       "center": {
         "x": 42,
@@ -145,8 +145,8 @@
       "name": "Antecâmara Oeste",
       "mobType": "Guardião de Escorpião",
       "levelRange": [
-        399,
-        409
+        389,
+        396
       ],
       "center": {
         "x": 14,
@@ -164,8 +164,8 @@
       "name": "Antecâmara Leste",
       "mobType": "Guardião de Escorpião",
       "levelRange": [
-        403,
-        415
+        392,
+        400
       ],
       "center": {
         "x": 42,
@@ -183,8 +183,8 @@
       "name": "Sala do Guardião (Milo de Escorpião)",
       "mobType": "Milo de Escorpião",
       "levelRange": [
-        407,
-        415
+        395,
+        400
       ],
       "center": {
         "x": 28,

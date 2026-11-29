@@ -2,9 +2,11 @@
  * ArmorSystem — durabilidade, reparo (Mu de Áries) e "Armadura Renascida".
  * - Durabilidade 0-100 por peça; perde ao morrer.
  * - Peça quebrada entrega só brokenPieceStatFactor dos atributos dela.
- * - Reparo: ouro + Sangue de Cavaleiro; desconto após vencer Áries;
- *   reparo longe do Mu paga acréscimo.
- * - Cada reparo acumula bônus "Renascida" por peça, com teto anti-exploit.
+ * - Reparo (2026-11-29): só OURO, escalando com o nível; desconto após vencer
+ *   Áries; reparo longe do Mu paga acréscimo.
+ * - Sangue de Cavaleiro é OPCIONAL (repair.bloodOptional): o "reparo reforçado"
+ *   gasta 1 Sangue por peça e acumula o bônus "Renascida" (com teto).
+ *   Sem bloodOptional vale o modelo antigo (Sangue obrigatório, todo reparo acumula).
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) {
@@ -102,37 +104,54 @@
     for (const k of slots) missingDur += (c.maxDurability - getDurability(state, k));
     if (missingDur <= 0) return { gold: 0, blood: 0, missingDur: 0, discountPct: 0, markupPct: 0 };
 
-    let gold = missingDur * Number(c.repair.goldPerDurPoint || 0);
+    const lv = Math.max(1, Math.floor(Number(state && state.level) || 1));
+    const perPoint = Number(c.repair.goldPerDurPoint || 0) + lv * Number(c.repair.goldPerDurPointPerLevel || 0);
+    let gold = missingDur * perPoint;
     let blood = 0;
+    let reinforcedBlood = 0;
     const slotsToRepair = slots.filter((k) => getDurability(state, k) < c.maxDurability);
     for (const k of slotsToRepair) {
       const missing = c.maxDurability - getDurability(state, k);
       blood += missing > (c.maxDurability * 0.5)
         ? Number(c.repair.bloodPerRepairAbove50 || 1)
         : Number(c.repair.bloodPerRepairBase || 1);
+      reinforcedBlood += Number(c.repair.bloodPerReinforcedPiece ?? 1);
     }
+    // Sangue opcional: o reparo normal não pede Sangue; o reforçado pede 1 por peça
+    if (c.repair.bloodOptional) blood = 0;
+    else reinforcedBlood = blood;
 
     const discountPct = Number(c.repair.ariesDiscountPct || 0) * (getRepairDiscountPct(state) ? 1 : 0);
     const nearMu = !(opts && opts.nearMu === false);
     const markupPct = nearMu ? 0 : Number(c.repair.remoteMarkupPct || 0);
     gold = Math.round(gold * (1 - discountPct + markupPct));
-    return { gold, blood, missingDur, slots: slotsToRepair.length, discountPct, markupPct };
+    return { gold, blood, reinforcedBlood, perPoint: Math.round(perPoint * (1 - discountPct + markupPct)), missingDur, slots: slotsToRepair.length, discountPct, markupPct, bloodOptional: Boolean(c.repair.bloodOptional) };
   }
 
-  /** Executa o reparo. Deve ser chamado com os custos já verificados. */
+  /**
+   * Executa o reparo. Deve ser chamado com os custos já verificados.
+   * opts.reinforced: reparo reforçado (com Sangue) — acumula "Renascida".
+   * Sem bloodOptional (modelo antigo) todo reparo acumula.
+   */
   function applyRepair(state, cfg, opts) {
     const c = normalizeCfg(cfg);
     const slots = opts && opts.slotKey ? [opts.slotKey] : SLOT_KEYS;
+    const reborn = !c.repair.bloodOptional || Boolean(opts && opts.reinforced);
     ensureState(state, cfg);
     let repaired = 0;
     for (const k of slots) {
       if (getDurability(state, k) < c.maxDurability) {
         setDurability(state, k, c.maxDurability, cfg);
-        state.armorState.rebornRepairs[k] = Math.max(0, Math.floor(Number(state.armorState.rebornRepairs[k]) || 0)) + 1;
+        if (reborn) state.armorState.rebornRepairs[k] = Math.max(0, Math.floor(Number(state.armorState.rebornRepairs[k]) || 0)) + 1;
         repaired += 1;
       }
     }
-    return { ok: repaired > 0, repaired };
+    return { ok: repaired > 0, repaired, reborn };
+  }
+
+  /** Menor durabilidade entre as peças (para o aviso no HUD). */
+  function getLowestDurability(state) {
+    return Math.min(...SLOT_KEYS.map((k) => getDurability(state, k)));
   }
 
   function getRebornBonusPct(state, cfg, slotKey) {
@@ -174,7 +193,9 @@
     const brokenAfter = countBroken(state);
     const messages = [`A armadura sofreu dano: -${lossMin}~${lossMax} de durabilidade em cada peça.`];
     if (brokenAfter > brokenBefore) {
-      messages.push(`⚠️ ${brokenAfter} peça(s) quebrada(s)! Atributos reduzidos até reparar com Mu de Áries.`);
+      messages.push(`⚠️ ${brokenAfter} peça(s) quebrada(s)! Atributos reduzidos. Toque no aviso 🛡️ abaixo do seu retrato (ou Menu ✦ → Armadura) para reparar com ouro.`);
+    } else if (Math.min(...SLOT_KEYS.map((k) => getDurability(state, k))) <= 30) {
+      messages.push("🛡️ Armadura gasta (30% ou menos). Repare com ouro no aviso abaixo do seu retrato antes que as peças quebrem.");
     }
     return messages;
   }
@@ -196,6 +217,7 @@
     countBroken,
     getRepairCost,
     applyRepair,
+    getLowestDurability,
     getRebornBonusPct,
     getRebornBonus,
     onPlayerDeath,

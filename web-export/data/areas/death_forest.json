@@ -10,7 +10,7 @@
   "lockSeed": true,
   "levelRange": [
     15,
-    45
+    35
   ],
   "recommendedLevel": 15,
   "fragmentDrops": [
@@ -74,7 +74,7 @@
       "mobType": "Bandido de Rodório",
       "levelRange": [
         15,
-        22
+        20
       ],
       "center": {
         "x": 30,
@@ -92,8 +92,8 @@
       "name": "Acampamento dos Bandidos",
       "mobType": "Líder dos Bandidos",
       "levelRange": [
-        18,
-        28
+        17,
+        24
       ],
       "center": {
         "x": 20,
@@ -111,8 +111,8 @@
       "name": "Trilhas da Montanha Sul",
       "mobType": "Bandido de Rodório",
       "levelRange": [
-        20,
-        30
+        18,
+        25
       ],
       "center": {
         "x": 34,
@@ -130,8 +130,8 @@
       "name": "Desfiladeiro de Jamiel",
       "mobType": "Soldado Negro Batedor",
       "levelRange": [
-        26,
-        36
+        22,
+        29
       ],
       "center": {
         "x": 54,
@@ -149,8 +149,8 @@
       "name": "Cemitério de Armaduras",
       "mobType": "Soldado Negro Batedor",
       "levelRange": [
-        30,
-        40
+        25,
+        32
       ],
       "center": {
         "x": 62,
@@ -168,8 +168,8 @@
       "name": "Penhasco da Torre de Mu",
       "mobType": "Mestre Negro de Jamiel",
       "levelRange": [
-        35,
-        45
+        28,
+        35
       ],
       "center": {
         "x": 76,

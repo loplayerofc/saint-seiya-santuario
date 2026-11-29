@@ -31,7 +31,7 @@ test("Data integrity: 7 sets (1 starter + 6 craftable), 30 materials, 30 recipes
   assert.strictEqual(pegasus.craftable, false);
   assert.strictEqual(pegasus.starterSet, true);
 
-  const expectedLevels = { dragon: 100, cygnus: 200, andromeda: 300, unicorn: 400, lion_minor: 500, phoenix: 550 };
+  const expectedLevels = { dragon: 50, cygnus: 100, andromeda: 150, unicorn: 200, lion_minor: 250, phoenix: 300 };
   for (const [id, lv] of Object.entries(expectedLevels)) {
     const s = CraftManager.getSetById(id);
     assert.ok(s && s.craftable, `${id} should be craftable`);
@@ -57,7 +57,7 @@ test("Craft validation guards: starter, level lock, prev piece, proximity toggle
   CraftManager.ensureState(state);
 
   assert.strictEqual(CraftManager.canCraftPiece(state, "pegasus", "helm").reasonCode, "not_craftable");
-  assert.strictEqual(CraftManager.canCraftPiece(state, "dragon", "helm", 1, { playerLevel: 99 }).reasonCode, "locked_level");
+  assert.strictEqual(CraftManager.canCraftPiece(state, "dragon", "helm", 1, { playerLevel: 49 }).reasonCode, "locked_level");
 
   // Sem a peça correspondente de Pégaso no slot chest -> missing_prev_piece
   assert.strictEqual(CraftManager.canCraftPiece(state, "dragon", "chest", 1, { playerLevel: 100 }).reasonCode, "missing_prev_piece");
@@ -115,7 +115,7 @@ test("Craft execution (consumes previous tier piece, 1x limit -> Concluído), se
   assert.strictEqual(state.inventory.length, 1); // Pégaso chest foi consumido, Dragão chest entrou
   assert.strictEqual(state.inventory.some((it) => it.id === "peg_chest"), false);
   assert.strictEqual(single.items[0].rarity, "rare"); // 0.8 -> rare (0.70..0.95)
-  assert.strictEqual(single.items[0].levelReq, 100);
+  assert.strictEqual(single.items[0].levelReq, 50);
   assert.strictEqual(single.items[0].level, 140); // powerLevel 140
   assert.strictEqual(single.items[0].setId, "dragon");
   assert.strictEqual(single.items[0].armorSheetCol, 1);

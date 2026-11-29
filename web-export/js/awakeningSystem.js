@@ -7,8 +7,10 @@
  * - MANTÉM: constelações, conquistas (stats), cosméticos, títulos e personagens.
  * - Ganha +1 nível de Despertar e Marcas do Oitavo Sentido:
  *   marcas = floor(nível/perLevelDivisor) + perHouseCleared×casas + perSagaCompleted×sagas
- * - Árvore do Despertar gasta Marcas em bônus permanentes.
  * - Cada nível de Despertar libera uma aura (até auraMaxLevel).
+ * - 2026-11-29: a Árvore do Despertar saiu. O bônus é AUTOMÁTICO e só de
+ *   aura + HP/Cosmo + dano (ATQ) + velocidade de ataque (cfg.legacyBonus).
+ *   Ranks antigos (awakening.spent) ficam no save mas não valem mais.
  *
  * Fase B (docs/PROGRESSION_DESIGN.md):
  * - Nível recorde (awakening.recordLevel): o maior nível com que você já
@@ -17,9 +19,9 @@
  * - Bônus de Legado CRESCENTE: base × N^expoente (fraco nos primeiros
  *   Despertares, forte só com muitos). No PvP vale metade (balance.json).
  * - Cada Despertar libera uma mecânica (cfg.unlocks): 1º Troca Rápida de
- *   Armadura, 2º Ramo de Legado na árvore, 3º Rota de Elite (Torre do Abismo).
- * - Na interface as "Marcas" se chamam "Pontos de Legado" (o campo do save
- *   continua `awakening.marks`).
+ *   Armadura, 3º Rota de Elite (Torre do Abismo).
+ * - As "Marcas" (awakening.marks) continuam sendo contadas no save, mas não
+ *   são mais mostradas nem gastas.
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) {
@@ -69,14 +71,13 @@
         firstAwakenRequiresGrandMaster: true,
         catchUpXpMult: 3
       }, c.progression || {}),
-      legacyBonus: c.legacyBonus ? Object.assign({ atkPct: 0.02, hpPct: 0.02, cosmoPct: 0.015, exponent: 1.5 }, c.legacyBonus) : null,
+      legacyBonus: c.legacyBonus ? Object.assign({ atkPct: 0.04, hpPct: 0.04, cosmoPct: 0.04, attackSpeedPct: 0, attackSpeedCap: 0.35, exponent: 1.3 }, c.legacyBonus) : null,
       unlocks: Array.isArray(c.unlocks) ? c.unlocks : DEFAULT_UNLOCKS
     };
   }
 
   const DEFAULT_UNLOCKS = [
     { at: 1, id: "quick_swap", name: "Troca Rápida de Armadura", desc: "Salve 2 conjuntos de armadura e troque com um clique." },
-    { at: 2, id: "legacy_branch", name: "Ramo de Legado", desc: "Novos nós na Árvore do Despertar." },
     { at: 3, id: "elite_route", name: "Rota de Elite", desc: "A Torre do Abismo se recompõe mais rápido." }
   ];
 
@@ -207,7 +208,12 @@
   function legacyBonusFor(n, lb) {
     const f = Math.pow(Math.max(0, n), Math.max(0.1, Number(lb.exponent) || 1));
     const r = (v) => Math.round(Number(v || 0) * f * 1e6) / 1e6;
-    return { atkPct: r(lb.atkPct), hpPct: r(lb.hpPct), cosmoPct: r(lb.cosmoPct) };
+    const out = { atkPct: r(lb.atkPct), hpPct: r(lb.hpPct), cosmoPct: r(lb.cosmoPct) };
+    if (Number(lb.attackSpeedPct) > 0) {
+      const cap = Number(lb.attackSpeedCap) > 0 ? Number(lb.attackSpeedCap) : Infinity;
+      out.attackSpeedPct = Math.min(cap, r(lb.attackSpeedPct));
+    }
+    return out;
   }
 
   /** Tabela do bônus de Legado (interface/documentação). */
@@ -283,7 +289,7 @@
       unlockNext: c.unlocks.find((u) => Number(u.at) === aw.level + 1) || null,
       keeps: [
         "Constelações do Atlas Celeste",
-        "Nível de Despertar, Pontos de Legado e árvore",
+        "Nível de Despertar, auras e bônus do Despertar",
         "Cavaleiros desbloqueados e estrelas",
         "Talentos, conquistas, títulos e cosméticos"
       ]
@@ -381,6 +387,9 @@
 
   function buyNode(state, nodeId, cfg) {
     const c = normalizeCfg(cfg);
+    if (!c.tree || !Object.keys(c.tree).length) {
+      return { ok: false, error: "A árvore do Despertar foi removida: os bônus agora são automáticos a cada Despertar." };
+    }
     const def = c.tree[nodeId];
     if (!def) return { ok: false, error: "Nó desconhecido." };
     ensureState(state, cfg);

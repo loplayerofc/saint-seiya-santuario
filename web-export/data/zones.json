@@ -51,7 +51,7 @@
           "name": "Campos Externos Leste",
           "levelRange": [
             3,
-            6
+            5
           ],
           "targetCount": 45,
           "bounds": [
@@ -83,7 +83,7 @@
           "id": "sanc_south_woods",
           "name": "Bosque Sul do Santuário",
           "levelRange": [
-            6,
+            5,
             11
           ],
           "targetCount": 43,
@@ -121,7 +121,7 @@
           "name": "Fronteira Leste & Posto Avançado",
           "levelRange": [
             8,
-            15
+            11
           ],
           "targetCount": 40,
           "bounds": [
@@ -164,8 +164,8 @@
           "id": "df_rodorio_gate",
           "name": "Entrada de Rodório",
           "levelRange": [
-            15,
-            22
+            16,
+            20
           ],
           "targetCount": 40,
           "bounds": [
@@ -197,8 +197,8 @@
           "id": "df_mountain_trails",
           "name": "Trilhas da Montanha",
           "levelRange": [
-            22,
-            29
+            20,
+            28
           ],
           "targetCount": 40,
           "bounds": [
@@ -235,7 +235,7 @@
           "name": "Ruínas de Jamiel",
           "levelRange": [
             28,
-            33
+            31
           ],
           "targetCount": 40,
           "bounds": [
@@ -274,7 +274,7 @@
           "name": "Santuário Oculto de Jamiel",
           "levelRange": [
             31,
-            35
+            34
           ],
           "targetCount": 40,
           "bounds": [
@@ -323,8 +323,8 @@
           "id": "asg_ice_pass",
           "name": "Desfiladeiro Gelado",
           "levelRange": [
-            35,
-            43
+            37,
+            42
           ],
           "targetCount": 40,
           "bounds": [
@@ -357,7 +357,7 @@
           "name": "Bosque de Fenrir",
           "levelRange": [
             42,
-            50
+            47
           ],
           "targetCount": 40,
           "bounds": [
@@ -389,8 +389,8 @@
           "id": "asg_snow_wall",
           "name": "Muralha das Neves",
           "levelRange": [
-            49,
-            57
+            51,
+            55
           ],
           "targetCount": 40,
           "bounds": [
@@ -429,7 +429,7 @@
           "name": "Altar de Valhalla",
           "levelRange": [
             55,
-            60
+            58
           ],
           "targetCount": 40,
           "bounds": [
@@ -478,8 +478,8 @@
           "id": "qi_volcanic_shore",
           "name": "Costa Vulcânica",
           "levelRange": [
-            60,
-            72
+            63,
+            70
           ],
           "targetCount": 40,
           "bounds": [
@@ -511,8 +511,8 @@
           "id": "qi_sea_temple",
           "name": "Templo do Mar",
           "levelRange": [
-            72,
-            85
+            77,
+            84
           ],
           "targetCount": 42,
           "bounds": [
@@ -545,7 +545,7 @@
           "name": "Abismo Submerso",
           "levelRange": [
             84,
-            94
+            91
           ],
           "targetCount": 42,
           "bounds": [
@@ -583,8 +583,8 @@
           "id": "qi_black_crater",
           "name": "Cratera da Rainha Negra",
           "levelRange": [
-            92,
-            100
+            91,
+            97
           ],
           "targetCount": 40,
           "bounds": [
@@ -637,8 +637,8 @@
           "id": "sc_crypt_entry",
           "name": "Entrada da Cripta",
           "levelRange": [
-            100,
-            140
+            103,
+            120
           ],
           "targetCount": 40,
           "bounds": [
@@ -670,8 +670,8 @@
           "id": "sc_dark_galeries",
           "name": "Galerias de Poseidon",
           "levelRange": [
-            140,
-            185
+            120,
+            145
           ],
           "targetCount": 40,
           "bounds": [
@@ -709,8 +709,8 @@
           "id": "sc_abyss_chasm",
           "name": "Fenda Abissal",
           "levelRange": [
-            185,
-            228
+            170,
+            198
           ],
           "targetCount": 40,
           "bounds": [
@@ -748,8 +748,8 @@
           "id": "sc_deep_altar",
           "name": "Santuário da Sacerdotisa",
           "levelRange": [
-            225,
-            250
+            198,
+            225
           ],
           "targetCount": 40,
           "bounds": [
@@ -793,7 +793,7 @@
           "name": "Câmara de Áries",
           "levelRange": [
             250,
-            310
+            255
           ],
           "targetCount": 40,
           "bounds": [
@@ -825,8 +825,8 @@
           "id": "th_taurus_hall",
           "name": "Câmara de Touro & Leão",
           "levelRange": [
-            310,
-            360
+            255,
+            258
           ],
           "targetCount": 40,
           "bounds": [
@@ -864,8 +864,8 @@
           "id": "th_gemini_hall",
           "name": "Câmara de Gêmeos & Virgem",
           "levelRange": [
-            360,
-            420
+            261,
+            265
           ],
           "targetCount": 40,
           "bounds": [
@@ -903,8 +903,8 @@
           "id": "th_pope_chamber",
           "name": "Salão do Grande Mestre",
           "levelRange": [
-            420,
-            450
+            265,
+            268
           ],
           "targetCount": 40,
           "bounds": [
@@ -947,8 +947,8 @@
           "id": "ely_outer_gardens",
           "name": "Jardins Celestiais",
           "levelRange": [
-            450,
-            495
+            455,
+            478
           ],
           "targetCount": 40,
           "bounds": [
@@ -980,8 +980,8 @@
           "id": "ely_sleep_temple",
           "name": "Templo de Hypnos & Thanatos",
           "levelRange": [
-            495,
-            545
+            478,
+            510
           ],
           "targetCount": 40,
           "bounds": [
@@ -1019,8 +1019,8 @@
           "id": "ely_divine_shadow",
           "name": "Bosque das Sombras Divinas",
           "levelRange": [
-            545,
-            580
+            554,
+            572
           ],
           "targetCount": 40,
           "bounds": [
@@ -1058,8 +1058,8 @@
           "id": "ely_hades_mausoleum",
           "name": "Mausoléu de Hades",
           "levelRange": [
-            580,
-            600
+            572,
+            590
           ],
           "targetCount": 40,
           "bounds": [

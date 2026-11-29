@@ -62,7 +62,9 @@ function buildBenchmarkState(level, stars = 1, charId = "pegasus") {
   const lv = Math.max(1, Math.min(600, Math.floor(level)));
   const upLv = lv === 1 ? 1 : Math.max(1, Math.round(lv * 0.5));
   let eq = {};
-  const unlockedSets = CM_Craft.getSets().filter((s) => s.craftable && lv >= Number(s.unlockLevel || 1));
+  // Jogador de referência: monta o set no nível de custo (ouro + faixa de drop dos materiais),
+  // não no nível mínimo de forja (2026-11-29 a forja liberou 50% antes; quem corre atrás ganha vantagem).
+  const unlockedSets = CM_Craft.getSets().filter((s) => s.craftable && lv >= Number(s.costLevel || s.unlockLevel || 1));
   if (lv < 100 || unlockedSets.length === 0) {
     eq = {
       helm: { atk: 2, def: 1, hp: 12, setId: "pegasus" },
@@ -492,13 +494,41 @@ function simulateScenario({ level = 1, stars = null, charId = "pegasus", monster
   };
 }
 
+// Guardas das Casas do Zodíaco (maps.js) como caça de Nv. 268–454: mesma fórmula do
+// jogo + pacing.json > mobDurability (ProgressionSystem.applySpawnerDurability).
+let houseGuardPoolCache = null;
+function houseGuardPool() {
+  if (houseGuardPoolCache) return houseGuardPoolCache;
+  const src = fs.readFileSync(path.join(JS_DIR, "maps.js"), "utf8");
+  const levels = [...src.matchAll(/guardLevel:\s*(\d+),\s*bossName:/g)].map((m) => Number(m[1]));
+  const out = [];
+  for (const g of levels) {
+    for (const elite of [false, true]) {
+      const lv = g + (elite ? 6 : 0);
+      const raw = {
+        id: `house_guard_${lv}`, name: `Guarda das Casas${elite ? " (elite)" : ""}`, regionId: "twelve_houses", level: lv,
+        hp: Math.round((3800 + (lv - 250) * 24 + (elite ? 1400 : 0)) * 1.55),
+        atk: Math.round((12500 + (lv - 250) * 260 + (elite ? 4200 : 0)) * 1.85),
+        def: Math.min(440, Math.round(270 + (lv - 250) * 0.9)), attackIntervalSec: 1.4,
+        xpBase: Math.round(1800 + (lv - 250) * 10 + (elite ? 550 : 0)), goldBase: Math.round(1450 + (lv - 250) * 9 + (elite ? 450 : 0)),
+        isBoss: false, isMiniBoss: false, durabilityGroup: "house_guard"
+      };
+      const f = PS.getSpawnerDurability ? PS.getSpawnerDurability(raw) : null;
+      const mob = PS.applySpawnerDurability ? PS.applySpawnerDurability(raw) : raw;
+      out.push(Object.assign({}, mob, { houseKillFactor: f ? f.killFactor : 1 }));
+    }
+  }
+  houseGuardPoolCache = out;
+  return out;
+}
+
 function analyticRowForLevel(lv) {
   const autoStars = 1 + Math.min(6, Math.floor(lv / 90));
   const state = buildBenchmarkState(lv, autoStars, "pegasus");
   const armorTierMults = progCfg.combatBalance.armorTierMultipliers || [1, 1.12, 1.26, 1.42];
   const armorMult = armorTierMults[state.tier] || 1.0;
   const pStats = CM_Char.computeCharacterStats(state, "pegasus", { atkMult: armorMult, hpMult: armorMult }, SLOTS);
-  const regulars = mobCfg.monsters.filter((m) => !m.isBoss && !m.isMiniBoss);
+  const regulars = mobCfg.monsters.filter((m) => !m.isBoss && !m.isMiniBoss).concat(houseGuardPool());
   const mob = regulars.reduce((a, b) => Math.abs(b.level - lv) < Math.abs(a.level - lv) ? b : a);
   const mInt = BS.getMonsterAttackInterval(mob, mob.regionId);
   const maxPct = BS.getMaxHitPctForContext(lv, { isBoss: false, regionId: mob.regionId });
@@ -518,7 +548,7 @@ function analyticRowForLevel(lv) {
   // Com o rebalanceamento de resistência (monsters.json > durabilityRebalance) cada kill
   // leva mais tempo: divide os kills/h pela queda prevista pelo modelo do jogo.
   const durFactors = (mobCfg.durabilityRebalance && mobCfg.durabilityRebalance.factors) || {};
-  const killFactor = Math.max(1, Number((durFactors[mob.id] && durFactors[mob.id].killFactor) || 1));
+  const killFactor = Math.max(1, Number((durFactors[mob.id] && durFactors[mob.id].killFactor) || mob.houseKillFactor || 1));
 
   return {
     level: lv,

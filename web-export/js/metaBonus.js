@@ -90,7 +90,7 @@
 
   /**
    * Bloco agregado de bônus permanentes do estado informado.
-   * Ordem: Despertar (árvore), Constelações (completas + coleções),
+   * Ordem: Despertar (bônus automático por nível + árvore legada, hoje vazia), Constelações (completas + coleções),
    * Casas (1ª vitória + Grande Mestre), Sagas (capítulos + saga completa),
    * Armadura Renascida (bônus por reparo, com teto).
    */

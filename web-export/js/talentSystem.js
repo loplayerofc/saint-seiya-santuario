@@ -278,8 +278,9 @@
 
     const earnedByLevel = unlocked ? computeEarnedPointsForLevel(level, cfg) : 0;
     const bonusPoints = unlocked ? entry.bonusPoints : 0;
-    // +Pontos de talento do Despertar (Dádiva do Oitavo Sentido), para cavaleiros desbloqueados.
-    // No servidor não há MetaBonus: lê direto da árvore do Despertar (única fonte de talentPoints).
+    // +Pontos de talento vindos de bônus permanentes (legado). Desde 2026-11-29 o
+    // Despertar não tem mais árvore (getTreeBonus devolve {}), então hoje dá 0;
+    // mantido para compatibilidade caso algum bônus volte a dar talentPoints.
     let metaTalentPoints = 0;
     try {
       if (typeof window !== "undefined" && window.MetaBonus && typeof window.MetaBonus.getBonus === "function") {

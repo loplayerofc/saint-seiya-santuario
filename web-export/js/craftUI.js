@@ -697,7 +697,7 @@ window.CraftUI = (function () {
       return;
     }
 
-    const isSpecial = mode === "full_set" || Number(activeSet.unlockLevel || 1) >= 150;
+    const isSpecial = mode === "full_set" || Number(activeSet.costLevel || activeSet.unlockLevel || 1) >= 150;
     if (!isSpecial) {
       executeForge(mode, 1);
       return;
@@ -1068,7 +1068,7 @@ window.CraftUI = (function () {
         <div class="fg-stats">${statLine(ownedItem)}</div>
         <p class="fg-note">${set.starterSet ? "O kit inicial não é forjado, mas pode ser aprimorado." : "Cada peça é forjada uma única vez. Para deixá-la mais forte, aprimore a raridade ou o nível."}</p>
         <button type="button" class="action-btn full fg-main-btn" data-fg-goto-upgrade="${escapeHtml(ownedItem.id)}">✨ Aprimorar esta peça</button>
-        ${set.starterSet ? `<p class="fg-note small">O primeiro set forjável é <b>Dragão</b> (Nv.100).</p>` : ""}`;
+        ${set.starterSet ? `<p class="fg-note small">O primeiro set forjável é <b>Dragão</b> (Nv.50).</p>` : ""}`;
     }
 
     const check = CM.canCraftPiece(state, set.id, slotKey, 1, { nearMu, playerLevel: lv });
@@ -1317,6 +1317,13 @@ window.CraftUI = (function () {
   function init(initialState) {
     state = initialState;
 
+    const repairBtn = el("btn-fg-repair");
+    if (repairBtn) {
+      repairBtn.addEventListener("click", () => {
+        close();
+        if (window.MetaUI && window.MetaUI.openArmorRepair) window.MetaUI.openArmorRepair();
+      });
+    }
     const closeBtn = el("btn-close-craft");
     if (closeBtn) closeBtn.onclick = close;
     const modal = el("modal-craft");

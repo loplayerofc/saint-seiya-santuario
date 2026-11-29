@@ -27,8 +27,8 @@
       "name": "Câmara de Áries",
       "order": 1,
       "levelRange": [
-        255,
-        280
+        250,
+        255
       ],
       "maxAlive": null,
       "respawnSec": [
@@ -118,8 +118,8 @@
       "name": "Câmara de Touro & Leão",
       "order": 2,
       "levelRange": [
-        280,
-        318
+        255,
+        258
       ],
       "maxAlive": null,
       "respawnSec": [
@@ -207,8 +207,8 @@
       "name": "Câmara de Gêmeos & Virgem",
       "order": 3,
       "levelRange": [
-        368,
-        395
+        261,
+        265
       ],
       "maxAlive": null,
       "respawnSec": [
@@ -300,8 +300,8 @@
       "name": "Salão do Grande Mestre",
       "order": 4,
       "levelRange": [
-        395,
-        435
+        265,
+        268
       ],
       "maxAlive": null,
       "respawnSec": [

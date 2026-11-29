@@ -46,24 +46,23 @@ test("Conversão: save antigo com Despertar ganha recorde 600; quem nunca desper
   assert.ok(Math.abs(AW.getXpRateFactor(old, CFG) - 1 / 1.3) < 1e-9);
 });
 
-test("Mecânicas por Despertar e Ramo de Legado travado até o 2º", () => {
+test("Mecânicas por Despertar (sem árvore: só Troca Rápida e Rota de Elite)", () => {
   const s = { level: 1, awakening: { level: 1, marks: 500, spent: {} } };
   AW.ensureState(s, CFG);
   const u = AW.getUnlocks(s, CFG);
-  assert.deepStrictEqual(u.map((x) => [x.id, x.unlocked]), [["quick_swap", true], ["legacy_branch", false], ["elite_route", false]]);
+  assert.deepStrictEqual(u.map((x) => [x.id, x.unlocked]), [["quick_swap", true], ["elite_route", false]]);
   assert.strictEqual(AW.hasUnlock(s, "quick_swap", CFG), true);
+  s.awakening.level = 3;
+  assert.strictEqual(AW.hasUnlock(s, "elite_route", CFG), true);
+  // Árvore removida (2026-11-29): nada para comprar, nenhum bônus de nó
   const blocked = AW.buyNode(s, "legacy_crit", CFG);
   assert.strictEqual(blocked.ok, false);
-  assert.ok(/2º Despertar/.test(blocked.error));
-  s.awakening.level = 2;
-  const ok = AW.buyNode(s, "legacy_crit", CFG);
-  assert.strictEqual(ok.ok, true);
-  const tb = AW.getTreeBonus(s, CFG);
-  assert.ok(Math.abs(tb.critChancePct - 0.01) < 1e-9, "nó do ramo vira bônus de crítico");
-  // a interface só fala em Pontos de Legado
+  assert.deepStrictEqual(AW.getTreeBonus(s, CFG), {});
+  // a interface não fala mais em Marcas, Pontos de Legado ou árvore
   const ui = fs.readFileSync(path.join(ROOT, "web-export", "js", "metaUI.js"), "utf8");
-  assert.ok(!/>Marcas<|\$\{[^}]*\} Marcas/.test(ui), "metaUI não mostra mais 'Marcas'");
-  assert.ok(/Pontos de Legado/.test(ui));
+  assert.ok(!/>Marcas<|\$\{[^}]*\} Marcas/.test(ui), "metaUI não mostra 'Marcas'");
+  assert.ok(!/Pontos de Legado/.test(ui), "metaUI não mostra 'Pontos de Legado'");
+  assert.ok(/Vel\. de ataque/.test(ui), "janela mostra a velocidade de ataque do Despertar");
 });
 
 test("Prévia do Despertar mostra recorde, XP acelerada, Legado e mecânica liberada", () => {
@@ -72,7 +71,8 @@ test("Prévia do Despertar mostra recorde, XP acelerada, Legado e mecânica libe
   assert.strictEqual(p.allowed, true);
   assert.strictEqual(p.recordLevel, 600);
   assert.strictEqual(p.catchUpXpMult, 3);
-  assert.ok(Math.abs(p.legacyNext.atkPct - 0.02) < 1e-9);
+  assert.ok(Math.abs(p.legacyNext.atkPct - 0.04) < 1e-9);
+  assert.ok(Math.abs(p.legacyNext.attackSpeedPct - 0.01) < 1e-9);
   assert.strictEqual(p.unlockNext.id, "quick_swap");
 });
 

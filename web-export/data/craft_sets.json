@@ -36,8 +36,8 @@
       "dropMaxLevel": 0,
       "color": "#52c4ff",
       "armorSheetCol": 0,
-      "badgeLabel": "Set Inicial (Nv.1–99)",
-      "desc": "Único conjunto inicial dos Cavaleiros de Atena, usado até o nível 99. Já começa equipado no personagem (não dropa); a evolução seguinte (Dragão) libera no nível 100.",
+      "badgeLabel": "Set Inicial (Nv.1–49)",
+      "desc": "Único conjunto inicial dos Cavaleiros de Atena, usado até o nível 49. Já começa equipado no personagem (não dropa); a evolução seguinte (Dragão) libera no nível 50.",
       "slotNames": {
         "helm": "Diadema de Pégaso",
         "chest": "Peitoral de Pégaso",
@@ -70,14 +70,14 @@
       "constellation": "Draco",
       "starterSet": false,
       "craftable": true,
-      "unlockLevel": 100,
+      "unlockLevel": 50,
       "powerLevel": 140,
       "dropMinLevel": 1,
-      "dropMaxLevel": 199,
+      "dropMaxLevel": 139,
       "color": "#4de89f",
       "armorSheetCol": 1,
-      "badgeLabel": "Forja 1 • Nível 100+",
-      "desc": "Primeiro conjunto de forja após o set inicial de Pégaso (Nível 100+). Forjado sob as cachoeiras dos Cinco Picos de Rozan.",
+      "badgeLabel": "Forja 1 • Nível 50+",
+      "desc": "Primeiro conjunto de forja após o set inicial de Pégaso (Nível 50+). Forjado sob as cachoeiras dos Cinco Picos de Rozan.",
       "slotNames": {
         "helm": "Elmo do Dragão",
         "chest": "Peitoral do Dragão",
@@ -101,7 +101,8 @@
           "defPct": 0.33,
           "dmgReductionPct": 0.15
         }
-      }
+      },
+      "costLevel": 100
     },
     {
       "id": "cygnus",
@@ -110,14 +111,14 @@
       "constellation": "Cygnus",
       "starterSet": false,
       "craftable": true,
-      "unlockLevel": 200,
+      "unlockLevel": 100,
       "powerLevel": 240,
-      "dropMinLevel": 150,
-      "dropMaxLevel": 299,
+      "dropMinLevel": 90,
+      "dropMaxLevel": 239,
       "color": "#8be9ff",
       "armorSheetCol": 2,
-      "badgeLabel": "Forja 2 • Nível 200+",
-      "desc": "Segundo conjunto em sequência (Nível 200+). Temperado no gelo eterno da Sibéria, potencializa ataques em área e congela inimigos.",
+      "badgeLabel": "Forja 2 • Nível 100+",
+      "desc": "Segundo conjunto em sequência (Nível 100+). Temperado no gelo eterno da Sibéria, potencializa ataques em área e congela inimigos.",
       "slotNames": {
         "helm": "Diadema do Cisne",
         "chest": "Peitoral do Cisne",
@@ -141,7 +142,8 @@
           "aoeDmgPct": 0.27,
           "frostSlowPct": 0.25
         }
-      }
+      },
+      "costLevel": 200
     },
     {
       "id": "andromeda",
@@ -150,14 +152,14 @@
       "constellation": "Andromeda",
       "starterSet": false,
       "craftable": true,
-      "unlockLevel": 300,
+      "unlockLevel": 150,
       "powerLevel": 340,
-      "dropMinLevel": 250,
-      "dropMaxLevel": 399,
+      "dropMinLevel": 140,
+      "dropMaxLevel": 289,
       "color": "#ff80b5",
       "armorSheetCol": 3,
-      "badgeLabel": "Forja 3 • Nível 300+",
-      "desc": "Terceiro conjunto em sequência (Nível 300+). Correntes protetoras que regeneram o cavaleiro em batalha e drenam energia dos adversários.",
+      "badgeLabel": "Forja 3 • Nível 150+",
+      "desc": "Terceiro conjunto em sequência (Nível 150+). Correntes protetoras que regeneram o cavaleiro em batalha e drenam energia dos adversários.",
       "slotNames": {
         "helm": "Diadema de Andrômeda",
         "chest": "Peitoral de Andrômeda",
@@ -181,7 +183,8 @@
           "hpRegenBonusPct": 0.016,
           "lifeStealPct": 0.075
         }
-      }
+      },
+      "costLevel": 300
     },
     {
       "id": "unicorn",
@@ -190,14 +193,14 @@
       "constellation": "Monoceros",
       "starterSet": false,
       "craftable": true,
-      "unlockLevel": 400,
+      "unlockLevel": 200,
       "powerLevel": 440,
-      "dropMinLevel": 350,
-      "dropMaxLevel": 499,
+      "dropMinLevel": 190,
+      "dropMaxLevel": 339,
       "color": "#c792ff",
       "armorSheetCol": 5,
-      "badgeLabel": "Forja 4 • Nível 400+",
-      "desc": "Quarto conjunto em sequência (Nível 400+). Armadura ágil e veloz que garante mobilidade extrema e alta esquiva contra golpes letais.",
+      "badgeLabel": "Forja 4 • Nível 200+",
+      "desc": "Quarto conjunto em sequência (Nível 200+). Armadura ágil e veloz que garante mobilidade extrema e alta esquiva contra golpes letais.",
       "slotNames": {
         "helm": "Elmo do Unicórnio",
         "chest": "Peitoral do Unicórnio",
@@ -222,7 +225,8 @@
           "dodgeBonus": 0.27,
           "speedPct": 0.225
         }
-      }
+      },
+      "costLevel": 400
     },
     {
       "id": "lion_minor",
@@ -231,14 +235,14 @@
       "constellation": "Leo Minor",
       "starterSet": false,
       "craftable": true,
-      "unlockLevel": 500,
+      "unlockLevel": 250,
       "powerLevel": 530,
-      "dropMinLevel": 450,
-      "dropMaxLevel": 549,
+      "dropMinLevel": 240,
+      "dropMaxLevel": 399,
       "color": "#ffd54f",
       "armorSheetCol": 6,
-      "badgeLabel": "Forja 5 • Nível 500+",
-      "desc": "Quinto conjunto em sequência (Nível 500+). Armadura solar dourada voltada à força ofensiva bruta e técnicas devastadoras.",
+      "badgeLabel": "Forja 5 • Nível 250+",
+      "desc": "Quinto conjunto em sequência (Nível 250+). Armadura solar dourada voltada à força ofensiva bruta e técnicas devastadoras.",
       "slotNames": {
         "helm": "Elmo de Leão Menor",
         "chest": "Peitoral de Leão Menor",
@@ -262,7 +266,8 @@
           "atkPct": 0.3,
           "skillDmgPct": 0.18
         }
-      }
+      },
+      "costLevel": 500
     },
     {
       "id": "phoenix",
@@ -271,14 +276,14 @@
       "constellation": "Phoenix",
       "starterSet": false,
       "craftable": true,
-      "unlockLevel": 550,
+      "unlockLevel": 300,
       "powerLevel": 600,
-      "dropMinLevel": 500,
+      "dropMinLevel": 290,
       "dropMaxLevel": 600,
       "color": "#ff6e40",
       "armorSheetCol": 4,
-      "badgeLabel": "Forja 6 • Nível 550+",
-      "desc": "Sexto e supremo conjunto (Nível 550+). A armadura imortal das cinzas que permite renascer uma vez por combate com Cosmo e HP restaurados.",
+      "badgeLabel": "Forja 6 • Nível 300+",
+      "desc": "Sexto e supremo conjunto (Nível 300+). A armadura imortal das cinzas que permite renascer uma vez por combate com Cosmo e HP restaurados.",
       "slotNames": {
         "helm": "Elmo da Fênix",
         "chest": "Peitoral da Fênix",
@@ -302,7 +307,8 @@
           "phoenixRevivePct": 0.55,
           "atkPct": 0.225
         }
-      }
+      },
+      "costLevel": 550
     }
   ]
 }

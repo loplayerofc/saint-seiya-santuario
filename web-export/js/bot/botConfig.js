@@ -34,6 +34,7 @@ window.BotConfig = (function () {
         followAttack: true,
         prioritizeBoss: true,
         lureEnabled: false,
+        autoAbyssTower: false, // Torre do Abismo: o bot vai até o portal e ativa sozinho (só se o jogador marcar)
         lureMinMonsters: 4,
         targetPriority: "nearest", // "nearest" | "lowestHp"
         selectedMonsters: {}, // { "Recruta de Treino": true, ... } vazio = todos da região
@@ -158,6 +159,7 @@ window.BotConfig = (function () {
         followAttack: raw.hunt?.followAttack !== undefined ? Boolean(raw.hunt.followAttack) : def.hunt.followAttack,
         prioritizeBoss: raw.hunt?.prioritizeBoss !== undefined ? Boolean(raw.hunt.prioritizeBoss) : def.hunt.prioritizeBoss,
         lureEnabled: Boolean(raw.hunt?.lureEnabled ?? def.hunt.lureEnabled),
+        autoAbyssTower: Boolean(raw.hunt?.autoAbyssTower ?? def.hunt.autoAbyssTower),
         lureMinMonsters: Math.max(2, Math.min(12, Number(raw.hunt?.lureMinMonsters ?? def.hunt.lureMinMonsters))),
         selectedMonsters: { ...(raw.hunt?.selectedMonsters || {}) },
         radiusTiles: Math.max(2, Math.min(999, Number(raw.hunt?.radiusTiles ?? def.hunt.radiusTiles))),

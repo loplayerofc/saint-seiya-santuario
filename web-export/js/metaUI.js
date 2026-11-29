@@ -33,7 +33,6 @@ window.MetaUI = (function () {
     ritualGold: "assets/remake/fx/awakening_ritual_gold_v3.png?v=20261125-v4",
     ritualRebirth: "assets/remake/fx/awakening_ritual_rebirth_v3.png?v=20261125-v4"
   };
-  const TREE_ICON_CELL = { xp: 0, drop: 1, offline: 2, cosmo: 3, talent: 4, aura: 5 };
   const SHARD_ICON_CELL = {
     aries: 0, taurus: 1, gemini: 2, cancer: 3, leo: 4, virgo: 5, libra: 6, scorpio: 7,
     sagittarius: 8, capricorn: 9, aquarius: 10, pisces: 11,
@@ -59,17 +58,16 @@ window.MetaUI = (function () {
   }
   function fmt(n) { return Math.floor(Number(n) || 0).toLocaleString("pt-BR"); }
 
-  /* Selo de Pontos de Legado no botão mobile do Despertar (☰ → ✦). */
+  /* Selo do nível de Despertar no botão mobile do Despertar (☰ → ✦). */
   function updateMobileBadges() {
     try {
       const badge = document.getElementById("m-awakening-badge");
       if (!badge) return;
-      const marks = Math.floor(Number((state && state.awakening && state.awakening.marks) || 0));
-      const count = Number((state && state.awakening && state.awakening.count) || 0);
-      if (marks > 0 || count > 0) {
-        badge.textContent = String(marks > 0 ? marks : count);
+      const lv = Math.floor(Number((state && state.awakening && state.awakening.level) || 0));
+      if (lv > 0) {
+        badge.textContent = String(lv);
         badge.classList.remove("hidden");
-        badge.title = `${marks} Pontos de Legado · ${count} Despertares`;
+        badge.title = `Despertar ${lv}`;
       } else {
         badge.textContent = "";
         badge.classList.add("hidden");
@@ -242,9 +240,7 @@ window.MetaUI = (function () {
     const level = Math.floor(Number(state.level) || 1);
     const gate = aw.canAwaken(state, awCfg);
     const awState = state.awakening;
-    const marks = awState.marks;
     updateMobileBadges();
-    const treeBonus = aw.getTreeBonus(state, awCfg);
 
     const gateHtml = gate.ok
       ? (gate.maxed
@@ -252,19 +248,46 @@ window.MetaUI = (function () {
         : `<span class="meta-pill ok">Pronto para Despertar</span>`)
       : `<span class="meta-pill warn">${esc(gate.reason || `Requer nível ${awCfg.reqLevel} — você está no nível ${level}`)}</span>`;
 
-    // Fase B: bônus de Legado (crescente), XP acelerada até o recorde, mecânicas
+    // Bônus AUTOMÁTICO do Despertar (2026-11-29): só aura + HP/Cosmo + dano + vel. de ataque
     const prog = awCfg.progression || {};
     const awLv = Math.max(0, Math.floor(Number((state.awakening && state.awakening.level) || 0)));
     const xpFactor = aw.getXpRateFactor ? aw.getXpRateFactor(state, awCfg) : 1;
-    const legacy = aw.getRebirthBonus ? aw.getRebirthBonus(state, awCfg) : {};
     const record = aw.getRecordLevel ? aw.getRecordLevel(state, awCfg) : 0;
     const catching = aw.isCatchingUp ? aw.isCatchingUp(state, awCfg) : false;
     const pctTxt = (v) => `${(Math.round((Number(v) || 0) * 1000) / 10).toString().replace(".", ",")}%`;
     const catchMult = Math.max(1, Number(prog.catchUpXpMult) || 1);
-    const rebirthHtml = awLv > 0
-      ? `<span class="meta-pill gold" title="Bônus de Legado: cresce devagar nos primeiros Despertares e acelera com muitos. No PvP vale metade.">✦ Legado ${awLv}× · +${pctTxt(legacy.atkPct)} ATK · +${pctTxt(legacy.hpPct)} HP · +${pctTxt(legacy.cosmoPct)} Cosmo</span>
-         <span class="meta-pill ${catching ? "ok" : ""}" title="Abaixo do nível recorde o XP rende mais e os mapas ficam liberados até ele.">${catching ? `⚡ XP ×${xpFactor.toFixed(2).replace(".", ",")} até o Nv. ${record} (recorde)` : `Recorde: Nv. ${record} · XP ×${xpFactor.toFixed(2).replace(".", ",")}`} · mapas liberados até o Nv. ${record}</span>`
-      : `<span class="meta-pill" title="Depois de despertar, subir de novo até o nível recorde rende XP ×${catchMult} e os mapas ficam liberados. O bônus de Legado começa pequeno e cresce com muitos Despertares.">1º Despertar exige o Grande Mestre · depois: XP ×${catchMult} até o recorde</span>`;
+    const bonusAt = (n) => (n > 0 && aw.getRebirthBonus ? aw.getRebirthBonus({ awakening: { level: n } }, awCfg) : {});
+    const cur = bonusAt(awLv);
+    const maxLv = Number(awCfg.maxAwakeningLevel || 20);
+    const nextLv = Math.min(maxLv, awLv + 1);
+    const nxt = awLv < maxLv ? bonusAt(nextLv) : null;
+    const aura = awCfg.aura && Array.isArray(awCfg.aura.levels) ? awCfg.aura.levels : [];
+    const auraLevel = aw.getAuraLevel(state, awCfg);
+    const auraName = (lv) => { const a = aura.find((x) => x.level === lv); return a ? a.name : null; };
+    const rows = [
+      { icon: "✨", label: "Aura", cur: auraLevel > 0 ? `Aura ${auraLevel} — ${esc(auraName(auraLevel) || "")}` : "—", next: nxt ? (nextLv <= awCfg.auraMaxLevel ? `Aura ${nextLv} — ${esc(auraName(nextLv) || "")}` : `Aura ${awCfg.auraMaxLevel} (máx.)`) : "" },
+      { icon: "❤️", label: "Vida (HP)", cur: `+${pctTxt(cur.hpPct)}`, next: nxt ? `+${pctTxt(nxt.hpPct)}` : "" },
+      { icon: "🔷", label: "Cosmo", cur: `+${pctTxt(cur.cosmoPct)}`, next: nxt ? `+${pctTxt(nxt.cosmoPct)}` : "" },
+      { icon: "⚔️", label: "Dano (ATQ)", cur: `+${pctTxt(cur.atkPct)}`, next: nxt ? `+${pctTxt(nxt.atkPct)}` : "" },
+      { icon: "⚡", label: "Vel. de ataque", cur: `+${pctTxt(cur.attackSpeedPct)}`, next: nxt ? `+${pctTxt(nxt.attackSpeedPct)}` : "" }
+    ];
+    const bonusTable = `
+      <table class="meta-awk-table" style="width:100%;border-collapse:collapse;margin:4px 0 8px;">
+        <thead><tr style="text-align:left;opacity:.8">
+          <th style="padding:4px 6px">Bônus</th>
+          <th style="padding:4px 6px">Agora (Despertar ${awLv})</th>
+          ${nxt ? `<th style="padding:4px 6px;color:#ffd54f">No próximo (Despertar ${nextLv})</th>` : ""}
+        </tr></thead>
+        <tbody>${rows.map((r) => `<tr style="border-top:1px solid rgba(255,255,255,.08)">
+          <td style="padding:5px 6px">${r.icon} ${r.label}</td>
+          <td style="padding:5px 6px"><b class="meta-desc-num">${r.cur}</b></td>
+          ${nxt ? `<td style="padding:5px 6px;color:#ffd54f"><b>${r.next}</b></td>` : ""}
+        </tr>`).join("")}</tbody>
+      </table>`;
+
+    const xpHtml = awLv > 0
+      ? `<span class="meta-pill ${catching ? "ok" : ""}" title="Abaixo do nível recorde o XP rende mais e os mapas ficam liberados até ele.">${catching ? `⚡ XP ×${xpFactor.toFixed(2).replace(".", ",")} até o Nv. ${record} (recorde)` : `Recorde: Nv. ${record} · XP ×${xpFactor.toFixed(2).replace(".", ",")}`} · mapas liberados até o Nv. ${record}</span>`
+      : `<span class="meta-pill">1º Despertar exige o Grande Mestre · depois: XP ×${catchMult} até o recorde</span>`;
 
     const unlocksHtml = (aw.getUnlocks ? aw.getUnlocks(state, awCfg) : []).map((u) => `
       <div class="meta-aura-chip ${u.unlocked ? "unlocked" : ""}" title="${esc(u.desc || "")}">
@@ -272,49 +295,10 @@ window.MetaUI = (function () {
         <small class="muted-note" style="display:block">${esc(u.desc || "")}</small>
       </div>`).join("");
 
-    const treeHtml = Object.entries(awCfg.tree).map(([nodeId, def]) => {
-      const rank = aw.getNodeRank(state, nodeId);
-      const maxR = Number(def.maxRanks || 0);
-      const cost = aw.nodeCost(def, rank);
-      const maxed = rank >= maxR;
-      const reqAw = Math.max(0, Math.floor(Number(def.reqAwakening) || 0));
-      const lockedAw = awLv < reqAw;
-      const canBuy = !maxed && !lockedAw && marks >= cost;
-      const val = def.format === "int" ? `+${def.valuePerRank}` : pctOf(def.valuePerRank);
-      const desc = (def.desc || "").replace("{v}", def.format === "int" ? def.valuePerRank : Math.round(def.valuePerRank * 100));
-      const valShown = def.format === "int"
-        ? `+${rank}`
-        : pctOf(def.valuePerRank * rank);
-      return `
-        <div class="meta-node ${maxed ? "maxed" : canBuy ? "available" : ""} ${lockedAw ? "locked" : ""}" data-node="${nodeId}"${lockedAw ? ` style="opacity:.55"` : ""}>
-          <div class="meta-node-icon">${icoCell(ART.awakeningIcons, TREE_ICON_CELL[def.icon] ?? 5, 0, 64, 30)}</div>
-          <div class="meta-node-info">
-            <b>${esc(def.name)}</b>
-            <span class="muted-note">${esc(desc)}</span>
-            <span class="meta-node-rank">Rank ${rank}/${maxR} <b class="meta-desc-num">${valShown}</b></span>
-          </div>
-          <button class="meta-btn ${canBuy ? "primary" : ""}" data-buy-node="${nodeId}" ${canBuy ? "" : "disabled"}>
-            ${maxed ? "MÁX" : lockedAw ? `🔒 ${reqAw}º Desp.` : `${cost} ✦`}
-          </button>
-        </div>`;
-    }).join("");
-
-    const aura = awCfg.aura && Array.isArray(awCfg.aura.levels) ? awCfg.aura.levels : [];
-    const auraLevel = aw.getAuraLevel(state, awCfg);
     const auraHtml = aura.map((a) => `
       <div class="meta-aura-chip ${auraLevel >= a.level ? "unlocked" : ""}" title="${esc(a.name)}">
-        <span class="meta-aura-glow l${a.level}"></span> Aura ${a.level}: ${esc(a.name)}${auraLevel >= a.level ? " ✓" : ""}
+        <span class="meta-aura-glow l${a.level}"></span> Aura ${a.level}: ${esc(a.name)}${auraLevel >= a.level ? " ✓" : ` 🔒 ${a.level}º Despertar`}
       </div>`).join("");
-
-    const bonusSummary = [];
-    if (treeBonus.xpPct) bonusSummary.push(`<div>+${(treeBonus.xpPct * 100).toFixed(0)}% XP</div>`);
-    if (treeBonus.dropPct) bonusSummary.push(`<div>+${(treeBonus.dropPct * 100).toFixed(0)}% Drop</div>`);
-    if (treeBonus.offlinePct) bonusSummary.push(`<div>+${(treeBonus.offlinePct * 100).toFixed(0)}% Offline</div>`);
-    if (treeBonus.cosmoRegenPct) bonusSummary.push(`<div>+${(treeBonus.cosmoRegenPct * 100).toFixed(0)}% Regen. Cosmo</div>`);
-    if (treeBonus.critChancePct) bonusSummary.push(`<div>+${(treeBonus.critChancePct * 100).toFixed(0)}% Crítico</div>`);
-    if (treeBonus.attackSpeedPct) bonusSummary.push(`<div>+${(treeBonus.attackSpeedPct * 100).toFixed(0)}% Vel. Ataque</div>`);
-    if (treeBonus.lifeDrainPct) bonusSummary.push(`<div>+${(treeBonus.lifeDrainPct * 100).toFixed(1).replace(".", ",")}% Roubo de Vida</div>`);
-    if (treeBonus.talentPoints) bonusSummary.push(`<div>+${treeBonus.talentPoints} Ponto de Talento</div>`);
 
     const badgeCell = awState.level >= 4 ? 11 : (awState.level >= 2 ? 10 : (awState.level >= 1 ? 9 : 8));
     win.body.innerHTML = `
@@ -324,19 +308,20 @@ window.MetaUI = (function () {
           <div><b>Despertar ${awState.level}</b><span class="muted-note">${esc(awCfg.name)}</span></div>
           ${awState.level > 0 ? icoCell(ART.awakeningIcons, badgeCell, 1, 64, 40) : ""}
         </div>
-        <div class="meta-marks-balance">${icoCell(ART.awakeningIcons, 6, 1, 64, 20)}<b>${fmt(marks)}</b><span>Pontos de Legado</span></div>
         ${gateHtml}
-        ${rebirthHtml}
+        ${xpHtml}
       </div>
-      <div class="meta-bonus-strip">${bonusSummary.length ? bonusSummary.join("") : "<div class='muted-note'>Nenhum bônus da árvore ainda — gaste Pontos de Legado abaixo.</div>"}</div>
-      <h4 class="meta-section-title">Árvore do Oitavo Sentido</h4>
-      <div class="meta-tree-grid">${treeHtml}</div>
-      <h4 class="meta-section-title">Mecânicas do Despertar</h4>
-      <div class="meta-aura-list">${unlocksHtml}</div>
+      <div class="meta-awaken-hint" style="margin:6px 0">
+        <span>Como funciona: no <b>nível ${awCfg.reqLevel}</b> você pode Despertar. O personagem volta ao nível 1, mas <b>ganha para sempre</b> uma aura nova e mais <b>Vida, Cosmo, Dano e Velocidade de ataque</b>. Quanto mais Despertares, maior o bônus. Não há nada para comprar: tudo é automático.</span>
+      </div>
+      <h4 class="meta-section-title">Bônus do Despertar</h4>
+      ${bonusTable}
       <h4 class="meta-section-title">Auras do Despertar (${auraLevel}/${awCfg.auraMaxLevel})</h4>
       <div class="meta-aura-list">${auraHtml}</div>
+      <h4 class="meta-section-title">Extras liberados</h4>
+      <div class="meta-aura-list">${unlocksHtml}</div>
       <div class="meta-awaken-hint">
-        <span class="muted-note">Disponível no nível ${awCfg.reqLevel}. Consome todo o progresso atual em troca de Pontos de Legado, poder permanente e XP ×${catchMult} até o seu recorde.</span>
+        <span class="muted-note">Depois de despertar, subir de novo até o seu recorde rende XP ×${catchMult} e os mapas ficam liberados até ele. No PvP o bônus do Despertar vale metade.</span>
       </div>`;
 
     // Botão primário fixo na barra de ações da janela (à vista em mobile e desktop)
@@ -346,17 +331,6 @@ window.MetaUI = (function () {
         ${gate.maxed ? "✦ DESPERTAR MAXIMIZADO ✦" : "🔮 REALIZAR DESPERTAR 🔮"}
       </button>
     `);
-
-    win.body.querySelectorAll("[data-buy-node]").forEach((btn) => {
-      btn.onclick = () => {
-        const res = aw.buyNode(state, btn.dataset.buyNode, awCfg);
-        if (window.GameLog) window.GameLog(res.ok
-          ? `✦ Nó do Despertar melhorado! Pontos de Legado restantes: ${res.marksLeft}`
-          : `⚠️ ${res.error}`, res.ok ? "loot" : "warn");
-        renderAwakening();
-        if (window.GameUI && window.GameUI.renderAll) window.GameUI.renderAll();
-      };
-    });
 
     const awakenBtn = win.root.querySelector("#btn-awaken-now");
     if (awakenBtn) {
@@ -368,8 +342,8 @@ window.MetaUI = (function () {
           danger: true,
           confirmLabel: "Despertar agora",
           bodyHtml: `
-            <p>Ganhará <b class="meta-desc-num">+1 Despertar (nível ${preview.nextAwakeningLevel})</b>, <b class="meta-desc-num">${preview.marksGain} Pontos de Legado</b>${preview.auraUnlocked ? ` e a <b>Aura ${preview.auraUnlocked}</b>` : ""}.</p>
-            <p>Bônus de Legado passa a <b class="meta-desc-num">+${pctTxt(preview.legacyNext && preview.legacyNext.atkPct)} ATK / +${pctTxt(preview.legacyNext && preview.legacyNext.hpPct)} HP</b>. Recomeça no nível 1 com <b class="meta-desc-num">XP ×${preview.catchUpXpMult}</b> e mapas liberados até o <b>Nv. ${preview.recordLevel}</b>.${preview.unlockNext ? ` Libera: <b>${esc(preview.unlockNext.name)}</b> — ${esc(preview.unlockNext.desc || "")}` : ""}</p>
+            <p>Ganhará <b class="meta-desc-num">+1 Despertar (nível ${preview.nextAwakeningLevel})</b>${preview.auraUnlocked ? ` e a <b>Aura ${preview.auraUnlocked}</b>` : ""}.</p>
+            <p>Bônus do Despertar passa a <b class="meta-desc-num">+${pctTxt(preview.legacyNext && preview.legacyNext.hpPct)} Vida / +${pctTxt(preview.legacyNext && preview.legacyNext.cosmoPct)} Cosmo / +${pctTxt(preview.legacyNext && preview.legacyNext.atkPct)} Dano / +${pctTxt(preview.legacyNext && preview.legacyNext.attackSpeedPct)} Vel. de ataque</b>. Recomeça no nível 1 com <b class="meta-desc-num">XP ×${preview.catchUpXpMult}</b> e mapas liberados até o <b>Nv. ${preview.recordLevel}</b>.${preview.unlockNext ? ` Libera: <b>${esc(preview.unlockNext.name)}</b> — ${esc(preview.unlockNext.desc || "")}` : ""}</p>
             <div class="meta-preview-cols">
               <div class="meta-preview-col"><h5>⚠️ Será RESETADO</h5><ul>${Object.values(preview.resets).map((r) => `<li>${esc(r)}</li>`).join("")}</ul></div>
               <div class="meta-preview-col"><h5>🔒 Será MANTIDO</h5><ul>${preview.keeps.map((k) => `<li>${esc(k)}</li>`).join("")}</ul></div>
@@ -431,7 +405,7 @@ window.MetaUI = (function () {
     if (window.GameEngine && window.GameEngine.loadRegion) {
       window.GameEngine.loadRegion("sanctuary_athena", 19, 20, { manualTeleport: true });
     }
-    if (window.GameLog) window.GameLog(`✦ DESPERTAR ${res.awakeningLevel} CONCLUÍDO! +${res.marksGain} Pontos de Legado.`, "loot");
+    if (window.GameLog) window.GameLog(`✦ DESPERTAR ${res.awakeningLevel} CONCLUÍDO! Aura e bônus de Vida, Cosmo, Dano e Vel. de ataque aumentados.`, "loot");
     renderAwakening();
     if (window.GameUI && window.GameUI.renderAll) window.GameUI.renderAll();
   }
@@ -465,9 +439,9 @@ window.MetaUI = (function () {
           const dot = shardCell != null
             ? icoCell(ART.constellationShards, shardCell % 12, Math.floor(shardCell / 12), 64, 18)
             : `<span class="meta-shard-dot" style="--c:${esc(k.shardColor)}"></span>`;
-          return `<button class="meta-atlas-item ${sel} ${p.completed ? "completed" : ""}" data-atlas-pick="${k.id}">
+          return `<button class="meta-atlas-item ${sel} ${p.completed ? "completed" : ""}" data-atlas-pick="${k.id}" title="${esc(`${k.name}: ${k.bonusLabel || ""}`)}">
             ${dot}
-            <span class="meta-atlas-name">${esc(k.name)}</span>
+            <span class="meta-atlas-name">${esc(k.name)} <small class="muted-note">${esc(k.bonusLabel || "")}</small></span>
             <span class="meta-atlas-cnt">${p.have}/${p.need}${p.completed ? " ✓" : ""}</span>
           </button>`;
         }).join("")}
@@ -477,11 +451,49 @@ window.MetaUI = (function () {
     const bonusKeys = Object.entries(bonus).map(([k, v]) =>
       `<span class="meta-pill ok">${esc(BONUS_LABELS[k] || k)} ${pctOf(v)}</span>`).join("");
 
+    // Constelação selecionada: o que ela dá e quanto falta
+    const selK = cs.findConstellation(atlasCfg, atlasSelConstId);
+    const selP = selK ? cs.getProgress(state, atlasCfg, selK.id) : null;
+    const selHtml = selK && selP ? `
+      <div class="meta-awaken-hint" style="margin:6px 0">
+        <b>${esc(selK.name)}</b> — ${selP.completed
+          ? `<span style="color:#69f0ae">✓ completa: <b>${esc(selK.bonusLabel || "")}</b> ativo para sempre</span>`
+          : `${selP.have}/${selP.need} estrelas acesas · ao completar ganha <b style="color:#ffd54f">${esc(selK.bonusLabel || "")}</b> permanente (faltam ${selP.need - selP.have} estilhaços)`}
+      </div>` : "";
+
+    // De onde vêm os estilhaços (dados de constellations.json → globalDrops)
+    const gd = atlasCfg.globalDrops || {};
+    const sources = [
+      gd.bossShardChance ? `Chefes dos mapas: ${Math.round(gd.bossShardChance * 100)}% de chance (+${gd.bossShardQty || 1}; chefe de 500 abates: +${gd.map500ShardQty || 2})` : null,
+      gd.houseFirstClearQty ? `1ª vitória em cada Casa do Zodíaco: +${gd.houseFirstClearQty}` : null,
+      (gd.weeklyLootQtyMin || gd.weeklyLootQtyMax) ? `Loot semanal das Casas: +${gd.weeklyLootQtyMin || 1}–${gd.weeklyLootQtyMax || gd.weeklyLootQtyMin || 1}` : null,
+      gd.sagaChapterQty ? `Capítulos da Campanha: +${gd.sagaChapterQty} (saga completa: +${gd.sagaCompletionQty || 0})` : null
+    ].filter(Boolean);
+
+    // Coleções (bônus extra por grupo)
+    const cb = atlasCfg.collectionBonuses || {};
+    const countGroup = (g) => (atlasCfg.constellations || []).filter((k) => k.group === g);
+    const collRows = [
+      cb.bronze_all ? { label: cb.bronze_all.label, bonus: cb.bronze_all.bonus, have: countGroup("bronze").filter((k) => cs.isCompleted(state, k.id)).length, need: countGroup("bronze").length } : null,
+      cb.zodiac_all ? { label: cb.zodiac_all.label, bonus: cb.zodiac_all.bonus, have: countGroup("zodiac").filter((k) => cs.isCompleted(state, k.id)).length, need: countGroup("zodiac").length } : null,
+      cb.all ? { label: cb.all.label, bonus: cb.all.bonus, have: done, need: (atlasCfg.constellations || []).length } : null
+    ].filter(Boolean).map((r) => {
+      const ok = r.have >= r.need && r.need > 0;
+      const bl = Object.entries(r.bonus || {}).map(([k, v]) => `${esc(BONUS_LABELS[k] || k)} ${pctOf(v)}`).join(", ");
+      return `<span class="meta-pill ${ok ? "ok" : ""}" title="${esc(r.label)}">${ok ? "✓" : `${r.have}/${r.need}`} ${esc(r.label)}: ${bl}</span>`;
+    }).join(" ");
+
     win.body.innerHTML = `
       <div class="meta-awaken-top">
-        <div><b>Atlas Celeste</b> <span class="muted-note">— ${done}/${(atlasCfg.constellations || []).length} constelações • ${fmt(totalShards)}/${fmt(needed)} estilhaços</span></div>
-        <div class="meta-bonus-strip atlas">${bonusKeys || "<span class='muted-note'>Complete constelações para bônus permanentes.</span>"}</div>
+        <div><b>Atlas Celeste</b> <span class="muted-note">— ${done}/${(atlasCfg.constellations || []).length} constelações completas</span></div>
+        <div class="meta-bonus-strip atlas">${bonusKeys || "<span class='muted-note'>Nenhum bônus ainda.</span>"}</div>
       </div>
+      <div class="meta-awaken-hint" style="margin:6px 0;line-height:1.45">
+        <b>Para que serve:</b> é uma coleção de <b>bônus permanentes</b> (Ataque, Vida, Cosmo, Drop, XP...). Cada <b>estilhaço estelar</b> que você ganha acende 1 estrela de uma constelação; ao acender todas, o bônus dela fica <b>ativo para sempre</b> — inclusive depois do Despertar. Não precisa fazer nada aqui: os estilhaços entram sozinhos (só em constelações ainda incompletas).<br>
+        <b>Onde ganhar estilhaços:</b> ${sources.map((t) => esc(t)).join(" · ")}.
+      </div>
+      ${collRows ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 6px">${collRows}</div>` : ""}
+      ${selHtml}
       <div class="meta-atlas-layout">
         <div class="meta-atlas-list">${listHtml}</div>
         <div class="meta-atlas-sky">
@@ -499,13 +511,10 @@ window.MetaUI = (function () {
     // Barra de ações fixa com o resumo do Atlas
     renderActionFoot("atlas", `
       <div class="meta-foot-info">
-        <span><b>${done}</b>/${(atlasCfg.constellations || []).length} constelações</span>
-        <span><b>${fmt(totalShards)}</b>/${fmt(needed)} estilhaços</span>
+        <span><b>${done}</b>/${(atlasCfg.constellations || []).length} constelações completas</span>
+        <span><b>${fmt(totalShards)}</b>/${fmt(needed)} estrelas acesas</span>
       </div>
-      <button class="meta-foot-btn meta-btn" id="btn-atlas-travel">🌌 Viajar para o Santuário</button>
     `);
-    const at = win.root.querySelector("#btn-atlas-travel");
-    if (at) at.onclick = () => travelToRegion("sanctuary_athena");
 
     drawAtlasSky(atlasCfg);
   }
@@ -818,87 +827,137 @@ window.MetaUI = (function () {
     const slotLabels = { helm: "Diadema", chest: "Peitoral", gauntlets: "Manoplas", greaves: "Grevas", relic: "Relíquia" };
     const mapId = (window.GameEngine && window.GameEngine.getCurrentMap && window.GameEngine.getCurrentMap()) ?
       window.GameEngine.getCurrentMap().id : state.regionId;
-    const npcRegions = (armorCfg.repair && armorCfg.repair.npcRegionIds) || [];
+    const rep = armorCfg.repair || {};
+    const npcRegions = rep.npcRegionIds || [];
     const nearMu = npcRegions.includes(mapId);
     const cost = as.getRepairCost(state, armorCfg, { nearMu });
-    const blood = (state.materials && state.materials[armorCfg.material.id]) || 0;
-    const canPay = (state.gold || 0) >= cost.gold && blood >= cost.blood;
+    const bloodId = armorCfg.material.id;
+    const bloodName = armorCfg.material.name;
+    const blood = (state.materials && state.materials[bloodId]) || 0;
+    const optional = Boolean(cost.bloodOptional);
     const anyMissing = cost.missingDur > 0;
+    const canPayGold = (state.gold || 0) >= cost.gold;
+    const canNormal = anyMissing && canPayGold && blood >= (cost.blood || 0);
+    const canReinforced = optional && anyMissing && canPayGold && blood >= (cost.reinforcedBlood || 0);
     const broken = as.countBroken(state);
+    const brokenPct = Math.round((armorCfg.brokenPieceStatFactor ?? 0.25) * 100);
+    const lossTxt = `${armorCfg.deathDurLossMin}–${armorCfg.deathDurLossMax}`;
+    const rebornStep = ((armorCfg.reborn.bonusPerRepairPct || 0) * 100).toFixed(1).replace(".", ",");
+    const rebornCap = pctOf(armorCfg.reborn.maxBonusPctPerPiece, 0);
+    const muName = esc(rep.remoteNpcName || "Mu de Áries");
 
     const rows = as.SLOT_KEYS.map((k) => {
       const dur = as.getDurability(state, k);
       const reborn = as.getRebornBonusPct(state, armorCfg, k);
       const brokenPiece = dur <= 0;
       const p = Math.round((dur / armorCfg.maxDurability) * 100);
+      const status = brokenPiece ? `<span style="color:#ff5252">QUEBRADA (só ${brokenPct}% dos atributos)</span>` : (dur <= 30 ? `<span style="color:#ffab40">Gasta</span>` : `<span style="color:#69f0ae">OK</span>`);
       return `
         <div class="meta-dur-row ${brokenPiece ? "broken" : dur < 30 ? "low" : ""}">
           <span class="meta-dur-name">${esc(slotLabels[k])}${brokenPiece ? " ⚠️" : ""}</span>
           <div class="meta-dur-track"><div class="meta-dur-fill" style="width:${p}%"></div></div>
           <span class="meta-dur-val">${dur}/${armorCfg.maxDurability}</span>
-          <span class="meta-dur-reborn" title="Armadura Renascida">R${reborn > 0 ? pctOf(reborn, 1) : "—"}</span>
+          <span class="meta-dur-reborn" title="Bônus permanente da Armadura Renascida nesta peça">${status}${reborn > 0 ? ` · Renascida +${pctOf(reborn, 1)}` : ""}</span>
         </div>`;
     }).join("");
     const bloodIco = icoCell(ART.materialsIcons, 0, 0, 64, 18);
+    const goldIco = `<img src="assets/ui/icon_gold.png" alt="" style="width:14px;height:14px;vertical-align:-2px;">`;
+    const missingGold = Math.max(0, cost.gold - (state.gold || 0));
 
     win.body.innerHTML = `
       <div class="meta-awaken-top">
-        <div><b>Armadura ${esc(tierDef.name)}</b> <span class="muted-note">— durabilidade por peça • morrer desgasta</span></div>
-        <div>${broken > 0 ? `<span class="meta-pill danger">${broken} peça(s) quebrada(s) — atributos reduzidos</span>` : `<span class="meta-pill ok">Armadura íntegra</span>`}</div>
+        <div><b>Armadura ${esc(tierDef.name)}</b></div>
+        <div>${broken > 0 ? `<span class="meta-pill danger">${broken} peça(s) quebrada(s) — atributos reduzidos</span>` : (anyMissing ? `<span class="meta-pill warn">Armadura desgastada</span>` : `<span class="meta-pill ok">Armadura íntegra</span>`)}</div>
+      </div>
+      <div class="meta-awaken-hint" style="margin:6px 0;line-height:1.45">
+        <b>Como funciona</b><br>
+        • Cada vez que você <b>morre</b>, todas as peças perdem <b>${lossTxt}</b> de durabilidade.<br>
+        • Peça com <b>0</b> fica <b>quebrada</b> e entrega só <b>${brokenPct}%</b> dos atributos dela.<br>
+        • <b>Reparar custa só ouro</b> e funciona em qualquer lugar${npcRegions.length ? ` (longe do ${muName} — Santuário ou Rodório &amp; Jamiel — custa +${Math.round((rep.remoteMarkupPct || 0) * 100)}%)` : ""}.<br>
+        ${optional ? `• <b>Reparo reforçado</b> (opcional): gasta ${rep.bloodPerReinforcedPiece ?? 1} ${bloodIco} ${esc(bloodName)} por peça e deixa a peça <b>+${rebornStep}% mais forte para sempre</b> (Armadura Renascida, até ${rebornCap} por peça). ${esc(bloodName)} vem da 1ª vitória em cada Casa do Zodíaco, do Grande Mestre e do loot semanal das Casas.` : ""}
       </div>
       <div class="meta-dur-list">${rows}</div>
       <div class="meta-repair-panel">
         <div class="meta-repair-costs">
-          <span>🔨 Custo do reparo${nearMu ? "" : " (longe do Mu: +25%)"}:</span>
-          <span><b class="meta-desc-num">${fmt(cost.gold)}</b> <img src="assets/ui/icon_gold.png" alt="" style="width:14px;height:14px;vertical-align:-2px;"> Ouro</span>
-          <span><b class="meta-desc-num">${cost.blood}</b> ${bloodIco} ${esc(armorCfg.material.name)} (você tem: ${blood})</span>
-          ${cost.discountPct ? `<span class="meta-pill ok">Bônus de Áries: -${Math.round(cost.discountPct * 100)}%</span>` : ""}
+          ${anyMissing ? `
+          <span>🔨 Reparo: <b class="meta-desc-num">${fmt(cost.gold)}</b> ${goldIco} Ouro${cost.blood ? ` + <b>${cost.blood}</b> ${bloodIco} ${esc(bloodName)}` : ""} <span class="muted-note">(${fmt(cost.missingDur)} pontos × ${fmt(cost.perPoint)} ouro${nearMu ? "" : `, +${Math.round((rep.remoteMarkupPct || 0) * 100)}% longe do Mu`})</span></span>
+          ${optional ? `<span>🩸 Reforçado: <b class="meta-desc-num">${fmt(cost.gold)}</b> ${goldIco} + <b>${cost.reinforcedBlood}</b> ${bloodIco} ${esc(bloodName)} <span class="muted-note">(você tem ${blood})</span></span>` : ""}
+          ${!canPayGold ? `<span class="meta-pill warn">Faltam ${fmt(missingGold)} de ouro</span>` : ""}
+          ${cost.discountPct ? `<span class="meta-pill ok">Bônus de Áries: -${Math.round(cost.discountPct * 100)}%</span>` : ""}` : `<span>✓ Nada para reparar agora. Volte aqui depois de morrer algumas vezes.</span>`}
         </div>
-        <button class="meta-btn primary" id="btn-armor-repair" ${anyMissing && canPay ? "" : "disabled"}>
-          ${anyMissing ? "🔨 Reparar" : "Sem reparos necessários"}
-        </button>
-        <button class="meta-btn" id="btn-armor-evolve" title="Evolução de estrelas/tier na tela Herói [C]">✦ Evoluir</button>
-      </div>
-      <p class="muted-note">"Armadura Renascida": cada reparo deixa a armadura mais forte (+${((armorCfg.reborn.bonusPerRepairPct || 0) * 100).toFixed(1)}% por reparo, até ${pctOf(armorCfg.reborn.maxBonusPctPerPiece, 0)} por peça). Repare com ${esc(armorCfg.repair.remoteNpcName || "Mu de Áries")} em Jamiel ou no Santuário.</p>`;
+        <button class="meta-btn primary" id="btn-armor-repair" ${canNormal ? "" : "disabled"}>${anyMissing ? `🔨 Reparar (${fmt(cost.gold)} ouro)` : "Sem reparos necessários"}</button>
+        ${optional ? `<button class="meta-btn" id="btn-armor-repair-plus" ${canReinforced ? "" : "disabled"} title="Gasta ${esc(bloodName)} e dá bônus permanente">🩸 Reparo reforçado</button>` : ""}
+      </div>`;
 
-    const doRepair = () => {
+    const doRepair = (reinforced) => {
       const cost2 = as.getRepairCost(state, armorCfg, { nearMu });
-      if ((state.gold || 0) < cost2.gold) { if (window.GameLog) window.GameLog("⚠️ Ouro insuficiente para reparar.", "warn"); return; }
-      if (((state.materials || {})[armorCfg.material.id] || 0) < cost2.blood) {
-        if (window.GameLog) window.GameLog(`⚠️ Precisa de ${cost2.blood}x ${armorCfg.material.name} (vença chefes ou loot semanal das Casas).`, "warn"); return;
+      const needBlood = reinforced ? (cost2.reinforcedBlood || 0) : (cost2.blood || 0);
+      if (cost2.missingDur <= 0) return;
+      if ((state.gold || 0) < cost2.gold) { if (window.GameLog) window.GameLog(`⚠️ Ouro insuficiente para reparar (precisa de ${fmt(cost2.gold)}).`, "warn"); return; }
+      if (((state.materials || {})[bloodId] || 0) < needBlood) {
+        if (window.GameLog) window.GameLog(`⚠️ Precisa de ${needBlood}x ${bloodName} (1ª vitória nas Casas, Grande Mestre ou loot semanal das Casas).`, "warn"); return;
       }
       state.gold -= cost2.gold;
-      if (window.CraftManager) window.CraftManager.addMaterial(state, armorCfg.material.id, -cost2.blood);
-      else if (state.materials) state.materials[armorCfg.material.id] = Math.max(0, (state.materials[armorCfg.material.id] || 0) - cost2.blood);
-      const res = as.applyRepair(state, armorCfg, {});
+      if (needBlood > 0) {
+        if (window.CraftManager) window.CraftManager.addMaterial(state, bloodId, -needBlood);
+        else if (state.materials) state.materials[bloodId] = Math.max(0, (state.materials[bloodId] || 0) - needBlood);
+      }
+      const res = as.applyRepair(state, armorCfg, { reinforced });
       if (window.GameLog) window.GameLog(res.ok
-        ? `🔨 Armadura reparada por ${fmt(cost2.gold)} Ouro + ${cost2.blood}x ${armorCfg.material.name}. "Renascida" +${pctOf(as.getRebornBonusPct(state, armorCfg), 1)} acumulado.`
+        ? (res.reborn
+          ? `🩸 Armadura reparada e reforçada (${fmt(cost2.gold)} ouro + ${needBlood}x ${bloodName}). Armadura Renascida: +${pctOf(as.getRebornBonusPct(state, armorCfg), 1)} no total.`
+          : `🔨 Armadura reparada por ${fmt(cost2.gold)} ouro.`)
         : "Nada a reparar.", "loot");
       renderArmor();
+      updateArmorAlert();
       if (window.GameUI && window.GameUI.renderAll) window.GameUI.renderAll();
     };
-    const doEvolve = () => {
-      closeAll();
-      if (window.GameUI && window.GameUI.openPanel) window.GameUI.openPanel("character");
-      else if (window.GameEngine && window.GameEngine.isNearNpc) { /* fallback: tecla C */ }
-      if (window.GameLog) window.GameLog("Use a tela Herói [C] para evoluir estrelas/tier com fragmentos e ouro.", "info");
-    };
     const btn = win.body.querySelector("#btn-armor-repair");
-    if (btn) btn.onclick = doRepair;
-    const evolveBtn = win.body.querySelector("#btn-armor-evolve");
-    if (evolveBtn) evolveBtn.onclick = doEvolve;
+    if (btn) btn.onclick = () => doRepair(false);
+    const btnPlus = win.body.querySelector("#btn-armor-repair-plus");
+    if (btnPlus) btnPlus.onclick = () => doRepair(true);
 
     // Barra de ações fixa (à vista em mobile e desktop)
     renderActionFoot("armor", `
-      <button class="meta-foot-btn meta-btn meta-btn-primary" id="btn-armor-repair-foot" ${anyMissing && canPay ? "" : "disabled"}>
-        ${anyMissing ? "🔨 Reparar" : "✓ Armadura íntegra"}
+      <button class="meta-foot-btn meta-btn meta-btn-primary" id="btn-armor-repair-foot" ${canNormal ? "" : "disabled"}>
+        ${anyMissing ? `🔨 Reparar (${fmt(cost.gold)} ouro)` : "✓ Armadura íntegra"}
       </button>
-      <button class="meta-foot-btn meta-btn" id="btn-armor-evolve-foot">✦ Evoluir</button>
+      ${optional ? `<button class="meta-foot-btn meta-btn" id="btn-armor-repair-plus-foot" ${canReinforced ? "" : "disabled"}>🩸 Reforçado</button>` : ""}
     `);
     const btn2 = win.root.querySelector("#btn-armor-repair-foot");
-    if (btn2) btn2.onclick = doRepair;
-    const evolve2 = win.root.querySelector("#btn-armor-evolve-foot");
-    if (evolve2) evolve2.onclick = doEvolve;
+    if (btn2) btn2.onclick = () => doRepair(false);
+    const btn3 = win.root.querySelector("#btn-armor-repair-plus-foot");
+    if (btn3) btn3.onclick = () => doRepair(true);
+  }
+
+  /**
+   * Aviso de armadura no HUD (abaixo do retrato): aparece quando alguma peça
+   * está gasta (≤30) ou quebrada; tocar abre a janela de reparo.
+   */
+  function updateArmorAlert() {
+    try {
+      const as = AS();
+      const armorCfg = cfg("armorRepair");
+      const btn = document.getElementById("hud-armor-alert");
+      if (!btn || !as || !armorCfg || !state) return;
+      as.ensureState(state, armorCfg);
+      const low = as.getLowestDurability ? as.getLowestDurability(state) : 100;
+      const broken = as.countBroken(state);
+      if (low > 30) { btn.classList.add("hidden"); return; }
+      btn.classList.remove("hidden");
+      btn.classList.toggle("is-broken", broken > 0);
+      btn.textContent = broken > 0 ? `🛡️ ${broken} peça(s) quebrada(s) — Reparar` : `🛡️ Armadura ${low}% — Reparar`;
+      btn.title = "Abrir Armadura: reparar com ouro";
+      if (!btn.dataset.bound) {
+        btn.dataset.bound = "1";
+        btn.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openArmorRepair(); });
+      }
+    } catch (_) { /* HUD opcional */ }
+  }
+
+  function openArmorRepair() {
+    Object.keys(windows).forEach((k) => { if (k !== "armor" && windows[k]) windows[k].root.classList.add("hidden"); });
+    toggleWindow("armor", true);
   }
 
   /* ---------------- Janela: RUNAS (Fase C) ---------------- */
@@ -1083,6 +1142,7 @@ window.MetaUI = (function () {
     refreshTimer = setInterval(() => {
       try {
         updateMobileBadges();
+        updateArmorAlert();
         // Re-render periódico: preserva a posição do scroll para o botão
         // "✦ DESPERTAR ✦" não sair da vista (e o scroll não voltar ao topo) no mobile.
         const rerender = (key, fn) => {
@@ -1108,6 +1168,8 @@ window.MetaUI = (function () {
     openConfirm,
     isOpen,
     renderArmor,
+    openArmorRepair,
+    updateArmorAlert,
     renderRunes,
     renderAwakening,
     renderAtlas,

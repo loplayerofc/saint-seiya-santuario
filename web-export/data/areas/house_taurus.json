@@ -11,7 +11,7 @@
   "lockSeed": true,
   "levelRange": [
     265,
-    295
+    285
   ],
   "recommendedLevel": 265,
   "fragmentDrops": [
@@ -62,7 +62,7 @@
       "mobType": "Guardião de Touro",
       "levelRange": [
         265,
-        275
+        272
       ],
       "center": {
         "x": 14,
@@ -80,8 +80,8 @@
       "name": "Ala Sudeste de Touro",
       "mobType": "Guardião de Touro",
       "levelRange": [
-        268,
-        277
+        267,
+        273
       ],
       "center": {
         "x": 42,
@@ -99,8 +99,8 @@
       "name": "Salão Central Oeste",
       "mobType": "Guardião de Touro",
       "levelRange": [
-        271,
-        281
+        269,
+        276
       ],
       "center": {
         "x": 14,
@@ -118,8 +118,8 @@
       "name": "Salão Central Leste",
       "mobType": "Colosso Dourado",
       "levelRange": [
-        275,
-        285
+        272,
+        278
       ],
       "center": {
         "x": 42,
@@ -137,8 +137,8 @@
       "name": "Antecâmara Oeste",
       "mobType": "Colosso Dourado",
       "levelRange": [
-        279,
-        289
+        274,
+        281
       ],
       "center": {
         "x": 14,
@@ -156,8 +156,8 @@
       "name": "Antecâmara Leste",
       "mobType": "Colosso Dourado",
       "levelRange": [
-        283,
-        295
+        277,
+        285
       ],
       "center": {
         "x": 42,
@@ -175,8 +175,8 @@
       "name": "Sala do Guardião (Aldebaran de Touro)",
       "mobType": "Aldebaran de Touro",
       "levelRange": [
-        287,
-        295
+        280,
+        285
       ],
       "center": {
         "x": 28,

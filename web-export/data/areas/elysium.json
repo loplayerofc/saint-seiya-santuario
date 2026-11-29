@@ -9,7 +9,7 @@
   "seed": 701,
   "lockSeed": true,
   "levelRange": [
-    495,
+    450,
     600
   ],
   "recommendedLevel": 495,
@@ -64,8 +64,8 @@
       "name": "Margem do Rio Aqueronte",
       "mobType": "Espectro de Hades",
       "levelRange": [
-        495,
-        520
+        450,
+        486
       ],
       "center": {
         "x": 14,
@@ -83,8 +83,8 @@
       "name": "Campinas Douradas",
       "mobType": "Sentinela Celestial",
       "levelRange": [
-        510,
-        535
+        471,
+        507
       ],
       "center": {
         "x": 36,
@@ -102,8 +102,8 @@
       "name": "Alameda das Árvores Sala",
       "mobType": "Sentinela Celestial",
       "levelRange": [
-        525,
-        550
+        493,
+        529
       ],
       "center": {
         "x": 38,
@@ -121,8 +121,8 @@
       "name": "Jardins Celestiais",
       "mobType": "Hypnos",
       "levelRange": [
-        545,
-        570
+        521,
+        557
       ],
       "center": {
         "x": 64,
@@ -140,8 +140,8 @@
       "name": "Cemitério de Giudecca",
       "mobType": "Thanatos",
       "levelRange": [
-        565,
-        590
+        550,
+        586
       ],
       "center": {
         "x": 58,
@@ -159,7 +159,7 @@
       "name": "Castelo de Hades",
       "mobType": "Aspecto de Hades",
       "levelRange": [
-        585,
+        579,
         600
       ],
       "center": {

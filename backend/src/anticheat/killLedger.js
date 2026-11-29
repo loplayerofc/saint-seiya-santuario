@@ -128,6 +128,7 @@ function createKillLedger(opts = {}) {
 
   function applyDurability(sp) {
     if (!sp || !sp.durabilityGroup || sp.isTrainer || !mobDurability) return sp;
+    if (PS && typeof PS.applySpawnerDurability === "function") return PS.applySpawnerDurability(sp);
     const xpM = Math.max(1, num(mobDurability.houseGuardXpMult, 1));
     const goldM = Math.max(1, num(mobDurability.houseGuardGoldMult, 1));
     const xp = Math.round(num(sp.xpBase ?? sp.xp, 20) * xpM);

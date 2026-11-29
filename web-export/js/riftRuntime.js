@@ -136,10 +136,43 @@
       return true;
     }
 
+    // ---------------- bot (só se o jogador marcar "Ativar Torre do Abismo sozinho") ----------------
+    const LAST_MODS_KEY = "ss_rift_last_mods_v1";
+    function loadLastMods() {
+      try {
+        const raw = root.localStorage ? JSON.parse(root.localStorage.getItem(LAST_MODS_KEY) || "[]") : [];
+        const known = new Set(((cfg().modifiers) || []).map((m) => m.id));
+        return Array.isArray(raw) ? raw.filter((id) => known.has(id)).slice(0, cfg().maxModifiers || 4) : [];
+      } catch (e) { return []; }
+    }
+    function saveLastMods(ids) {
+      try { if (root.localStorage) root.localStorage.setItem(LAST_MODS_KEY, JSON.stringify(ids || [])); } catch (e) { /* sem armazenamento */ }
+    }
+    function getPortal() {
+      return portal && !run ? { x: portal.x, y: portal.y, region: portal.region, expiresAt: portal.expiresAt } : null;
+    }
+    function getArena() {
+      return isActive() ? { x: run.center.x, y: run.center.y, r: run.R, phase: run.phase } : null;
+    }
+    /** Bot perto do portal: ativa direto (sem a janela), com os últimos modificadores escolhidos. */
+    function botStart() {
+      if (!nearPortal() || run) return false;
+      if (modalOpen) {
+        modalOpen = false;
+        const U = ui();
+        if (U && U.closeModifiers) U.closeModifiers();
+      }
+      const ids = loadLastMods();
+      log(`🤖 Bot ativou a Torre do Abismo${ids.length ? ` (${ids.length} modificador(es) da última vez)` : " (sem modificadores)"}.`, "info");
+      startRun(ids);
+      return true;
+    }
+
     // ---------------- execução ----------------
     async function startRun(modIds) {
       if (!portal || run) return;
       const tot = RS.modifierTotals(modIds);
+      saveLastMods(tot.ids);
       const map = api.getMap();
       let id = `local-${Date.now().toString(36)}`;
       let seed = Math.floor(Math.random() * 1e9);
@@ -767,7 +800,7 @@
     }
 
     return {
-      onMonsterRespawn, nearPortal, tryInteract, update, tickMonster, onKill, onPlayerDeath, onRegionChange,
+      onMonsterRespawn, nearPortal, tryInteract, getPortal, getArena, botStart, update, tickMonster, onKill, onPlayerDeath, onRegionChange,
       isActive, totals, playerDmgMult, xpMult, lootMult, healMult, cosmoCostMult, playerDefMult, dodgeAllowed, maxAttackers,
       drawGround, addDrawables, drawOverlay, minimapMarker, snapshot, getDebug,
       // depuração / testes no navegador

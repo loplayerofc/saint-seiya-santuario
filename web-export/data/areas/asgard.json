@@ -10,7 +10,7 @@
   "lockSeed": true,
   "levelRange": [
     35,
-    65
+    60
   ],
   "recommendedLevel": 35,
   "fragmentDrops": [
@@ -69,7 +69,7 @@
       "mobType": "Lobo Glacial",
       "levelRange": [
         35,
-        45
+        43
       ],
       "center": {
         "x": 22,
@@ -88,7 +88,7 @@
       "mobType": "Lobo Glacial",
       "levelRange": [
         38,
-        48
+        46
       ],
       "center": {
         "x": 24,
@@ -106,8 +106,8 @@
       "name": "Acampamento Nórdico",
       "mobType": "Guerreiro Nórdico",
       "levelRange": [
-        42,
-        52
+        41,
+        49
       ],
       "center": {
         "x": 34,
@@ -125,8 +125,8 @@
       "name": "Margens do Lago Congelado",
       "mobType": "Guerreiro Nórdico",
       "levelRange": [
-        46,
-        56
+        44,
+        52
       ],
       "center": {
         "x": 52,
@@ -144,8 +144,8 @@
       "name": "Planície das Valquírias",
       "mobType": "Valquíria das Neves",
       "levelRange": [
-        50,
-        60
+        48,
+        56
       ],
       "center": {
         "x": 72,
@@ -163,8 +163,8 @@
       "name": "Portões de Valhalla",
       "mobType": "Guardião de Odin",
       "levelRange": [
-        55,
-        65
+        52,
+        60
       ],
       "center": {
         "x": 76,

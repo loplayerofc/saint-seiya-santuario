@@ -11,7 +11,7 @@
   "lockSeed": true,
   "levelRange": [
     345,
-    375
+    365
   ],
   "recommendedLevel": 345,
   "fragmentDrops": [
@@ -63,7 +63,7 @@
       "mobType": "Monge de Virgem",
       "levelRange": [
         345,
-        355
+        352
       ],
       "center": {
         "x": 14,
@@ -81,8 +81,8 @@
       "name": "Ala Sudeste de Virgem",
       "mobType": "Monge de Virgem",
       "levelRange": [
-        348,
-        357
+        347,
+        353
       ],
       "center": {
         "x": 42,
@@ -100,8 +100,8 @@
       "name": "Salão Central Oeste",
       "mobType": "Monge de Virgem",
       "levelRange": [
-        351,
-        361
+        349,
+        356
       ],
       "center": {
         "x": 14,
@@ -119,8 +119,8 @@
       "name": "Salão Central Leste",
       "mobType": "Sombra de Lótus",
       "levelRange": [
-        355,
-        365
+        352,
+        358
       ],
       "center": {
         "x": 42,
@@ -138,8 +138,8 @@
       "name": "Antecâmara Oeste",
       "mobType": "Sombra de Lótus",
       "levelRange": [
-        359,
-        369
+        354,
+        361
       ],
       "center": {
         "x": 14,
@@ -157,8 +157,8 @@
       "name": "Antecâmara Leste",
       "mobType": "Sombra de Lótus",
       "levelRange": [
-        363,
-        375
+        357,
+        365
       ],
       "center": {
         "x": 42,
@@ -176,8 +176,8 @@
       "name": "Sala do Guardião (Shaka de Virgem)",
       "mobType": "Shaka de Virgem",
       "levelRange": [
-        367,
-        375
+        360,
+        365
       ],
       "center": {
         "x": 28,
@@ -219,7 +219,7 @@
       "targetX": 16,
       "targetY": 7,
       "reqLevel": 1,
-      "recommendedLevel": 329,
+      "recommendedLevel": 331,
       "label": "Voltar à 5ª Casa: Leão",
       "requiresBossDefeated": false
     },

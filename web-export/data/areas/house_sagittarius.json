@@ -10,8 +10,8 @@
   "seed": 809,
   "lockSeed": true,
   "levelRange": [
-    405,
-    435
+    395,
+    415
   ],
   "recommendedLevel": 395,
   "fragmentDrops": [
@@ -62,8 +62,8 @@
       "name": "Ala Sudoeste de Sagitário",
       "mobType": "Arqueiro de Sagitário",
       "levelRange": [
-        405,
-        415
+        395,
+        402
       ],
       "center": {
         "x": 14,
@@ -81,8 +81,8 @@
       "name": "Ala Sudeste de Sagitário",
       "mobType": "Arqueiro de Sagitário",
       "levelRange": [
-        408,
-        417
+        397,
+        403
       ],
       "center": {
         "x": 42,
@@ -100,8 +100,8 @@
       "name": "Salão Central Oeste",
       "mobType": "Arqueiro de Sagitário",
       "levelRange": [
-        411,
-        421
+        399,
+        406
       ],
       "center": {
         "x": 14,
@@ -119,8 +119,8 @@
       "name": "Salão Central Leste",
       "mobType": "Centauro Dourado",
       "levelRange": [
-        415,
-        425
+        402,
+        408
       ],
       "center": {
         "x": 42,
@@ -138,8 +138,8 @@
       "name": "Antecâmara Oeste",
       "mobType": "Centauro Dourado",
       "levelRange": [
-        419,
-        429
+        404,
+        411
       ],
       "center": {
         "x": 14,
@@ -157,8 +157,8 @@
       "name": "Antecâmara Leste",
       "mobType": "Centauro Dourado",
       "levelRange": [
-        423,
-        435
+        407,
+        415
       ],
       "center": {
         "x": 42,
@@ -176,8 +176,8 @@
       "name": "Sala do Guardião (Aiolos de Sagitário)",
       "mobType": "Aiolos de Sagitário",
       "levelRange": [
-        427,
-        435
+        410,
+        415
       ],
       "center": {
         "x": 28,

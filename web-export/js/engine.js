@@ -1384,26 +1384,14 @@ window.GameEngine = (function () {
     } catch (_) { return 0; }
   }
 
-  // Resistência extra de spawners gerados em código (Casas do Zodíaco), configurada em
-  // pacing.json > mobDurability (scripts/rebalance_mob_durability.js). Os monstros de
-  // monsters.json já vêm com HP/XP/ouro rebalanceados direto no JSON.
+  // Resistência extra de spawners gerados em código (Casas do Zodíaco): pacing.json >
+  // mobDurability > houseGuardCurve/houseBossCurve (scripts/rebalance_difficulty_tiers.js),
+  // calculada em ProgressionSystem.applySpawnerDurability (mesma conta do offline e do
+  // anti-trapaça). Os monstros de monsters.json já vêm calibrados direto no JSON.
   function applySpawnerDurability(sp) {
     if (!sp || !sp.durabilityGroup || sp.isTrainer) return sp;
     const PS = window.ProgressionSystem;
-    const pc = PS && typeof PS.getPacingConfig === "function" ? PS.getPacingConfig() : null;
-    const md = pc && pc.mobDurability;
-    if (!md) return sp;
-    const isBoss = sp.durabilityGroup === "house_boss";
-    const hpM = Math.max(1, Number((isBoss ? md.houseBossHpMult : md.houseGuardHpMult) || 1));
-    const xpM = Math.max(1, Number(md.houseGuardXpMult || 1));
-    const goldM = Math.max(1, Number(md.houseGuardGoldMult || 1));
-    const xp = Math.round(Number(sp.xpBase ?? sp.xp ?? 20) * xpM);
-    return Object.assign({}, sp, {
-      hp: Math.round(Number(sp.hp || 1) * hpM),
-      xpBase: xp,
-      xp,
-      gold: Math.round(Number(sp.gold || 0) * goldM)
-    });
+    return PS && typeof PS.applySpawnerDurability === "function" ? PS.applySpawnerDurability(sp) : sp;
   }
 
   // ---------------------------------------------------------------------------

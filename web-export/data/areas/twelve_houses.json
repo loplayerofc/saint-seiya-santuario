@@ -11,7 +11,7 @@
   "lockSeed": true,
   "levelRange": [
     250,
-    280
+    270
   ],
   "recommendedLevel": 250,
   "fragmentDrops": [
@@ -72,7 +72,7 @@
       "mobType": "Guardião de Áries",
       "levelRange": [
         250,
-        260
+        257
       ],
       "center": {
         "x": 22,
@@ -90,8 +90,8 @@
       "name": "Muro de Cristal Oeste",
       "mobType": "Guardião de Áries",
       "levelRange": [
-        254,
-        264
+        253,
+        259
       ],
       "center": {
         "x": 22,
@@ -109,8 +109,8 @@
       "name": "Salão Cristalino Leste",
       "mobType": "Cavaleiro de Bronze Renegado",
       "levelRange": [
-        258,
-        268
+        255,
+        262
       ],
       "center": {
         "x": 64,
@@ -128,8 +128,8 @@
       "name": "Galeria do Pó Estelar",
       "mobType": "Cavaleiro de Bronze Renegado",
       "levelRange": [
-        260,
-        272
+        257,
+        265
       ],
       "center": {
         "x": 64,
@@ -147,8 +147,8 @@
       "name": "Antecâmara de Áries",
       "mobType": "Guardião de Áries",
       "levelRange": [
-        264,
-        274
+        259,
+        266
       ],
       "center": {
         "x": 24,
@@ -166,8 +166,8 @@
       "name": "Salão Norte dos Guardiões",
       "mobType": "Cavaleiro de Bronze Renegado",
       "levelRange": [
-        268,
-        280
+        262,
+        270
       ],
       "center": {
         "x": 64,
@@ -185,8 +185,8 @@
       "name": "Santuário de Áries",
       "mobType": "Avatar do Grande Mestre",
       "levelRange": [
-        272,
-        280
+        265,
+        270
       ],
       "center": {
         "x": 44,
