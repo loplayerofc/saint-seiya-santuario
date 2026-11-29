@@ -133,6 +133,17 @@ window.SSAuthGate = (function () {
     if (document.cookie.indexOf(`${COOKIE_NAME}=`) === -1 && getToken()) setSessionCookie();
   } catch (_) {}
 
+  // Entrou pelo ingresso de uso único (/play?ticket=...): tira da URL para um
+  // recarregar não reenviar um ingresso já usado.
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.has("ticket")) {
+      params.delete("ticket");
+      const qs = params.toString();
+      window.history.replaceState(window.history.state, "", window.location.pathname + (qs ? "?" + qs : "") + window.location.hash);
+    }
+  } catch (_) {}
+
   return {
     TOKEN_KEY,
     USER_KEY,

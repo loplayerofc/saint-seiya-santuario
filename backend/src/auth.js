@@ -77,4 +77,30 @@ function getSessionUser(req) {
   return decoded && decoded.u && db.users[decoded.u] ? decoded.u : null;
 }
 
-module.exports = { hashPassword, verifyPassword, signToken, verifyToken, bearerToken, getAuthUser, getSessionUser };
+// Ingresso de entrada no jogo: abre /play sem depender de cookie nem de
+// formulário (iframes de prévia podem bloquear os dois). É aleatório, vale
+// 60 s e só uma vez — o token da sessão nunca vai para a URL.
+const PLAY_TICKET_TTL_MS = 60 * 1000;
+const playTickets = new Map();
+
+function issuePlayTicket(username, now = Date.now()) {
+  for (const [t, v] of playTickets) if (v.exp <= now) playTickets.delete(t);
+  if (playTickets.size > 5000) playTickets.clear();
+  const ticket = crypto.randomBytes(24).toString("base64url");
+  playTickets.set(ticket, { u: username, exp: now + PLAY_TICKET_TTL_MS });
+  return ticket;
+}
+
+/** Conta do ingresso (null se inválido, vencido ou já usado). Consome o ingresso. */
+function consumePlayTicket(ticket, now = Date.now()) {
+  if (!ticket || typeof ticket !== "string" || ticket.length > 64) return null;
+  const v = playTickets.get(ticket);
+  if (!v) return null;
+  playTickets.delete(ticket);
+  return v.exp > now && db.users[v.u] ? v.u : null;
+}
+
+module.exports = {
+  hashPassword, verifyPassword, signToken, verifyToken, bearerToken, getAuthUser, getSessionUser,
+  issuePlayTicket, consumePlayTicket, PLAY_TICKET_TTL_MS
+};

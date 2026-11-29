@@ -5,7 +5,7 @@
 const { db, pgPool, persistDb, flushPersistDbAsync, pgPersistUser } = require("../storage");
 const { TOKEN_REFRESH_AFTER_MS } = require("../config");
 const { sendJson, readBody, checkIpRateLimit } = require("../http");
-const { hashPassword, verifyPassword, signToken, verifyToken, getAuthUser } = require("../auth");
+const { hashPassword, verifyPassword, signToken, verifyToken, getAuthUser, issuePlayTicket } = require("../auth");
 
 module.exports = [
   {
@@ -81,6 +81,19 @@ module.exports = [
         return sendJson(res, 200, { renewed: false, username: decoded.u });
       }
       return sendJson(res, 200, { renewed: true, token: signToken(decoded.u), username: decoded.u });
+    }
+  },
+  // Ingresso de uso único para abrir /play (ver auth.js → issuePlayTicket).
+  {
+    method: "POST",
+    path: "/api/auth/play-ticket",
+    async handler(req, res, reqUrl) {
+      if (!checkIpRateLimit(req, "play-ticket", 30, 60000)) {
+        return sendJson(res, 429, { error: "Muitas tentativas. Aguarde um pouco." });
+      }
+      const username = getAuthUser(req);
+      if (!username) return sendJson(res, 401, { error: "Sessão expirada. Entre novamente." });
+      return sendJson(res, 200, { ticket: issuePlayTicket(username) });
     }
   },
   // Troca de senha: encerra TODAS as sessões antigas (tokens copiados/roubados).

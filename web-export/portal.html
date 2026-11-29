@@ -1044,7 +1044,21 @@
         }
       }
       async function openAuthenticatedGame() {
-        // Detecta cookies bloqueados antes de navegar para evitar um laço 302.
+        // 1º: ingresso de uso único na URL. Não depende de cookie nem de
+        // formulário, que a prévia embutida (iframe) pode bloquear.
+        try {
+          const tr = await fetch(API_BASE + "/auth/play-ticket", {
+            method: "POST",
+            headers: { Authorization: "Bearer " + getToken() },
+            cache: "no-store"
+          });
+          const td = tr.ok ? await tr.json() : null;
+          if (td && td.ticket) {
+            window.location.replace("/play?ticket=" + encodeURIComponent(td.ticket));
+            return;
+          }
+        } catch (_) {}
+        // Servidor sem ingresso: detecta cookies bloqueados antes de navegar para evitar um laço 302.
         const res = await fetch("/play", { redirect: "manual", cache: "no-store" });
         if (res.ok) {
           window.location.replace("/play");
@@ -1131,13 +1145,23 @@
       el("footer-login-btn").addEventListener("click", () => openAuthModal("login"));
 
       el("hero-create-btn").addEventListener("click", () => {
-        if (getToken()) window.location.href = "/play";
+        if (getToken()) openGameOrLogin();
         else openAuthModal("register");
       });
       el("banner-cta-btn").addEventListener("click", () => {
-        if (getToken()) window.location.href = "/play";
+        if (getToken()) openGameOrLogin();
         else openAuthModal("register");
       });
+
+      // Links "Jogar" da área logada também entram pelo ingresso.
+      function openGameOrLogin() {
+        openAuthenticatedGame().catch(() => { el("p-session-note").classList.remove("hidden"); openAuthModal("login"); });
+      }
+      document.querySelectorAll('a[href="/play"]').forEach((a) => a.addEventListener("click", (e) => {
+        if (!getToken()) return;
+        e.preventDefault();
+        openGameOrLogin();
+      }));
 
       el("modal-auth-close").addEventListener("click", closeAuthModal);
       el("portal-auth-modal").addEventListener("click", (e) => {
@@ -1328,6 +1352,18 @@
             const res = await fetch(API_BASE + "/save", { headers: { Authorization: "Bearer " + getToken() } });
             if (!res.ok) throw new Error("sessão inválida");
             setSessionCookie(getToken());
+            // Trava contra laço jogo ↔ portal: depois de 3 voltas em 30 s,
+            // para e mostra a ajuda em vez de recarregar sem fim.
+            let hops = [];
+            try { hops = JSON.parse(sessionStorage.getItem("ss_play_hops") || "[]").filter((t) => Date.now() - t < 30000); } catch (_) {}
+            hops.push(Date.now());
+            try { sessionStorage.setItem("ss_play_hops", JSON.stringify(hops)); } catch (_) {}
+            if (hops.length > 3) {
+              renderAuthState();
+              el("p-session-note").classList.remove("hidden");
+              openAuthModal("login");
+              return;
+            }
             await openAuthenticatedGame();
           } catch (_) {
             localStorage.removeItem(TOKEN_KEY);
