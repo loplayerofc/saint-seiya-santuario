@@ -202,10 +202,16 @@
       "id": "house_capricorn_lm_2",
       "name": "Altar de Shura de Capricórnio",
       "x": 16,
-      "y": 10
+      "y": 9
     },
     {
       "id": "house_capricorn_lm_3",
+      "name": "Rocha de Excalibur",
+      "x": 13,
+      "y": 7
+    },
+    {
+      "id": "house_capricorn_lm_4",
       "name": "Entrada (Capricórnio)",
       "x": 16,
       "y": 38
@@ -272,5 +278,5 @@
       }
     ]
   },
-  "layoutVersion": "compact-v2"
+  "layoutVersion": "compact-v3"
 }

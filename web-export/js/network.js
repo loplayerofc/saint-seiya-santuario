@@ -78,7 +78,10 @@ window.NetworkSync = (function () {
 
   async function apiFetch(path, options = {}) {
     const headers = Object.assign({ "Content-Type": "application/json" }, options.headers || {});
-    if (token) headers["Authorization"] = "Bearer " + token;
+    if (token) {
+      headers["Authorization"] = "Bearer " + token;
+      headers["X-Session-Token"] = token; // proxies de prévia podem descartar o Authorization
+    }
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 5000);
     try {

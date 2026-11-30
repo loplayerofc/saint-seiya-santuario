@@ -6,16 +6,23 @@
 
 ## Status
 
+O Santuário de Atena é o mapa-modelo (composição feita à mão, aprovado). Os demais
+foram refeitos no tamanho compacto (c4) com o gerador comum de `compactRegions.js`
+(PZ a oeste + anel de caça + decoração espalhada) e agora passam, um por um, pelo
+mesmo acabamento do Santuário: chão contínuo (sem tile repetido em grade), divisas
+de bioma em degraus suavizadas pelo motor, áreas organizadas (olivais, praças) e
+recortes limpos. Visão geral para revisão: `GameEngine.renderMapOverview(pxPorTile)`.
+
 | Mapa | Antes | Agora | Área | Status |
 | :--- | :--- | :--- | ---: | :--- |
-| Santuário de Atena (`sanctuary_athena`) | — | 48×36 (hub) | — | **aprovado** |
-| Rodório & Jamiel (`death_forest`) | 90×68 | 56×40 | −63% | refeito (c4), aguardando aprovação |
-| Asgard (`asgard`) | 90×68 | 56×40 | −63% | refeito (c4), aguardando aprovação |
-| Ilha da Rainha da Morte (`queen_island`) | 92×70 | 56×40 | −65% | refeito (c4), aguardando aprovação |
-| Santuário de Poseidon (`secret_cavern`) | 88×66 | 56×40 | −61% | refeito (c4), aguardando aprovação |
-| Escadaria Zodiacal / Áries (`twelve_houses`) | 88×100 | 56×40 | −75% | refeito (c4), aguardando aprovação |
-| Elísios & Hades (`elysium`) | 90×68 | 56×40 | −63% | refeito (c4), aguardando aprovação |
-| 11 Casas (Touro → Peixes) | 56×100 | 32×44 | −75% | refeitas (c4), aguardando aprovação |
+| Santuário de Atena (`sanctuary_athena`) | — | 48×36 (hub) | — | **aprovado** + polimento gráfico (PR #31) |
+| Rodório & Jamiel (`death_forest`) | 90×68 | 56×40 | −63% | acabamento v1 (planalto de Jamiel, divisa em degraus, olival) — aguardando aprovação |
+| Asgard (`asgard`) | 90×68 | 56×40 | −63% | layout c4; falta acabamento (lago vazio, blocos de gelo quadrados, anel de pedra) |
+| Ilha da Rainha da Morte (`queen_island`) | 92×70 | 56×40 | −65% | layout c4; falta acabamento (lava em blocos, chão repetitivo, anel cinza) |
+| Santuário de Poseidon (`secret_cavern`) | 88×66 | 56×40 | −61% | layout c4; falta acabamento (piso octogonal repetido, tanques quadrados) |
+| Escadaria Zodiacal / Áries (`twelve_houses`) | 88×100 | 56×40 | −75% | layout c4; falta acabamento (gramado vazio, salão com painéis em grade) |
+| Elísios & Hades (`elysium`) | 90×68 | 56×40 | −63% | layout c4; falta acabamento (mapa partido ao meio, abismo em blocos com emenda) |
+| 11 Casas (Touro → Peixes) | 56×100 | 32×44 | −75% | layout c4; falta acabamento (recorte do templo de Gêmeos com vãos) |
 
 ## Resumo por mapa
 

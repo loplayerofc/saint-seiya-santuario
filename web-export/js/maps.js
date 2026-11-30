@@ -21,7 +21,7 @@
     ice_smooth:      { priority: 2, solid: false, tiles: [206, 207, 208, 209], color: "#70AAE0", edgeHi: "#B6DCFA" },
     ice_cracked:     { priority: 3, solid: false, tiles: [206, 207, 208, 209], color: "#5C98D0", edgeHi: "#9CD0F8" },
     crystal_ground:  { priority: 2, solid: false, tiles: [257, 258, 259, 260], color: "#3C3258", edgeHi: "#8856D4" },
-    lava_stone:      { priority: 2, solid: false, tiles: [265, 266, 267, 268], color: "#482820", edgeHi: "#D65A28" },
+    lava_stone:      { priority: 2, solid: false, tiles: [265, 266, 267, 268], color: "#3B1F16", edgeHi: "#74402D" },
     cobble:          { priority: 4, solid: false, tiles: [253, 254, 255, 256], color: "#4A4F62", edgeHi: "#727A94" },
     dirt:            { priority: 4, solid: false, tiles: [228, 229, 230, 231], color: "#804E24", edgeHi: "#A8703C" },
     dark_dirt_road:  { priority: 4, solid: false, tiles: [245, 246, 247, 248], color: "#72421E", edgeHi: "#986030" },
@@ -34,6 +34,8 @@
     magma_river:     { priority: 0, solid: true,  tiles: [150, 150, 150, 150], color: "#F25818", edgeHi: "#FFD050" },
     // Terrenos rústicos estilo Tibia (Vila/Montanha & Santuário de Atena)
     sanctuary_dirt:  { priority: 1, solid: false, tiles: [164], color: "#5C4735", edgeHi: "#7C624A" },
+    // Planalto de Jamiel: terra de montanha contínua (terreno 297–299, scripts/polish_sanctuary_art.js)
+    jamiel_highland: { priority: 1, solid: false, tiles: [297, 298, 299], color: "#7D4E31", edgeHi: "#9C6A46" },
     sanctuary_grass: { priority: 2, solid: false, tiles: [166], color: "#3A4D2A", edgeHi: "#56703D" },
     sanctuary_cobble:{ priority: 4, solid: false, tiles: [165], color: "#544D46", edgeHi: "#786F64" },
     sanctuary_rock:  { priority: 3, solid: false, tiles: [241, 242, 243], color: "#3E3730", edgeHi: "#5B5146" },
@@ -394,9 +396,9 @@
           const midIdx = 1 + (hash2D(x, y, mapSeed * 13) % Math.max(1, pool.length - 2));
           ground[y][x] = pool[midIdx];
         } else {
-          // 80% liso / base
-          const smoothPool = pool.length >= 4 ? [pool[0], pool[0], pool[Math.min(2, pool.length - 1)]] : [pool[0]];
-          ground[y][x] = smoothPool[hash2D(x, y, mapSeed * 7) % smoothPool.length];
+          // base: distribui pelas variações (exceto o detalhe forte, reservado ao 5%)
+          const basePool = pool.length >= 3 ? pool.slice(0, pool.length - 1) : pool;
+          ground[y][x] = basePool[hash2D(x, y, mapSeed * 7) % basePool.length];
         }
       }
     }

@@ -202,10 +202,16 @@
       "id": "house_virgo_lm_2",
       "name": "Altar de Shaka de Virgem",
       "x": 16,
-      "y": 10
+      "y": 21
     },
     {
       "id": "house_virgo_lm_3",
+      "name": "Jardim das Árvores Gêmeas",
+      "x": 16,
+      "y": 21
+    },
+    {
+      "id": "house_virgo_lm_4",
       "name": "Entrada (Virgem)",
       "x": 16,
       "y": 38
@@ -272,5 +278,5 @@
       }
     ]
   },
-  "layoutVersion": "compact-v2"
+  "layoutVersion": "compact-v3"
 }

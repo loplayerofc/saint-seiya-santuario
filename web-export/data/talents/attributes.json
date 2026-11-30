@@ -1,0 +1,199 @@
+{
+  "version": "1.0.0",
+  "characterId": "atributos",
+  "characterName": "Árvore de Atributos",
+  "constellation": "Atributos",
+  "themeColor": "#ffd54f",
+  "iconSheet": "assets/ui/talents/dragon_icons.png",
+  "iconGrid": { "cols": 5, "rows": 3, "cellSize": 128 },
+  "isGlobalAttributeTree": true,
+  "description": "Árvore única e global: escolha livremente quais atributos evoluir em cada Cavaleiro. Cada nó concede bônus de atributo puro (ataque, defesa, velocidade, crítico, cosmo, HP, esquiva, roubo de vida e sorte de drop).",
+  "paths": [
+    {
+      "id": "attr_combat_path",
+      "name": "Combate",
+      "subtitle": "Força Bruta & Precisão",
+      "archetype": "Dano, Velocidade e Crítico",
+      "emblem": "assets/ui/talents/emblem_star.png",
+      "color": "#ff7a7a",
+      "nodes": [
+        {
+          "id": "attr_cmb_1",
+          "name": "Combate",
+          "roleHint": "Aumenta o Ataque Total",
+          "desc": "Treinamento marcial puro: +8% de Ataque Total por rank (até +24%).",
+          "icon": { "sheetRow": 0, "sheetCol": 0, "fallback": "⚔️" },
+          "tier": 1, "prereq": null, "maxRanks": 3,
+          "goldCostByRank": [250000, 500000, 1000000],
+          "effects": [{ "type": "attribute", "stat": "atkPct", "perRank": 0.08 }]
+        },
+        {
+          "id": "attr_cmb_2",
+          "name": "Velocidade de Ataque",
+          "roleHint": "Golpes mais rápidos",
+          "desc": "Reflexos aprimorados: +8% de Velocidade de Ataque por rank (até +24%).",
+          "icon": { "sheetRow": 0, "sheetCol": 1, "fallback": "💨" },
+          "tier": 2, "prereq": { "nodeId": "attr_cmb_1", "minRank": 3 }, "maxRanks": 3,
+          "goldCostByRank": [1500000, 2500000, 4000000],
+          "effects": [{ "type": "attribute", "stat": "attackSpeedPct", "perRank": 0.08 }]
+        },
+        {
+          "id": "attr_cmb_3",
+          "name": "Chance Crítica",
+          "roleHint": "Acertos críticos mais frequentes",
+          "desc": "Mira letal: +6% de Chance Crítica por rank (até +18%).",
+          "icon": { "sheetRow": 0, "sheetCol": 2, "fallback": "🎯" },
+          "tier": 3, "prereq": { "nodeId": "attr_cmb_2", "minRank": 3 }, "maxRanks": 3,
+          "goldCostByRank": [6000000, 9000000, 13000000],
+          "effects": [{ "type": "attribute", "stat": "critBonus", "perRank": 0.06 }]
+        },
+        {
+          "id": "attr_cmb_4",
+          "name": "Dano Crítico",
+          "roleHint": "Críticos mais pesados",
+          "desc": "Golpe concentrado: +12% de Dano Crítico por rank (até +24%).",
+          "icon": { "sheetRow": 0, "sheetCol": 3, "fallback": "💥" },
+          "tier": 4, "prereq": { "nodeId": "attr_cmb_3", "minRank": 3 }, "maxRanks": 2,
+          "goldCostByRank": [12000000, 18000000],
+          "effects": [{ "type": "attribute", "stat": "critDmgBonus", "perRank": 0.12 }]
+        },
+        {
+          "id": "attr_cmb_5",
+          "name": "Fúria Cósmica (Nível Mágico)",
+          "roleHint": "Talento Final • Poder Mágico",
+          "desc": "Sétimo Sentido em ebulição: +20% de Dano de Skills e +5% de Chance Crítica.",
+          "icon": { "sheetRow": 0, "sheetCol": 4, "fallback": "🌟" },
+          "tier": 5, "prereq": { "nodeId": "attr_cmb_4", "minRank": 2, "minPathPoints": 11 }, "maxRanks": 1,
+          "goldCostByRank": [40000000],
+          "effects": [
+            { "type": "attribute", "stat": "skillDmgPct", "perRank": 0.20 },
+            { "type": "attribute", "stat": "critBonus", "perRank": 0.05 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "attr_survival_path",
+      "name": "Sobrevivência",
+      "subtitle": "Vitalidade & Resistência",
+      "archetype": "HP, Defesa, Esquiva e Mitigação",
+      "emblem": "assets/ui/talents/emblem_sun.png",
+      "color": "#4de89f",
+      "nodes": [
+        {
+          "id": "attr_sur_1",
+          "name": "Vida",
+          "roleHint": "Aumenta o HP Máximo",
+          "desc": "Corpo de aço: +10% de HP Máximo por rank (até +30%).",
+          "icon": { "sheetRow": 1, "sheetCol": 0, "fallback": "❤️" },
+          "tier": 1, "prereq": null, "maxRanks": 3,
+          "goldCostByRank": [250000, 500000, 1000000],
+          "effects": [{ "type": "attribute", "stat": "hpPct", "perRank": 0.10 }]
+        },
+        {
+          "id": "attr_sur_2",
+          "name": "Defesa",
+          "roleHint": "Reduz o dano recebido",
+          "desc": "Armadura reforçada: +10% de Defesa Total por rank (até +30%).",
+          "icon": { "sheetRow": 1, "sheetCol": 1, "fallback": "🛡️" },
+          "tier": 2, "prereq": { "nodeId": "attr_sur_1", "minRank": 3 }, "maxRanks": 3,
+          "goldCostByRank": [1500000, 2500000, 4000000],
+          "effects": [{ "type": "attribute", "stat": "defPct", "perRank": 0.10 }]
+        },
+        {
+          "id": "attr_sur_3",
+          "name": "Esquiva",
+          "roleHint": "Evita golpes",
+          "desc": "Passos ligeiros: +5% de Esquiva por rank (até +15%).",
+          "icon": { "sheetRow": 1, "sheetCol": 2, "fallback": "💨" },
+          "tier": 3, "prereq": { "nodeId": "attr_sur_2", "minRank": 3 }, "maxRanks": 3,
+          "goldCostByRank": [6000000, 9000000, 13000000],
+          "effects": [{ "type": "attribute", "stat": "dodgeBonus", "perRank": 0.05 }]
+        },
+        {
+          "id": "attr_sur_4",
+          "name": "Redução de Dano",
+          "roleHint": "Mitigação contínua",
+          "desc": "Pele de titã: +6% de Redução de Dano por rank (até +12%).",
+          "icon": { "sheetRow": 1, "sheetCol": 3, "fallback": "🪨" },
+          "tier": 4, "prereq": { "nodeId": "attr_sur_3", "minRank": 3 }, "maxRanks": 2,
+          "goldCostByRank": [12000000, 18000000],
+          "effects": [{ "type": "attribute", "stat": "dmgReductionPct", "perRank": 0.06 }]
+        },
+        {
+          "id": "attr_sur_5",
+          "name": "Fortaleza Eterna",
+          "roleHint": "Talento Final • Imortalidade Relativa",
+          "desc": "Bastião perfeito: +20% de HP Máximo e +20% de Defesa Total.",
+          "icon": { "sheetRow": 1, "sheetCol": 4, "fallback": "🏰" },
+          "tier": 5, "prereq": { "nodeId": "attr_sur_4", "minRank": 2, "minPathPoints": 11 }, "maxRanks": 1,
+          "goldCostByRank": [40000000],
+          "effects": [
+            { "type": "attribute", "stat": "hpPct", "perRank": 0.20 },
+            { "type": "attribute", "stat": "defPct", "perRank": 0.20 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "attr_mystic_path",
+      "name": "Misticismo",
+      "subtitle": "Cosmo & Fluxo",
+      "archetype": "Cosmo, Velocidade, Roubo de Vida e Sorte",
+      "emblem": "assets/ui/talents/emblem_wings.png",
+      "color": "#6db3ff",
+      "nodes": [
+        {
+          "id": "attr_mys_1",
+          "name": "Cosmo",
+          "roleHint": "Aumenta o Cosmo Máximo",
+          "desc": "Reserva cósmica ampliada: +10% de Cosmo Máximo por rank (até +30%).",
+          "icon": { "sheetRow": 2, "sheetCol": 0, "fallback": "🔵" },
+          "tier": 1, "prereq": null, "maxRanks": 3,
+          "goldCostByRank": [250000, 500000, 1000000],
+          "effects": [{ "type": "attribute", "stat": "cosmoPct", "perRank": 0.10 }]
+        },
+        {
+          "id": "attr_mys_2",
+          "name": "Fluxo Cósmico",
+          "roleHint": "Regenera Cosmo mais rápido",
+          "desc": "Meditação constante: +1% de Regeneração de Cosmo/s por rank (até +3%).",
+          "icon": { "sheetRow": 2, "sheetCol": 1, "fallback": "🌊" },
+          "tier": 2, "prereq": { "nodeId": "attr_mys_1", "minRank": 3 }, "maxRanks": 3,
+          "goldCostByRank": [1500000, 2500000, 4000000],
+          "effects": [{ "type": "attribute", "stat": "cosmoRegenPct", "perRank": 0.01 }]
+        },
+        {
+          "id": "attr_mys_3",
+          "name": "Velocidade",
+          "roleHint": "Move-se mais rápido",
+          "desc": "Deslocamento ágil: +6% de Velocidade do Personagem por rank (até +18%).",
+          "icon": { "sheetRow": 2, "sheetCol": 2, "fallback": "👟" },
+          "tier": 3, "prereq": { "nodeId": "attr_mys_2", "minRank": 3 }, "maxRanks": 3,
+          "goldCostByRank": [6000000, 9000000, 13000000],
+          "effects": [{ "type": "attribute", "stat": "speedPct", "perRank": 0.06 }]
+        },
+        {
+          "id": "attr_mys_4",
+          "name": "Roubo de Vida",
+          "roleHint": "Cura ao causar dano",
+          "desc": "Cosmo drenante: +3% de Roubo de Vida por rank (até +6%).",
+          "icon": { "sheetRow": 2, "sheetCol": 3, "fallback": "🩸" },
+          "tier": 4, "prereq": { "nodeId": "attr_mys_3", "minRank": 3 }, "maxRanks": 2,
+          "goldCostByRank": [12000000, 18000000],
+          "effects": [{ "type": "attribute", "stat": "lifeStealPct", "perRank": 0.03 }]
+        },
+        {
+          "id": "attr_mys_5",
+          "name": "Sorte (Chance de Drop)",
+          "roleHint": "Talento Final • Sorte de Saque",
+          "desc": "Fortuna do guerreiro: +15% de Chance de Drop.",
+          "icon": { "sheetRow": 2, "sheetCol": 4, "fallback": "🍀" },
+          "tier": 5, "prereq": { "nodeId": "attr_mys_4", "minRank": 2, "minPathPoints": 11 }, "maxRanks": 1,
+          "goldCostByRank": [40000000],
+          "effects": [{ "type": "attribute", "stat": "dropPct", "perRank": 0.15 }]
+        }
+      ]
+    }
+  ]
+}

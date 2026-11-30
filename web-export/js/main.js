@@ -3,8 +3,8 @@
 
   const ASSET_MANIFEST = [
     { key: "tiles", url: "assets/tiles/world_tiles_64.png?v=20261122ax", label: "Tileset Modular 64x64 do Santuário" },
-    { key: "biomeTiles", url: "assets/tiles/biome_tiles_64.png?v=20261122ax", label: "Biomas Temáticos 64x64" },
-    { key: "terrainTiles", url: "assets/tiles/terrain_atlas_64.png?v=20261122ax", label: "Terrenos Sem Emendas 64x64" },
+    { key: "biomeTiles", url: "assets/tiles/biome_tiles_64.png?v=20261129-pisos", label: "Biomas Temáticos 64x64" },
+    { key: "terrainTiles", url: "assets/tiles/terrain_atlas_64.png?v=20261129-pisos", label: "Terrenos Sem Emendas 64x64" },
     { key: "propTiles", url: "assets/tiles/props_atlas_64.png?v=20261122ax", label: "Cenário & Objetos 64x64" },
     { key: "saint_pegasus", url: "assets/sprites/saints/pegasus.png?v=20261126-b1", label: "Spritesheet Pégaso (4 direções)" },
     { key: "saint_dragon", url: "assets/sprites/saints/dragon.png?v=20261126-b1", label: "Spritesheet Dragão (4 direções)" },
@@ -123,7 +123,7 @@
         const remake = REMAKE_ASSETS[item.key];
         if (remake) {
           try {
-            raw[item.key] = await fetchImageWithProgress(`assets/remake/${remake}?v=20261125-v4`, progress);
+            raw[item.key] = await fetchImageWithProgress(`assets/remake/${remake}?v=20261129-pisos`, progress);
             if (item.key.startsWith("aura_")) raw[item.key].remakeAura = true;
           } catch (err) {
             console.warn(`Remake indisponível para ${item.key}; usando o original.`, err);
@@ -221,7 +221,7 @@
       const [loadedAssets, progRes, mobRes, dropRes, charRes, starRes, fragRes, combatRes, skillRes, trainRes, balanceRes, pacingRes, zonesRes, mapThemesRes, craftSetsRes, craftRecipesRes, craftMatsRes, areasIndexRes, talentCfgRes] = await Promise.all([
         loadAllAssetsProgressively(),
         fetch("data/progression.json?v=20261128-fases").then((r) => r.ok ? r.json() : null).catch(() => null),
-        fetch("data/monsters.json?v=20261129-despertar").then((r) => r.ok ? r.json() : null).catch(() => null),
+        fetch("data/monsters.json?v=20261129-mapas2").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/drops.json?v=20261125-mkt1").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/characters.json?v=20261128-bar6").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/stars.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
@@ -230,38 +230,33 @@
         fetch("data/skills.json?v=20261128-combate4").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/training.json?v=20261128-treino").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/balance.json?v=20261128-combate4").then((r) => r.ok ? r.json() : null).catch(() => null),
-        fetch("data/pacing.json?v=20261129-despertar").then((r) => r.ok ? r.json() : null).catch(() => null),
-        fetch("data/zones.json?v=20261129-despertar").then((r) => r.ok ? r.json() : null).catch(() => null),
+        fetch("data/pacing.json?v=20261129-mapas2").then((r) => r.ok ? r.json() : null).catch(() => null),
+        fetch("data/zones.json?v=20261129-mapas2").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/maps/theme.json?v=20261123aj").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/craft_sets.json?v=20261128-rebal").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/craft_recipes.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/craft_materials.json?v=20261122ax").then((r) => r.ok ? r.json() : null).catch(() => null),
-        fetch("data/areas/index.json?v=20261129-despertar").then((r) => r.ok ? r.json() : null).catch(() => null),
+        fetch("data/areas/index.json?v=20261129-mapas2").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/talents/config.json?v=20261128-rebal").then((r) => r.ok ? r.json() : null).catch(() => null)
       ]);
-      // Descoberta 100% data-driven: carrega automaticamente data/talents/<charId>.json para cada personagem
+      // Árvore de Atributos GLOBAL: um único data/talents/attributes.json é
+      // registrado para TODOS os Cavaleiros (substitui as árvores temáticas por
+      // personagem). Cada jogador ancora seus pontos por personagem em state.talentsByChar.
       if (window.TalentSystem) {
         const charListForTalents = (charRes && Array.isArray(charRes.characters)) ? charRes.characters : [];
-        const talentTreeEntries = await Promise.all(
-          charListForTalents.map((ch) =>
-            fetch(`data/talents/${ch.id}.json?v=20261128-rebal`)
-              .then((r) => r.ok ? r.json() : null)
-              .catch(() => null)
-          )
-        );
+        const attrTree = await fetch(`data/talents/attributes.json?v=20261129-atributos`)
+          .then((r) => r.ok ? r.json() : null)
+          .catch(() => null);
         const talentTreesMap = {};
-        charListForTalents.forEach((ch, idx) => {
-          const treeJson = talentTreeEntries[idx];
-          if (treeJson && Array.isArray(treeJson.paths)) {
-            talentTreesMap[treeJson.characterId || ch.id] = treeJson;
-          }
-        });
+        if (attrTree && Array.isArray(attrTree.paths)) {
+          for (const ch of charListForTalents) talentTreesMap[ch.id] = attrTree;
+        }
         window.TalentSystem.init(talentCfgRes, talentTreesMap);
       }
       if (areasIndexRes && Array.isArray(areasIndexRes.areas) && window.WorldMaps && window.WorldMaps.applyAreaConfigs) {
         const areaEntries = await Promise.all(
           areasIndexRes.areas.map((a) =>
-            fetch(`data/areas/${a.file}?v=20261129-despertar`).then((r) => r.ok ? r.json() : null).catch(() => null)
+            fetch(`data/areas/${a.file}?v=20261129-mapas2`).then((r) => r.ok ? r.json() : null).catch(() => null)
           )
         );
         const areaCfgMap = {};
@@ -323,9 +318,9 @@
       // Spawn por pontos: data/spawns/<mapa>.json (mapas sem arquivo usam zones.json)
       if (window.WorldMaps && window.WorldMaps.setSpawnFiles) {
         try {
-          const idx = await fetch("data/spawns/index.json?v=20261129-despertar").then((r) => r.ok ? r.json() : null).catch(() => null);
+          const idx = await fetch("data/spawns/index.json?v=20261129-mapas2").then((r) => r.ok ? r.json() : null).catch(() => null);
           const files = (idx && Array.isArray(idx.files)) ? idx.files : [];
-          const loaded = await Promise.all(files.map((f) => fetch(`data/spawns/${f}?v=20261129-despertar`)
+          const loaded = await Promise.all(files.map((f) => fetch(`data/spawns/${f}?v=20261129-mapas2`)
             .then((r) => r.ok ? r.json() : null)
             .catch((err) => { console.warn(`[Spawns] ${f}: falha ao carregar`, err); return null; })));
           const byMap = {};

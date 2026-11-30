@@ -201,10 +201,16 @@
       "id": "house_leo_lm_2",
       "name": "Altar de Aiolia de Leão",
       "x": 16,
-      "y": 10
+      "y": 9
     },
     {
       "id": "house_leo_lm_3",
+      "name": "Salão do Leão Dourado",
+      "x": 16,
+      "y": 22
+    },
+    {
+      "id": "house_leo_lm_4",
       "name": "Entrada (Leão)",
       "x": 16,
       "y": 38
@@ -271,5 +277,5 @@
       }
     ]
   },
-  "layoutVersion": "compact-v2"
+  "layoutVersion": "compact-v3"
 }

@@ -71,9 +71,9 @@ function buildServer() {
 
 (async () => {
   // ---------------- regras ----------------
-  await test("rift.json carregado (versão aprovada \"mais difícil\"): 12 waves, fúria 3 min, limite 40, 8 modificadores, 3 chefes, 1%, 45 min", () => {
+  await test("rift.json carregado (versão rebalanceada 2026-11-29): 12 waves, fúria 4 min, limite 40, 8 modificadores, 3 chefes, 1%, 45 min", () => {
     assert.strictEqual(cfg.waves.count, 12);
-    assert.strictEqual(cfg.boss.enrageSec, 180);
+    assert.strictEqual(cfg.boss.enrageSec, 240);
     assert.strictEqual(cfg.waves.overflowFail, 40);
     assert.strictEqual(cfg.modifiers.length, 8);
     assert.strictEqual(cfg.bosses.length, 3);

@@ -6,7 +6,7 @@ const http = require("http");
 const { SERVE_STATIC } = require("./config");
 const { db } = require("./storage");
 const { CORS_HEADERS, sendJson } = require("./http");
-const { verifyToken } = require("./auth");
+const { verifyToken, consumePlayTicket } = require("./auth");
 const { serveStaticFile } = require("./static");
 
 const ROUTE_MODULES = ["system", "auth", "save", "combat", "craft", "world", "social", "rift"];
@@ -53,6 +53,12 @@ async function handleRequest(req, res) {
   try {
     const handler = ROUTES.get(`${req.method} ${urlPath}`);
     if (handler) return await handler(req, res, reqUrl);
+
+    // Ingresso de uso único (/play?ticket=...): entra sem cookie e sem formulário.
+    if (SERVE_STATIC && (urlPath === "/play" || urlPath === "/play/") && req.method === "GET" && reqUrl.searchParams.has("ticket")) {
+      if (consumePlayTicket(reqUrl.searchParams.get("ticket"))) return serveStaticFile("/play", res, req, true);
+      return serveStaticFile("/play", res, req); // vencido/usado: segue o portão normal (cookie ou portal)
+    }
 
     if (SERVE_STATIC && urlPath === "/play" && req.method === "POST") {
       return await handlePlayPost(req, res);

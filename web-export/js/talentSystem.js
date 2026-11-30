@@ -109,7 +109,7 @@
 
   function registerTree(charId, treeDef) {
     if (!charId || !treeDef || typeof treeDef !== "object") return null;
-    const id = String(treeDef.characterId || charId);
+    const id = String(charId || treeDef.characterId);
     const copy = Object.assign({}, treeDef, { characterId: id });
     const indexed = indexTree(copy);
     if (!indexed) return null;
@@ -662,6 +662,7 @@
       critCosmoBonus: 0,
       lifestealOnSig: 0,
       phoenixRevivePct: 0,
+      dropPct: 0,
       frostSlowPct: 0,
       shatterBonus: 0,
       blockMitigationBonus: 0,

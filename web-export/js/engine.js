@@ -480,84 +480,161 @@ window.GameEngine = (function () {
     }
   }
 
+  // ===== Transições entre terrenos (autotile 8-vizinhos) =====
+  // O terreno de prioridade maior "invade" o tile vizinho com a SUA textura real
+  // (não mais com blocos de cor chapada), recortado por uma borda ondulada suave
+  // em degraus de 2px. A onda é função da coordenada de mundo + da linha da grade,
+  // então continua sem quebra de um tile para o outro; pontas sem continuação
+  // afinam até zero. Água com pedra/mármore vira um meio-fio reto de cantaria.
+  const EDGE_CELL = 2;
+  const EDGE_N = TS / EDGE_CELL;
+  const PAVED_TERRAINS = new Set(["stone_path", "marble", "cobble", "sanctuary_cobble", "asgard_trail", "poseidon_marble", "cliff_top"]);
+  const WATER_TERRAINS = new Set(["water", "glacial_water"]);
+  const edgeMask = new Uint8Array(EDGE_N * EDGE_N);
+  function edgeHash(a, b) {
+    let h = (Math.imul(a | 0, 73856093) ^ Math.imul(b | 0, 19349663)) >>> 0;
+    h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0;
+    return (h & 0xffff) / 65536;
+  }
+  function edgeWave(along, line, base, amp) {
+    const p1 = edgeHash(line, 11) * 6.283, p2 = edgeHash(line, 29) * 6.283;
+    const d = base + amp * Math.sin(along * 0.094 + p1) + amp * 0.45 * Math.sin(along * 0.233 + p2);
+    return Math.max(0, Math.round(d / EDGE_CELL) * EDGE_CELL);
+  }
+  function edgeTaper(dist) {
+    const t = Math.max(0, Math.min(1, dist / 26));
+    return t * t * (3 - 2 * t);
+  }
+  function transitionTextureGid(tx, ty, terrainName) {
+    const map = currentMap;
+    if (map && map.terrain && map.ground) {
+      const dirs = [[0, -1], [1, 0], [0, 1], [-1, 0], [1, -1], [1, 1], [-1, 1], [-1, -1]];
+      for (const [dx, dy] of dirs) {
+        const nx = tx + dx, ny = ty + dy;
+        if (ny < 0 || nx < 0 || ny >= map.height || nx >= map.width) continue;
+        if (map.terrain[ny] && map.terrain[ny][nx] === terrainName && map.ground[ny]) return map.ground[ny][nx];
+      }
+    }
+    const defs = window.WorldMaps && window.WorldMaps.TERRAIN_DEFS;
+    const def = defs && defs[terrainName];
+    return def && def.tiles && def.tiles.length ? def.tiles[(tx * 7 + ty * 13) % def.tiles.length] : -1;
+  }
+
   function drawTileTransitionEdges(cctx, lx, ly, edges, worldTx = lx, worldTy = ly) {
     if (!edges || edges.length === 0) return;
     const px = lx * TS;
     const py = ly * TS;
-    const seed = ((worldTx * 73856093) ^ (worldTy * 19349663)) >>> 0;
+    const curTerrain = currentMap && currentMap.terrain && currentMap.terrain[worldTy] ? currentMap.terrain[worldTy][worldTx] : null;
+    const curIsWater = WATER_TERRAINS.has(curTerrain);
 
     for (let i = 0; i < edges.length; i++) {
       const e = edges[i];
       const m = e.mask8 != null ? e.mask8 : ((e.bit === 1 ? 1 : 0) | (e.bit === 2 ? 4 : 0) | (e.bit === 4 ? 16 : 0) | (e.bit === 8 ? 64 : 0));
-      const hasN = (m & 1) !== 0;
-      const hasNE = (m & 2) !== 0;
-      const hasE = (m & 4) !== 0;
-      const hasSE = (m & 8) !== 0;
-      const hasS = (m & 16) !== 0;
-      const hasSW = (m & 32) !== 0;
-      const hasW = (m & 64) !== 0;
-      const hasNW = (m & 128) !== 0;
+      const hasN = (m & 1) !== 0, hasNE = (m & 2) !== 0, hasE = (m & 4) !== 0, hasSE = (m & 8) !== 0;
+      const hasS = (m & 16) !== 0, hasSW = (m & 32) !== 0, hasW = (m & 64) !== 0, hasNW = (m & 128) !== 0;
+      const coping = curIsWater && PAVED_TERRAINS.has(e.terrain);
+      const paved = PAVED_TERRAINS.has(e.terrain);
+      const base = coping ? 10 : paved ? 7 : 9;
+      const amp = coping ? 0 : paved ? 1.6 : 2.8;
+      const wx0 = worldTx * TS, wy0 = worldTy * TS;
 
-      // Camada 3: Autotile pixel-art rústico estilo Tibia (bordas pixeladas em degraus 4px + filete escuro, sem gradiente borrado)
-      cctx.save();
-      const rimCol = "rgba(18, 14, 10, 0.34)";
-      const hiCol = e.highlight || e.color;
-      if (hasN) {
-        for (let sx = 0; sx < TS; sx += 4) {
-          const depth = 4 + (((seed + sx * 13) >> 1) % 7);
-          cctx.fillStyle = e.color;
-          cctx.fillRect(px + sx, py, 4, depth);
-          cctx.fillStyle = hiCol;
-          cctx.fillRect(px + sx, py, 4, 2);
-          cctx.fillStyle = rimCol;
-          cctx.fillRect(px + sx, py + depth, 4, 2);
-        }
+      // 1) máscara em células de 2px
+      edgeMask.fill(0);
+      const depthN = new Array(EDGE_N), depthS = new Array(EDGE_N), depthW = new Array(EDGE_N), depthE = new Array(EDGE_N);
+      for (let k = 0; k < EDGE_N; k++) {
+        const a = k * EDGE_CELL;
+        const tapN = coping ? 1 : (hasNE || hasE ? 1 : edgeTaper(TS - a - EDGE_CELL)) * (hasNW || hasW ? 1 : edgeTaper(a));
+        const tapS = coping ? 1 : (hasSE || hasE ? 1 : edgeTaper(TS - a - EDGE_CELL)) * (hasSW || hasW ? 1 : edgeTaper(a));
+        const tapW = coping ? 1 : (hasSW || hasS ? 1 : edgeTaper(TS - a - EDGE_CELL)) * (hasNW || hasN ? 1 : edgeTaper(a));
+        const tapE = coping ? 1 : (hasSE || hasS ? 1 : edgeTaper(TS - a - EDGE_CELL)) * (hasNE || hasN ? 1 : edgeTaper(a));
+        depthN[k] = hasN ? Math.round(edgeWave(wx0 + a, worldTy * 2 + 1, base, amp) * tapN / EDGE_CELL) : 0;
+        depthS[k] = hasS ? Math.round(edgeWave(wx0 + a, (worldTy + 1) * 2 + 1, base, amp) * tapS / EDGE_CELL) : 0;
+        depthW[k] = hasW ? Math.round(edgeWave(wy0 + a, worldTx * 2, base, amp) * tapW / EDGE_CELL) : 0;
+        depthE[k] = hasE ? Math.round(edgeWave(wy0 + a, (worldTx + 1) * 2, base, amp) * tapE / EDGE_CELL) : 0;
       }
-      if (hasE) {
-        for (let sy = 0; sy < TS; sy += 4) {
-          const depth = 4 + (((seed + sy * 17) >> 1) % 7);
-          cctx.fillStyle = e.color;
-          cctx.fillRect(px + TS - depth, py + sy, depth, 4);
-          cctx.fillStyle = hiCol;
-          cctx.fillRect(px + TS - 2, py + sy, 2, 4);
-          cctx.fillStyle = rimCol;
-          cctx.fillRect(px + TS - depth - 2, py + sy, 2, 4);
+      const cornerR = base / EDGE_CELL;
+      // Cantos só-diagonais: no modo natural as pontas afinadas dos vizinhos já
+      // fecham o canto (um disco aqui virava um "pixel solto"); no meio-fio fecha o quadrado.
+      const corner = (cx, cy, on) => {
+        if (!on || !coping) return;
+        for (let j = 0; j < EDGE_N; j++) for (let k = 0; k < EDGE_N; k++) {
+          const dx = Math.abs(k + 0.5 - cx), dy = Math.abs(j + 0.5 - cy);
+          const inside = coping ? (dx < cornerR && dy < cornerR && dx + dy < cornerR * 2 - 1) : Math.hypot(dx, dy) < cornerR;
+          if (inside) edgeMask[j * EDGE_N + k] = 1;
         }
-      }
-      if (hasS) {
-        for (let sx = 0; sx < TS; sx += 4) {
-          const depth = 4 + (((seed + sx * 19) >> 1) % 7);
-          cctx.fillStyle = e.color;
-          cctx.fillRect(px + sx, py + TS - depth, 4, depth);
-          cctx.fillStyle = hiCol;
-          cctx.fillRect(px + sx, py + TS - 2, 4, 2);
-          cctx.fillStyle = rimCol;
-          cctx.fillRect(px + sx, py + TS - depth - 2, 4, 2);
-        }
-      }
-      if (hasW) {
-        for (let sy = 0; sy < TS; sy += 4) {
-          const depth = 4 + (((seed + sy * 23) >> 1) % 7);
-          cctx.fillStyle = e.color;
-          cctx.fillRect(px, py + sy, depth, 4);
-          cctx.fillStyle = hiCol;
-          cctx.fillRect(px, py + sy, 2, 4);
-          cctx.fillStyle = rimCol;
-          cctx.fillRect(px + depth, py + sy, 2, 4);
-        }
-      }
-      // Cantos diagonais pixel-stepped estilo Tibia (4x4 blocos)
-      const drawCornerPixels = (cx, cy, sxDir, syDir) => {
-        cctx.fillStyle = e.color;
-        cctx.fillRect(cx + (sxDir < 0 ? -10 : 0), cy + (syDir < 0 ? -10 : 0), 10, 4);
-        cctx.fillRect(cx + (sxDir < 0 ? -6 : 0), cy + (syDir < 0 ? -6 : 0), 6, 6);
-        cctx.fillStyle = rimCol;
-        cctx.fillRect(cx + (sxDir < 0 ? -10 : 8), cy + (syDir < 0 ? -6 : 4), 2, 2);
       };
-      if (hasNE && !hasN && !hasE) drawCornerPixels(px + TS, py, -1, 1);
-      if (hasSE && !hasS && !hasE) drawCornerPixels(px + TS, py + TS, -1, -1);
-      if (hasSW && !hasS && !hasW) drawCornerPixels(px, py + TS, 1, -1);
-      if (hasNW && !hasN && !hasW) drawCornerPixels(px, py, 1, 1);
+      for (let j = 0; j < EDGE_N; j++) {
+        for (let k = 0; k < EDGE_N; k++) {
+          if (j < depthN[k] || (EDGE_N - 1 - j) < depthS[k] || k < depthW[j] || (EDGE_N - 1 - k) < depthE[j]) edgeMask[j * EDGE_N + k] = 1;
+        }
+      }
+      corner(EDGE_N, 0, hasNE && !hasN && !hasE);
+      corner(EDGE_N, EDGE_N, hasSE && !hasS && !hasE);
+      corner(0, EDGE_N, hasSW && !hasS && !hasW);
+      corner(0, 0, hasNW && !hasN && !hasW);
+
+      const at = (k, j) => (k < 0 || j < 0 || k >= EDGE_N || j >= EDGE_N) ? -1 : edgeMask[j * EDGE_N + k];
+      cctx.save();
+
+      // 2) sombra / espuma do lado do terreno mais baixo (anéis de 1 e 2 células)
+      const outer1 = coping ? "rgba(4, 18, 40, 0.42)" : curIsWater ? "rgba(205, 240, 255, 0.34)" : "rgba(22, 16, 8, 0.26)";
+      const outer2 = coping ? "rgba(4, 18, 40, 0.20)" : curIsWater ? "rgba(6, 24, 48, 0.16)" : "rgba(22, 16, 8, 0.10)";
+      for (let j = 0; j < EDGE_N; j++) {
+        for (let k = 0; k < EDGE_N; k++) {
+          if (edgeMask[j * EDGE_N + k]) continue;
+          const n1 = at(k, j - 1) === 1 || at(k - 1, j) === 1 || at(k + 1, j) === 1 || at(k, j + 1) === 1;
+          if (n1) { cctx.fillStyle = outer1; cctx.fillRect(px + k * EDGE_CELL, py + j * EDGE_CELL, EDGE_CELL, EDGE_CELL); continue; }
+          const n2 = at(k, j - 2) === 1 || at(k - 2, j) === 1 || at(k + 2, j) === 1 || at(k, j + 2) === 1 ||
+            at(k - 1, j - 1) === 1 || at(k + 1, j - 1) === 1 || at(k - 1, j + 1) === 1 || at(k + 1, j + 1) === 1;
+          if (n2) { cctx.fillStyle = outer2; cctx.fillRect(px + k * EDGE_CELL, py + j * EDGE_CELL, EDGE_CELL, EDGE_CELL); }
+        }
+      }
+
+      // 3) textura real do terreno invasor, recortada pela máscara (runs horizontais)
+      cctx.beginPath();
+      let any = false;
+      for (let j = 0; j < EDGE_N; j++) {
+        let k = 0;
+        while (k < EDGE_N) {
+          if (!edgeMask[j * EDGE_N + k]) { k++; continue; }
+          const s = k;
+          while (k < EDGE_N && edgeMask[j * EDGE_N + k]) k++;
+          cctx.rect(px + s * EDGE_CELL, py + j * EDGE_CELL, (k - s) * EDGE_CELL, EDGE_CELL);
+          any = true;
+        }
+      }
+      if (any) {
+        cctx.save();
+        cctx.clip();
+        const gid = transitionTextureGid(worldTx, worldTy, e.terrain);
+        if (!(gid >= 0 && drawAtlasTile(cctx, gid, px, py, TS, TS))) {
+          cctx.fillStyle = e.color;
+          cctx.fillRect(px, py, TS, TS);
+        }
+        if (coping) {
+          // meio-fio de cantaria: pedra mais clara + junta escura colada ao piso
+          cctx.fillStyle = "rgba(255, 246, 222, 0.24)";
+          cctx.fillRect(px, py, TS, TS);
+          cctx.fillStyle = "rgba(70, 58, 40, 0.38)";
+          if (hasN) cctx.fillRect(px, py, TS, 1);
+          if (hasS) cctx.fillRect(px, py + TS - 1, TS, 1);
+          if (hasW) cctx.fillRect(px, py, 1, TS);
+          if (hasE) cctx.fillRect(px + TS - 1, py, 1, TS);
+        }
+        cctx.restore();
+      }
+
+      // 4) filete de luz na beirada do terreno invasor (bisel do meio-fio na água)
+      cctx.fillStyle = e.highlight || e.color;
+      cctx.globalAlpha = coping ? 0.7 : 0.32;
+      for (let j = 0; j < EDGE_N; j++) {
+        for (let k = 0; k < EDGE_N; k++) {
+          if (!edgeMask[j * EDGE_N + k]) continue;
+          if (at(k, j + 1) === 0 || at(k + 1, j) === 0 || at(k - 1, j) === 0 || at(k, j - 1) === 0) {
+            cctx.fillRect(px + k * EDGE_CELL, py + j * EDGE_CELL, EDGE_CELL, EDGE_CELL);
+          }
+        }
+      }
       cctx.restore();
     }
   }
@@ -580,7 +657,7 @@ window.GameEngine = (function () {
       remakeAtlasImgs[slug] = { img, ready: false };
       img.onload = () => { remakeAtlasImgs[slug].ready = true; clearMapChunks(); scheduleMinimapRebuild(); };
       img.onerror = () => console.warn(`[Remake] Falha ao carregar ${meta.image}`);
-      img.src = `${meta.image}?v=20261126-b1`;
+      img.src = `${meta.image}?v=20261129-mapas2`;
     }
   }
   function remakeImg(slug) {
@@ -600,7 +677,8 @@ window.GameEngine = (function () {
       c.save();
       c.translate(o.x * 2, 0);
       c.scale(-1, 1);
-      c.drawImage(img, p.x, p.y, p.w, p.h, o.x * 2 - left - dw, top, dw, dh);
+      // espelha em torno da âncora (o.x): a mesma colisão calculada em compactMaps.obj
+      c.drawImage(img, p.x, p.y, p.w, p.h, Math.round(left), Math.round(top), Math.round(dw), Math.round(dh));
       c.restore();
     } else {
       c.drawImage(img, p.x, p.y, p.w, p.h, Math.round(left), Math.round(top), Math.round(dw), Math.round(dh));
@@ -1829,18 +1907,18 @@ window.GameEngine = (function () {
    * Miniatura fiel do mapa (chão + objetos do remake + marcos) para mapas
    * compactos. Mapas grandes antigos continuam no minimapa de cores.
    */
-  function buildMinimapPicture() {
+  function buildMinimapPicture(target = minimapBaseCanvas, pxPerTile = MINIMAP_PICTURE_PX) {
     if (!currentMap || typeof document === "undefined") return false;
-    if (!(currentMap.compact || currentMap.width * currentMap.height <= 3600)) return false;
-    const px = MINIMAP_PICTURE_PX;
+    if (target === minimapBaseCanvas && !(currentMap.compact || currentMap.width * currentMap.height <= 3600)) return false;
+    const px = pxPerTile;
     const scale = px / TS;
-    minimapBaseCanvas.width = currentMap.width * px;
-    minimapBaseCanvas.height = currentMap.height * px;
-    const bctx = minimapBaseCanvas.getContext("2d");
+    target.width = currentMap.width * px;
+    target.height = currentMap.height * px;
+    const bctx = target.getContext("2d");
     bctx.setTransform(1, 0, 0, 1, 0, 0);
     bctx.fillStyle = "#080d1d";
-    bctx.fillRect(0, 0, minimapBaseCanvas.width, minimapBaseCanvas.height);
-    bctx.imageSmoothingEnabled = true;
+    bctx.fillRect(0, 0, target.width, target.height);
+    bctx.imageSmoothingEnabled = px < TS;
     if ("imageSmoothingQuality" in bctx) bctx.imageSmoothingQuality = "high";
     bctx.setTransform(scale, 0, 0, scale, 0, 0);
     const list = [];
@@ -1879,8 +1957,15 @@ window.GameEngine = (function () {
       }
     }
     bctx.setTransform(1, 0, 0, 1, 0, 0);
-    minimapPxPerTile = px;
+    if (target === minimapBaseCanvas) minimapPxPerTile = px;
     return true;
+  }
+
+  /** Visão geral do mapa inteiro (revisão de layout): devolve um canvas com N px por tile. */
+  function renderMapOverview(pxPerTile = 16) {
+    if (typeof document === "undefined" || !currentMap) return null;
+    const c = document.createElement("canvas");
+    return buildMinimapPicture(c, Math.max(2, Math.min(TS, pxPerTile))) ? c : null;
   }
 
   function buildMinimapBase() {
@@ -2395,8 +2480,11 @@ window.GameEngine = (function () {
 
     const instanceBonus = getInstanceBonuses(monster);
     const metaDropMult = 1 + (window.MetaBonus ? Number(window.MetaBonus.getBonus(state).dropPct || 0) : 0);
-    const dropOpts = instanceBonus.dropMult > 1 || metaDropMult > 1
-      ? { chanceMult: Math.max(0.1, instanceBonus.dropMult * metaDropMult) }
+    const talDropMult = (window.TalentSystem && typeof window.TalentSystem.computeTalentBonuses === "function")
+      ? 1 + Number((window.TalentSystem.computeTalentBonuses(state).dropPct) || 0)
+      : 1;
+    const dropOpts = (instanceBonus.dropMult > 1 || metaDropMult > 1 || talDropMult > 1)
+      ? { chanceMult: Math.max(0.1, instanceBonus.dropMult * metaDropMult * talDropMult) }
       : null;
 
     if (window.ProgressionSystem) {
@@ -6942,6 +7030,7 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
     applyXpGain,
     getPlayerRuntime: () => player,
     getCurrentMap: () => currentMap,
+    renderMapOverview,
     isPlayerInSafeZone: () => isInSafeZone(player.x, player.y),
     getSkillCooldowns: () => (window.SkillSystem ? window.SkillSystem.getCooldowns() : skillCooldowns),
     getSkillCasts: () => skillCasts.slice(),
