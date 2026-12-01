@@ -3,8 +3,8 @@
 
   const ASSET_MANIFEST = [
     { key: "tiles", url: "assets/tiles/world_tiles_64.png?v=20261122ax", label: "Tileset Modular 64x64 do Santuário" },
-    { key: "biomeTiles", url: "assets/tiles/biome_tiles_64.png?v=20261130-mapas", label: "Biomas Temáticos 64x64" },
-    { key: "terrainTiles", url: "assets/tiles/terrain_atlas_64.png?v=20261130-mapas", label: "Terrenos Sem Emendas 64x64" },
+    { key: "biomeTiles", url: "assets/tiles/biome_tiles_64.png?v=20261201-mapas", label: "Biomas Temáticos 64x64" },
+    { key: "terrainTiles", url: "assets/tiles/terrain_atlas_64.png?v=20261201-mapas", label: "Terrenos Sem Emendas 64x64" },
     { key: "propTiles", url: "assets/tiles/props_atlas_64.png?v=20261122ax", label: "Cenário & Objetos 64x64" },
     { key: "saint_pegasus", url: "assets/sprites/saints/pegasus.png?v=20261126-b1", label: "Spritesheet Pégaso (4 direções)" },
     { key: "saint_dragon", url: "assets/sprites/saints/dragon.png?v=20261126-b1", label: "Spritesheet Dragão (4 direções)" },
@@ -123,7 +123,7 @@
         const remake = REMAKE_ASSETS[item.key];
         if (remake) {
           try {
-            raw[item.key] = await fetchImageWithProgress(`assets/remake/${remake}?v=20261130-mapas`, progress);
+            raw[item.key] = await fetchImageWithProgress(`assets/remake/${remake}?v=20261201-mapas`, progress);
             if (item.key.startsWith("aura_")) raw[item.key].remakeAura = true;
           } catch (err) {
             console.warn(`Remake indisponível para ${item.key}; usando o original.`, err);

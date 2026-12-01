@@ -191,22 +191,29 @@ function soilUserTile(v, pal, seedBase, opt = {}) {
   const t = new Tile();
   const hf = heightField((x, y) => {
     const w = worley(x, y, 8, seedBase);
-    return fbm(x, y, 4, 3, seedBase + 1) * 3 + (1 - clamp(w.f1 / 6, 0, 1)) * 1.6 + fbm(x, y, 16, 2, seedBase + 2) * 1.2;
+    return fbm(x, y, 4, 3, seedBase + 1) * 3.4 + (1 - clamp(w.f1 / 6, 0, 1)) * 2.2 + fbm(x, y, 16, 2, seedBase + 2) * 1.6;
   });
   for (let y = 0; y < T; y++) {
     for (let x = 0; x < T; x++) {
       const patch = fbm(x, y, 2, 2, seedBase + 3);
-      let vv = 0.42 + (patch - 0.5) * 0.4 + hf.light(x, y) * 0.30;
+      let vv = 0.44 + (patch - 0.5) * 0.52 + hf.light(x, y) * 0.38;
       if (opt.ruts) {
         const rut = Math.sin((x + fbm(x, y, 4, 2, seedBase + 4) * 6) * 0.30);
-        if (rut > 0.6) vv -= 0.07;
-        if (rut < -0.6) vv += 0.05;
+        if (rut > 0.6) vv -= 0.09;
+        if (rut < -0.6) vv += 0.06;
       }
-      t.set(x, y, ramp(pal, clamp(vv, 0, 1), x, y, 0.5));
+      t.set(x, y, ramp(pal, clamp(vv, 0, 1), x, y, 0.85));
     }
   }
+  // grãos soltos (pontos 1 px claro/escuro — o "sal e pimenta" da terra batida)
+  for (let k = 0; k < 64; k++) {
+    const x = inner(seedBase + 50, k, 1, 3), y = inner(seedBase + 50, k, 2, 3);
+    const dark = hash(seedBase, k, 8) > 0.5;
+    t.set(x, y, dark ? pal[0] : pal[pal.length - 2]);
+    if (hash(seedBase, k, 9) > 0.72) t.set(x + 1, y, dark ? pal[1] : pal[pal.length - 3]);
+  }
   for (let k = 0; k < (opt.pebbles || 0); k++) {
-    pebble(t, inner(seedBase, k, 1, 7), inner(seedBase, k, 2, 7), 1.3 + hash(seedBase, k, 3) * 1.4, 1 + hash(seedBase, k, 4) * 1.1, opt.pebblePal || PEBBLE_WARM_U);
+    pebble(t, inner(seedBase, k, 1, 7), inner(seedBase, k, 2, 7), 1.3 + hash(seedBase, k, 3) * 1.5, 1 + hash(seedBase, k, 4) * 1.2, opt.pebblePal || PEBBLE_WARM_U);
   }
   if (opt.sprigs) {
     for (let k = 0; k < 3; k++) tuft(t, inner(seedBase, k, 5, 8), inner(seedBase, k, 6, 8), GRASS_BLADE_PAL, seedBase + k, { blades: 3, h: 4 });
@@ -281,27 +288,42 @@ function cobbleUserTile(v, pal, seedBase) {
 // encaixam entre si; o motor espera piso contínuo. Mesma paleta (verde vivo do
 // sheet), textura contínua como a grama aprovada.
 // =====================================================================
-const GRASS_PAL = ["#2a6626", "#367e2d", "#3f8e2b", "#4a9c30", "#5aac3c", "#6cbc45", "#84d24f", "#9ad662"].map(hex);
+const GRASS_PAL = ["#245c22", "#2f7427", "#3a862a", "#469830", "#54aa3a", "#68bc46", "#82d250", "#9ad662"].map(hex);
 const GRASS_BLADE_PAL = ["#2f7029", "#4a9a35", "#6cbc45", "#9ddb66"].map(hex);
+const GRASS_DARK_BLADE = ["#1d4a1e", "#2a6024"].map(hex);
+/** Lâmina solta de 1 px: fio claro ou escuro cravado no gramado. */
+function bladeStroke(tile, x, y, pal, seed, hmax = 4) {
+  const h = 2 + Math.floor(hash(seed, 11) * (hmax - 1));
+  for (let k = 0; k < h; k++) {
+    const c = pal[clamp(Math.round(lerp(0.6, pal.length - 1, k / Math.max(1, h - 1))), 0, pal.length - 1)];
+    tile.set(x, y - k, c);
+    if (k === h - 1 && hash(seed, 12) > 0.6) tile.set(x + (hash(seed, 13) > 0.5 ? 1 : -1), y - k, pal[0]);
+  }
+}
 function grassTile(v) {
   const t = new Tile();
   const seedBase = 8220 + v;
-  const hf = heightField((x, y) => fbm(x, y, 4, 3, seedBase) * 6 + fbm(x, y, 16, 2, seedBase + 1) * 2);
+  const hf = heightField((x, y) => fbm(x, y, 4, 3, seedBase) * 9 + fbm(x, y, 16, 2, seedBase + 1) * 3.4);
   for (let y = 0; y < T; y++) {
     for (let x = 0; x < T; x++) {
       const h = hf.at(x, y);
-      const light = clamp(hf.light(x, y) * 0.55 + 0.5, 0, 1);
-      let lv = 0.30 + h * 0.052 + (light - 0.5) * 0.26;
-      // manchas de relva viva (clampes claros suaves, periódicos)
+      const light = clamp(hf.light(x, y) * 0.62 + 0.5, 0, 1);
+      let lv = 0.30 + h * 0.062 + (light - 0.5) * 0.36;
+      // manchas de relva viva/rala (contraste maior, periódicas)
       const patch = fbm(x, y, 3, 2, seedBase + 2);
-      if (patch > 0.62) lv += (patch - 0.62) * 0.85;
-      if (patch < 0.34) lv -= (0.34 - patch) * 0.55;
-      t.set(x, y, ramp(GRASS_PAL, clamp(lv, 0, 1), x, y, 0.5));
+      if (patch > 0.58) lv += (patch - 0.58) * 1.15;
+      if (patch < 0.38) lv -= (0.38 - patch) * 0.85;
+      t.set(x, y, ramp(GRASS_PAL, clamp(lv, 0, 1), x, y, 0.85));
     }
   }
+  // fios soltos cravados (o principal sinal de "grama" de perto)
+  for (let k = 0; k < 22; k++) {
+    const x = inner(seedBase + 40, k, 1, 4), y = inner(seedBase + 40, k, 2, 6);
+    bladeStroke(t, x, y, hash(seedBase, k, 9) > 0.42 ? GRASS_BLADE_PAL : GRASS_DARK_BLADE, seedBase * 7 + k, 4);
+  }
   // tufos (base periódica cobre as bordas; detalhes só no miolo)
-  for (let k = 0; k < 8; k++) tuft(t, inner(seedBase, k, 1, 8), inner(seedBase, k, 2, 8), GRASS_BLADE_PAL, seedBase * 3 + k, { blades: 3 + (k % 3), h: 5 });
-  if (v === 1) for (let k = 0; k < 4; k++) tuft(t, inner(seedBase, k, 3, 10), inner(seedBase, k, 4, 10), GRASS_BLADE_PAL, seedBase * 5 + k, { blades: 5, h: 7 });
+  for (let k = 0; k < 12; k++) tuft(t, inner(seedBase, k, 1, 8), inner(seedBase, k, 2, 8), GRASS_BLADE_PAL, seedBase * 3 + k, { blades: 3 + (k % 3), h: 6 });
+  if (v === 1) for (let k = 0; k < 6; k++) tuft(t, inner(seedBase, k, 3, 10), inner(seedBase, k, 4, 10), GRASS_BLADE_PAL, seedBase * 5 + k, { blades: 5, h: 8 });
   if (v === 2) for (let k = 0; k < 5; k++) flower(t, inner(seedBase, k, 1, 8), inner(seedBase, k, 2, 8), k % 2 ? hex("#fbf6e4") : hex("#ffd84a"), k % 2 ? hex("#e8b830") : hex("#c4771c"));
   if (v === 3) {
     const P = ["#4c4a44", "#6b6860", "#8d8a80", "#b2aea2"].map(hex);
