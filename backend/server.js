@@ -18,7 +18,7 @@
  *   app.js          servidor HTTP e roteador
  */
 const { PORT, HOST } = require("./src/config");
-const { usingPostgres, initPostgresIfConfigured, closeDb, pgPool } = require("./src/storage");
+const { usingPostgres, initPostgresIfConfigured, applyProezaResetMigration, closeDb, pgPool } = require("./src/storage");
 const { createServer } = require("./src/app");
 
 const server = createServer();
@@ -26,11 +26,13 @@ const server = createServer();
 process.on("SIGINT", () => { closeDb(); process.exit(0); });
 process.on("SIGTERM", () => { closeDb(); process.exit(0); });
 
-initPostgresIfConfigured().then(() => {
-  server.listen(PORT, HOST, () => {
-    console.log(`Saint Seiya Idle MMORPG Server rodando em http://${HOST}:${PORT} (${usingPostgres ? "PostgreSQL" : "JSON"})`);
-  });
-}).catch(() => {
+initPostgresIfConfigured()
+  .then(() => applyProezaResetMigration())
+  .then(() => {
+    server.listen(PORT, HOST, () => {
+      console.log(`Saint Seiya Idle MMORPG Server rodando em http://${HOST}:${PORT} (${usingPostgres ? "PostgreSQL" : "JSON"})`);
+    });
+  }).catch(() => {
   console.error("Inicialização interrompida para não usar banco temporário no lugar do PostgreSQL.");
   process.exitCode = 1;
   if (pgPool) pgPool.end().catch(() => {});

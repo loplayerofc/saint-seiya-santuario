@@ -146,12 +146,13 @@ function clampProezas(sd, prevSave, meta = {}) {
       const claimedEarned = Math.max(0, Math.floor(Number(p.earned) || 0));
       // MIGRAÇÃO: contas que caçaram ANTES do modelo novo (ou sem bloco no
       // servidor) têm pontos legítimos que o teto de ritmo não conhece —
-      // permite até 100 + 1 pt a cada 2 níveis, UMA VEZ (depois o teto vira
-      // o próprio earned já armazenado + ritmo de caça).
+      // permite até 100 + 1 pt a cada 2 níveis, UMA VEZ. NÃO vale para saves
+      // marcados com proezaWipedAt (reset geral): nesses o teto é estrito.
+      const prevWiped = Boolean(prevSave && prevSave.proezaWipedAt === "2026-12-01");
       const migrationCap = 100 + Math.floor(Math.max(0, Math.floor(Number(sd.level) || 1)) / 2);
       const maxEarned = Math.max(
         prevEarned + (elapsedSec / 60) * PROEZA_PTS_PER_MIN + 2,
-        prevEarned < claimedEarned ? Math.min(claimedEarned, migrationCap) : 0
+        (!prevWiped && prevEarned < claimedEarned) ? Math.min(claimedEarned, migrationCap) : 0
       );
       let earned = claimedEarned;
       if (earned > maxEarned) {
