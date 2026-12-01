@@ -2987,6 +2987,12 @@ window.GameEngine = (function () {
 
     const critChance = Math.min(0.85, (stats.critChance || 0.14) + (relicFx ? relicFx.critBonus() : 0));
     const crit = (proezaPre && proezaPre.forceCrit) ? true : Math.random() < critChance;
+    // Canal "crit" das Proezas: críticos reais alimentam o Fluxo Cósmico
+    // (progresso de proeza + Cosmo por crítico). Bonecos de treino não contam.
+    if (crit && !m.isTrainer) {
+      if (pfx && pfx.onCrit) pfx.onCrit(player);
+      awardProezaEvent("crit", m.level);
+    }
     let dmg = 0;
     let outColor = color;
     let rollInfo = null;
@@ -3241,6 +3247,7 @@ window.GameEngine = (function () {
       if (window.GameLog) window.GameLog(`Derrotou ${m.name} (Nv.${m.level}) (+${m.gold} Ouro, +${xpEarned} XP${modNote}${pvpNote})`, "kill");
       maybeDropLoot(m);
       updateQuestsOnKill(m);
+      if (!m.isTrainer && getProezaFx()) getProezaFx().onKill(m);
       if (window.MetaBonus) {
         const metaMsgs = window.MetaBonus.onMonsterKilled(state, m, currentMap ? currentMap.id : state.regionId, buildMetaKillHelpers()) || [];
         for (const msg of metaMsgs) {
@@ -3337,7 +3344,7 @@ window.GameEngine = (function () {
       if (dist <= 95) {
         damageMonster(target, Math.round(stats.atk * basicPow), false, "#ffffff", null, "physical", false, { kind: "basic" });
         player.cosmo = Math.min(stats.maxCosmo, player.cosmo + 2 + Math.round(stats.maxCosmo * 0.012));
-        awardProezaEvent("hit", target.level);
+        if (!target.isTrainer) awardProezaEvent("hit", target.level);
         if (!fastForwardActive && window.NetworkSync && window.NetworkSync.reportCombatHit) {
           window.NetworkSync.reportCombatHit(state.saintId, CM ? CM.getStance().id : "balanced", stats.atk);
         }
@@ -3356,7 +3363,7 @@ window.GameEngine = (function () {
           slowInfo: null
         });
         player.cosmo = Math.min(stats.maxCosmo, player.cosmo + 1 + Math.round(stats.maxCosmo * 0.008));
-        awardProezaEvent("hit", target.level);
+        if (!target.isTrainer) awardProezaEvent("hit", target.level);
         return true;
       }
     }
@@ -4212,8 +4219,8 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
             });
             if (!evadeRes.hit || evadeRes.dodged) {
               spawnFloatingText(player.x, player.y - 46, "ESQUIVOU!", "#80deea", 1.0);
-              awardProezaEvent("dodge", m.level);
-              if (getProezaFx()) getProezaFx().onDodge(m);
+              if (!m.isTrainer) awardProezaEvent("dodge", m.level);
+              if (!m.isTrainer && getProezaFx()) getProezaFx().onDodge(m);
               if (window.GameLog) window.GameLog(`Você esquivou do ataque de ${m.name}!`, "info");
               continue;
             }
@@ -4312,7 +4319,7 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
             }
           }
           if (relicFx) relicFx.onPlayerHurt(dmg, playerStats.maxHp);
-          awardProezaEvent("block", m.level);
+          if (!m.isTrainer) awardProezaEvent("block", m.level);
           {
             const pRef = getProezaFx() ? getProezaFx().onHurt(dmg, player) : null;
             if (pRef && pRef.reflect > 0 && m.hp > 1) {

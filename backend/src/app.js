@@ -9,7 +9,7 @@ const { CORS_HEADERS, sendJson } = require("./http");
 const { verifyToken, consumePlayTicket } = require("./auth");
 const { serveStaticFile } = require("./static");
 
-const ROUTE_MODULES = ["system", "auth", "save", "combat", "craft", "world", "social", "rift"];
+const ROUTE_MODULES = ["system", "auth", "save", "combat", "craft", "quests", "world", "social", "rift"];
 
 /** "MÉTODO /caminho" -> handler(req, res, reqUrl) */
 const ROUTES = new Map();

@@ -1479,38 +1479,84 @@ window.GameUI = (function () {
       btn.className = done ? "ds-btn success" : "ds-btn secondary";
       btn.textContent = done ? "Resgatar!" : "Em Andamento";
       btn.disabled = !done;
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", async () => {
         if (!done) return;
-        state.gold += activeQ.rewardGold;
-        state.shards += activeQ.rewardShards;
-        const xpMult = (inLevelBand && grantedLevels > 0) ? 1.0 : Number((C && C.XP_RATE_MULT) || 1.0);
-        const qXp = Math.round(effectiveQuestXp * xpMult);
-        if (window.GameEngine.applyXpGain) window.GameEngine.applyXpGain(qXp);
-        else state.xp += qXp;
-        if (activeQ.rewardFragQty && window.FragmentSystem && window.CharacterManager) {
-          const targetCharId = activeQ.rewardFragChar === "active" ? state.saintId : activeQ.rewardFragChar;
-          const chDef = window.CharacterManager.getCharacterDef(targetCharId);
-          if (chDef && chDef.fragmentId) {
-            window.FragmentSystem.addFragments(state, chDef.fragmentId, activeQ.rewardFragQty);
+        btn.disabled = true;
+        let applied = null;
+        // Resgate SERVER-SIDE (autoridade do servidor); fallback local se offline
+        try {
+          if (window.NetworkSync && window.NetworkSync.claimQuestRemote) {
+            const remote = await window.NetworkSync.claimQuestRemote();
+            if (remote && remote.ok && remote.save) {
+              const sv = remote.save;
+              state.gold = Math.max(0, Number(sv.gold) || 0);
+              state.shards = Math.max(0, Number(sv.shards) || 0);
+              state.level = Math.max(1, Number(sv.level) || 1);
+              state.xp = Math.max(0, Number(sv.xp) || 0);
+              state.xpToNext = Math.max(0, Number(sv.xpToNext) || 0);
+              state.quests = sv.quests && typeof sv.quests === "object" ? sv.quests : state.quests;
+              if (sv.consumables && typeof sv.consumables === "object") state.consumables = sv.consumables;
+              if (sv.materials && typeof sv.materials === "object") state.materials = sv.materials;
+              if (sv.fragments && typeof sv.fragments === "object") state.fragments = sv.fragments;
+              if (sv.characters && typeof sv.characters === "object") state.characters = sv.characters;
+              if (window.NetworkSync.saveLocal) window.NetworkSync.saveLocal(state);
+              applied = remote.rewards || {};
+              // runtime acompanha os novos níveis imediatamente
+              if (window.GameEngine && window.GameEngine.getComputedStats && window.GameEngine.getPlayerRuntime) {
+                const stt = window.GameEngine.getComputedStats();
+                const rt = window.GameEngine.getPlayerRuntime();
+                if (rt && stt) { rt.maxHp = stt.maxHp; rt.maxCosmo = stt.maxCosmo; }
+              }
+            }
+          }
+        } catch (err) {
+          if (err && err.message && !/Failed to fetch|NetworkError|offline/i.test(err.message)) {
+            if (window.GameLog) window.GameLog(`Resgate falhou: ${err.message}`, "warn");
+            renderAll();
+            return;
           }
         }
-        if (activeQ.rewardPotions && typeof activeQ.rewardPotions === "object") {
-          if (!state.consumables) state.consumables = {};
-          for (const [potId, qty] of Object.entries(activeQ.rewardPotions)) {
-            state.consumables[potId] = (state.consumables[potId] || 0) + Number(qty || 0);
+        if (!applied) {
+          applied = { gold: activeQ.rewardGold, levelsGranted: 0, xpGranted: 0 };
+          state.gold += activeQ.rewardGold;
+          state.shards += activeQ.rewardShards;
+          const xpMult = (inLevelBand && grantedLevels > 0) ? 1.0 : Number((C && C.XP_RATE_MULT) || 1.0);
+          const qXp = Math.round(effectiveQuestXp * xpMult);
+          applied.xpGranted = qXp;
+          applied.levelsGranted = (inLevelBand && grantedLevels > 0) ? grantedLevels : 0;
+          if (window.GameEngine.applyXpGain) window.GameEngine.applyXpGain(qXp);
+          else state.xp += qXp;
+          if (activeQ.rewardFragQty && window.FragmentSystem && window.CharacterManager) {
+            const targetCharId = activeQ.rewardFragChar === "active" ? state.saintId : activeQ.rewardFragChar;
+            const chDef = window.CharacterManager.getCharacterDef(targetCharId);
+            if (chDef && chDef.fragmentId) {
+              window.FragmentSystem.addFragments(state, chDef.fragmentId, activeQ.rewardFragQty);
+            }
           }
-        }
-        if (activeQ.rewardMaterials && typeof activeQ.rewardMaterials === "object" && window.CraftManager) {
-          for (const [matId, qty] of Object.entries(activeQ.rewardMaterials)) {
-            window.CraftManager.addMaterial(state, matId, Number(qty || 1));
+          if (activeQ.rewardPotions && typeof activeQ.rewardPotions === "object") {
+            if (!state.consumables) state.consumables = {};
+            for (const [potId, qty] of Object.entries(activeQ.rewardPotions)) {
+              state.consumables[potId] = (state.consumables[potId] || 0) + Number(qty || 0);
+            }
           }
+          if (activeQ.rewardMaterials && typeof activeQ.rewardMaterials === "object" && window.CraftManager) {
+            for (const [matId, qty] of Object.entries(activeQ.rewardMaterials)) {
+              window.CraftManager.addMaterial(state, matId, Number(qty || 1));
+            }
+          }
+          if (!Array.isArray(state.quests.completed)) state.quests.completed = [];
+          if (!state.quests.completed.includes(activeQ.id)) state.quests.completed.push(activeQ.id);
+          const nextIdx = (activeQ.repeatable ? C.QUESTS.findIndex((q) => q.id === activeQ.id) : (C.QUESTS.findIndex((q) => q.id === activeQ.id) + 1)) % C.QUESTS.length;
+          state.quests.activeId = C.QUESTS[nextIdx].id;
+          state.quests.progress = 0;
+          if (window.NetworkSync) window.NetworkSync.saveProgress(state, true);
         }
-        if (!Array.isArray(state.quests.completed)) state.quests.completed = [];
-        if (!state.quests.completed.includes(activeQ.id)) state.quests.completed.push(activeQ.id);
-        const nextIdx = (C.QUESTS.findIndex((q) => q.id === activeQ.id) + 1) % C.QUESTS.length;
-        state.quests.activeId = C.QUESTS[nextIdx].id;
-        state.quests.progress = 0;
-        if (window.GameLog) window.GameLog(`Missão concluída: ${activeQ.title}! (+${formatNum(activeQ.rewardGold)} Ouro, +${formatNum(qXp)} XP${bonusLootTxt ? ", bônus de suprimentos!" : ""})`, "loot");
+        const gainTxt = applied.levelsGranted > 0
+          ? `+${applied.levelsGranted} ${applied.levelsGranted === 1 ? "nível" : "níveis"}`
+          : `+${formatNum(applied.xpGranted || 0)} XP`;
+        if (window.GameLog) {
+          window.GameLog(`Missão concluída: ${activeQ.title}! (+${formatNum(applied.gold || activeQ.rewardGold)} Ouro, ${gainTxt}, +${formatNum(activeQ.rewardShards || 0)} 💠${bonusLootTxt ? ", bônus de suprimentos!" : ""}${activeQ.repeatable ? " — repetível!" : ""})`, "loot");
+        }
         renderAll();
       });
       card.appendChild(btn);
@@ -1527,7 +1573,7 @@ window.GameUI = (function () {
         const isCur = q.id === activeQ.id;
         const isDone = completedSet.has(q.id);
         const badgeCls = isDone ? "success" : (isCur ? "gold" : "info");
-        const badgeTxt = isDone ? "✓ Concluída" : (isCur ? "Ativa" : "Futura");
+        const badgeTxt = isDone ? (q.repeatable ? "Repetível ✓" : "✓ Concluída") : (isCur ? "Ativa" : "Futura");
         const fragChar = q.rewardFragChar === "active" ? (state.saintId || "pegasus") : q.rewardFragChar;
         const fragStr = q.rewardFragQty ? ` • <span style="display:inline-flex;align-items:center;gap:2px;vertical-align:middle;">${renderFragmentPuzzleIcon(fragChar, 14)}+${q.rewardFragQty}</span>` : "";
         const row = document.createElement("div");
@@ -1879,6 +1925,49 @@ window.GameUI = (function () {
     openPanel("npc");
   }
 
+  /** Badges de "algo para gastar/resgatar" + tracker da missão ativa no HUD. */
+  function updateHudProgressBadges() {
+    // Pontos de Proeira disponíveis → badge no botão [T] Atributos
+    const pzBadge = el("top-proeza-badge");
+    let pzAvail = 0;
+    if (window.ProezaSystem) {
+      const pts = window.ProezaSystem.getPoints(state, state.saintId || "pegasus");
+      pzAvail = Math.max(0, Math.floor(Number(pts && pts.avail) || 0));
+    }
+    if (pzBadge) {
+      pzBadge.textContent = pzAvail > 99 ? "99+" : String(pzAvail);
+      pzBadge.classList.toggle("hidden", pzAvail <= 0);
+    }
+    const mPzBadge = el("m-proeza-badge");
+    if (mPzBadge) {
+      mPzBadge.textContent = pzAvail > 99 ? "99+" : String(pzAvail);
+      mPzBadge.classList.toggle("hidden", pzAvail <= 0);
+    }
+    // Missão pronta para resgatar → badge no botão [Q] + tracker
+    const questActive = (C.QUESTS && C.QUESTS.length)
+      ? (C.QUESTS.find((q) => q.id === state.quests.activeId) || C.QUESTS[0])
+      : null;
+    const qDone = Boolean(questActive && (state.quests.progress || 0) >= questActive.targetCount);
+    const qBadge = el("top-quests-badge");
+    if (qBadge) qBadge.classList.toggle("hidden", !qDone);
+    const mQBadge = el("m-quests-badge");
+    if (mQBadge) mQBadge.classList.toggle("hidden", !qDone);
+    const tracker = el("quest-tracker");
+    if (tracker && questActive) {
+      tracker.classList.remove("hidden");
+      tracker.classList.toggle("ready", qDone);
+      const tEl = el("qt-title");
+      if (tEl) tEl.textContent = questActive.title.replace(/^\d+\.\s*/, "");
+      const pct = Math.min(100, ((state.quests.progress || 0) / Math.max(1, questActive.targetCount)) * 100);
+      const fillEl = el("qt-fill");
+      if (fillEl) fillEl.style.width = pct.toFixed(1) + "%";
+      const pEl = el("qt-progress");
+      if (pEl) pEl.textContent = `${formatNum(Math.min(state.quests.progress || 0, questActive.targetCount))}/${formatNum(questActive.targetCount)}${questActive.repeatable ? " ↻" : ""}`;
+      const sEl = el("qt-status");
+      if (sEl) sEl.textContent = qDone ? "✔ Pronta!" : "";
+    }
+  }
+
   function updateHudRuntime() {
     if (!state) return;
     if (window.SkillBar && window.SkillBar.update) {
@@ -1950,6 +2039,7 @@ window.GameUI = (function () {
     if (window.CraftUI && window.CraftUI.updateHudBadge) {
       window.CraftUI.updateHudBadge();
     }
+    updateHudProgressBadges();
 
     const hpCur = Math.max(0, Math.round(p.hp));
     const hpMax = Math.max(1, Math.round(p.maxHp));
@@ -1976,6 +2066,9 @@ window.GameUI = (function () {
     el("hud-xp-text").textContent = `${formatNum(xpCur)}/${formatNum(xpMax)}`;
     el("hud-xp-track")?.setAttribute("aria-valuenow", String(xpCur));
     el("hud-xp-track")?.setAttribute("aria-valuemax", String(xpMax));
+    el("hud-xp-track")?.setAttribute("title", `XP: ${xPct.toFixed(1)}% — ${formatNum(xpCur)} de ${formatNum(xpMax)} (Nv. ${prog.level})`);
+    const xpBar = el("hud-xp-fill");
+    if (xpBar) xpBar.title = el("hud-xp-track").title;
 
     if (map) {
       const inPz = window.GameEngine.isPlayerInSafeZone ? window.GameEngine.isPlayerInSafeZone() : false;

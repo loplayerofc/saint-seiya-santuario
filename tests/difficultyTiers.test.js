@@ -113,12 +113,13 @@ test("6. Despertar: talentos contam pelo nível recorde (servidor) e recorde for
     const save = () => ({
       saintId: "pegasus", level: 1, xp: 0, gold: 0, characters: { pegasus: { unlocked: true, level: 1, stars: 3 } },
       awakening: { level: 1, awakenCount: 1, marks: 70, recordLevel: 600, spent: {} },
-      talentsByChar: { pegasus: { ranks: { peg_meteor_1: 3, peg_resolve_2: 3 }, spentPoints: 6, bonusPoints: 0, goldSpentTotal: 0, resetCount: 0 } }
+      // Árvore global de atributos (nós attr_*); ranks legados peg_* são migrados
+      talentsByChar: { pegasus: { ranks: { attr_cmb_1: 3, attr_sur_2: 3 }, spentPoints: 6, bonusPoints: 0, goldSpentTotal: 0, resetCount: 0 } }
     });
     const prev = save();
     prev._srv = {};
     let out = AC.sanitizeIncomingSave(save(), prev, { accountName: "t1" });
-    assert.deepStrictEqual(out.save.talentsByChar.pegasus.ranks, { peg_meteor_1: 3, peg_resolve_2: 3 }, "Despertar apagou os talentos");
+    assert.deepStrictEqual(out.save.talentsByChar.pegasus.ranks, { attr_cmb_1: 3, attr_sur_2: 3 }, "Despertar apagou os talentos");
     const noAw = { saintId: "pegasus", level: 1, xp: 0, gold: 0, characters: { pegasus: { unlocked: true, level: 1 } } };
     out = AC.sanitizeIncomingSave(save(), noAw, { accountName: "t2" });
     assert.deepStrictEqual(out.save.talentsByChar.pegasus.ranks, {}, "recorde forjado liberou talentos");

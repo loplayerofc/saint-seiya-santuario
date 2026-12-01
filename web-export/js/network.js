@@ -796,6 +796,19 @@ window.NetworkSync = (function () {
     return res;
   }
 
+  async function claimQuestRemote() {
+    if (!onlineMode || !token) return null;
+    const res = await apiFetch("/quests/claim", {
+      method: "POST",
+      body: JSON.stringify({})
+    });
+    if (res && cloudLoaded && Number.isFinite(res.serverTime)) {
+      cloudRevision = res.serverTime;
+      rememberRevision(cloudRevision);
+    }
+    return res;
+  }
+
   async function resetTalentsRemote(charId) {
     if (!onlineMode || !token) return null;
     const res = await apiFetch("/talents/reset", {
@@ -879,6 +892,7 @@ window.NetworkSync = (function () {
     enhanceItemRemote,
     transmuteMaterialRemote,
     craftSurplusRemote,
+    claimQuestRemote,
     confirmTalentsRemote,
     resetTalentsRemote,
     exportJson,

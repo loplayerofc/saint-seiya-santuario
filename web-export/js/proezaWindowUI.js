@@ -79,8 +79,8 @@ window.ProezaWindowUI = (function () {
         <div class="pz-attr-foot">
           <span class="pz-attr-progress ${maxed ? "is-max" : ""}">${maxed ? "★ Nível Máximo" : `Nível atual fortalece os efeitos acima`}</span>
           <button type="button" class="pz-invest-btn" data-pz-invest="${esc(def.id)}" ${canInvest ? "" : "disabled"}
-            title="${maxed ? "Nível máximo" : pts.avail >= 1 ? "Investir 1 Ponto de Proeza" : "Sem Pontos de Proeza"}">
-            ${maxed ? "MÁX" : "+ Investir 1 pt"}
+            title="${maxed ? "Nível máximo" : pts.avail >= 1 ? "Investir 1 Ponto de Proeza" : "Ganhe Pontos de Proeza lutando: golpes, esquivas, bloqueios, críticos e abates enchem a barra no topo"}">
+            ${maxed ? "MÁX" : pts.avail >= 1 ? "+ Investir 1 pt" : "⚔ Sem pontos — lute!"}
           </button>
         </div>
       </div>
@@ -107,7 +107,10 @@ window.ProezaWindowUI = (function () {
     const barEl = el("pz-head-progress-fill");
     if (barEl) barEl.style.width = `${Math.min(100, (pts.progress / (P.PROGRESS_PER_POINT || 100)) * 100).toFixed(1)}%`;
     const progLbl = el("pz-head-progress-label");
-    if (progLbl) progLbl.textContent = `Próximo ponto: ${Math.round(pts.progress)}/${P.PROGRESS_PER_POINT} (combate real)`;
+    if (progLbl) {
+      progLbl.textContent = `Próximo ponto: ${Math.round(pts.progress)}/${P.PROGRESS_PER_POINT} — golpes, esquivas, bloqueios, críticos e abates em combate REAL enchem esta barra`;
+      progLbl.title = "Cada 100 de progresso = 1 Ponto de Proeza. Clique em '+ Investir 1 pt' em um atributo para evoluir 1 nível (máx. Nv.5). Lutar contra bonecos de treino não conta.";
+    }
 
     const body = el("pz-attrs-body");
     if (!body) return;
@@ -122,7 +125,7 @@ window.ProezaWindowUI = (function () {
     body.innerHTML = cols;
 
     const foot = el("pz-foot-summary");
-    if (foot) foot.innerHTML = `Investidos: <b>${invested}</b> • Conquistados em combate: <b>${pts.earned}</b> • Sem reset: escolha com cuidado`;
+    if (foot) foot.innerHTML = `Investidos: <b>${invested}</b> • Conquistados em combate: <b>${pts.earned}</b> • <span style="color:#9fb0cc;">Como funciona: lute → ganhe Pontos de Proeza → clique em <b style="color:#72e6ff;">+ Investir 1 pt</b> (1 ponto = +1 nível, máx. Nv.5). Todas as proezas estão SEMPRE ativas.</span>`;
   }
 
   function open() {
