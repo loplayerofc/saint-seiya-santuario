@@ -275,7 +275,8 @@ window.ProezaWindowUI = (function () {
     svg.addEventListener("pointerdown", (e) => {
       dragging = true; moved = 0;
       lastLoc = toViewBoxCoords(e) || { x: 0, y: 0 };
-      svg.setPointerCapture && svg.setPointerCapture(e.pointerId);
+      // SEM setPointerCapture: com captura, o navegador retargeta o evento
+      // click para o <svg> e o nó clicado nunca é encontrado (bug do clique).
     });
     svg.addEventListener("pointermove", (e) => {
       const loc = toViewBoxCoords(e);
@@ -313,8 +314,15 @@ window.ProezaWindowUI = (function () {
     }, { passive: false });
     svg.addEventListener("click", (e) => {
       if (moved > 6) return; // foi pan, não clique
-      const gNode = e.target.closest && e.target.closest(".pz-node");
-      if (!gNode) return;
+      let target = e.target;
+      // Se o target for o próprio svg (captura de ponteiro de algum proxy),
+      // resolve o elemento real sob o cursor.
+      if ((target === svg || !target.closest) && document.elementFromPoint) {
+        const under = document.elementFromPoint(e.clientX, e.clientY);
+        if (under) target = under;
+      }
+      const gNode = target.closest ? target.closest(".pz-node") : null;
+      if (!gNode || !svg.contains(gNode)) return;
       const id = gNode.getAttribute("data-node");
       const node = TD().NODE_BY_ID[id];
       if (node) allocate(node.id);
