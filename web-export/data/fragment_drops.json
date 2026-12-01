@@ -1,257 +1,258 @@
 {
- "version": "1.2.0",
- "pity": {
-  "enabled": true,
-  "mobThresholdKills": 65,
-  "bossThresholdKills": 12
- },
- "difficultyScaling": {
-  "chanceBonusPer100Levels": 0.01,
-  "qtyBonusPer150Levels": 0,
-  "bossQtyMultiplier": 1.2
- },
- "map500Boss": {
-  "killsRequired": 500,
-  "minQty": 1,
-  "maxQty": 5,
-  "guaranteedChance": 1.0,
-  "regionPrimaryChar": {
-   "sanctuary_athena": "pegasus",
-   "death_forest": "dragon",
-   "asgard": "cygnus",
-   "secret_cavern": "andromeda",
-   "queen_island": "phoenix",
-   "twelve_houses": "pegasus",
-   "house_taurus": "pegasus",
-   "house_gemini": "phoenix",
-   "house_cancer": "dragon",
-   "house_leo": "pegasus",
-   "house_virgo": "phoenix",
-   "house_libra": "dragon",
-   "house_scorpio": "cygnus",
-   "house_sagittarius": "pegasus",
-   "house_capricorn": "dragon",
-   "house_aquarius": "cygnus",
-   "house_pisces": "andromeda",
-   "elysium": "andromeda"
-  }
- },
- "npcExchange": {
-  "enabled": false,
-  "shardCostPerFragment": 15,
-  "dailyLimit": 20
- },
- "sources": [
-  {
-   "characterId": "pegasus",
-   "fragmentId": "frag_pegasus",
-   "fragmentName": "Fragmento de Pégaso",
-   "rules": [
-    {
-     "kind": "region",
-     "regions": [
-      "sanctuary_athena",
-      "twelve_houses",
-      "house_taurus",
-      "house_leo",
-      "house_sagittarius",
-      "house_capricorn"
-     ],
-     "isBoss": false,
-     "chance": 0.009464,
-     "minQty": 1,
-     "maxQty": 1
-    },
-    {
-     "kind": "boss",
-     "bossNames": [
-      "Capitão da Guarda",
-      "Guardião de Touro",
-      "Aldebaran de Touro",
-      "Aiolia de Leão",
-      "Espírito de Sagitário",
-      "Shura de Capricórnio",
-      "Avatar do Grande Mestre"
-     ],
-     "chance": 0.09555,
-     "minQty": 1,
-     "maxQty": 2
-    },
-    {
-     "kind": "highHunt",
-     "minLevel": 300,
-     "isBoss": false,
-     "chance": 0.005915,
-     "minQty": 1,
-     "maxQty": 2
-    }
-   ]
+  "version": "1.2.0",
+  "pity": {
+    "enabled": true,
+    "mobThresholdKills": 65,
+    "bossThresholdKills": 12
   },
-  {
-   "characterId": "dragon",
-   "fragmentId": "frag_dragon",
-   "fragmentName": "Fragmento de Shiryu",
-   "rules": [
-    {
-     "kind": "region",
-     "regions": [
-      "death_forest",
-      "twelve_houses",
-      "house_cancer",
-      "house_libra",
-      "house_capricorn"
-     ],
-     "isBoss": false,
-     "chance": 0.010374,
-     "minQty": 1,
-     "maxQty": 1
-    },
-    {
-     "kind": "boss",
-     "bossNames": [
-      "Líder dos Bandidos",
-      "Mestre Negro de Jamiel",
-      "Guardião da Floresta",
-      "Guardião de Touro",
-      "Máscara da Morte de Câncer",
-      "Guardião de Libra",
-      "Shura de Capricórnio"
-     ],
-     "chance": 0.102375,
-     "minQty": 1,
-     "maxQty": 2
-    },
-    {
-     "kind": "highHunt",
-     "minLevel": 300,
-     "isBoss": false,
-     "chance": 0.005915,
-     "minQty": 1,
-     "maxQty": 2
-    }
-   ]
+  "difficultyScaling": {
+    "chanceBonusPer100Levels": 0.01,
+    "qtyBonusPer150Levels": 0,
+    "bossQtyMultiplier": 1.2
   },
-  {
-   "characterId": "cygnus",
-   "fragmentId": "frag_cygnus",
-   "fragmentName": "Fragmento de Hyoga",
-   "rules": [
-    {
-     "kind": "region",
-     "regions": [
-      "asgard",
-      "house_scorpio",
-      "house_aquarius"
-     ],
-     "isBoss": false,
-     "chance": 0.012425,
-     "minQty": 1,
-     "maxQty": 1
-    },
-    {
-     "kind": "boss",
-     "bossNames": [
-      "Jarl de Fenrir",
-      "Guardião de Odin",
-      "Milo de Escorpião",
-      "Camus de Aquário",
-      "Aspecto de Hades"
-     ],
-     "chance": 0.116025,
-     "minQty": 1,
-     "maxQty": 2
-    },
-    {
-     "kind": "highHunt",
-     "minLevel": 300,
-     "isBoss": false,
-     "chance": 0.00651,
-     "minQty": 1,
-     "maxQty": 2
+  "map500Boss": {
+    "killsRequired": 500,
+    "minQty": 1,
+    "maxQty": 5,
+    "guaranteedChance": 1.0,
+    "regionPrimaryChar": {
+      "sanctuary_athena": "pegasus",
+      "death_forest": "dragon",
+      "asgard": "cygnus",
+      "secret_cavern": "andromeda",
+      "queen_island": "phoenix",
+      "twelve_houses": "pegasus",
+      "house_taurus": "pegasus",
+      "house_gemini": "phoenix",
+      "house_cancer": "dragon",
+      "house_leo": "pegasus",
+      "house_virgo": "phoenix",
+      "house_libra": "dragon",
+      "house_scorpio": "cygnus",
+      "house_sagittarius": "pegasus",
+      "house_capricorn": "dragon",
+      "house_aquarius": "cygnus",
+      "house_pisces": "andromeda",
+      "elysium": "andromeda"
     }
-   ]
   },
-  {
-   "characterId": "andromeda",
-   "fragmentId": "frag_andromeda",
-   "fragmentName": "Fragmento de Shun",
-   "rules": [
-    {
-     "kind": "region",
-     "regions": [
-      "secret_cavern",
-      "house_gemini",
-      "house_pisces",
-      "elysium"
-     ],
-     "isBoss": false,
-     "chance": 0.01183,
-     "minQty": 1,
-     "maxQty": 1
-    },
-    {
-     "kind": "boss",
-     "bossNames": [
-      "Guardião do Abismo",
-      "Sacerdotisa do Abismo",
-      "Afrodite de Peixes",
-      "Aspecto de Hades"
-     ],
-     "chance": 0.1092,
-     "minQty": 1,
-     "maxQty": 2
-    },
-    {
-     "kind": "highHunt",
-     "minLevel": 300,
-     "isBoss": false,
-     "chance": 0.00651,
-     "minQty": 1,
-     "maxQty": 2
-    }
-   ]
+  "npcExchange": {
+    "enabled": false,
+    "shardCostPerFragment": 15,
+    "dailyLimit": 20
   },
-  {
-   "characterId": "phoenix",
-   "fragmentId": "frag_phoenix",
-   "fragmentName": "Fragmento de Ikki",
-   "rules": [
+  "sources": [
     {
-     "kind": "region",
-     "regions": [
-      "queen_island",
-      "house_gemini",
-      "house_virgo",
-      "elysium"
-     ],
-     "isBoss": false,
-     "chance": 0.013286,
-     "minQty": 1,
-     "maxQty": 1
+      "characterId": "pegasus",
+      "fragmentId": "frag_pegasus",
+      "fragmentName": "Fragmento de Pégaso",
+      "rules": [
+        {
+          "kind": "region",
+          "regions": [
+            "sanctuary_athena",
+            "twelve_houses",
+            "house_taurus",
+            "house_leo",
+            "house_sagittarius",
+            "house_capricorn"
+          ],
+          "isBoss": false,
+          "chance": 0.015142,
+          "minQty": 1,
+          "maxQty": 1
+        },
+        {
+          "kind": "boss",
+          "bossNames": [
+            "Capitão da Guarda",
+            "Guardião de Touro",
+            "Aldebaran de Touro",
+            "Aiolia de Leão",
+            "Espírito de Sagitário",
+            "Shura de Capricórnio",
+            "Avatar do Grande Mestre"
+          ],
+          "chance": 0.09555,
+          "minQty": 1,
+          "maxQty": 2
+        },
+        {
+          "kind": "highHunt",
+          "minLevel": 300,
+          "isBoss": false,
+          "chance": 0.009464,
+          "minQty": 1,
+          "maxQty": 2
+        }
+      ]
     },
     {
-     "kind": "boss",
-     "bossNames": [
-      "Comandante do Mar",
-      "General da Ilha",
-      "Mestre da Ilha Negra",
-      "Ilusão de Gêmeos",
-      "Shaka de Virgem",
-      "Aspecto de Hades"
-     ],
-     "chance": 0.12285,
-     "minQty": 1,
-     "maxQty": 2
+      "characterId": "dragon",
+      "fragmentId": "frag_dragon",
+      "fragmentName": "Fragmento de Shiryu",
+      "rules": [
+        {
+          "kind": "region",
+          "regions": [
+            "death_forest",
+            "twelve_houses",
+            "house_cancer",
+            "house_libra",
+            "house_capricorn"
+          ],
+          "isBoss": false,
+          "chance": 0.016598,
+          "minQty": 1,
+          "maxQty": 1
+        },
+        {
+          "kind": "boss",
+          "bossNames": [
+            "Líder dos Bandidos",
+            "Mestre Negro de Jamiel",
+            "Guardião da Floresta",
+            "Guardião de Touro",
+            "Máscara da Morte de Câncer",
+            "Guardião de Libra",
+            "Shura de Capricórnio"
+          ],
+          "chance": 0.102375,
+          "minQty": 1,
+          "maxQty": 2
+        },
+        {
+          "kind": "highHunt",
+          "minLevel": 300,
+          "isBoss": false,
+          "chance": 0.009464,
+          "minQty": 1,
+          "maxQty": 2
+        }
+      ]
     },
     {
-     "kind": "highHunt",
-     "minLevel": 300,
-     "isBoss": false,
-     "chance": 0.00742,
-     "minQty": 1,
-     "maxQty": 2
+      "characterId": "cygnus",
+      "fragmentId": "frag_cygnus",
+      "fragmentName": "Fragmento de Hyoga",
+      "rules": [
+        {
+          "kind": "region",
+          "regions": [
+            "asgard",
+            "house_scorpio",
+            "house_aquarius"
+          ],
+          "isBoss": false,
+          "chance": 0.01988,
+          "minQty": 1,
+          "maxQty": 1
+        },
+        {
+          "kind": "boss",
+          "bossNames": [
+            "Jarl de Fenrir",
+            "Guardião de Odin",
+            "Milo de Escorpião",
+            "Camus de Aquário",
+            "Aspecto de Hades"
+          ],
+          "chance": 0.116025,
+          "minQty": 1,
+          "maxQty": 2
+        },
+        {
+          "kind": "highHunt",
+          "minLevel": 300,
+          "isBoss": false,
+          "chance": 0.010416,
+          "minQty": 1,
+          "maxQty": 2
+        }
+      ]
+    },
+    {
+      "characterId": "andromeda",
+      "fragmentId": "frag_andromeda",
+      "fragmentName": "Fragmento de Shun",
+      "rules": [
+        {
+          "kind": "region",
+          "regions": [
+            "secret_cavern",
+            "house_gemini",
+            "house_pisces",
+            "elysium"
+          ],
+          "isBoss": false,
+          "chance": 0.018928,
+          "minQty": 1,
+          "maxQty": 1
+        },
+        {
+          "kind": "boss",
+          "bossNames": [
+            "Guardião do Abismo",
+            "Sacerdotisa do Abismo",
+            "Afrodite de Peixes",
+            "Aspecto de Hades"
+          ],
+          "chance": 0.1092,
+          "minQty": 1,
+          "maxQty": 2
+        },
+        {
+          "kind": "highHunt",
+          "minLevel": 300,
+          "isBoss": false,
+          "chance": 0.010416,
+          "minQty": 1,
+          "maxQty": 2
+        }
+      ]
+    },
+    {
+      "characterId": "phoenix",
+      "fragmentId": "frag_phoenix",
+      "fragmentName": "Fragmento de Ikki",
+      "rules": [
+        {
+          "kind": "region",
+          "regions": [
+            "queen_island",
+            "house_gemini",
+            "house_virgo",
+            "elysium"
+          ],
+          "isBoss": false,
+          "chance": 0.021258,
+          "minQty": 1,
+          "maxQty": 1
+        },
+        {
+          "kind": "boss",
+          "bossNames": [
+            "Comandante do Mar",
+            "General da Ilha",
+            "Mestre da Ilha Negra",
+            "Ilusão de Gêmeos",
+            "Shaka de Virgem",
+            "Aspecto de Hades"
+          ],
+          "chance": 0.12285,
+          "minQty": 1,
+          "maxQty": 2
+        },
+        {
+          "kind": "highHunt",
+          "minLevel": 300,
+          "isBoss": false,
+          "chance": 0.011872,
+          "minQty": 1,
+          "maxQty": 2
+        }
+      ]
     }
-   ]
-  }
- ]
+  ],
+  "_doc": " | 2026-12-01: chance de fragmento de MOB ×1.6 (pedido do jogador) — bosses inalterados."
 }

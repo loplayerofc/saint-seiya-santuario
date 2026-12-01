@@ -53,6 +53,48 @@ function loadDb() {
 
 const db = loadDb();
 
+/** Época do RESET GERAL de Proezas (pedido do jogador em 2026-12-01): zera
+ *  pontos e níveis de TODOS os saves uma única vez. O save ganha a marca
+ *  proezaWipedAt para o anticheat aplicar teto estrito no sync seguinte
+ *  (sem re-conquistar pontos pela migração com dados velhos do cliente). */
+const PROEZA_RESET_EPOCH = "2026-12-01";
+
+async function applyProezaResetMigration(target = null, persistFn = null) {
+  const t = target || db;
+  if (t.proezaResetEpoch === PROEZA_RESET_EPOCH) return 0;
+  const wipedNames = [];
+  const hasProezaState = (sd) => Boolean(
+    (sd.proezasByChar && Object.keys(sd.proezasByChar).length > 0) ||
+    (sd.proezaPtsByChar && Object.keys(sd.proezaPtsByChar).length > 0)
+  );
+  for (const [name, entry] of Object.entries(t.saves || {})) {
+    const sd = entry && entry.saveData;
+    if (!sd || typeof sd !== "object") continue;
+    if (hasProezaState(sd)) wipedNames.push(name);
+    sd.proezasByChar = {};
+    sd.proezaPtsByChar = {};
+    sd.proezaWipedAt = PROEZA_RESET_EPOCH;
+  }
+  t.proezaResetEpoch = PROEZA_RESET_EPOCH;
+  try {
+    if (typeof persistFn === "function") {
+      await persistFn(t);
+    } else if (pgPool) {
+      for (const name of wipedNames) {
+        try { await pgPersistSave(name, t.saves[name]); } catch (_) {}
+      }
+    } else {
+      persistDb();
+    }
+  } catch (_) {}
+  if (wipedNames.length > 0) {
+    console.log(`[Migração] Proezas zeradas em ${wipedNames.length} save(s) (epoch ${PROEZA_RESET_EPOCH}).`);
+  } else {
+    console.log(`[Migração] Epoch de proezas ${PROEZA_RESET_EPOCH} registrada (nada a zerar).`);
+  }
+  return wipedNames.length;
+}
+
 let persistTimer = null;
 let persistQueue = Promise.resolve();
 
@@ -208,6 +250,8 @@ module.exports = {
   db,
   pgPool,
   usingPostgres: Boolean(pgPool),
+  PROEZA_RESET_EPOCH,
+  applyProezaResetMigration,
   persistDb,
   flushPersistDbAsync,
   flushPersistDbSync,

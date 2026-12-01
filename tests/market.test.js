@@ -90,9 +90,10 @@ test("6. Drops ainda mais raros: consumíveis ×0.75, materiais ×0.72, fragment
   assert.strictEqual(tc["1"], 0.2589, "tier1 25,89%");
   assert.strictEqual(tc["5"], 0.0125, "tier5 1,25%");
   const pegasus = fragData.sources.find((s) => s.fragmentId === "frag_pegasus");
-  const regionRule = pegasus.rules.find((r) => r.kind === "region" && r.isBoss === false && r.chance <= 0.01);
-  assert.ok(regionRule, "regra de região do Pégaso fica abaixo de 1%");
-  assert.ok(regionRule.chance > 0.008 && regionRule.chance < 0.010, `região Pégaso ~0,945% (era 1,35%): ${regionRule.chance}`);
+  const regionRule = pegasus.rules.find((r) => r.kind === "region" && r.isBoss === false && r.chance <= 0.02);
+  assert.ok(regionRule, "regra de região do Pégaso presente");
+  // 2026-12-01: chance de fragmento de MOB ×1.6 (pedido do jogador) — ~1,51%
+  assert.ok(regionRule.chance > 0.013 && regionRule.chance < 0.018, `região Pégaso ~1,51% (×1.6): ${regionRule.chance}`);
   // Pity NÃO muda: rede de segurança contra 'impossível'
   assert.strictEqual(fragData.pity.mobThresholdKills, 65);
   assert.strictEqual(fragData.pity.bossThresholdKills, 12);
