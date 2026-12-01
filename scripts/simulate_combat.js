@@ -88,9 +88,18 @@ function buildBenchmarkState(level, stars = 1, charId = "pegasus") {
     upgrades: { atkLevel: upLv, hpLevel: upLv, cosmoLevel: upLv },
     equipment: eq,
     characters: { [charId]: { unlocked: true, level: lv, starTier, stars: effectiveStars } },
+    proezaTreeByChar: (() => {
+      // ÁRVORE: todas as correntes alocadas até Nv.5 nos fixtures de pacing
+      // (níveis 6–10 são meta de longo prazo, fora dos alvos calibrados)
+      const alloc = { tree_start: 1 };
+      const lvFix = Math.min(5, 1 + Math.floor(lv / 120));
+      for (const d of PZ.getAvailable(charId)) {
+        for (let L = 1; L <= lvFix; L++) alloc[`${d.id}_lv${L}`] = 1;
+      }
+      return { [charId]: alloc };
+    })(),
     proezasByChar: {
-      // atributos: todas as proezas sempre ativas, escalando com o nível
-      // fixtures de pacing usam Nv.5 (níveis 6–10 são meta de longo prazo, fora dos alvos calibrados)
+      // espelho legado (leitores diretos); o nível real vem da árvore acima
       [charId]: Object.fromEntries(PZ.getAvailable(charId).map((d) => [d.id, { level: Math.min(5, 1 + Math.floor(lv / 120)) }]))
     },
     fragments: {}

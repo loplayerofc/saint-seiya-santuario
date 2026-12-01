@@ -27,21 +27,23 @@ function stateFor(charId, level = 40) {
   return st;
 }
 
-/** Define o nível de uma proeza diretamente (atalho dos fixtures). */
+/** Define o nível de uma proeza diretamente (atalho dos fixtures): aloca os nós lv1..lv da árvore. */
 function forceLevel(st, charId, id, lv) {
-  st.proezasByChar[charId] = st.proezasByChar[charId] || {};
-  st.proezasByChar[charId][id] = { level: lv };
+  PZ.ensureState(st);
+  const alloc = st.proezaTreeByChar[charId] || (st.proezaTreeByChar[charId] = { [PZ.TREE.START_ID]: 1 });
+  for (let L = 1; L <= lv; L++) alloc[`${id}_lv${L}`] = 1;
 }
 
-test("1. Estado novo: todas as proezas nascem ATIVAS no Nv.1 e a moeda começa zerada", () => {
+test("1. Estado novo: correntes NÃO alocadas (Nv.0), nó central alocado, moeda zerada", () => {
   const st = stateFor("pegasus");
   const levels = PZ.getLevels(st, "pegasus");
   assert.strictEqual(Object.keys(levels).length, 7, "5 universais + 2 exclusivas de Pégaso");
-  assert.ok(Object.values(levels).every((s) => s.level === 1), "todas Nv.1");
+  assert.ok(Object.values(levels).every((s) => s.level === 0), "todas Nv.0 (não aprendidas)");
   const pts = PZ.getPoints(st, "pegasus");
   assert.deepStrictEqual(pts, { avail: 0, earned: 0, progress: 0 });
   assert.strictEqual(PZ.getEquipped().length, 0, "não existe mais equipar");
-  assert.ok(PZ.getLevels(st, "dragon").pro_drg_excalibur.level === 1, "repertório do dragão independente");
+  assert.ok(PZ.getLevels(st, "dragon").pro_drg_excalibur.level === 0, "repertório do dragão independente");
+  assert.ok(st.proezaTreeByChar.pegasus[PZ.TREE.START_ID] === 1, "nó central sempre alocado");
 });
 
 test("2. Combate real gera PONTOS DE PROEZA (moeda difícil), não sobe nível sozinho", () => {
@@ -56,7 +58,7 @@ test("2. Combate real gera PONTOS DE PROEZA (moeda difícil), não sobe nível s
   assert.ok(hits >= 45, `ponto ficou mais DIFÍCIL (${hits} hits para o 1º)`);
   const pts = PZ.getPoints(st, "pegasus");
   assert.ok(pts.earned >= 1 && pts.avail >= 1, `pontos conquistados (${pts.earned})`);
-  assert.strictEqual(PZ.getLevels(st, "pegasus").pro_pressao.level, 1, "só investindo sobe de nível");
+  assert.strictEqual(PZ.getLevels(st, "pegasus").pro_pressao.level, 0, "só investindo (alocando nó) sobe de nível");
 });
 
 test("3. Investir manualmente: CUSTO ESCALONADO (L→L+1 custa L), teto Nv.10, sem regressão", () => {
@@ -66,13 +68,13 @@ test("3. Investir manualmente: CUSTO ESCALONADO (L→L+1 custa L), teto Nv.10, s
   const st = stateFor("pegasus");
   st.proezaPtsByChar.pegasus = { avail: 10, earned: 10, progress: 0 };
   const r1 = PZ.investPoint(st, "pegasus", "pro_pressao");
-  assert.ok(r1.ok && r1.level === 2 && r1.cost === 1, `1→2 custou 1 (avail ${r1.avail})`);
+  assert.ok(r1.ok && r1.level === 1 && r1.cost === 1, `nó base custou 1 (avail ${r1.avail})`);
   const r2 = PZ.investPoint(st, "pegasus", "pro_pressao");
-  assert.ok(r2.ok && r2.cost === 2, `2→3 custou 2 (avail ${r2.avail})`);
+  assert.ok(r2.ok && r2.level === 2 && r2.cost === 1, `Nv.2 custou 1 (avail ${r2.avail})`);
   const r3 = PZ.investPoint(st, "pegasus", "pro_pressao");
-  assert.ok(r3.ok && r3.cost === 3, `3→4 custou 3 (avail ${r3.avail})`);
-  assert.strictEqual(st.proezaPtsByChar.pegasus.avail, 4, "10−1−2−3 = 4");
-  assert.strictEqual(PZ.investedTotal(st, "pegasus"), 6, "total investido = 1+2+3");
+  assert.ok(r3.ok && r3.level === 3 && r3.cost === 2, `Nv.3 custou 2 (avail ${r3.avail})`);
+  assert.strictEqual(st.proezaPtsByChar.pegasus.avail, 6, "10−1−1−2 = 6");
+  assert.strictEqual(PZ.investedTotal(st, "pegasus"), 4, "total investido = 1+1+2");
   forceLevel(st, "pegasus", "pro_pressao", 10);
   const maxed = PZ.investPoint(st, "pegasus", "pro_pressao");
   assert.strictEqual(maxed.ok, false, "teto Nv.10");
@@ -125,18 +127,26 @@ test("6. Runtime: Meteoro em Cadeia dá golpe extra a cada 3 básicos; Excalibur
   assert.strictEqual(PZ.levelOf(st, "pegasus", "pro_drg_excalibur"), 0, "proeza alheia injetada direto no save não conta");
 });
 
-test("7. Runtime: Guarda Ativa reflete com escudo; Baluarte só com pouca vida (todas ativas de uma vez)", () => {
+test("7. Runtime: Guarda Ativa reflete com escudo; Baluarte só com pouca vida (nós base alocados)", () => {
   const st = stateFor("dragon");
-  // SEM nenhum investimento (tudo Nv.1): efeitos base já funcionam
+  forceLevel(st, "dragon", "pro_guarda", 1);
+  forceLevel(st, "dragon", "pro_drg_baluarte", 1);
   const rt = PZ.createRuntime({ getState: () => st, getCharId: () => "dragon" });
   const player = { hp: 500, maxHp: 1000, cosmo: 0, maxCosmo: 100, shieldTimer: 1 };
   const refl = rt.onHurt(100, player);
-  assert.ok(refl.reflect >= 8, `reflexo base ${refl.reflect}`);
+  assert.ok(refl.reflect >= 8, `reflexo Nv.1 ${refl.reflect}`);
   assert.strictEqual(rt.dmgTakenMult(player), 1, "vida alta: sem redução");
   player.hp = 200;
   assert.ok(rt.dmgTakenMult(player) < 1, "vida ≤30%: Baluarte reduz mesmo no Nv.1");
   const reflNoShield = rt.onHurt(100, Object.assign({}, player, { shieldTimer: 0 }));
   assert.strictEqual(reflNoShield.reflect, 0, "sem escudo não reflete");
+  // SEM alocação nenhuma: nenhum efeito dispara (corrente não alocada)
+  const st2 = stateFor("dragon");
+  const rt2 = PZ.createRuntime({ getState: () => st2, getCharId: () => "dragon" });
+  const refl2 = rt2.onHurt(100, { hp: 500, maxHp: 1000, cosmo: 0, maxCosmo: 100, shieldTimer: 1 });
+  assert.strictEqual(refl2.reflect, 0, "sem nó alocado não reflete");
+  assert.strictEqual(rt2.dmgTakenMult({ hp: 200, maxHp: 1000 }), 1, "sem nó alocado Baluarte não reduz");
+  assert.strictEqual(rt2.tryRevive({ maxHp: 1000 }), null, "sem nó alocado Fênix não revive");
 });
 
 test("8. Runtime: Chama Imortal revive 1× por combate e resetBattle recarrega", () => {
@@ -153,6 +163,7 @@ test("8. Runtime: Chama Imortal revive 1× por combate e resetBattle recarrega",
 
 test("9. getProezaBonuses: TODAS contam, escala por nível, forma compatível", () => {
   const st = stateFor("pegasus");
+  for (const d of PZ.getAvailable("pegasus")) forceLevel(st, "pegasus", d.id, 1);
   const b1 = PZ.getProezaBonuses(st, "pegasus"); // todas Nv.1
   assert.ok(b1.meleeDmgMult > 1.01, `base já dá algo (${b1.meleeDmgMult.toFixed(3)})`);
   assert.strictEqual(b1.attackSpeedMult, 1 + 0.018, `Fôlego Nv.1 (${b1.attackSpeedMult.toFixed(3)})`);
@@ -162,7 +173,9 @@ test("9. getProezaBonuses: TODAS contam, escala por nível, forma compatível", 
   // escala LINEAR por nível: Nv.5 = 5× o bônus de Nv.1
   assert.ok(b5.meleeDmgMult - 1 > (b1.meleeDmgMult - 1) * 4, `dano cresce (${b1.meleeDmgMult.toFixed(3)} → ${b5.meleeDmgMult.toFixed(3)})`);
   assert.ok(b5.defMult - 1 > (b1.defMult - 1) * 4, `defesa cresce (${b1.defMult.toFixed(3)} → ${b5.defMult.toFixed(3)})`);
-  const bcyg = PZ.getProezaBonuses(stateFor("cygnus"), "cygnus");
+  const stCyg = stateFor("cygnus");
+  for (const d of PZ.getAvailable("cygnus")) forceLevel(stCyg, "cygnus", d.id, 1);
+  const bcyg = PZ.getProezaBonuses(stCyg, "cygnus");
   assert.ok(b1.dodgeBonus > 0 && bcyg.dodgeBonus > 0, "esquiva presente nos dois repertórios");
   assert.ok(b1.dodgeBonus >= 0.008, `Contra-ataque universal Nv.1 (${b1.dodgeBonus})`);
 });

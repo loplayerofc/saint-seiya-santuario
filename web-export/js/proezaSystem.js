@@ -7,6 +7,11 @@
 }(typeof window !== "undefined" ? window : globalThis, function () {
   "use strict";
 
+  const TREE = (typeof module === "object" && module.exports)
+    ? require("./proezaTreeData.js")
+    : (typeof window !== "undefined" ? window.ProezaTreeData : null);
+  if (!TREE) throw new Error("ProezaTreeData não disponível");
+
   /**
    * Proezas de Combate — atributos de combate do Cavaleiro (substitui as
    * skills de treino). TODAS as proezas estão SEMPRE ativas (não se equipa
@@ -17,15 +22,17 @@
    * qual proeza investir, como pontos de atributo. Cada nível fortalece a
    * mecânica E a parcela de status da proeza.
    *
-   * Estado (no save, sincronizado com o servidor):
-   *   state.proezasByChar[charId] = { [proezaId]: { level: 1..10 } }
+   * Estado (no save, sincronizado com o servidor) — ÁRVORE DE PROEZAS:
+   *   state.proezaTreeByChar[charId] = { [nodeId]: 1 }   (nós alocados)
    *   state.proezaPtsByChar[charId] = { avail, earned, progress }
-   *     avail    = pontos livres para investir agora
+   *     avail    = pontos livres para alocar nós agora
    *     earned   = total de pontos conquistados em combate
    *     progress = progresso atual para o próximo ponto (0..PROGRESS_PER_POINT)
    *
-   * CUSTO ESCALONADO: subir do nível L para o L+1 custa L pontos
-   * (1→2 custa 1 pt, 2→3 custa 2 pts, ..., 9→10 custa 9 pts; máx. total 45 pts).
+   * O nível de cada proeza = nº de nós alocados na sua corrente (0 = não
+   * aprendida). Nós universais: Nv.L custa L-1 (Nv.2 custa 1 … Nv.10 custa 9,
+   * +1 pt do nó base). Nós exclusivos da constelação: 1 pt cada.
+   * Alocação exige CONEXÃO partindo do nó central (estilo PoE/Hero Siege).
    */
 
   const MAX_LEVEL = 10;
@@ -175,24 +182,25 @@
     if (!state) return null;
     if (!state.proezasByChar || typeof state.proezasByChar !== "object") state.proezasByChar = {};
     if (!state.proezaPtsByChar || typeof state.proezaPtsByChar !== "object") state.proezaPtsByChar = {};
+    if (!state.proezaTreeByChar || typeof state.proezaTreeByChar !== "object") state.proezaTreeByChar = {};
     return state;
   }
 
-  function blockFor(state, charId) {
+  /** Mapa de alocação da árvore do Cavaleiro (garante nó central). */
+  function allocFor(state, charId) {
     ensureState(state);
-    const blk = state.proezasByChar[charId];
-    if (!blk || typeof blk !== "object") {
-      // Atributos: todas as proezas nascem ATIVAS no Nível 1.
-      const fresh = {};
-      for (const d of getAvailable(charId)) fresh[d.id] = { level: 1 };
-      state.proezasByChar[charId] = fresh;
-      return fresh;
+    let a = state.proezaTreeByChar[charId];
+    if (!a || typeof a !== "object") {
+      a = { [TREE.START_ID]: 1 };
+      state.proezaTreeByChar[charId] = a;
     }
-    // Garante que toda proeza do repertório exista (migração/saves antigos)
-    for (const d of getAvailable(charId)) {
-      if (!blk[d.id] || typeof blk[d.id] !== "object") blk[d.id] = { level: 1 };
-    }
-    return blk;
+    if (!a[TREE.START_ID]) a[TREE.START_ID] = 1;
+    return a;
+  }
+
+  // Compat: antigamente devolvia { proId: { level } }; hoje o "bloco" é a árvore.
+  function blockFor(state, charId) {
+    return allocFor(state, charId);
   }
 
   function getAvailable(charId) {
@@ -200,16 +208,16 @@
   }
 
   function getLevels(state, charId) {
-    const blk = blockFor(state, charId);
+    const alloc = allocFor(state, charId);
     const out = {};
     for (const d of getAvailable(charId)) {
-      const slot = blk[d.id] || {};
-      out[d.id] = { level: Math.max(1, Math.min(MAX_LEVEL, Math.floor(Number(slot.level) || 1))) };
+      const lv = TREE.levelFromAlloc(alloc, d.id);
+      out[d.id] = { level: Math.max(0, Math.min(MAX_LEVEL, lv)) };
     }
     return out;
   }
 
-  /** Nível atual de uma proeza (0 se o repertório não conhece o id). */
+  /** Nível atual de uma proeza pela árvore (0 = corrente não alocada). */
   function levelOf(state, charId, id) {
     const lv = getLevels(state, charId);
     return (lv[id] && lv[id].level) || 0;
@@ -230,34 +238,71 @@
   }
 
   /**
-   * Investe pontos em um atributo: subir do nível L para L+1 custa L pontos
-   * (custo escalonado — quanto mais alto, mais caro). Teto Nv.10.
+   * Aloca um nó específico da árvore (estilo PoE/Hero Siege): exige conexão
+   * com a árvore já alocada (partindo do nó central) e pontos suficientes.
    */
-  function investPoint(state, charId, proezaId) {
-    const def = getDef(proezaId);
-    if (!def) return { ok: false, error: "Proeza desconhecida." };
-    const blk = blockFor(state, charId);
-    const slot = blk[proezaId];
-    if (!slot) return { ok: false, error: "Proeza não pertence a este Cavaleiro." };
-    const lv = Math.max(1, Math.min(MAX_LEVEL, Math.floor(Number(slot.level) || 1)));
-    if (lv >= MAX_LEVEL) return { ok: false, error: `${def.name} já está no nível máximo (Nv.${MAX_LEVEL}).` };
-    const cost = investCost(lv);
+  function allocateNode(state, charId, nodeId) {
+    const node = TREE.NODE_BY_ID[nodeId];
+    if (!node || node.id === TREE.START_ID) return { ok: false, error: "Nó desconhecido." };
+    if (node.proId && !getDef(node.proId)) return { ok: false, error: "Corrente não pertence ao repertório." };
+    if (node.proId && node.charIdLock && node.proId.charId && node.proId.charId !== charId) return { ok: false, error: "Nó de outro Cavaleiro." };
+    const alloc = allocFor(state, charId);
+    if (alloc[nodeId]) return { ok: false, error: "Nó já alocado." };
+    if (!TREE.allocatableNodes(alloc).includes(nodeId)) {
+      return { ok: false, error: "Nó desconectado: aloque um nó vizinho primeiro." };
+    }
+    const cost = TREE.costOf(nodeId);
     const pts = getPoints(state, charId);
     if (pts.avail < cost) {
       return { ok: false, error: `Precisa de ${cost} Ponto(s) de Proeza (você tem ${pts.avail}).`, need: cost, avail: pts.avail };
     }
-    slot.level = lv + 1;
+    alloc[nodeId] = 1;
     const after = state.proezaPtsByChar[charId];
     after.avail = Math.max(0, (Number(after.avail) || 0) - cost);
-    after.earned = Math.max(Number(after.earned) || 0, (Number(after.avail) || 0) + cumInvested(slot.level));
-    return { ok: true, id: proezaId, name: def.name, icon: def.icon, level: slot.level, cost, avail: after.avail, invested: true };
+    const inv = TREE.investedOf(alloc);
+    after.earned = Math.max(Number(after.earned) || 0, after.avail + inv);
+    const def = node.proId ? getDef(node.proId) : null;
+    return {
+      ok: true, id: nodeId, name: def ? def.name : node.name, icon: def ? def.icon : node.icon,
+      level: node.level, cost, avail: after.avail, invested: true
+    };
   }
 
-  /** Total investido pelo Cavaleiro (Σ custo cumulativo das proezas). */
+  /**
+   * Compat com a API antiga: "investir" numa proeza = alocar o PRÓXIMO nó
+   * livre da sua corrente (se conectado e acessível).
+   */
+  function investPoint(state, charId, proezaId) {
+    const def = getDef(proezaId);
+    if (!def) return { ok: false, error: "Proeza desconhecida." };
+    if (def.charId && def.charId !== charId) return { ok: false, error: `${def.name} não pertence a este Cavaleiro.` };
+    const alloc = allocFor(state, charId);
+    const curLv = TREE.levelFromAlloc(alloc, proezaId);
+    if (curLv >= MAX_LEVEL) return { ok: false, error: `${def.name} já está no nível máximo (Nv.${MAX_LEVEL}).` };
+    const next = TREE.nodeForLevel(proezaId, curLv + 1);
+    const r = allocateNode(state, charId, next.id);
+    if (!r.ok) return r;
+    return Object.assign(r, { id: proezaId, name: def.name, icon: def.icon });
+  }
+
+  /**
+   * Redistribui TODA a árvore do Cavaleiro (grátis): devolve os pontos
+   * investidos para `avail` e recomeça do nó central. Earned não muda —
+   * pontos conquistados em combate nunca são perdidos.
+   */
+  function respecTree(state, charId) {
+    const alloc = allocFor(state, charId);
+    const refund = TREE.investedOf(alloc);
+    state.proezaTreeByChar[charId] = { [TREE.START_ID]: 1 };
+    const p = state.proezaPtsByChar[charId] || (state.proezaPtsByChar[charId] = { avail: 0, earned: 0, progress: 0 });
+    p.avail = Math.max(0, Math.floor(Number(p.avail) || 0)) + refund;
+    p.earned = Math.max(Math.floor(Number(p.earned) || 0), p.avail);
+    return { ok: true, refunded: refund, avail: p.avail };
+  }
+
+  /** Total investido na árvore (Σ custo dos nós alocados, nó central = 0). */
   function investedTotal(state, charId) {
-    ensureState(state);
-    const blk = state.proezasByChar[charId] || {};
-    return Object.values(blk).reduce((a, s) => a + cumInvested(Math.max(1, Math.floor(Number(s && s.level)) || 1)), 0);
+    return TREE.investedOf(allocFor(state, charId));
   }
 
   /* ---------------- Progresso (só combate real) ---------------- */
@@ -314,6 +359,7 @@
     for (const def of getAvailable(charId)) {
       if (!def.stat) continue;
       const lv = levels[def.id].level;
+      if (lv < 1) continue; // corrente não alocada: sem bônus
       for (const key of Object.keys(def.stat)) {
         const per = Number(def.stat[key]) || 0;
         out[key] = Number((out[key] + per * lv).toFixed(4));
@@ -342,12 +388,12 @@
     };
     const lv = (def) => {
       const st = D.getState && D.getState();
-      if (!st) return 1;
+      if (!st) return 0;
       const levels = getLevels(st, D.getCharId ? D.getCharId() : null);
       const id = def.id;
-      return (levels[id] && levels[id].level) || 1;
+      return (levels[id] && levels[id].level) || 0; // 0 = corrente não alocada
     };
-    // Atributos: toda proeza está sempre ativa (nível ≥ 1).
+    // Atributos: cada proeza só está ativa se sua corrente foi alocada (nível ≥ 1).
     const M = (id) => getDef(id);
 
     function resetBattle() {
@@ -432,6 +478,7 @@
       const d = M("pro_contra_ataque");
       if (!d) return;
       const l = lv(d);
+      if (l < 1) return;
       const now = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
       rt.nextHitMult = d.mech.mult[l - 1];
       rt.nextHitMultUntil = now + d.mech.windowSec * 1000;
@@ -442,6 +489,7 @@
       const d = M("pro_fluxo");
       if (!d || !player) return;
       const l = lv(d);
+      if (l < 1) return;
       player.cosmo = Math.min(player.maxCosmo, player.cosmo + d.mech.cosmo[l - 1]);
     }
 
@@ -449,9 +497,11 @@
       const d = M("pro_folego");
       if (d) {
         const l = lv(d);
-        rt.speedBuffMult = d.mech.mult[l - 1];
-        rt.speedBuffUntil = ((typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now()) + d.mech.durationSec * 1000;
-        if (D.text) D.text(null, `⚡ ${d.name} +${Math.round((d.mech.mult[l - 1] - 1) * 100)}% vel.`, "#b39ddb", 0.95);
+        if (l >= 1) {
+          rt.speedBuffMult = d.mech.mult[l - 1];
+          rt.speedBuffUntil = ((typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now()) + d.mech.durationSec * 1000;
+          if (D.text) D.text(null, `⚡ ${d.name} +${Math.round((d.mech.mult[l - 1] - 1) * 100)}% vel.`, "#b39ddb", 0.95);
+        }
       }
       if (D.grantEvent) D.grantEvent("kill", m ? m.level : null);
     }
@@ -462,9 +512,11 @@
       if (!player) return out;
       if (player.shieldTimer > 0) {
         const g = M("pro_guarda");
-        if (g) out.reflect = Math.round(dmg * g.mech.pct[lv(g) - 1]);
+        const gl = g ? lv(g) : 0;
+        if (g && gl >= 1) out.reflect = Math.round(dmg * g.mech.pct[gl - 1]);
         const r = M("pro_and_rede");
-        if (r) player.cosmo = Math.min(player.maxCosmo, player.cosmo + r.mech.cosmo[lv(r) - 1]);
+        const rl = r ? lv(r) : 0;
+        if (r && rl >= 1) player.cosmo = Math.min(player.maxCosmo, player.cosmo + r.mech.cosmo[rl - 1]);
         if (D.grantEvent) D.grantEvent("block", null);
       }
       return out;
@@ -474,8 +526,10 @@
     function dmgTakenMult(player) {
       const d = M("pro_drg_baluarte");
       if (!d || !player || !player.maxHp) return 1;
+      const l = lv(d);
+      if (l < 1) return 1;
       if (player.hp / player.maxHp > d.mech.hpThreshold) return 1;
-      return 1 - d.mech.pct[lv(d) - 1];
+      return 1 - d.mech.pct[l - 1];
     }
 
     /** Cometa Renascido: uma vez por combate, ao cruzar 25% de vida. */
@@ -483,9 +537,10 @@
       if (!player || !player.maxHp) return;
       const pct = player.hp / player.maxHp;
       const comet = M("pro_peg_cometa");
-      if (comet && !rt.onceComet && pct <= 0.25 && pct > 0) {
+      const cometLv = comet ? lv(comet) : 0;
+      if (comet && cometLv >= 1 && !rt.onceComet && pct <= 0.25 && pct > 0) {
         rt.onceComet = true;
-        const l = lv(comet);
+        const l = cometLv;
         player.cosmo = Math.min(player.maxCosmo, player.cosmo + player.maxCosmo * comet.mech.cosmoPct[l - 1]);
         rt.speedBuffMult = comet.mech.speedMult[l - 1];
         rt.speedBuffUntil = ((typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now()) + comet.mech.durationSec * 1000;
@@ -502,10 +557,11 @@
     /** Chama Imortal: revive uma vez por combate. Retorna {hpPct} ou null. */
     function tryRevive(playerStats) {
       const d = M("pro_fen_chama");
-      if (!d || rt.onceRevive) return null;
+      const l = d ? lv(d) : 0;
+      if (!d || l < 1 || rt.onceRevive) return null;
       rt.onceRevive = true;
       if (D.grantEvent) D.grantEvent("lowhp", null);
-      return { hpPct: d.mech.hpPct[lv(d) - 1] };
+      return { hpPct: d.mech.hpPct[l - 1] };
     }
 
     /** Bônus de velocidade temporário (Fôlego/Cometa) para o getBuffRuntime. */
@@ -527,9 +583,11 @@
   return {
     init, getConfig, ensureState,
     getAvailable, getDef, getLevels, levelOf, getEquipped,
-    getPoints, investPoint, grantByEvent,
+    getPoints, investPoint, allocateNode, respecTree, allocFor,
+    grantByEvent,
     getProezaBonuses, emptyBonuses, createRuntime,
     DEFS, MAX_LEVEL, PROGRESS_PER_POINT,
-    investCost, cumInvested, investedTotal
+    investCost, cumInvested, investedTotal,
+    TREE
   };
 }));

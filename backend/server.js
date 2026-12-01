@@ -18,7 +18,7 @@
  *   app.js          servidor HTTP e roteador
  */
 const { PORT, HOST } = require("./src/config");
-const { usingPostgres, initPostgresIfConfigured, applyProezaResetMigration, closeDb, pgPool } = require("./src/storage");
+const { usingPostgres, initPostgresIfConfigured, applyProezaResetMigration, applyProezaTreeMigration, closeDb, pgPool } = require("./src/storage");
 const { createServer } = require("./src/app");
 
 const server = createServer();
@@ -28,6 +28,7 @@ process.on("SIGTERM", () => { closeDb(); process.exit(0); });
 
 initPostgresIfConfigured()
   .then(() => applyProezaResetMigration())
+  .then(() => applyProezaTreeMigration())
   .then(() => {
     server.listen(PORT, HOST, () => {
       console.log(`Saint Seiya Idle MMORPG Server rodando em http://${HOST}:${PORT} (${usingPostgres ? "PostgreSQL" : "JSON"})`);

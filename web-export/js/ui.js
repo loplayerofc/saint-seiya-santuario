@@ -605,19 +605,20 @@ window.GameUI = (function () {
       const pzLvl = window.ProezaSystem.getLevels(state, pzCid);
       const pzPts = window.ProezaSystem.getPoints(state, pzCid);
       trainBox.innerHTML = `
-        <small class="muted-note" style="grid-column:1/-1;">⚔ Atributos de Combate — todas as proezas estão sempre ativas. Investa Pontos de Proeza na janela [T]: <b style="color:#72e6ff;">${pzPts.avail} ponto(s) disponível(is)</b>.</small>
+        <small class="muted-note" style="grid-column:1/-1;">🌳 Árvore de Atributos — aloque nós com Pontos de Proeza na janela [T]: <b style="color:#72e6ff;">${pzPts.avail} ponto(s) disponível(is)</b>.</small>
       ` + window.ProezaSystem.getAvailable(pzCid).map((d) => {
-        const st = pzLvl[d.id] || { level: 1 };
-        const maxed = st.level >= window.ProezaSystem.MAX_LEVEL;
-        const pct = (st.level / window.ProezaSystem.MAX_LEVEL) * 100;
+        const st = pzLvl[d.id] || { level: 0 };
+        const lv = st.level;
+        const maxed = lv >= window.ProezaSystem.MAX_LEVEL;
+        const pct = (lv / window.ProezaSystem.MAX_LEVEL) * 100;
         return `
-        <div class="train-skill-card" title="${escapeHtml(d.desc)}">
+        <div class="train-skill-card${lv < 1 ? " is-locked" : ""}" title="${escapeHtml(d.desc)}">
           <div class="train-skill-head">
             <span>${d.icon} <strong>${escapeHtml(d.name)}</strong></span>
-            <b>Nv. ${st.level}</b>
+            <b>${lv < 1 ? "—" : "Nv. " + lv}</b>
           </div>
           <div class="train-skill-track"><div class="train-skill-fill" style="width:${pct}%"></div></div>
-          <small class="muted-note">${maxed ? "NÍVEL MÁXIMO" : `Nível ${st.level} de ${window.ProezaSystem.MAX_LEVEL} — investir na janela [T]`}</small>
+          <small class="muted-note">${maxed ? "NÍVEL MÁXIMO" : lv < 1 ? `Não aprendida — aloque na Árvore [T]` : `Nível ${lv} de ${window.ProezaSystem.MAX_LEVEL} — evoluir na Árvore [T]`}</small>
         </div>
       `; }).join("");
     }
@@ -1483,11 +1484,37 @@ window.GameUI = (function () {
         if (!done) return;
         btn.disabled = true;
         let applied = null;
+        let remote = null;
         // Resgate SERVER-SIDE (autoridade do servidor); fallback local se offline
+        const isNetErr = (m) => /Failed to fetch|NetworkError|offline/i.test(m || "");
         try {
           if (window.NetworkSync && window.NetworkSync.claimQuestRemote) {
-            const remote = await window.NetworkSync.claimQuestRemote();
-            if (remote && remote.ok && remote.save) {
+            remote = await window.NetworkSync.claimQuestRemote();
+          }
+        } catch (err) {
+          const msg = err && err.message ? String(err.message) : "";
+          // "Ainda não está concluída" = o progresso do abate ainda não chegou
+          // ao servidor: sincroniza o save agora e tenta resgatar UMA vez.
+          if (/não está concluída/i.test(msg) && window.NetworkSync.saveProgress) {
+            try {
+              await window.NetworkSync.saveProgress(state, true);
+              remote = await window.NetworkSync.claimQuestRemote();
+            } catch (err2) {
+              const msg2 = err2 && err2.message ? String(err2.message) : "";
+              if (!isNetErr(msg2)) {
+                if (window.GameLog) window.GameLog(`Resgate falhou: ${msg2}`, "warn");
+                renderAll();
+                return;
+              }
+            }
+          } else if (!isNetErr(msg)) {
+            if (window.GameLog) window.GameLog(`Resgate falhou: ${msg}`, "warn");
+            renderAll();
+            return;
+          }
+        }
+        {
+          if (remote && remote.ok && remote.save) {
               const sv = remote.save;
               state.gold = Math.max(0, Number(sv.gold) || 0);
               state.shards = Math.max(0, Number(sv.shards) || 0);
@@ -1507,13 +1534,6 @@ window.GameUI = (function () {
                 const rt = window.GameEngine.getPlayerRuntime();
                 if (rt && stt) { rt.maxHp = stt.maxHp; rt.maxCosmo = stt.maxCosmo; }
               }
-            }
-          }
-        } catch (err) {
-          if (err && err.message && !/Failed to fetch|NetworkError|offline/i.test(err.message)) {
-            if (window.GameLog) window.GameLog(`Resgate falhou: ${err.message}`, "warn");
-            renderAll();
-            return;
           }
         }
         if (!applied) {

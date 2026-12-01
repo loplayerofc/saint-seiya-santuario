@@ -37,19 +37,19 @@ test("1. ProezaSystem (atributos): todas ativas, teto Nv.5, isolamento por Caval
 
   const state = { saintId: "pegasus", level: 20 };
   PZ.ensureState(state);
-  // Todas as proezas do repertório nascem ATIVAS no Nv.1
+  // Correntes nascem NÃO alocadas (Nv.0); nó central é o único alocado
   const lvls = PZ.getLevels(state, "pegasus");
   assert.ok(Object.keys(lvls).length >= 7, `repertório completo (${Object.keys(lvls).length})`);
-  assert.ok(Object.values(lvls).every((s) => s.level === 1), "todas Nv.1");
+  assert.ok(Object.values(lvls).every((s) => s.level === 0), "todas Nv.0 (não aprendidas)");
 
   // Evento de combate real conquista PONTOS (moeda difícil: 150 de progresso) — nível não muda sozinho
   for (let i = 0; i < 65; i++) PZ.grantByEvent(state, "pegasus", "hit", 22);
   const pts = PZ.getPoints(state, "pegasus");
   assert.ok(pts.earned >= 1 && pts.avail >= 1, `pontos conquistados (${pts.earned})`);
-  assert.strictEqual(PZ.getLevels(state, "pegasus").pro_pressao.level, 1, "evolução é manual");
+  assert.strictEqual(PZ.getLevels(state, "pegasus").pro_pressao.level, 0, "evolução é manual");
 
-  // Investir 1 ponto = +1 nível
-  assert.strictEqual(PZ.investPoint(state, "pegasus", "pro_pressao").level, 2, "investiu → Nv.2");
+  // Alocar o nó base = Nv.1
+  assert.strictEqual(PZ.investPoint(state, "pegasus", "pro_pressao").level, 1, "investiu → Nv.1 (nó base)");
 
   // Isolamento por Cavaleiro: dragon começa zerado (não herda progresso)
   const drgPts = PZ.getPoints(state, "dragon");
@@ -78,19 +78,21 @@ test("2. Bônus das Proezas (atributos) foldam em CharacterManager.computeCharac
     characters: { pegasus: { unlocked: true, stars: 3 } }
   };
   PZ.ensureState(state);
-  // Nv.1 de todas (base sempre ativa)
+  // Sem alocação nenhuma (piso)
   const withPzBase = CM_Char.computeCharacterStats(state, "pegasus");
-  // Investe tudo ao máximo
-  state.proezasByChar.pegasus = {};
-  for (const d of PZ.getAvailable("pegasus")) state.proezasByChar.pegasus[d.id] = { level: 5 };
-  state.proezaPtsByChar.pegasus = { avail: 0, earned: 28, progress: 0 };
+  // Investe tudo ao Nv.5 pela árvore
+  state.proezaTreeByChar.pegasus = { tree_start: 1 };
+  for (const d of PZ.getAvailable("pegasus")) {
+    for (let L = 1; L <= 5; L++) state.proezaTreeByChar.pegasus[`${d.id}_lv${L}`] = 1;
+  }
+  state.proezaPtsByChar.pegasus = { avail: 0, earned: 100, progress: 0 };
   const withPz = CM_Char.computeCharacterStats(state, "pegasus");
-  const cleanState = Object.assign({}, state, { proezasByChar: {}, proezaPtsByChar: {} });
+  const cleanState = Object.assign({}, state, { proezaTreeByChar: {}, proezasByChar: {}, proezaPtsByChar: {} });
   const withoutPz = CM_Char.computeCharacterStats(cleanState, "pegasus");
 
   assert.ok(withPz.atk > withoutPz.atk, "Proezas investidas aumentam ATK");
   assert.ok(withPz.def > withoutPz.def, "Proezas investidas aumentam DEF");
-  assert.strictEqual(withPzBase.atk, withoutPz.atk, "Nv.1 é o piso: save vazio e save novo rendem o mesmo");
+  assert.strictEqual(withPzBase.atk, withoutPz.atk, "piso: save vazio e save novo rendem o mesmo");
 });
 
 test("3. SkillSystem merges skills, keeps skills independent (zero group cooldown), and detects noCosmo", () => {

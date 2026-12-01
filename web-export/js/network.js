@@ -11,6 +11,13 @@ window.NetworkSync = (function () {
   let syncBlocked = false;
   let saveQueue = Promise.resolve();
   let boundSession = null; // identidade para a qual o estado em memória foi carregado
+  // Sessão de navegação (por carregamento): permite ao servidor distinguir
+  // "revision velha por corrida com resgate/forja/offline na MESMA aba"
+  // (aceita e segue) de "outra aba/aparelho escrevendo na conta" (409).
+  let navSessionId = "";
+  try {
+    navSessionId = "nav-" + (crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(36).slice(2));
+  } catch (_) { navSessionId = "nav-" + String(Date.now()) + "-" + Math.random().toString(36).slice(2); }
 
   function backendScope() {
     try {
@@ -406,7 +413,7 @@ window.NetworkSync = (function () {
           setStatus("offline", "Servidor instável — tentando de novo em instantes");
           return { saved: "local", error: "Registro de abates pendente." };
         }
-        const bodyStr = JSON.stringify({ saveData: snapshot, expectedServerTime: cloudRevision });
+        const bodyStr = JSON.stringify({ saveData: snapshot, expectedServerTime: cloudRevision, sessionId: navSessionId });
         const useKeepalive = Boolean(opts && opts.keepalive && bodyStr.length < 60000);
         const res = await apiFetch("/save", {
           method: "POST",
@@ -422,7 +429,13 @@ window.NetworkSync = (function () {
         setStatus("online", username);
         return { saved: "cloud", serverTime: res.serverTime };
       } catch (err) {
-        if (err.status === 409) syncBlocked = true;
+        if (err.status === 409) {
+          // 409 = outra sessão escreveu na conta (outra aba/aparelho). A MESMA
+          // aba nunca recebe 409 em corrida com resgate/forja/offline: o
+          // servidor aceita revision velha quando o saveAuthor é a própria
+          // sessão (header sessionId no corpo do save).
+          syncBlocked = true;
+        }
         setStatus("offline", syncBlocked ? "Conflito: salve uma cópia e recarregue" : "Cache Local");
         return { saved: "local", error: err.message };
       }
@@ -458,7 +471,7 @@ window.NetworkSync = (function () {
     if (token) {
       if (!cloudLoaded || syncBlocked) return null;
       try {
-        const res = await apiFetch("/offline-progress", { method: "POST" });
+        const res = await apiFetch("/offline-progress", { method: "POST", body: JSON.stringify({ sessionId: navSessionId }) });
         if (res && res.elapsedSeconds >= minSec) {
           if (cloudLoaded && Number.isFinite(res.serverTime)) {
             cloudRevision = res.serverTime;
@@ -505,7 +518,16 @@ window.NetworkSync = (function () {
 
   function buildLocalLeaderboard(category, state) {
     const pz = (state && state.proezasByChar && state.proezasByChar[state.saintId]) || {};
-    const getSk = (id) => Math.max(1, Math.min(5, Number((pz[id] && pz[id].level) || 1)));
+    const MAXSK = (window.ProezaSystem && window.ProezaSystem.MAX_LEVEL) || 5;
+    const TREEC = (window.ProezaSystem && window.ProezaSystem.TREE) || null;
+    const treeAlloc = (TREEC && state && state.proezaTreeByChar && state.proezaTreeByChar[state.saintId]) || null;
+    const getSk = (id) => {
+      if (treeAlloc) {
+        const lv = TREEC.levelFromAlloc(treeAlloc, id);
+        if (lv > 0) return Math.min(MAXSK, lv);
+      }
+      return Math.max(1, Math.min(MAXSK, Number((pz[id] && pz[id].level) || 1)));
+    };
     const selfRow = {
       rank: 1,
       name: (state?.playerName || "Cavaleiro") + " (Você)",
@@ -787,7 +809,7 @@ window.NetworkSync = (function () {
     if (!onlineMode || !token) return null;
     const res = await apiFetch("/talents/confirm", {
       method: "POST",
-      body: JSON.stringify({ charId, draftAdditions })
+      body: JSON.stringify({ charId, draftAdditions, sessionId: navSessionId })
     });
     if (res && cloudLoaded && Number.isFinite(res.serverTime)) {
       cloudRevision = res.serverTime;
@@ -800,7 +822,7 @@ window.NetworkSync = (function () {
     if (!onlineMode || !token) return null;
     const res = await apiFetch("/quests/claim", {
       method: "POST",
-      body: JSON.stringify({})
+      body: JSON.stringify({ sessionId: navSessionId })
     });
     if (res && cloudLoaded && Number.isFinite(res.serverTime)) {
       cloudRevision = res.serverTime;
@@ -813,7 +835,7 @@ window.NetworkSync = (function () {
     if (!onlineMode || !token) return null;
     const res = await apiFetch("/talents/reset", {
       method: "POST",
-      body: JSON.stringify({ charId })
+      body: JSON.stringify({ charId, sessionId: navSessionId })
     });
     if (res && cloudLoaded && Number.isFinite(res.serverTime)) {
       cloudRevision = res.serverTime;

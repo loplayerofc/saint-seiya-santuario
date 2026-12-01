@@ -95,16 +95,20 @@ function buildMaxedSave(username, now = Date.now()) {
   s.characters = {};
   for (const id of charIds) s.characters[id] = { unlocked: true, stars: maxStars, level: MAX_LV, xp: 0, xpToNext };
 
-  // Proezas de Combate (atributos): todas no Nv.10 (custo cumulativo 45 pts cada)
+  // Proezas de Combate (atributos): ÁRVORE completa — todas as correntes Nv.10
   s.proezasByChar = {};
+  s.proezaTreeByChar = {};
   s.proezaPtsByChar = {};
   for (const id of charIds) {
     s.proezasByChar[id] = {};
+    const alloc = { tree_start: 1 };
     let invested = 0;
     for (const d of ProezaSystem.getAvailable(id)) {
       s.proezasByChar[id][d.id] = { level: ProezaSystem.MAX_LEVEL };
-      invested += ProezaSystem.cumInvested(ProezaSystem.MAX_LEVEL);
+      for (let L = 1; L <= ProezaSystem.MAX_LEVEL; L++) alloc[`${d.id}_lv${L}`] = 1;
+      invested += ProezaSystem.investedTotal({ proezaTreeByChar: { [id]: alloc } }, id);
     }
+    s.proezaTreeByChar[id] = alloc;
     s.proezaPtsByChar[id] = { avail: 0, earned: invested, progress: 0 };
   }
 

@@ -95,6 +95,77 @@ async function applyProezaResetMigration(target = null, persistFn = null) {
   return wipedNames.length;
 }
 
+/** Epoch da migração para a ÁRVORE DE PROEZAS (nós em vez de níveis lineares). */
+const PROEZA_TREE_EPOCH = "2026-12-02";
+
+/**
+ * Migra TODOS os saves para o modelo de árvore (1×):
+ *  - devolve como pontos disponíveis o que cada Cavaleiro tinha investido
+ *    no modelo antigo (níveis custavam L(L-1)/2, nível 1 era grátis);
+ *  - cria o mapa proezaTreeByChar[char] com o nó central alocado;
+ *  - limpa o bloco legado proezasByChar (o nível agora vem dos nós).
+ * Idempotente por db.proezaTreeEpoch.
+ */
+async function applyProezaTreeMigration(target = null, persistFn = null) {
+  const t = target || db;
+  if (t.proezaTreeEpoch === PROEZA_TREE_EPOCH) return 0;
+  const TREE = (() => {
+    try { return require("../../web-export/js/proezaTreeData.js"); } catch (_) { return null; }
+  })();
+  const migrated = [];
+  for (const [name, entry] of Object.entries(t.saves || {})) {
+    const sd = entry && entry.saveData;
+    if (!sd || typeof sd !== "object") continue;
+    let touched = false;
+    const legacy = sd.proezasByChar && typeof sd.proezasByChar === "object" ? sd.proezasByChar : {};
+    if (!sd.proezaTreeByChar || typeof sd.proezaTreeByChar !== "object") sd.proezaTreeByChar = {};
+    const pts = sd.proezaPtsByChar && typeof sd.proezaPtsByChar === "object" ? sd.proezaPtsByChar : (sd.proezaPtsByChar = {});
+    const cidSet = new Set([...Object.keys(legacy), ...Object.keys(sd.proezaTreeByChar)]);
+    if (sd.saintId) cidSet.add(String(sd.saintId)); // Cavaleiro ativo sempre ganha árvore
+    for (const cid of cidSet) {
+      const blk = legacy[cid] && typeof legacy[cid] === "object" ? legacy[cid] : null;
+      const hasTree = sd.proezaTreeByChar[cid] && typeof sd.proezaTreeByChar[cid] === "object";
+      if (blk && !hasTree) {
+        // Devolve o investido legado como pontos livres para a árvore
+        let refund = 0;
+        for (const s of Object.values(blk)) {
+          const L = Math.max(1, Math.min(10, Math.floor(Number(s && s.level)) || 1));
+          refund += (L * (L - 1)) / 2;
+        }
+        const p = pts[cid] && typeof pts[cid] === "object" ? pts[cid] : (pts[cid] = { avail: 0, earned: 0, progress: 0 });
+        p.avail = Math.max(0, Math.floor(Number(p.avail) || 0)) + refund;
+        p.earned = Math.max(Math.floor(Number(p.earned) || 0), p.avail);
+        migrated.push(name);
+        touched = true;
+      }
+      if (!hasTree || !sd.proezaTreeByChar[cid][TREE.START_ID]) {
+        sd.proezaTreeByChar[cid] = { [TREE.START_ID]: 1 };
+        touched = true;
+      }
+      // bloco legado sai do ar (o nível agora é derivado dos nós da árvore)
+      if (blk) { delete legacy[cid]; touched = true; }
+    }
+    if (touched) migrated.push(name);
+  }
+  t.proezaTreeEpoch = PROEZA_TREE_EPOCH;
+  try {
+    const uniq = [...new Set(migrated)];
+    if (typeof persistFn === "function") {
+      await persistFn(t);
+    } else if (pgPool) {
+      for (const name of uniq) {
+        try { await pgPersistSave(name, t.saves[name]); } catch (_) {}
+      }
+    } else {
+      persistDb();
+    }
+    console.log(`[Migração] Árvore de Proezas aplicada em ${uniq.length} save(s) (epoch ${PROEZA_TREE_EPOCH}).`);
+    return uniq.length;
+  } catch (_) {
+    return 0;
+  }
+}
+
 let persistTimer = null;
 let persistQueue = Promise.resolve();
 
@@ -251,7 +322,9 @@ module.exports = {
   pgPool,
   usingPostgres: Boolean(pgPool),
   PROEZA_RESET_EPOCH,
+  PROEZA_TREE_EPOCH,
   applyProezaResetMigration,
+  applyProezaTreeMigration,
   persistDb,
   flushPersistDbAsync,
   flushPersistDbSync,

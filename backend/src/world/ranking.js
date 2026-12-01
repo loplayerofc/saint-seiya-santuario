@@ -12,6 +12,10 @@
 const MAX_LEVEL = 600;
 const MAX_STARS = 21;
 
+const TREE = (() => {
+  try { return require("../../../web-export/js/proezaTreeData.js"); } catch (_) { return null; }
+})();
+
 function toInt(value, fallback = 1) {
   const n = Math.floor(Number(value));
   return Number.isFinite(n) && n > 0 ? n : fallback;
@@ -35,9 +39,19 @@ function extractRankingMetrics(saveData, opts = {}) {
 
   // Proezas de Combate: cada categoria do ranking espelha uma proeza universal
   // (hit→Pressão, dodge→Contra-ataque, block→Guarda Ativa, crit→Fluxo Cósmico,
-  // kill→Fôlego). Níveis 1–5, valendo o MAIOR nível conquistado.
+  // kill→Fôlego). Nível = nós alocados na corrente da ÁRVORE (era nova);
+  // saves legados usam o bloco antigo. Exibe no mínimo 1.
   const pz = (sd.proezasByChar && sd.proezasByChar[saintId]) || {};
-  const getSk = (id) => Math.max(1, Math.min(maxSkill, toInt(pz[id] && pz[id].level, 1)));
+  const treeAlloc = (TREE && sd.proezaTreeByChar && typeof sd.proezaTreeByChar === "object" && sd.proezaTreeByChar[saintId] && typeof sd.proezaTreeByChar[saintId] === "object")
+    ? sd.proezaTreeByChar[saintId]
+    : null;
+  const getSk = (id) => {
+    if (treeAlloc) {
+      const lv = TREE.levelFromAlloc(treeAlloc, id);
+      if (lv > 0) return Math.min(maxSkill, lv);
+    }
+    return Math.max(1, Math.min(maxSkill, toInt(pz[id] && pz[id].level, 1)));
+  };
 
   // Prestígio = nível de Despertar (renascimentos). Quem renasceu mais é
   // considerado de nível maior no ranking de Level (exibe "Nv.100(2)").
