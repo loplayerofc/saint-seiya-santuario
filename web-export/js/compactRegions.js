@@ -1128,29 +1128,35 @@
     house_taurus(c) {
       const { K, cx } = c;
       const ACX = cx, ACY = 22;
-      // Piso ÚNICO de areia: o centro usa a MESMA areia da arena (o octógono
-      // cinza antigo lia como um "remendo" no meio do coliseu).
-      K.paintEllipse(ACX, ACY, 10.5, 9.2, "greece_ochre");
-      paintOct(K, ACX, ACY, 3, 3, "greece_ochre");
+      // Piso ÚNICO de areia: RETANGULAR preenchendo TODO o interior do anel
+      // (a elipse antiga vazava areia para fora do muro nas laterais).
+      K.paint(8, 14, 24, 30, "greece_ochre");
       K.paint(cx - 1, 31, cx + 1, 35, "stone_path");
       K.paint(cx - 1, 11, cx + 1, 14, "stone_path");
       K.markKeep(cx - 1, 11, cx + 1, 35);
-      // muralha da arena: 2 arcos densos (every 2) com portões ao sul e ao norte
-      const opts = { pieces: ["coliseu_estrutura_002", "coliseu_estrutura_016", "coliseu_estrutura_009", "coliseu_estrutura_001", "coliseu_estrutura_015", "coliseu_estrutura_010"], every: 2, flipRight: true, lightOn: ["coliseu_estrutura_009", "coliseu_estrutura_010"] };
-      c.wall(arcPts(ACX, ACY, 11.6, 10.2, 98, 262), opts);
-      c.wall(arcPts(ACX, ACY, 11.6, 10.2, 278, 442), opts);
-      // portões GÊMEOS: a mesma peça dos dois lados, luz quente igual,
-      // centrados no corredor (antes eram duas peças diferentes — um azul,
-      // um dourado — e o par não fechava).
-      K.obj("coliseu_estrutura_004", cx, ACY + 10, { allowOnKeep: true, solid: false, light: c.lightOf(150) });
-      K.obj("coliseu_estrutura_004", cx, ACY - 10, { allowOnKeep: true, solid: false, light: c.lightOf(150) });
+      // MURO RETIFICADO (anel de coliseu SEM serrilhado): lados RETOS
+      // alinhados aos eixos com a MESMA peça reta a cada tile + 1 peça curva
+      // de canto com braseiro em cada quina (absorve a virada). O corredor
+      // central (keep x=cx−1..cx+1) abre os portões N e S no muro.
+      const opts = { pieces: ["coliseu_estrutura_005"], every: 1, flipRight: true };
+      c.wall([[8, 13], [24, 13]], opts);   // norte (portão no centro)
+      c.wall([[8, 31], [24, 31]], opts);   // sul (portão no centro)
+      c.wall([[7, 14], [7, 30]], opts);    // oeste
+      c.wall([[25, 14], [25, 30]], opts);  // leste
+      // cantos curvos com braseiro dourado (espelhados E↔D)
+      for (const [x, y] of [[7, 13], [25, 13], [7, 31], [25, 31]]) {
+        K.obj("coliseu_estrutura_010", x, y, { flip: x > cx, light: c.lightOf(130) });
+        K.solidTiles.add(`${x},${y}`);
+        K.markOccupied([[x, y]]);
+      }
+      // portões GÊMEOS N/S: mesma peça, mesma luz quente, centrados no corredor
+      K.obj("coliseu_estrutura_004", cx, ACY + 9, { allowOnKeep: true, solid: false, light: c.lightOf(150) });
+      K.obj("coliseu_estrutura_004", cx, ACY - 9, { allowOnKeep: true, solid: false, light: c.lightOf(150) });
       K.obj("grandemestre_piso_001", cx, ACY, { layer: "ground" });
-      c.guards([[10, 27], [22, 27], [8, 20], [24, 20], [11, 15], [21, 15]]);
+      c.guards([[10, 27], [22, 27], [8, 20], [24, 20], [11, 16], [21, 16]]);
       c.bossAt(ACX, ACY);
-      // chifres de ouro: touros nos 4 cantos da areia + braseiros fora da muralha
-      for (const [x, y, f] of [[6, 30, false], [26, 30, true], [5, 13, false], [27, 13, true]]) K.place("casas_estatua_001", x, y, { flip: f, margin: 0 });
-      // braseiros nos 4 "ponteiros" externos (N/S/E/O) — o par norte não existia
-      for (const [x, y] of [[3, 22], [28, 22], [3, 13], [28, 13], [3, 31], [28, 31]]) K.place("santuario_objeto_006", x, y, { light: c.lightOf(130), margin: 0 });
+      // chifres de ouro nos 4 cantos INTERNOS da areia (simétricos)
+      for (const [x, y, f] of [[8, 28, false], [24, 28, true], [8, 16, false], [24, 16, true]]) K.place("casas_estatua_001", x, y, { flip: f, margin: 0 });
       c.landmarks.push({ name: "Arena do Touro", x: ACX, y: ACY });
       c.subAreas = [{ id: "arena", name: "Arena dos Chifres", role: "miolo", rect: { x0: 5, y0: 13, x1: 27, y1: 31 } }];
     },

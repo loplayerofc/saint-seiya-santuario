@@ -79,6 +79,15 @@ window.ProezaWindowUI = (function () {
     }
   }
 
+  // Emblemas de constelação (assets/tree/*.png): um por proeza, tema igual
+  // ao efeito (defesa → escudo, esquiva → cometa...). Os que ainda não têm
+  // arte usam o ícone emoji como fallback.
+  const NODE_ART = {
+    tree_start: 1, pro_pressao: 1, pro_contra_ataque: 1, pro_guarda: 1,
+    pro_fluxo: 1, pro_folego: 1, pro_peg_meteor: 1, pro_peg_cometa: 1,
+    pro_drg_excalibur: 1, pro_drg_baluarte: 1
+  };
+
   const BRANCH_COLORS = {
     pro_pressao: "#ff8a80", pro_contra_ataque: "#a5e8a0", pro_guarda: "#80d8ff",
     pro_fluxo: "#b39ddb", pro_folego: "#ffd54f",
@@ -172,6 +181,12 @@ window.ProezaWindowUI = (function () {
     return "";
   }
 
+  /** Caminho do emblema da constelação deste nó (ou null p/ fallback emoji). */
+  function nodeArt(node) {
+    const key = node.id === TD().START_ID ? "tree_start" : node.proId;
+    return NODE_ART[key] ? `assets/tree/${key}.png` : null;
+  }
+
   function renderTree() {
     const P = PZ();
     const TDm = TD();
@@ -207,10 +222,16 @@ window.ProezaWindowUI = (function () {
       const allocLv = node.proId ? TDm.levelFromAlloc(alloc, node.proId) : 0;
       const badge = (cls === "alloc" && node.proId && node.level === allocLv && allocLv > 0)
         ? `<text class="pz-node-lvl" x="${node.x}" y="${node.y + r + 14}">Nv.${allocLv}</text>` : "";
+      // emblema de constelação (PNG) quando existe; fallback: emoji do tema
+      const art = nodeArt(node);
+      const aw = Math.round(r * 1.7);
+      const artHtml = art
+        ? `<image class="pz-node-img" href="${art}" x="${node.x - aw / 2}" y="${node.y - aw / 2}" width="${aw}" height="${aw}" preserveAspectRatio="xMidYMid meet"/>`
+        : (icon ? `<text x="${node.x}" y="${node.y + iconSize * 0.36}" class="pz-node-icon" font-size="${iconSize}">${esc(icon)}</text>` : "");
       nodesHtml += `
         <g class="pz-node ${cls}" data-node="${esc(node.id)}" style="--brc:${col};">
           <circle cx="${node.x}" cy="${node.y}" r="${r}" class="pz-node-circle"/>
-          ${icon ? `<text x="${node.x}" y="${node.y + iconSize * 0.36}" class="pz-node-icon" font-size="${iconSize}">${esc(icon)}</text>` : ""}
+          ${artHtml}
           ${badge}
         </g>`;
     }
