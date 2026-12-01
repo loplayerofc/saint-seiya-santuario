@@ -7,11 +7,67 @@
 // Regenerados por scripts/polish_regional_art.js (determinístico). Este teste
 // impede que uma futura re-splice dos sheets do usuário volte a gravar as
 // molduras por cima (mesmo sintoma do commit 785c6bc).
+//
+// Sem dependências: decodificador PNG mínimo (o CI não instala npm packages —
+// o repositório não tem package.json de propósito). Suporta o que as folhas
+// usam: bit depth 8, RGB (tipo 2) ou RGBA (tipo 6), sem entrelaçamento.
 "use strict";
 const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
-const { PNG } = require(path.join(__dirname, "..", "node_modules", "pngjs"));
+const zlib = require("zlib");
+
+const PNG_SIG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const paeth = (a, b, c) => {
+  const pa = Math.abs(b - c), pb = Math.abs(a - c), pc = Math.abs(a + b - 2 * c);
+  return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+};
+/** Decodificador PNG mínimo (8-bit RGB/RGBA, não entrelaçado). */
+function decodePNG(buf) {
+  if (!buf.subarray(0, 8).equals(PNG_SIG)) throw new Error("não é um PNG");
+  let off = 8, w = 0, h = 0, depth = 0, color = 0, interlace = 0;
+  const idat = [];
+  while (off + 12 <= buf.length) {
+    const len = buf.readUInt32BE(off);
+    const type = buf.toString("ascii", off + 4, off + 8);
+    if (type === "IHDR") {
+      w = buf.readUInt32BE(off + 8); h = buf.readUInt32BE(off + 12);
+      depth = buf[off + 16]; color = buf[off + 17]; interlace = buf[off + 20];
+    } else if (type === "IDAT") idat.push(buf.subarray(off + 8, off + 8 + len));
+    else if (type === "IEND") break;
+    off += 12 + len;
+  }
+  if (depth !== 8 || interlace !== 0 || (color !== 2 && color !== 6)) {
+    throw new Error(`PNG não suportado pelo decodificador mínimo: depth=${depth} color=${color} interlace=${interlace}`);
+  }
+  const ch = color === 6 ? 4 : 3;
+  const raw = zlib.inflateSync(Buffer.concat(idat));
+  const stride = w * ch;
+  const data = Buffer.alloc(w * h * 4);
+  const prev = Buffer.alloc(stride), line = Buffer.alloc(stride);
+  let p = 0;
+  for (let y = 0; y < h; y++) {
+    const ft = raw[p++];
+    raw.copy(line, 0, p, p + stride);
+    p += stride;
+    for (let i = 0; i < stride; i++) {
+      const a = i >= ch ? line[i - ch] : 0, b = prev[i], c = i >= ch ? prev[i - ch] : 0;
+      let v = line[i];
+      if (ft === 1) v = (v + a) & 255;
+      else if (ft === 2) v = (v + b) & 255;
+      else if (ft === 3) v = (v + ((a + b) >> 1)) & 255;
+      else if (ft === 4) v = (v + paeth(a, b, c)) & 255;
+      line[i] = v;
+    }
+    for (let x = 0; x < w; x++) {
+      const di = (y * w + x) * 4, si = x * ch;
+      data[di] = line[si]; data[di + 1] = line[si + 1]; data[di + 2] = line[si + 2];
+      data[di + 3] = ch === 4 ? line[si + 3] : 255;
+    }
+    line.copy(prev);
+  }
+  return { width: w, height: h, data };
+}
 
 const ROOT = path.join(__dirname, "..");
 const SHEETS = [
@@ -49,7 +105,7 @@ function test(name, fn) {
 
 for (const file of SHEETS) {
   if (!fs.existsSync(file)) continue;
-  const img = PNG.sync.read(fs.readFileSync(file));
+  const img = decodePNG(fs.readFileSync(file));
   const label = path.basename(path.dirname(file)) + "/" + path.basename(file);
 
   test(`${label}: molduras brancas/pretas apagadas (terra 228, pedra 237, calçamento 253)`, () => {
