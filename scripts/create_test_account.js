@@ -56,7 +56,7 @@ if (!/^[a-zA-Z0-9_.-]{3,24}$/.test(USERNAME)) fail("usuário deve ter 3–24 car
 if (PASSWORD.length < 4 || PASSWORD.length > 64) fail("senha deve ter entre 4 e 64 caracteres.");
 
 const G = require(path.join(ROOT, "backend", "src", "game.js"));
-const { CraftManager, TrainingSystem, TalentSystem, AwakeningSystem, ProgressionSystem, CharacterManager, AbyssRelics, RuneSystem } = G;
+const { CraftManager, ProezaSystem, TalentSystem, AwakeningSystem, ProgressionSystem, CharacterManager, AbyssRelics, RuneSystem } = G;
 const DATA = (f) => require(path.join(ROOT, "web-export", "data", f));
 
 function rngSeq(seed) {
@@ -95,13 +95,18 @@ function buildMaxedSave(username, now = Date.now()) {
   s.characters = {};
   for (const id of charIds) s.characters[id] = { unlocked: true, stars: maxStars, level: MAX_LV, xp: 0, xpToNext };
 
-  // Treinos no nível máximo (por Cavaleiro ou compartilhado, conforme training.json)
-  const trainMax = Number(G.TRAINING_DATA.maxSkillLevel) || 150;
-  const fillTraining = (block) => { for (const k of Object.keys(block)) block[k] = { level: trainMax, points: 0 }; };
-  s.trainingShared = {};
-  s.trainingByChar = {};
-  for (const id of charIds) fillTraining(TrainingSystem.ensureTrainingState(s, id));
-  if (s.trainingShared && Object.keys(s.trainingShared).length) fillTraining(s.trainingShared);
+  // Proezas de Combate (atributos): todas no nível máximo; pontos todos investidos
+  s.proezasByChar = {};
+  s.proezaPtsByChar = {};
+  for (const id of charIds) {
+    s.proezasByChar[id] = {};
+    let invested = 0;
+    for (const d of ProezaSystem.getAvailable(id)) {
+      s.proezasByChar[id][d.id] = { level: ProezaSystem.MAX_LEVEL };
+      invested += ProezaSystem.MAX_LEVEL - 1;
+    }
+    s.proezaPtsByChar[id] = { avail: 0, earned: invested, progress: 0 };
+  }
 
   // Despertar 20/20 (o ritual guarda as 10 últimas entradas do histórico)
   const awCfg = G.AWAKENING_DATA || {};

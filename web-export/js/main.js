@@ -3,8 +3,8 @@
 
   const ASSET_MANIFEST = [
     { key: "tiles", url: "assets/tiles/world_tiles_64.png?v=20261122ax", label: "Tileset Modular 64x64 do Santuário" },
-    { key: "biomeTiles", url: "assets/tiles/biome_tiles_64.png?v=20261130-mapas", label: "Biomas Temáticos 64x64" },
-    { key: "terrainTiles", url: "assets/tiles/terrain_atlas_64.png?v=20261130-mapas", label: "Terrenos Sem Emendas 64x64" },
+    { key: "biomeTiles", url: "assets/tiles/biome_tiles_64.png?v=20261201-mapas", label: "Biomas Temáticos 64x64" },
+    { key: "terrainTiles", url: "assets/tiles/terrain_atlas_64.png?v=20261201-mapas", label: "Terrenos Sem Emendas 64x64" },
     { key: "propTiles", url: "assets/tiles/props_atlas_64.png?v=20261122ax", label: "Cenário & Objetos 64x64" },
     { key: "saint_pegasus", url: "assets/sprites/saints/pegasus.png?v=20261126-b1", label: "Spritesheet Pégaso (4 direções)" },
     { key: "saint_dragon", url: "assets/sprites/saints/dragon.png?v=20261126-b1", label: "Spritesheet Dragão (4 direções)" },
@@ -123,7 +123,7 @@
         const remake = REMAKE_ASSETS[item.key];
         if (remake) {
           try {
-            raw[item.key] = await fetchImageWithProgress(`assets/remake/${remake}?v=20261130-mapas`, progress);
+            raw[item.key] = await fetchImageWithProgress(`assets/remake/${remake}?v=20261201-mapas`, progress);
             if (item.key.startsWith("aura_")) raw[item.key].remakeAura = true;
           } catch (err) {
             console.warn(`Remake indisponível para ${item.key}; usando o original.`, err);
@@ -228,7 +228,7 @@
         fetch("data/fragment_drops.json?v=20261125-mkt1").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/combat.json?v=20261128-treino").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/skills.json?v=20261128-combate4").then((r) => r.ok ? r.json() : null).catch(() => null),
-        fetch("data/training.json?v=20261128-treino").then((r) => r.ok ? r.json() : null).catch(() => null),
+        Promise.resolve(null),
         fetch("data/balance.json?v=20261128-combate4").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/pacing.json?v=20261129-mapas2").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/zones.json?v=20261129-mapas2").then((r) => r.ok ? r.json() : null).catch(() => null),
@@ -297,8 +297,8 @@
       if (window.FragmentSystem && fragRes) {
         window.FragmentSystem.init(fragRes, charRes);
       }
-      if (window.TrainingSystem && trainRes) {
-        window.TrainingSystem.init(trainRes);
+      if (window.ProezaSystem) {
+        window.ProezaSystem.init();
       }
       if (window.SkillSystem && skillRes) {
         window.SkillSystem.init(skillRes);
@@ -353,8 +353,8 @@
           window.CharacterManager.reconcileStarterLocks(state);
         }
       }
-      if (window.TrainingSystem) {
-        window.TrainingSystem.ensureTrainingState(state);
+      if (window.ProezaSystem) {
+        window.ProezaSystem.ensureState(state);
       }
       if (window.CraftManager) {
         window.CraftManager.ensureState(state);
@@ -422,7 +422,7 @@
       if (window.MetaUI) window.MetaUI.init(state);
       if (window.AutoLootUI) window.AutoLootUI.init(state);
       if (window.BattleListUI) window.BattleListUI.init(state);
-      if (window.SkillsWindowUI) window.SkillsWindowUI.init(state);
+      if (window.ProezaWindowUI) window.ProezaWindowUI.init(state);
 
       setTimeout(() => {
         document.getElementById("loading-screen").classList.add("hidden");
@@ -508,7 +508,7 @@
           if (!isHidden) {
             window.GameEngine.render();
             if (window.BattleListUI) window.BattleListUI.update( Math.min(0.1, rawElapsed) );
-            if (window.SkillsWindowUI) window.SkillsWindowUI.update( Math.min(0.1, rawElapsed) );
+            if (window.ProezaWindowUI) window.ProezaWindowUI.update();
 
             hudTick += Math.min(0.1, rawElapsed);
             if (hudTick >= 0.20) {

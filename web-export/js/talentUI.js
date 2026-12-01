@@ -219,7 +219,7 @@ window.TalentUI = (function () {
       }
     }
     if (window.GameUI && window.GameUI.renderAll) window.GameUI.renderAll();
-    if (window.SkillsWindowUI && window.SkillsWindowUI.render) window.SkillsWindowUI.render();
+    if (window.ProezaWindowUI && window.ProezaWindowUI.update) window.ProezaWindowUI.update();
     refreshBadge();
   }
 

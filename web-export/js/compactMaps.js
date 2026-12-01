@@ -560,14 +560,6 @@
       layoutVersion: "compact-v1",
       startTile: { x: 24, y: 19 },
       safeZones: [PZ],
-      trainers: [
-        { id: "trainer_dummy_1", name: "Trainer de Treino", x: 26, y: 20 },
-        { id: "trainer_dummy_2", name: "Trainer de Treino", x: 29, y: 20 },
-        { id: "trainer_dummy_3", name: "Trainer Cósmico", x: 26, y: 15 },
-        { id: "trainer_dummy_4", name: "Trainer Cósmico", x: 29, y: 15 }
-      ],
-      trainerTile: { x: 27, y: 18 },
-      trainerArea: { x0: 25, y0: 15, x1: 31, y1: 20 },
       arrivals: {
         death_forest: { x: 44, y: 18 },
         twelve_houses: { x: 24, y: 3 },

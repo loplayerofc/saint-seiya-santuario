@@ -599,18 +599,27 @@ window.GameUI = (function () {
     }
 
     const trainBox = el("training-skills-list");
-    if (trainBox && window.TrainingSystem) {
-      const snaps = window.TrainingSystem.getTrainingSkillsSnapshot(state, state.saintId);
-      trainBox.innerHTML = snaps.map((s) => `
-        <div class="train-skill-card" title="${s.desc}">
+    if (trainBox && window.ProezaSystem) {
+      window.ProezaSystem.ensureState(state);
+      const pzCid = state.saintId || "pegasus";
+      const pzLvl = window.ProezaSystem.getLevels(state, pzCid);
+      const pzPts = window.ProezaSystem.getPoints(state, pzCid);
+      trainBox.innerHTML = `
+        <small class="muted-note" style="grid-column:1/-1;">⚔ Atributos de Combate — todas as proezas estão sempre ativas. Investa Pontos de Proeza na janela [T]: <b style="color:#72e6ff;">${pzPts.avail} ponto(s) disponível(is)</b>.</small>
+      ` + window.ProezaSystem.getAvailable(pzCid).map((d) => {
+        const st = pzLvl[d.id] || { level: 1 };
+        const maxed = st.level >= window.ProezaSystem.MAX_LEVEL;
+        const pct = (st.level / window.ProezaSystem.MAX_LEVEL) * 100;
+        return `
+        <div class="train-skill-card" title="${escapeHtml(d.desc)}">
           <div class="train-skill-head">
-            <span>${s.icon} <strong>${s.name}</strong></span>
-            <b>Nv. ${s.level}</b>
+            <span>${d.icon} <strong>${escapeHtml(d.name)}</strong></span>
+            <b>Nv. ${st.level}</b>
           </div>
-          <div class="train-skill-track"><div class="train-skill-fill" style="width:${s.progressPct}%"></div></div>
-          <small class="muted-note">${s.pointsRequired > 0 ? `${s.points} / ${s.pointsRequired} pts (${s.progressPct}%)` : "MÁXIMO"}</small>
+          <div class="train-skill-track"><div class="train-skill-fill" style="width:${pct}%"></div></div>
+          <small class="muted-note">${maxed ? "NÍVEL MÁXIMO" : `Nível ${st.level} de ${window.ProezaSystem.MAX_LEVEL} — investir na janela [T]`}</small>
         </div>
-      `).join("");
+      `; }).join("");
     }
 
     // Lista das 6 skills da barra (slots 0..5), agrupadas por tipo
@@ -2360,11 +2369,11 @@ window.GameUI = (function () {
   let activeRankCategory = "level";
   const RANK_CAT_LABELS = {
     level: "Level",
-    cosmo: "Magic Level",
-    attackSpeed: "Vel. Ataque",
-    melee: "Combate",
-    shielding: "Defesa",
-    dodge: "Esquiva"
+    cosmo: "Fluxo Cósmico",
+    attackSpeed: "Fôlego de Aço",
+    melee: "Pressão Ofensiva",
+    shielding: "Guarda Ativa",
+    dodge: "Contra-ataque"
   };
 
   // Nível exibido: maior entre a progressão compartilhada (state.level) e o
@@ -3048,7 +3057,7 @@ window.GameUI = (function () {
       else if (k === "e" || k === "i") togglePanelHotkey("inventory");
       else if (k === "q") togglePanelHotkey("quests");
       else if (k === "m") togglePanelHotkey("worldmap");
-      else if (k === "t") window.SkillsWindowUI?.toggleWindow?.();
+      else if (k === "t") window.ProezaWindowUI?.toggle?.();
       else if (e.code === "Enter") toggleDockedChat(true, true);
       else if (k === "r") { state.autoAssist = !state.autoAssist; renderAll(); }
       else if (k === "x" && !e.ctrlKey && !e.metaKey && !e.altKey && !(window.SkillKeybinds && window.SkillKeybinds.resolve(e) >= 0)) toggleAutoCombo();

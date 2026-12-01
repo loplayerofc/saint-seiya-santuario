@@ -318,8 +318,8 @@
       constellations: state.constellations || {},
       characters: state.characters || {},
       talentsByChar: state.talentsByChar || {},
-      trainingByChar: state.trainingByChar || {},
-      trainingShared: state.trainingShared || {},
+      proezasByChar: state.proezasByChar || {},
+      proezaPtsByChar: state.proezaPtsByChar || {},
       titlesEarned: (state.houses && state.houses.titlesEarned) || [],
       stats: state.stats || {},
       // Cosméticos / preferências de UI
@@ -354,8 +354,8 @@
     }
     if (r.keepTalents) {
       next.talentsByChar = keep.talentsByChar;
-      next.trainingByChar = keep.trainingByChar;
-      next.trainingShared = keep.trainingShared;
+      next.proezasByChar = keep.proezasByChar;
+      next.proezaPtsByChar = keep.proezaPtsByChar;
     }
     if (r.keepStats) next.stats = keep.stats;
     next.tutorialCompleted = keep.tutorialCompleted;

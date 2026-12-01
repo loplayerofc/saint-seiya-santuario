@@ -1290,13 +1290,13 @@
       landmarks: [
         { name: "Relógio de Fogo", x: 24, y: 15 },
         { name: "Estátua de Atena", x: 19, y: 4 },
-        { name: "Campo dos Trainers", x: 6, y: 19 },
+        { name: "Campo de Treino", x: 6, y: 19 },
         { name: "Escadaria das 12 Casas", x: 42, y: 8 },
         { name: "Arena Seiya vs Cássios", x: 7, y: 34 },
         { name: "Ruínas Dóricas Leste", x: 54, y: 14 }
       ],
       signposts: [
-        { x: 9, y: 21, title: "Campo dos Trainers & Arena", text: "Oeste (x:5, y:19): Trainers seguros para treinar Vel. de Ataque e Magic Level! Sul (x:7, y:34): Arena de combate." },
+        { x: 9, y: 21, title: "Campo de Treino & Arena", text: "Oeste (x:5, y:19): campo aberto de treino — suas Proezas evoluem em combate real! Sul (x:7, y:34): Arena de combate." },
         { x: 29, y: 17, title: "Estrada da Montanha", text: "Norte (x:42): Escadaria das 12 Casas | Leste (x:93): Vila de Rodório & Jamiel | Sul (x:48): Santuário Submarino." },
         { x: 39, y: 17, title: "Escadaria das Doze Casas", text: "Suba os degraus pela Casa de Áries para iniciar a escalada pelas 12 Casas do Zodíaco!" }
       ],
@@ -3144,7 +3144,7 @@
         try {
           const fromFile = buildSpawnersFromFile(regionId, map, spawnFile, mobById, 1.0);
           if (fromFile.length > 0) {
-            const trainers = (map.trainers || []).map((t) => ({ id: t.id, name: t.name, level: 1, enemyRow: 0, hp: 50000, atk: 0, def: 0, gold: 0, xpBase: 0, respawn: 1, x: t.x, y: t.y, isTrainer: true, behavior: "trainer", regionTag: regionId }));
+            const trainers = [];
             // Bosses do mapa continuam com a regra atual (500 abates / Casas)
             const bosses = monstersCfg.monsters.filter((m) => m.regionId === regionId && m.isBoss && !fromFile.some((e) => e.id === m.id));
             // Posição de referência = último ponto válido (fundo do mapa); o chefe de 500 abates nasce perto do jogador.
@@ -3205,16 +3205,7 @@
         }
 
         if (nextSpawners.length > 0) {
-          const trainerSpawners = Array.isArray(map.trainers) && map.trainers.length
-            ? map.trainers.map((t) => ({ id: t.id, name: t.name, level: 1, enemyRow: 0, hp: 50000, atk: 0, def: 0, gold: 0, xpBase: 0, respawn: 1, x: t.x, y: t.y, isTrainer: true, behavior: "trainer", regionTag: regionId }))
-            : regionId === "sanctuary_athena"
-            ? [
-                { id: "trainer_dummy_1", name: "Trainer de Treino", level: 1, enemyRow: 0, hp: 50000, atk: 0, def: 0, gold: 0, xpBase: 0, respawn: 1, x: 4, y: 17, isTrainer: true, behavior: "trainer", regionTag: "sanctuary_athena" },
-                { id: "trainer_dummy_2", name: "Trainer de Treino", level: 1, enemyRow: 0, hp: 50000, atk: 0, def: 0, gold: 0, xpBase: 0, respawn: 1, x: 7, y: 17, isTrainer: true, behavior: "trainer", regionTag: "sanctuary_athena" },
-                { id: "trainer_dummy_3", name: "Trainer Cósmico", level: 1, enemyRow: 0, hp: 50000, atk: 0, def: 0, gold: 0, xpBase: 0, respawn: 1, x: 4, y: 21, isTrainer: true, behavior: "trainer", regionTag: "sanctuary_athena" },
-                { id: "trainer_dummy_4", name: "Trainer Cósmico", level: 1, enemyRow: 0, hp: 50000, atk: 0, def: 0, gold: 0, xpBase: 0, respawn: 1, x: 7, y: 21, isTrainer: true, behavior: "trainer", regionTag: "sanctuary_athena" }
-              ]
-            : [];
+          const trainerSpawners = [];
           map.spawners = trainerSpawners.concat(nextSpawners).slice(0, globalCap);
           continue;
         }

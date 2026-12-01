@@ -504,19 +504,19 @@ window.NetworkSync = (function () {
   }
 
   function buildLocalLeaderboard(category, state) {
-    const tr = (state && state.trainingByChar && state.trainingByChar[state.saintId]) || (state && state.trainingShared) || {};
-    const getSk = (k) => Math.max(1, Number((tr[k] && tr[k].level) || 1));
+    const pz = (state && state.proezasByChar && state.proezasByChar[state.saintId]) || {};
+    const getSk = (id) => Math.max(1, Math.min(5, Number((pz[id] && pz[id].level) || 1)));
     const selfRow = {
       rank: 1,
       name: (state?.playerName || "Cavaleiro") + " (Você)",
       account: username || "Convidado",
       saintId: state?.saintId || "pegasus",
       level: resolveLevel(state),
-      cosmoLevel: getSk("cosmo"),
-      attackSpeedLevel: getSk("attackSpeed"),
-      meleeLevel: getSk("melee"),
-      shieldingLevel: getSk("shielding"),
-      dodgeLevel: getSk("dodge")
+      cosmoLevel: getSk("pro_fluxo"),
+      attackSpeedLevel: getSk("pro_folego"),
+      meleeLevel: getSk("pro_pressao"),
+      shieldingLevel: getSk("pro_guarda"),
+      dodgeLevel: getSk("pro_contra_ataque")
     };
     const fieldMap = {
       level: "level",

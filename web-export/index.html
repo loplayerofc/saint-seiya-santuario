@@ -16,7 +16,8 @@
   <link rel="stylesheet" href="css/drawer.css?v=20261128-rebal" />
   <link rel="stylesheet" href="css/theme-ouro.css?v=20261123af" />
   <link rel="stylesheet" href="css/theme-tibia-rustic.css?v=20261125-tal3" />
-  <link rel="stylesheet" href="css/talents.css?v=20261125-tal3" />
+  <link rel="stylesheet" href="css/talents.css?v=20261201-tal4" />
+  <link rel="stylesheet" href="css/proezas.css?v=20261201-pz1" />
   <link rel="stylesheet" href="css/meta.css?v=20261129-mapas2" />
   <link rel="stylesheet" href="css/ui-animations.css?v=20261123af" />
   <link rel="stylesheet" href="css/rift.css?v=20261126-r3" />
@@ -135,7 +136,7 @@
           <button type="button" class="ornate-icon-btn battle-icon-btn" id="btn-top-battle" title="Expandir Battle List na direita [L]">
             <img src="assets/ui/icon_battle.png?v=20261120w" alt="Battle List" />
           </button>
-          <button type="button" class="ornate-icon-btn skills-icon-btn" id="btn-top-skills" title="Skills &amp; Treino estilo Tibia [T]">
+          <button type="button" class="ornate-icon-btn skills-icon-btn" id="btn-top-skills" title="Atributos de Combate [T]">
             <img src="assets/ui/icon_bolt.png?v=20261120w" alt="Skills" />
           </button>
           <button type="button" class="ornate-icon-btn autoloot-icon-btn" id="btn-top-autoloot" title="Auto-Loot &amp; Drops do Servidor">
@@ -281,7 +282,7 @@
       </nav>
 
       <div id="mobile-more-menu" class="mobile-more-menu hidden mobile-only" role="menu" aria-label="Mais opções">
-        <button id="m-btn-skills" class="m-pill" title="Skills &amp; Treino">📊</button>
+        <button id="m-btn-skills" class="m-pill" title="Atributos de Combate [T]">⚔️</button>
         <button id="m-btn-talents" class="m-pill" title="Árvore de Talentos [N]">✦<span id="m-talents-badge" class="m-pill-badge"></span></button>
         <button id="m-btn-autoloot" class="m-pill" title="Auto-Loot &amp; Drops">🧲</button>
         <button id="btn-mobile-auto-combo" class="m-pill" title="Auto-Combo (liga/desliga)" aria-pressed="false">⚡</button>
@@ -345,24 +346,30 @@
   </section>
 
   <!-- JANELA FLUTUANTE ESTILO TIBIA: SKILLS PROGRESSIVAS -->
-  <section id="skills-list-window" class="skills-list-window ornate-panel hidden" role="region" aria-label="Janela de Skills">
-    <div id="skills-window-header" class="bl-head sk-win-head">
-      <div class="bl-title">
-        <span>📊 Skills</span>
-        <span class="sk-tibia-tag">Tibia</span>
+  <!-- MODAL ATRIBUTOS DE COMBATE (PROEZAS SEMPRE ATIVAS + PONTOS MANUAIS) -->
+  <div id="modal-proezas" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pz-modal-title">
+    <div class="modal-card pz-modal-card">
+      <div class="modal-head">
+        <h3 id="pz-modal-title">⚔ Atributos de Combate</h3>
+        <div class="talent-head-right">
+          <div class="pz-head-progress">
+            <span class="pz-head-progress-label" id="pz-head-progress-label">Próximo ponto: 0/100 (combate real)</span>
+            <div class="pz-progress-track"><div class="pz-progress-fill" id="pz-head-progress-fill" style="width:0%"></div></div>
+          </div>
+          <span class="pz-head-pts" id="pz-head-pts"><b>0</b> ponto(s) disponível(is)</span>
+          <span class="pz-shortcut-hint">Atalho: T • ESC</span>
+          <button type="button" class="close-modal-btn" id="btn-proezas-close" title="Fechar (ESC)">✕</button>
+        </div>
       </div>
-      <div class="bl-head-actions">
-        <button id="btn-skills-dock" class="bl-icon-btn" title="Fixar abaixo do HUD">📌</button>
-        <button id="btn-skills-close" class="close-drawer-btn" title="Fechar [T]">✕</button>
+      <div id="pz-attrs-body" class="pz-attrs-body">
+        <div class="pz-attrs-grid" id="pz-attrs-grid"></div>
+      </div>
+      <div class="pz-foot-bar">
+        <span id="pz-feedback"></span>
+        <span id="pz-foot-summary"></span>
       </div>
     </div>
-    <div id="skills-win-body" class="sk-tibia-body">
-      <div id="skills-win-core" class="sk-tibia-core"></div>
-      <div class="sk-tibia-divider"></div>
-      <div id="skills-win-list" class="sk-tibia-list"></div>
-      <div id="skills-win-foot" class="sk-tibia-foot"></div>
-    </div>
-  </section>
+  </div>
 
   <!-- JANELA FLUTUANTE ARRASTÁVEL DO BOT (ESTILO MMORPG DOURADO) -->
   <section id="bot-window" class="bot-window ornate-panel hidden" role="dialog" aria-label="Janela do Bot">
@@ -591,7 +598,7 @@
 
         <div class="ds-section-box" data-char-section="training">
           <button type="button" class="ds-section-toggle" data-toggle-section="training">
-            <span>Skills Passivas de Combate &amp; Status</span>
+            <span>Proezas de Combate &amp; Status</span>
             <span class="sec-arrow">▾</span>
           </button>
           <div class="ds-section-content">
@@ -1133,9 +1140,9 @@
   <script src="js/progression.js?v=20261129-mapas2"></script>
   <script src="js/starSystem.js?v=20261122ax"></script>
   <script src="js/fragmentSystem.js?v=20261122ax"></script>
-  <script src="js/trainingSystem.js?v=20261128-treino"></script>
-  <script src="js/talentSystem.js?v=20261128-fases"></script>
-  <script src="js/characterManager.js?v=20261128-combate4"></script>
+    <script src="js/talentSystem.js?v=20261128-fases"></script>
+  <script src="js/proezaSystem.js?v=20261130-proezas"></script>
+  <script src="js/characterManager.js?v=20261130-proezas"></script>
   <script src="js/craftManager.js?v=20261128-forja"></script>
   <script src="js/skillSystem.js?v=20261128-combate4"></script>
   <script src="js/combatManager.js?v=20261128-treino2"></script>
@@ -1157,7 +1164,7 @@
   <script src="js/bot/botManager.js?v=20261122ax"></script>
   <script src="js/bot/botWindow.js?v=20261125-tal3"></script>
   <script src="js/battleListUI.js?v=20261126-r2"></script>
-  <script src="js/skillsWindowUI.js?v=20261128-treino"></script>
+  <script src="js/proezaWindowUI.js?v=20261201-pz1"></script>
   <script src="js/autoLootUI.js?v=20261122ax"></script>
   <script src="js/pixelScale.js?v=20261123ai"></script>
   <script src="js/awakeningAuraFx.js?v=20261126-b1"></script>

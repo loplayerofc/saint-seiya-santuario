@@ -401,7 +401,7 @@ window.MetaUI = (function () {
       window.CharacterManager.ensureState(state);
       if (window.CharacterManager.reconcileStarterLocks) window.CharacterManager.reconcileStarterLocks(state);
     }
-    if (window.TrainingSystem && window.TrainingSystem.ensureTrainingState) window.TrainingSystem.ensureTrainingState(state);
+    if (window.ProezaSystem && window.ProezaSystem.ensureState) window.ProezaSystem.ensureState(state);
     if (window.GameEngine && window.GameEngine.loadRegion) {
       window.GameEngine.loadRegion("sanctuary_athena", 19, 20, { manualTeleport: true });
     }

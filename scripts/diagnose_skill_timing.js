@@ -15,7 +15,7 @@ const JS_DIR = path.join(ROOT_DIR, "web-export", "js");
 const PS = require(path.join(JS_DIR, "progression.js"));
 const SS = require(path.join(JS_DIR, "starSystem.js"));
 const CM_Char = require(path.join(JS_DIR, "characterManager.js"));
-const TS = require(path.join(JS_DIR, "trainingSystem.js"));
+const PZ = require(path.join(JS_DIR, "proezaSystem.js"));
 const SkS = require(path.join(JS_DIR, "skillSystem.js"));
 const CM = require(path.join(JS_DIR, "combatManager.js"));
 
@@ -23,15 +23,13 @@ const progCfg = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "progression.json
 const mobCfg = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "monsters.json"), "utf8"));
 const charCfg = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "characters.json"), "utf8"));
 const starCfg = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "stars.json"), "utf8"));
-const trainCfg = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "training.json"), "utf8"));
 const skillCfg = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "skills.json"), "utf8"));
 const combatCfg = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "combat.json"), "utf8"));
 
 PS.init(progCfg, mobCfg, JSON.parse("{}"), JSON.parse("{}"));
 SS.init(starCfg);
-TS.init(trainCfg);
 SkS.init(skillCfg);
-CM_Char.init(charCfg, SS, TS, PS);
+CM_Char.init(charCfg, SS, PZ, PS);
 CM.init(combatCfg);
 
 const SLOTS = [{ key: "helm" }, { key: "chest" }, { key: "gauntlets" }, { key: "greaves" }, { key: "relic" }];
@@ -39,7 +37,6 @@ const SLOTS = [{ key: "helm" }, { key: "chest" }, { key: "gauntlets" }, { key: "
 function buildState(level, stars, charId) {
   const lv = Math.max(1, Math.min(600, Math.floor(level)));
   const upLv = lv === 1 ? 1 : Math.max(1, Math.round(lv * 0.5));
-  const trainLv = lv <= 1 ? 1 : Math.min(60, Math.max(1, Math.round(lv * 0.10)));
   const effectiveStars = Math.max(1, Math.min(7, stars || (1 + Math.min(6, Math.floor(lv / 90)))));
   const starTier = lv < 150 ? "bronze" : lv < 350 ? "silver" : "gold";
   return {
@@ -57,15 +54,10 @@ function buildState(level, stars, charId) {
       relic: { atk: 2, def: 1, hp: 10, setId: "pegasus" }
     },
     characters: { [charId]: { unlocked: true, level: lv, starTier, stars: effectiveStars } },
-    trainingByChar: {
-      [charId]: {
-        melee: { level: trainLv, points: 0 },
-        cosmo: { level: trainLv, points: 0 },
-        shielding: { level: trainLv, points: 0 },
-        dodge: { level: Math.max(1, Math.floor(trainLv * 0.7)), points: 0 }
-      }
+    proezasByChar: {
+      // atributos: todas as proezas sempre ativas, escalando com o nível
+      [charId]: Object.fromEntries(PZ.getAvailable(charId).map((d) => [d.id, { level: Math.min(PZ.MAX_LEVEL, 1 + Math.floor(lv / 120)) }]))
     },
-    trainingShared: {},
     fragments: {}
   };
 }

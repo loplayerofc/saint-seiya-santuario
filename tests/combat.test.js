@@ -4,7 +4,7 @@ const BS = require("../web-export/js/balanceSystem.js");
 const PS = require("../web-export/js/progression.js");
 const SS = require("../web-export/js/starSystem.js");
 const CM_Char = require("../web-export/js/characterManager.js");
-const TS = require("../web-export/js/trainingSystem.js");
+const PZ = require("../web-export/js/proezaSystem.js");
 const SkS = require("../web-export/js/skillSystem.js");
 const CM = require("../web-export/js/combatManager.js");
 
@@ -15,14 +15,12 @@ const charsData = require("../web-export/data/characters.json");
 const starsData = require("../web-export/data/stars.json");
 const combatData = require("../web-export/data/combat.json");
 const skillsData = require("../web-export/data/skills.json");
-const trainData = require("../web-export/data/training.json");
 const balanceData = require("../web-export/data/balance.json");
 
 BS.init(balanceData);
 PS.init(progData, mobData, dropData);
 SS.init(starsData);
 CM_Char.init(charsData);
-TS.init(trainData);
 SkS.init(skillsData);
 CM.init(combatData);
 
@@ -33,77 +31,66 @@ function test(name, fn) {
   passed++;
 }
 
-test("1. TrainingSystem exponential curve, perCharacter storage, and compatibility bonus", () => {
-  const req1 = TS.getPointsRequired(1);
-  const req10 = TS.getPointsRequired(10);
-  const req50 = TS.getPointsRequired(50);
-  assert.ok(req1 > 0 && req10 > req1 && req50 > req10 * 5);
+test("1. ProezaSystem (atributos): todas ativas, teto Nv.5, isolamento por Cavaleiro e compatibilidade de nível", () => {
+  assert.strictEqual(PZ.MAX_LEVEL, 5);
+  assert.strictEqual(PZ.getEquipped().length, 0, "modelo de atributos: nada a equipar");
 
-  const state = {
-    saintId: "pegasus",
-    level: 20,
-    trainingShared: {},
-    trainingByChar: {}
-  };
+  const state = { saintId: "pegasus", level: 20 };
+  PZ.ensureState(state);
+  // Todas as proezas do repertório nascem ATIVAS no Nv.1
+  const lvls = PZ.getLevels(state, "pegasus");
+  assert.ok(Object.keys(lvls).length >= 7, `repertório completo (${Object.keys(lvls).length})`);
+  assert.ok(Object.values(lvls).every((s) => s.level === 1), "todas Nv.1");
 
-  // Equal/higher monster grants >= base points; super weak monster grants reduced points
-  const resStrong = TS.grantTrainingPoints(state, "pegasus", "melee", 30, 20, 22);
-  assert.ok(resStrong && resStrong.leveledUp === true);
-  assert.ok(resStrong.newLevel >= 2);
+  // Evento de combate real conquista PONTOS (moeda) — nível não muda sozinho
+  for (let i = 0; i < 45; i++) PZ.grantByEvent(state, "pegasus", "hit", 22);
+  const pts = PZ.getPoints(state, "pegasus");
+  assert.ok(pts.earned >= 1 && pts.avail >= 1, `pontos conquistados (${pts.earned})`);
+  assert.strictEqual(PZ.getLevels(state, "pegasus").pro_pressao.level, 1, "evolução é manual");
 
-  // Per-character isolation: dragon remains at level 1 while pegasus leveled up
-  const pegasusBonuses = TS.getTrainingSkillBonuses(state, "pegasus");
-  const dragonBonuses = TS.getTrainingSkillBonuses(state, "dragon");
-  assert.ok(pegasusBonuses.meleeLevel >= 2);
-  assert.strictEqual(dragonBonuses.meleeLevel, 1);
-  assert.ok(pegasusBonuses.meleeDmgMult > dragonBonuses.meleeDmgMult);
+  // Investir 1 ponto = +1 nível
+  assert.strictEqual(PZ.investPoint(state, "pegasus", "pro_pressao").level, 2, "investiu → Nv.2");
 
-  // Weak monster compatibility penalty (playerLv 50 vs monsterLv 2)
-  const weakBefore = TS.ensureTrainingState(state, "cygnus").melee.points;
-  TS.grantTrainingPoints(state, "cygnus", "melee", 10, 50, 2);
-  const weakAfter = TS.ensureTrainingState(state, "cygnus").melee.points;
-  assert.ok((weakAfter - weakBefore) < 10);
+  // Isolamento por Cavaleiro: dragon começa zerado (não herda progresso)
+  const drgPts = PZ.getPoints(state, "dragon");
+  assert.strictEqual(drgPts.earned, 0, "dragon zerado");
 
-  // Trainers grant faster XP than matched hunting monsters, and Lv.150 bonuses stay soft-capped
-  assert.ok(TS.computeCompatibilityMultiplier(30, "trainer") > TS.computeCompatibilityMultiplier(30, 32));
-  const capState = {
-    saintId: "pegasus",
-    trainingByChar: { pegasus: { melee: { level: 150, points: 0 }, cosmo: { level: 150, points: 0 }, attackSpeed: { level: 150, points: 0 }, shielding: { level: 150, points: 0 }, dodge: { level: 150, points: 0 } } }
-  };
-  const capB = TS.getTrainingSkillBonuses(capState, "pegasus");
-  // v1.3.0: efeito quase linear (teto suave só no topo) — Lv.150 rende bem, mas limitado
-  assert.ok(capB.skillDmgMult >= 1.6 && capB.skillDmgMult <= 1.8, `magia ${capB.skillDmgMult}`);
-  assert.ok(capB.defMult >= 1.6 && capB.defMult <= 1.8, `defesa ${capB.defMult}`);
-  assert.ok(capB.meleeDmgMult >= 1.5 && capB.meleeDmgMult <= 1.7, `melee ${capB.meleeDmgMult}`);
+  // Proezas exclusivas: pegasus não tem acesso à proeira da Fênix
+  assert.strictEqual(PZ.investPoint(state, "pegasus", "pro_fen_chama").ok, false, "proeira de outro Cavaleiro é recusada");
+
+  // Mob muito fraco rende menos (sem trainer); mob muito forte rende +25%
+  const weakState = { saintId: "cygnus", level: 50 };
+  PZ.ensureState(weakState);
+  PZ.grantByEvent(weakState, "cygnus", "hit", 2);
+  const weakPts = PZ.getPoints(weakState, "cygnus").progress;
+  PZ.grantByEvent(weakState, "cygnus", "hit", 65);
+  const strongPts = PZ.getPoints(weakState, "cygnus").progress - weakPts;
+  assert.ok(weakPts * 3 < strongPts, `mob forte rende ≥3× mais (fraco ${weakPts}, forte ${strongPts})`);
 });
 
-test("2. TrainingSystem bonuses fold into CharacterManager.computeCharacterStats", () => {
+test("2. Bônus das Proezas (atributos) foldam em CharacterManager.computeCharacterStats", () => {
   const state = {
     saintId: "pegasus",
     level: 30,
     stars: 3,
     upgrades: { atkLevel: 1, hpLevel: 1, cosmoLevel: 1 },
     equipment: {},
-    characters: { pegasus: { unlocked: true, stars: 3 } },
-    trainingShared: {},
-    trainingByChar: {
-      pegasus: {
-        melee: { level: 25, points: 0 },
-        cosmo: { level: 15, points: 0 },
-        shielding: { level: 20, points: 0 },
-        dodge: { level: 10, points: 0 }
-      }
-    }
+    characters: { pegasus: { unlocked: true, stars: 3 } }
   };
+  PZ.ensureState(state);
+  // Nv.1 de todas (base sempre ativa)
+  const withPzBase = CM_Char.computeCharacterStats(state, "pegasus");
+  // Investe tudo ao máximo
+  state.proezasByChar.pegasus = {};
+  for (const d of PZ.getAvailable("pegasus")) state.proezasByChar.pegasus[d.id] = { level: 5 };
+  state.proezaPtsByChar.pegasus = { avail: 0, earned: 28, progress: 0 };
+  const withPz = CM_Char.computeCharacterStats(state, "pegasus");
+  const cleanState = Object.assign({}, state, { proezasByChar: {}, proezaPtsByChar: {} });
+  const withoutPz = CM_Char.computeCharacterStats(cleanState, "pegasus");
 
-  const withTrain = CM_Char.computeCharacterStats(state, "pegasus");
-  const cleanState = Object.assign({}, state, { trainingShared: {}, trainingByChar: {} });
-  const withoutTrain = CM_Char.computeCharacterStats(cleanState, "pegasus");
-
-  assert.ok(withTrain.atk > withoutTrain.atk);
-  assert.ok(withTrain.def > withoutTrain.def);
-  assert.ok(withTrain.maxCosmo > withoutTrain.maxCosmo);
-  assert.ok(withTrain.dodgeBonus > withoutTrain.dodgeBonus);
+  assert.ok(withPz.atk > withoutPz.atk, "Proezas investidas aumentam ATK");
+  assert.ok(withPz.def > withoutPz.def, "Proezas investidas aumentam DEF");
+  assert.strictEqual(withPzBase.atk, withoutPz.atk, "Nv.1 é o piso: save vazio e save novo rendem o mesmo");
 });
 
 test("3. SkillSystem merges skills, keeps skills independent (zero group cooldown), and detects noCosmo", () => {

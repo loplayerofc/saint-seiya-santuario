@@ -14,7 +14,7 @@ const { createPvpKillGuard } = require("./pvpGuard");
 const { createRiftGuard } = require("./riftGuard");
 const {
   ProgressionSystem, CharacterManager, AwakeningSystem, WorldMaps, CraftManager, TalentSystem, StarSystem,
-  AWAKENING_DATA, PACING_DATA, MONSTERS_DATA, STARS_DATA, CHARS_DATA, DROPS_DATA, FRAG_DATA, TRAINING_DATA, BROWSER_CFG
+  AWAKENING_DATA, PACING_DATA, MONSTERS_DATA, STARS_DATA, CHARS_DATA, DROPS_DATA, FRAG_DATA, BROWSER_CFG
 } = G;
 
 const RUNE_SKILLS_BY_CHAR = Object.fromEntries((CHARS_DATA.characters || [])
@@ -98,56 +98,88 @@ function validateTalentsAndRunes(sd) {
   }
 }
 
-// Teto de subida das skills de treino por save, pelo tempo decorrido (estilo
-// Tibia: dá para deixar treinando nos Trainers, inclusive offline por até 12 h).
-// Ritmo máximo legítimo bem folgado: golpe básico no piso (0,3 s) × 4,2 pts ×
-// trainerMult 2,25 ≈ 32 pts/s → usamos 60 pts/s. Sempre permite ao menos +20
-// níveis (comportamento antigo) para não punir saves esporádicos.
-const TRAINING_MAX_PTS_PER_SEC = 60;
-const TRAINING_MIN_LEVEL_JUMP = 20;
-function maxTrainingLevelReachable(prevLv, prevPts, elapsedSec) {
-  const maxSkill = Number(TRAINING_DATA.maxSkillLevel || 150);
-  const TS = G.TrainingSystem;
-  let lv = Math.max(1, Math.floor(prevLv));
-  let budget = Math.max(0, prevPts) + Math.max(0, elapsedSec) * TRAINING_MAX_PTS_PER_SEC;
-  if (TS && typeof TS.getPointsRequired === "function") {
-    while (lv < maxSkill) {
-      const req = TS.getPointsRequired(lv);
-      if (!(req > 0) || budget < req) break;
-      budget -= req;
-      lv += 1;
+/**
+ * Proezas de Combate (atributos): validação server-side (padrão do projeto).
+ *  - níveis 1–5 e só proezas do repertório do próprio Cavaleiro;
+ *  - total investido (Σ nível−1) nunca acima dos pontos CONQUISTADOS (earned);
+ *  - earned cresce limitado pelo tempo decorrido (1 ponto a cada ~35 s de caça
+ *    real; o teto é folgado para nunca punir o jogador honesto);
+ *  - avail coerente = earned − investido (nunca negativo).
+ */
+const PROEZA_PTS_PER_MIN = 2; // caça ativa rende ~1 ponto/35 s; 2/min é folgado
+function clampProezas(sd, prevSave, meta = {}) {
+  const PZS = G.ProezaSystem;
+  if (!PZS || !PZS.getDef || !PZS.getAvailable) return;
+  const nowMs = Number((meta && meta.now) || Date.now());
+  const prevMs = Number((meta && meta.prevServerTime) || nowMs);
+  const elapsedSec = Math.max(0, (nowMs - prevMs) / 1000);
+
+  if (sd.proezasByChar && typeof sd.proezasByChar === "object") {
+    for (const [cid, blk] of Object.entries(sd.proezasByChar)) {
+      if (!blk || typeof blk !== "object") { delete sd.proezasByChar[cid]; continue; }
+      const repertoire = new Set(PZS.getAvailable(cid).map((d) => d.id));
+      for (const pid of Object.keys(blk)) {
+        const slot = blk[pid];
+        if (!slot || typeof slot !== "object" || !repertoire.has(pid)) {
+          delete blk[pid];
+          continue;
+        }
+        // Nível dentro do teto; acima de 1 deve ser justificado pelos pontos
+        slot.level = Math.max(1, Math.min(PZS.MAX_LEVEL, Math.floor(Number(slot.level) || 1)));
+        delete slot.points; // modelo novo não usa barra interna
+      }
     }
   }
-  return Math.min(maxSkill, Math.max(lv, Math.floor(prevLv) + TRAINING_MIN_LEVEL_JUMP));
+
+  if (sd.proezaPtsByChar && typeof sd.proezaPtsByChar === "object") {
+    for (const [cid, p] of Object.entries(sd.proezaPtsByChar)) {
+      if (!p || typeof p !== "object") { delete sd.proezaPtsByChar[cid]; continue; }
+      const blk = (sd.proezasByChar && sd.proezasByChar[cid]) || {};
+      const investedOf = (b) => Object.values(b).reduce((a, s) => a + Math.max(0, (Math.floor(Number(s && s.level)) || 1) - 1), 0);
+      const prevPts = (prevSave && prevSave.proezaPtsByChar && prevSave.proezaPtsByChar[cid]) || {};
+      const prevEarned = Math.max(0, Math.floor(Number(prevPts.earned) || 0));
+      const maxEarned = prevEarned + (elapsedSec / 60) * PROEZA_PTS_PER_MIN + 2;
+      let earned = Math.max(0, Math.floor(Number(p.earned) || 0));
+      if (earned > maxEarned) {
+        earned = Math.floor(maxEarned);
+        if (meta && meta.accountName) {
+          console.warn(`[AntiCheat] ${meta.accountName}: pontos de proeza de ${cid} limitados a ${earned}`);
+        }
+      }
+      // Investido nunca excede os pontos conquistados: corta níveis forjados
+      // (do maior para o menor) até a conta fechar — jogador honesto nunca é
+      // atingido, pois o cliente só investe pontos que vieram de earned.
+      let guard = 200;
+      while (investedOf(blk) > earned && guard-- > 0) {
+        let best = null;
+        let bestLv = 1;
+        for (const [pid, s] of Object.entries(blk)) {
+          const lv = Math.max(1, Math.floor(Number(s && s.level)) || 1);
+          if (lv > bestLv) { bestLv = lv; best = pid; }
+        }
+        if (!best) break;
+        blk[best].level = bestLv - 1;
+        if (meta && meta.accountName && guard === 199) {
+          console.warn(`[AntiCheat] ${meta.accountName}: níveis de proeza de ${cid} cortados para bater com os pontos`);
+        }
+      }
+      const invested = investedOf(blk);
+      const claimedAvail = Math.max(0, Math.floor(Number(p.avail) || 0));
+      const avail = Math.max(0, Math.min(claimedAvail, earned - invested));
+      sd.proezaPtsByChar[cid] = { avail, earned, progress: Math.max(0, Math.min(99.9, Number(p.progress) || 0)) };
+    }
+  }
+  // Modelo antigo (equip) já não existe: descarta resíduos
+  if (sd.proezaEquipByChar) delete sd.proezaEquipByChar;
 }
 
 function sanitizeIncomingSave(incomingRaw, prevSave, meta = {}) {
   const sd = stripUnsafeKeys(incomingRaw);
   delete sd._srv; // estado da guarda: só o servidor escreve
-  const maxSkill = Number(TRAINING_DATA.maxSkillLevel || 150);
   sd.level = Math.max(1, Math.min(600, Math.floor(Number(sd.level || 1))));
   sd.stars = Math.max(1, Math.min(21, Math.floor(Number(sd.stars || 1))));
   sd.gold = Math.max(0, Math.floor(Number(sd.gold || 0)));
-  if (prevSave) {
-    const nowMs = Number(meta.now) || Date.now();
-    const prevMs = Number(meta.prevServerTime) || nowMs;
-    const elapsedSec = Math.max(0, (nowMs - prevMs) / 1000);
-    if (sd.trainingByChar && typeof sd.trainingByChar === "object") {
-      for (const [cid, blk] of Object.entries(sd.trainingByChar)) {
-        if (!blk || typeof blk !== "object") continue;
-        const prevBlk = (prevSave.trainingByChar && prevSave.trainingByChar[cid]) || {};
-        for (const skId of ["cosmo", "attackSpeed", "melee", "shielding", "dodge"]) {
-          if (!blk[skId] || typeof blk[skId] !== "object") continue;
-          const prevSkLv = Math.max(1, Number((prevBlk[skId] && prevBlk[skId].level) || 1));
-          const prevPts = Math.max(0, Number((prevBlk[skId] && prevBlk[skId].points) || 0));
-          let curSkLv = Math.max(1, Math.min(maxSkill, Math.floor(Number(blk[skId].level || 1))));
-          const maxLv = maxTrainingLevelReachable(prevSkLv, prevPts, elapsedSec);
-          if (curSkLv > maxLv) curSkLv = maxLv;
-          blk[skId].level = curSkLv;
-        }
-      }
-    }
-  }
+  clampProezas(sd, prevSave, meta);
   // Progresso só até o possível no tempo decorrido (ver backend/src/anticheat/saveGuard.js)
   const result = SAVE_GUARD.guard(sd, prevSave || null, meta);
   // Talentos e runas DEPOIS da guarda: o nível recorde (que libera os pontos após o Despertar)
@@ -202,7 +234,7 @@ function getCombatCaps(username) {
   try {
     const tier = ARMOR_TIER_DEFS[Math.max(0, Math.min(3, Math.floor(Number(sd.tier) || 0)))];
     full = CharacterManager.computeCharacterStats(sd, sd.saintId, tier, COMBAT_CAP_SLOTS, {}, null, undefined, {
-      ProgressionSystem, StarSystem, TalentSystem, CraftManager, TrainingSystem: G.TrainingSystem
+      ProgressionSystem, StarSystem, TalentSystem, CraftManager, ProezaSystem: G.ProezaSystem
     });
   } catch (_) {}
   const caps = {
@@ -232,7 +264,6 @@ module.exports = {
   validateDisplayName,
   levelAfterXp,
   sanitizeIncomingSave,
-  maxTrainingLevelReachable,
   isPlausibleFragmentDrop,
   getCombatCaps
 };

@@ -5,7 +5,7 @@
 const { db, persistDb, pgPersistChat } = require("../storage");
 const { sendJson, readBody, checkIpRateLimit } = require("../http");
 const { getAuthUser } = require("../auth");
-const { TRAINING_DATA } = require("../game");
+const { ProezaSystem } = require("../game");
 const { activePresence } = require("../state");
 const { validateDisplayName } = require("../anticheat");
 const { displayNameOf } = require("../players");
@@ -19,11 +19,11 @@ module.exports = [
       const catParam = String(reqUrl.searchParams.get("category") || "level").trim();
       const validCategories = {
         level: { key: "level", label: "Level", field: "level" },
-        cosmo: { key: "cosmo", label: "Magic Level", field: "cosmoLevel" },
-        attackSpeed: { key: "attackSpeed", label: "Vel. de Ataque", field: "attackSpeedLevel" },
-        melee: { key: "melee", label: "Combate", field: "meleeLevel" },
-        shielding: { key: "shielding", label: "Defesa (Shield)", field: "shieldingLevel" },
-        dodge: { key: "dodge", label: "Esquiva", field: "dodgeLevel" },
+        cosmo: { key: "cosmo", label: "Fluxo Cósmico", field: "cosmoLevel" },
+        attackSpeed: { key: "attackSpeed", label: "Fôlego de Aço", field: "attackSpeedLevel" },
+        melee: { key: "melee", label: "Pressão Ofensiva", field: "meleeLevel" },
+        shielding: { key: "shielding", label: "Guarda Ativa", field: "shieldingLevel" },
+        dodge: { key: "dodge", label: "Contra-ataque", field: "dodgeLevel" },
         pvp: { key: "pvp", label: "PvP (Abates)", field: "pvpKills" }
       };
       const catDef = validCategories[catParam] || validCategories.level;
@@ -36,7 +36,7 @@ module.exports = [
       }
 
       const list = Object.entries(db.saves).map(([u, entry]) => {
-        const m = extractRankingMetrics(entry.saveData, { maxSkillLevel: TRAINING_DATA.maxSkillLevel });
+        const m = extractRankingMetrics(entry.saveData, { maxSkillLevel: (ProezaSystem && ProezaSystem.MAX_LEVEL) || 5 });
         const displayName = validateDisplayName(entry.saveData && entry.saveData.playerName) || u;
         return {
           account: u,

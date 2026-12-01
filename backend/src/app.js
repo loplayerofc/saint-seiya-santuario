@@ -36,7 +36,10 @@ async function handlePlayPost(req, res) {
   const token = new URLSearchParams(raw).get("token") || "";
   const decoded = verifyToken(token);
   if (!decoded || !decoded.u || !db.users[decoded.u]) {
-    return sendJson(res, 401, { error: "Sessão inválida. Entre novamente." });
+    // Navegação de formulário do portal (não é chamada de API): um token morto
+    // não pode virar uma página de JSON cru — volta ao portal pedindo login.
+    res.writeHead(303, { Location: "/?sessao=expirada", "Cache-Control": "no-store" });
+    return res.end();
   }
   return serveStaticFile("/play", res, req, true);
 }

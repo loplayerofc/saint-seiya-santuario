@@ -30,7 +30,7 @@
 .talent-modal-card {
   position: relative;
   width: min(1340px, 97vw);
-  max-height: min(94dvh, 930px);
+  max-height: min(96dvh, 1040px);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -38,6 +38,11 @@
   border: 2px solid #e6b949;
   border-radius: 14px;
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85), 0 0 28px rgba(230, 185, 73, 0.18);
+}
+
+/* Cabeçalho do modal mais baixo (padrão do base.css tem 12px) */
+.talent-modal-card .modal-head {
+  padding: 7px 14px;
 }
 
 .talent-head-right {
@@ -58,9 +63,9 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 4px 10px;
+  padding: 2px 9px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 11.5px;
   background: rgba(7, 15, 38, 0.9);
   border: 1px solid rgba(245, 200, 76, 0.5);
   color: #f2f6ff;
@@ -86,8 +91,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 10px 18px;
+  gap: 10px;
+  padding: 6px 14px;
   background:
     linear-gradient(90deg, rgba(13, 27, 66, 0.96), rgba(8, 17, 44, 0.96));
   border-bottom: 1px solid rgba(230, 185, 73, 0.38);
@@ -102,8 +107,8 @@
 }
 
 .talent-hero-portrait {
-  width: 50px;
-  height: 50px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   border: 2px solid #f5c84c;
   background: radial-gradient(circle at 50% 40%, #1d356e, #081029);
@@ -120,14 +125,14 @@
 }
 
 .talent-hero-name {
-  font-size: 15.5px;
+  font-size: 13px;
   font-weight: 900;
   color: #ffd54f;
   letter-spacing: 0.3px;
 }
 
 .talent-hero-sub {
-  font-size: 12px;
+  font-size: 11px;
   color: #c7d9f8;
 }
 
@@ -139,8 +144,8 @@
 }
 
 .talent-rule-chip {
-  font-size: 11.5px;
-  padding: 5px 11px;
+  font-size: 10.5px;
+  padding: 3px 9px;
   border-radius: 8px;
   background: rgba(9, 20, 52, 0.85);
   border: 1px solid rgba(130, 195, 255, 0.34);
@@ -156,7 +161,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 18px;
+  padding: 5px 14px;
   background: linear-gradient(90deg, rgba(6, 13, 34, 0.96), rgba(11, 22, 54, 0.94));
   border-bottom: 1px solid rgba(230, 185, 73, 0.28);
   flex-wrap: wrap;
@@ -179,15 +184,22 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  flex-wrap: wrap;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
+.talent-bonuses-list::-webkit-scrollbar { display: none; }
 
 .talent-summary-chip {
   display: inline-flex;
   align-items: center;
-  padding: 2px 8px;
+  padding: 1px 7px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 10.5px;
+  white-space: nowrap;
+  flex-shrink: 0;
   font-weight: 700;
   background: rgba(245, 200, 76, 0.13);
   border: 1px solid rgba(245, 200, 76, 0.42);
@@ -212,8 +224,8 @@
 }
 
 .talent-feedback-banner {
-  padding: 6px 16px;
-  font-size: 12px;
+  padding: 4px 14px;
+  font-size: 11.5px;
   font-weight: 700;
   text-align: center;
   background: rgba(20, 42, 92, 0.92);
@@ -239,8 +251,8 @@
 .talent-paths-viewport {
   flex: 1 1 auto;
   overflow-y: auto;
-  overflow-x: auto;
-  padding: 14px 16px 18px;
+  overflow-x: hidden;
+  padding: 10px 12px 14px;
   background:
     radial-gradient(ellipse at 50% 0%, rgba(36, 72, 152, 0.24), transparent 65%),
     linear-gradient(180deg, #050b1d 0%, #040816 100%);
@@ -248,9 +260,9 @@
 
 .talent-paths-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(368px, 1fr));
-  gap: 16px;
-  min-width: 1136px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
   align-items: start;
 }
 
@@ -275,11 +287,11 @@
 
 /* Friso horizontal de meandro grego sob o cabeçalho de cada caminho */
 .talent-path-meander {
-  height: 11px;
+  height: 7px;
   width: 100%;
   background-image: url("../assets/ui/talents/greek_border_h.png");
   background-repeat: repeat-x;
-  background-size: auto 11px;
+  background-size: auto 7px;
   background-position: center;
   opacity: 0.88;
   border-bottom: 1px solid rgba(218, 173, 68, 0.35);
@@ -288,8 +300,8 @@
 /* Cantoneiras gregas douradas nos cantos superiores da coluna */
 .talent-greek-corner {
   position: absolute;
-  width: 30px;
-  height: 30px;
+  width: 22px;
+  height: 22px;
   background-image: url("../assets/ui/talents/greek_corner.png");
   background-size: contain;
   background-repeat: no-repeat;
@@ -311,11 +323,11 @@
 
 .talent-path-head {
   position: relative;
-  padding: 13px 14px 11px;
+  padding: 8px 11px 7px;
   background: linear-gradient(180deg, rgba(8, 16, 38, 0.95), rgba(6, 11, 26, 0.92));
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 5px;
 }
 
 .talent-path-head-top {
@@ -333,15 +345,15 @@
 }
 
 .talent-path-emblem {
-  width: 38px;
-  height: 38px;
+  width: 30px;
+  height: 30px;
   border-radius: 9px;
   background-color: rgba(6, 13, 32, 0.9);
   border: 1px solid rgba(245, 200, 76, 0.55);
-  background-size: 32px 32px;
+  background-size: 26px 26px;
   background-position: center;
   background-repeat: no-repeat;
-  box-shadow: 0 0 12px rgba(245, 200, 76, 0.22);
+  box-shadow: 0 0 10px rgba(245, 200, 76, 0.22);
   flex-shrink: 0;
 }
 
@@ -351,7 +363,7 @@
 
 .talent-path-title {
   margin: 0;
-  font-size: 15px;
+  font-size: 13.5px;
   font-weight: 900;
   color: var(--path-accent, #ffd54f);
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
@@ -360,16 +372,19 @@
 
 .talent-path-sub {
   display: block;
-  font-size: 11.5px;
+  font-size: 10.5px;
   color: #cbd5e1;
-  margin-top: 1px;
+  margin-top: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .talent-path-pts {
   flex-shrink: 0;
-  padding: 4px 10px;
+  padding: 2px 8px;
   border-radius: 999px;
-  font-size: 11.5px;
+  font-size: 10.5px;
   font-weight: 900;
   color: #fef08a;
   background: rgba(4, 9, 24, 0.88);
@@ -385,7 +400,7 @@
 
 .talent-path-progress-track {
   flex: 1 1 auto;
-  height: 6px;
+  height: 5px;
   border-radius: 999px;
   background: rgba(15, 23, 42, 0.92);
   border: 1px solid rgba(148, 163, 184, 0.25);
@@ -401,7 +416,7 @@
 }
 
 .talent-path-archetype {
-  font-size: 10.5px;
+  font-size: 9.5px;
   font-weight: 700;
   color: #93c5fd;
   white-space: nowrap;
@@ -414,16 +429,16 @@
 .talent-nodes-stack {
   display: flex;
   flex-direction: column;
-  padding: 10px 12px 14px 8px;
+  padding: 6px 9px 10px 5px;
 }
 
 .talent-tier-step {
   position: relative;
   display: grid;
-  grid-template-columns: 78px minmax(0, 1fr);
-  gap: 8px;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 6px;
   align-items: stretch;
-  padding: 6px 0;
+  padding: 4px 0;
 }
 
 /* Coluna esquerda: trilho alinhado onde o feixe cósmico liga centro a centro os medalhões */
@@ -438,24 +453,24 @@
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  width: 22px;
+  width: 16px;
   background-image: url("../assets/ui/talents/conn_locked.png");
   background-repeat: repeat-y;
   background-position: center;
-  background-size: 20px auto;
+  background-size: 14px auto;
   opacity: 0.78;
   z-index: 1;
   pointer-events: none;
 }
 
 .talent-spine-line.is-top {
-  top: -7px;
-  bottom: calc(50% + 22px);
+  top: -6px;
+  bottom: calc(50% + 17px);
 }
 
 .talent-spine-line.is-bottom {
-  top: calc(50% + 22px);
-  bottom: -7px;
+  top: calc(50% + 17px);
+  bottom: -6px;
 }
 
 .talent-spine-line.state-available {
@@ -497,8 +512,8 @@
 /* Medalhão Circular Vazado + Ícone Interno + Brasão Alado de Tier */
 .talent-medallion {
   position: relative;
-  width: 68px;
-  height: 68px;
+  width: 54px;
+  height: 54px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -513,14 +528,14 @@
 }
 
 .talent-tier-step.is-capstone .talent-medallion {
-  width: 76px;
-  height: 76px;
+  width: 60px;
+  height: 60px;
 }
 
 .talent-medallion-disc {
   position: absolute;
-  width: 44px;
-  height: 44px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   background: radial-gradient(circle at 50% 35%, #13254c 0%, #050b1b 100%);
   z-index: 1;
@@ -528,15 +543,15 @@
 }
 
 .talent-tier-step.is-capstone .talent-medallion-disc {
-  width: 48px;
-  height: 48px;
+  width: 40px;
+  height: 40px;
 }
 
 .talent-icon-sprite {
   position: relative;
   z-index: 2;
-  width: 44px;
-  height: 44px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   background-repeat: no-repeat;
   image-rendering: auto;
@@ -547,8 +562,8 @@
 }
 
 .talent-tier-step.is-capstone .talent-icon-sprite {
-  width: 48px;
-  height: 48px;
+  width: 40px;
+  height: 40px;
 }
 
 .talent-tier-step.state-locked .talent-icon-sprite {
@@ -600,11 +615,11 @@
 /* Brasão de Nível (1★..5★) do kit image-13 na base do medalhão */
 .talent-tier-crest {
   position: absolute;
-  bottom: -8px;
+  bottom: -7px;
   left: 50%;
   transform: translateX(-50%);
-  width: 26px;
-  height: 26px;
+  width: 20px;
+  height: 20px;
   background-repeat: no-repeat;
   background-position: center;
   background-size: contain;
@@ -614,9 +629,9 @@
 }
 
 .talent-tier-step.is-capstone .talent-tier-crest {
-  width: 32px;
-  height: 32px;
-  bottom: -9px;
+  width: 24px;
+  height: 24px;
+  bottom: -8px;
 }
 
 .talent-tier-step.state-locked .talent-tier-crest {
@@ -646,8 +661,8 @@
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 9px 11px;
+  gap: 4px;
+  padding: 6px 9px;
   border-radius: 10px;
   background: linear-gradient(180deg, rgba(10, 18, 40, 0.9), rgba(7, 12, 28, 0.92));
   border: 1px solid rgba(148, 163, 184, 0.22);
@@ -830,8 +845,8 @@
 
 /* BLOCO DE DESCRIÇÃO DO NÓ (O QUE CADA TALENTO FAZ) */
 .talent-node-desc-box {
-  padding: 6px 8px;
-  border-radius: 7px;
+  padding: 4px 7px;
+  border-radius: 6px;
   background: rgba(4, 9, 22, 0.68);
   border-left: 2px solid var(--path-accent, #52c4ff);
   display: flex;
@@ -850,8 +865,8 @@
 
 .talent-node-desc {
   margin: 0;
-  font-size: 11.5px;
-  line-height: 1.38;
+  font-size: 11px;
+  line-height: 1.3;
   color: #dbeafe;
 }
 
@@ -865,8 +880,8 @@
 }
 
 .talent-node-next-hint {
-  font-size: 10.5px;
-  line-height: 1.3;
+  font-size: 10px;
+  line-height: 1.25;
   color: #7dd3fc;
 }
 
@@ -874,13 +889,13 @@
 .talent-effect-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 3px;
 }
 
 .talent-eff-chip {
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 800;
-  padding: 2px 6px;
+  padding: 1px 5px;
   border-radius: 5px;
   background: rgba(30, 58, 110, 0.45);
   border: 1px solid rgba(125, 211, 252, 0.28);
@@ -969,8 +984,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 11px 18px;
+  gap: 10px;
+  padding: 7px 14px;
   background: linear-gradient(90deg, rgba(10, 21, 52, 0.97), rgba(7, 15, 38, 0.98));
   border-top: 1px solid rgba(245, 200, 76, 0.42);
   flex-wrap: wrap;
@@ -1155,6 +1170,24 @@
     grid-template-columns: 1fr;
     min-width: 0;
   }
+  .talent-paths-viewport { overflow-x: hidden; }
+}
+
+/* Telas baixas (notebooks 720-768 px de altura): enxuga o cabeçalho dos
+   caminhos e os cartões para a árvore quase não precisar rolar. */
+@media (max-height: 780px) {
+  .talent-path-archetype { display: none; }
+  .talent-path-meander { height: 5px; background-size: auto 5px; }
+  .talent-path-head { padding: 6px 10px 5px; }
+  .talent-nodes-stack { padding: 4px 8px 8px 4px; }
+  .talent-tier-step { padding: 2px 0; }
+  .talent-node-row { padding: 5px 8px; gap: 3px; }
+  .talent-node-desc { font-size: 10.5px; line-height: 1.26; }
+  .talent-hero-bar { padding: 4px 12px; }
+  .talent-rule-chip { display: none; }
+  .talent-active-bonuses-bar { padding: 4px 12px; }
+  .talent-footer-bar { padding: 5px 12px; }
+  .talent-modal-card { max-height: 97dvh; }
 }
 
 @media (max-width: 720px) {
@@ -1171,15 +1204,18 @@
     padding: 8px 10px;
   }
   .talent-tier-step {
-    grid-template-columns: 68px minmax(0, 1fr);
-    gap: 6px;
+    grid-template-columns: 50px minmax(0, 1fr);
+    gap: 5px;
   }
   .talent-medallion {
-    width: 60px;
-    height: 60px;
+    width: 46px;
+    height: 46px;
   }
   .talent-tier-step.is-capstone .talent-medallion {
-    width: 66px;
-    height: 66px;
+    width: 52px;
+    height: 52px;
+  }
+  .talent-node-desc {
+    font-size: 10.5px;
   }
 }
