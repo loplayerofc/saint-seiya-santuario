@@ -90,7 +90,8 @@ function buildBenchmarkState(level, stars = 1, charId = "pegasus") {
     characters: { [charId]: { unlocked: true, level: lv, starTier, stars: effectiveStars } },
     proezasByChar: {
       // atributos: todas as proezas sempre ativas, escalando com o nível
-      [charId]: Object.fromEntries(PZ.getAvailable(charId).map((d) => [d.id, { level: Math.min(PZ.MAX_LEVEL, 1 + Math.floor(lv / 120)) }]))
+      // fixtures de pacing usam Nv.5 (níveis 6–10 são meta de longo prazo, fora dos alvos calibrados)
+      [charId]: Object.fromEntries(PZ.getAvailable(charId).map((d) => [d.id, { level: Math.min(5, 1 + Math.floor(lv / 120)) }]))
     },
     fragments: {}
   };
@@ -368,7 +369,7 @@ function simulateScenario({ level = 1, stars = null, charId = "pegasus", monster
   const pStats = CM_Char.computeCharacterStats(state, charId, { atkMult: armorMult, hpMult: armorMult }, SLOTS);
   // Proezas também reduzem o castigo recebido no engine real (atordoamentos de
   // Pressão/Corrente/Caixão derrubam o uptime do monstro). Fator equivalente.
-  const pzLvScen = Math.min(PZ.MAX_LEVEL, 1 + Math.floor(level / 120));
+  const pzLvScen = Math.min(5, 1 + Math.floor(level / 120)); // fixtures de pacing usam Nv.5 (níveis 6–10 são meta de longo prazo, fora dos alvos calibrados)
   const mobDmgShrink = 1 - 0.03 * (pzLvScen - 1);
 
   const mob = monsterId

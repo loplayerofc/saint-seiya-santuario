@@ -44,42 +44,58 @@ test("1. Estado novo: todas as proezas nascem ATIVAS no Nv.1 e a moeda começa z
   assert.ok(PZ.getLevels(st, "dragon").pro_drg_excalibur.level === 1, "repertório do dragão independente");
 });
 
-test("2. Combate real gera PONTOS DE PROEZA (moeda), não sobe nível sozinho", () => {
+test("2. Combate real gera PONTOS DE PROEZA (moeda difícil), não sobe nível sozinho", () => {
   const st = stateFor("pegasus");
   const before = PZ.getLevels(st, "pegasus").pro_pressao.level;
   const r1 = PZ.grantByEvent(st, "pegasus", "hit", 40);
   assert.strictEqual(r1.length, 0, "1 hit não conquista ponto ainda");
   assert.strictEqual(PZ.getLevels(st, "pegasus").pro_pressao.level, before, "nível não muda sozinho");
-  // 100 de progresso = 1 ponto (hit rende 2.4 + cometa não é do canal; só as do canal somam)
-  for (let i = 0; i < 45; i++) PZ.grantByEvent(st, "pegasus", "hit", 40);
+  // 150 de progresso = 1 ponto; canal hit do pégaso rende 2.5/hit → ~60 hits/ponto
+  let hits = 0;
+  while (PZ.getPoints(st, "pegasus").earned < 1 && hits < 200) { PZ.grantByEvent(st, "pegasus", "hit", 40); hits++; }
+  assert.ok(hits >= 45, `ponto ficou mais DIFÍCIL (${hits} hits para o 1º)`);
   const pts = PZ.getPoints(st, "pegasus");
   assert.ok(pts.earned >= 1 && pts.avail >= 1, `pontos conquistados (${pts.earned})`);
   assert.strictEqual(PZ.getLevels(st, "pegasus").pro_pressao.level, 1, "só investindo sobe de nível");
 });
 
-test("3. Investir manualmente: +1 nível por ponto, teto Nv.5, sem regressão", () => {
+test("3. Investir manualmente: CUSTO ESCALONADO (L→L+1 custa L), teto Nv.10, sem regressão", () => {
+  assert.strictEqual(PZ.MAX_LEVEL, 10, "teto é 10");
+  assert.deepStrictEqual([1, 2, 3, 4, 5, 9].map((l) => PZ.investCost(l)), [1, 2, 3, 4, 5, 9], "custo cresce");
+  assert.strictEqual(PZ.cumInvested(10), 45, "proeza máxima custa 45 pts no total");
   const st = stateFor("pegasus");
-  st.proezaPtsByChar.pegasus = { avail: 4, earned: 4, progress: 0 };
+  st.proezaPtsByChar.pegasus = { avail: 10, earned: 10, progress: 0 };
   const r1 = PZ.investPoint(st, "pegasus", "pro_pressao");
-  assert.ok(r1.ok && r1.level === 2, `investiu → Nv.${r1.level}`);
-  assert.strictEqual(st.proezaPtsByChar.pegasus.avail, 3);
-  forceLevel(st, "pegasus", "pro_pressao", 5);
+  assert.ok(r1.ok && r1.level === 2 && r1.cost === 1, `1→2 custou 1 (avail ${r1.avail})`);
+  const r2 = PZ.investPoint(st, "pegasus", "pro_pressao");
+  assert.ok(r2.ok && r2.cost === 2, `2→3 custou 2 (avail ${r2.avail})`);
+  const r3 = PZ.investPoint(st, "pegasus", "pro_pressao");
+  assert.ok(r3.ok && r3.cost === 3, `3→4 custou 3 (avail ${r3.avail})`);
+  assert.strictEqual(st.proezaPtsByChar.pegasus.avail, 4, "10−1−2−3 = 4");
+  assert.strictEqual(PZ.investedTotal(st, "pegasus"), 6, "total investido = 1+2+3");
+  forceLevel(st, "pegasus", "pro_pressao", 10);
   const maxed = PZ.investPoint(st, "pegasus", "pro_pressao");
-  assert.strictEqual(maxed.ok, false, "teto Nv.5");
+  assert.strictEqual(maxed.ok, false, "teto Nv.10");
   const noPts = stateFor("pegasus");
-  const r2 = PZ.investPoint(noPts, "pegasus", "pro_fluxo");
-  assert.strictEqual(r2.ok, false, "sem pontos não investe");
+  const r4 = PZ.investPoint(noPts, "pegasus", "pro_fluxo");
+  assert.strictEqual(r4.ok, false, "sem pontos não investe");
+  const broke = stateFor("pegasus");
+  forceLevel(broke, "pegasus", "pro_fluxo", 2); // 2→3 custa 2
+  broke.proezaPtsByChar.pegasus = { avail: 1, earned: 1, progress: 0 };
+  const r5 = PZ.investPoint(broke, "pegasus", "pro_fluxo");
+  assert.strictEqual(r5.ok, false, "custo 2 > avail 1 é recusado");
+  assert.strictEqual(r5.need, 2, "erro informa o custo necessário");
   const wrong = PZ.investPoint(st, "pegasus", "pro_fen_chama");
   assert.strictEqual(wrong.ok, false, "proeira de outro Cavaleiro é recusada");
 });
 
-test("4. Mob fraco rende pouco, mob forte rende +25% (compatibilidade de nível)", () => {
+test("4. Mob fraco rende POUCO (punido), mob acima do nível rende +15%", () => {
   const st = stateFor("cygnus", 50);
   PZ.grantByEvent(st, "cygnus", "hit", 2);
   const weak = PZ.getPoints(st, "cygnus").progress;
   PZ.grantByEvent(st, "cygnus", "hit", 65);
   const strong = PZ.getPoints(st, "cygnus").progress - weak;
-  // Nv.50 vs Nv.2 → mult 0.35; Nv.50 vs Nv.65 → mult 1.25 (razão ≈ 3,57×)
+  // Nv.50 vs Nv.2 → mult 0.25; Nv.50 vs Nv.65 → mult 1.15 (razão ≈ 4,6×)
   assert.ok(weak * 3 < strong, `mob forte rende ≥3× mais (fraco ${weak}, forte ${strong})`);
 });
 

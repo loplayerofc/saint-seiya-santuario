@@ -32,7 +32,7 @@ function test(name, fn) {
 }
 
 test("1. ProezaSystem (atributos): todas ativas, teto Nv.5, isolamento por Cavaleiro e compatibilidade de nível", () => {
-  assert.strictEqual(PZ.MAX_LEVEL, 5);
+  assert.strictEqual(PZ.MAX_LEVEL, 10, "teto Nv.10");
   assert.strictEqual(PZ.getEquipped().length, 0, "modelo de atributos: nada a equipar");
 
   const state = { saintId: "pegasus", level: 20 };
@@ -42,8 +42,8 @@ test("1. ProezaSystem (atributos): todas ativas, teto Nv.5, isolamento por Caval
   assert.ok(Object.keys(lvls).length >= 7, `repertório completo (${Object.keys(lvls).length})`);
   assert.ok(Object.values(lvls).every((s) => s.level === 1), "todas Nv.1");
 
-  // Evento de combate real conquista PONTOS (moeda) — nível não muda sozinho
-  for (let i = 0; i < 45; i++) PZ.grantByEvent(state, "pegasus", "hit", 22);
+  // Evento de combate real conquista PONTOS (moeda difícil: 150 de progresso) — nível não muda sozinho
+  for (let i = 0; i < 65; i++) PZ.grantByEvent(state, "pegasus", "hit", 22);
   const pts = PZ.getPoints(state, "pegasus");
   assert.ok(pts.earned >= 1 && pts.avail >= 1, `pontos conquistados (${pts.earned})`);
   assert.strictEqual(PZ.getLevels(state, "pegasus").pro_pressao.level, 1, "evolução é manual");
