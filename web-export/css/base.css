@@ -830,6 +830,123 @@ button:focus-visible,
 
 .bot-presets-bar { display: flex; gap: 4px; margin-left: 6px; }
 
+/* ===== HUD: badges de progressão + tracker da missão ativa ===== */
+.proeza-icon-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #72e6ff, #2196f3);
+  color: #04121c;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 17px;
+  text-align: center;
+  border: 1px solid #b8f1ff;
+  box-shadow: 0 0 8px rgba(80, 210, 255, 0.85);
+  pointer-events: none;
+  animation: pz-badge-pulse 1.6s ease-in-out infinite;
+}
+
+.quests-icon-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ff8a80, #e53935);
+  color: #1c0404;
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 17px;
+  text-align: center;
+  border: 1px solid #ffcdd2;
+  box-shadow: 0 0 8px rgba(255, 90, 80, 0.9);
+  pointer-events: none;
+  animation: pz-badge-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pz-badge-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.18); }
+}
+
+.quest-tracker {
+  width: 200px;
+  padding: 6px 9px;
+  border: 1px solid rgba(217, 166, 46, 0.5);
+  border-radius: 9px;
+  background: linear-gradient(180deg, rgba(15, 20, 34, 0.94), rgba(10, 13, 24, 0.94));
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+  text-align: left;
+  font-size: 11px;
+  color: #dfe6f2;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.quest-tracker:hover {
+  border-color: #ffd54f;
+  box-shadow: 0 0 10px rgba(255, 213, 79, 0.25);
+}
+.quest-tracker .qt-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.quest-tracker .qt-icon { font-size: 12px; }
+.quest-tracker #qt-title {
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffd54f;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.quest-tracker .qt-track {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.quest-tracker .qt-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #7986cb, #5c6bc0);
+  transition: width 0.25s ease;
+}
+.quest-tracker.ready .qt-fill {
+  background: linear-gradient(90deg, #ffd54f, #ffb300);
+  animation: qt-ready-pulse 1.4s ease-in-out infinite;
+}
+@keyframes qt-ready-pulse {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.45); }
+}
+.quest-tracker .qt-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  color: #9fb0cc;
+}
+.quest-tracker .qt-status {
+  color: #ffe27a;
+  font-weight: 800;
+}
+.quest-tracker.hidden { display: none !important; }
+body.layout-mobile .quest-tracker { display: none !important; }
+
 /* TOP-RIGHT MINIMAP & SYSTEM */
 .hud-top-right {
   display: flex;

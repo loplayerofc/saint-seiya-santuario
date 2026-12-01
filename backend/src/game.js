@@ -108,7 +108,12 @@ const BROWSER_CFG = loadBrowserConfig();
 function loadAllTalentsFromDisk() {
   const talentsDir = path.join(STATIC_ROOT, "data", "talents");
   let cfg = null;
-  const trees = {};
+  // Árvore de Atributos GLOBAL: data/talents/attributes.json é a única árvore
+  // válida e é registrada para TODOS os Cavaleiros (mesma fonte do cliente).
+  // Os arquivos por personagem (pegasus.json, dragon.json, ...) ficam apenas
+  // como fallback legado quando a árvore global não existe.
+  let attrTree = null;
+  const legacyTrees = {};
   try {
     if (fs.existsSync(talentsDir)) {
       for (const entry of fs.readdirSync(talentsDir).sort()) {
@@ -116,14 +121,28 @@ function loadAllTalentsFromDisk() {
         const raw = JSON.parse(fs.readFileSync(path.join(talentsDir, entry), "utf8"));
         if (entry === "config.json") {
           cfg = raw;
+        } else if (entry === "attributes.json") {
+          attrTree = raw;
         } else {
           const cid = String((raw && raw.characterId) || entry.replace(/\.json$/i, ""));
-          trees[cid] = raw;
+          legacyTrees[cid] = raw;
         }
       }
     }
   } catch (err) {
     console.warn("Aviso ao carregar data/talents:", err.message);
+  }
+  const trees = {};
+  if (attrTree && Array.isArray(attrTree.paths)) {
+    const charIds = new Set(
+      (CHARS_DATA.characters || []).map((c) => c && c.id).filter(Boolean)
+    );
+    if (charIds.size === 0) {
+      for (const id of ["pegasus", "dragon", "cygnus", "andromeda", "phoenix"]) charIds.add(id);
+    }
+    for (const cid of charIds) trees[cid] = attrTree;
+  } else {
+    Object.assign(trees, legacyTrees);
   }
   TalentSystem.init(cfg, trees);
   return { cfg, trees };

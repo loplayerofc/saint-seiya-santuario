@@ -129,6 +129,7 @@
           </button>
           <button class="ornate-icon-btn" data-open-panel="quests" title="Missões &amp; Ranking [Q]">
             <img src="assets/ui/icon_quests.png?v=20261120w" alt="Missões" />
+            <span class="quests-icon-badge hidden" id="top-quests-badge">!</span>
           </button>
           <button class="ornate-icon-btn" data-open-panel="worldmap" title="Mapa do Mundo [M]">
             <img src="assets/ui/icon_map.png?v=20261120w" alt="Mapa" />
@@ -138,6 +139,7 @@
           </button>
           <button type="button" class="ornate-icon-btn skills-icon-btn" id="btn-top-skills" title="Atributos de Combate [T]">
             <img src="assets/ui/icon_bolt.png?v=20261120w" alt="Skills" />
+            <span class="proeza-icon-badge hidden" id="top-proeza-badge">0</span>
           </button>
           <button type="button" class="ornate-icon-btn autoloot-icon-btn" id="btn-top-autoloot" title="Auto-Loot &amp; Drops do Servidor">
             <span style="font-size:17px;line-height:1;">🧲</span>
@@ -152,6 +154,11 @@
 
         <!-- CANTO SUPERIOR DIREITO: MINIMAPA + CONTROLES DO BOT E ASSISTÊNCIA ABAIXO -->
         <aside class="hud-top-right">
+          <button type="button" id="quest-tracker" class="quest-tracker hud-ghost hidden desktop-only" data-open-panel="quests" title="Missão ativa — abrir Missões [Q]">
+            <span class="qt-head"><span class="qt-icon">📜</span><b id="qt-title">Missão</b></span>
+            <div class="qt-track"><div id="qt-fill" class="qt-fill"></div></div>
+            <small class="qt-foot"><span id="qt-progress">0/0</span><span id="qt-status" class="qt-status"></span></small>
+          </button>
           <div class="minimap-box hud-ghost">
             <div class="minimap-head">
               <span id="minimap-region">Santuário</span>
@@ -275,14 +282,14 @@
       <nav id="mobile-menu-strip" class="mobile-menu-strip mobile-only">
         <button class="m-pill" data-open-panel="character" title="Herói">🛡️</button>
         <button class="m-pill" data-open-panel="inventory" title="Mochila &amp; Armadura">🎒</button>
-        <button class="m-pill" data-open-panel="quests" title="Missões">📜</button>
+        <button class="m-pill" data-open-panel="quests" title="Missões">📜<span class="m-pill-badge hidden" id="m-quests-badge">!</span></button>
         <button class="m-pill" data-open-panel="worldmap" title="Mapa">🗺️</button>
         <button id="m-btn-battle" class="m-pill" title="Battle List">⚔️</button>
         <button id="m-btn-more" class="m-pill m-more-toggle" title="Mais opções" aria-expanded="false">☰</button>
       </nav>
 
       <div id="mobile-more-menu" class="mobile-more-menu hidden mobile-only" role="menu" aria-label="Mais opções">
-        <button id="m-btn-skills" class="m-pill" title="Atributos de Combate [T]">⚔️</button>
+        <button id="m-btn-skills" class="m-pill" title="Atributos de Combate [T]">⚔️<span id="m-proeza-badge" class="m-pill-badge hidden">0</span></button>
         <button id="m-btn-talents" class="m-pill" title="Árvore de Talentos [N]">✦<span id="m-talents-badge" class="m-pill-badge"></span></button>
         <button id="m-btn-autoloot" class="m-pill" title="Auto-Loot &amp; Drops">🧲</button>
         <button id="btn-mobile-auto-combo" class="m-pill" title="Auto-Combo (liga/desliga)" aria-pressed="false">⚡</button>
