@@ -17,12 +17,12 @@ recortes limpos. Visão geral para revisão: `GameEngine.renderMapOverview(pxPor
 | :--- | :--- | :--- | ---: | :--- |
 | Santuário de Atena (`sanctuary_athena`) | — | 48×36 (hub) | — | **aprovado** + polimento gráfico (PR #31) |
 | Rodório & Jamiel (`death_forest`) | 90×68 | 56×40 | −63% | acabamento v1 (planalto de Jamiel, divisa em degraus, olival) — aguardando aprovação |
-| Asgard (`asgard`) | 90×68 | 56×40 | −63% | layout c4; falta acabamento (lago vazio, blocos de gelo quadrados, anel de pedra) |
-| Ilha da Rainha da Morte (`queen_island`) | 92×70 | 56×40 | −65% | layout c4; falta acabamento (lava em blocos, chão repetitivo, anel cinza) |
-| Santuário de Poseidon (`secret_cavern`) | 88×66 | 56×40 | −61% | layout c4; falta acabamento (piso octogonal repetido, tanques quadrados) |
-| Escadaria Zodiacal / Áries (`twelve_houses`) | 88×100 | 56×40 | −75% | layout c4; falta acabamento (gramado vazio, salão com painéis em grade) |
-| Elísios & Hades (`elysium`) | 90×68 | 56×40 | −63% | layout c4; falta acabamento (mapa partido ao meio, abismo em blocos com emenda) |
-| 11 Casas (Touro → Peixes) | 56×100 | 32×44 | −75% | layout c4; falta acabamento (recorte do templo de Gêmeos com vãos) |
+| Asgard (`asgard`) | 90×68 | 56×40 | −63% | pisos contínuos (trilha de neve batida no anel, água glacial regenerada); falta lago com margem própria e blocos de gelo orgânicos |
+| Ilha da Rainha da Morte (`queen_island`) | 92×70 | 56×40 | −65% | pisos contínuos (calçamento no anel, sem grade); lava em blocos e planalto repetitivo permanecem |
+| Santuário de Poseidon (`secret_cavern`) | 88×66 | 56×40 | −61% | mar exterior contínuo (gerador do Santuário); piso octogonal e tanques quadrados permanecem |
+| Escadaria Zodiacal / Áries (`twelve_houses`) | 88×100 | 56×40 | −75% | gramado contínuo (sem grade); salão com painéis em grade permanece |
+| Elísios & Hades (`elysium`) | 90×68 | 56×40 | −63% | pisos contínuos dos dois lados da fenda; abismo em blocos permanece |
+| 11 Casas (Touro → Peixes) | 56×100 | 32×44 | −75% | recorte do templo de Gêmeos com vãos permanece |
 
 ## Resumo por mapa
 
@@ -85,6 +85,30 @@ Nenhum mob provisório foi necessário neste mapa (ver `docs/MISSING_ASSETS.md`)
 
 ### Rota do Bot
 Circuito fechado anti-horário: Campo (3 clusters) → Arena (2) → Ruínas (3) → Penhasco (3) → Capitão da Guarda → volta ao Campo. Passa pelos 12 clusters, sem becos sem saída; média de 4,8 s entre clusters (máx. 6,5 s, no trecho norte que contorna o Pátio do Relógio).
+
+## Pisos contínuos dos mapas regionais
+
+Os tilesets novos splicados em `mapa/terreno.png` (ids 222–256) vieram como
+"cartões": moldura branca, linha preta e marcas de registro em cada célula — no
+jogo, cada tile virava um quadrado solto (grade visível nos anéis de caça, no mar
+e no gramado). `scripts/polish_regional_art.js` regenera as famílias afetadas com
+geradores determinísticos e paleta amostrada dos próprios sheets:
+
+| Ids | Família | Gerador |
+| :-- | :-- | :-- |
+| 214–217 | trilha de Asgard (neve batida) | `trailTile` (pré-existente) |
+| 218–221, 249–252 | água glacial e mar | `waterTile` (gerador aprovado do Santuário, `polish_sanctuary_art.js`) |
+| 222–227 | grama | `grassTile` (paleta dos tilesets novos) |
+| 228–231 | terra | `soilUserTile` (torrões Worley + cascalho) |
+| 237–240 | estrada de pedra | `slabTile` (lajotas running bond com bisel) |
+| 245–248 | estrada de terra | `soilUserTile` (sulcos de carroça) |
+| 253–256 | calçamento | `cobbleUserTile` (paralelepípedos Worley) |
+| 257–260 | cristal | `crystalTile` (pré-existente) |
+
+Rodar: `git checkout -- web-export/assets/remake/mapa/terreno.png web-export/assets/tiles/terrain_atlas_64.png && node scripts/polish_regional_art.js`
+(escreve as duas folhas; `--preview /tmp/x.png` renderiza as 8 famílias).
+Regressão: `node tests/terrainSeams.test.js` (molduras, anel de lama na água,
+faixa escura na grama, costura por tile).
 
 ## Onde ajustar o respawn
 Arquivo `web-export/data/spawns/<mapa>.json`; o mais específico vence:
