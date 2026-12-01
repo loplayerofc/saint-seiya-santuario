@@ -254,6 +254,9 @@ module.exports = [
         );
         if (!result.ok) return sendJson(res, 400, { ok: false, error: result.error });
         entry.serverTime = Date.now();
+        if (typeof body.sessionId === "string" && body.sessionId.length > 0 && body.sessionId.length <= 64) {
+          entry.saveAuthor = body.sessionId;
+        }
         await pgPersistSave(username, entry);
         persistDb();
         return sendJson(res, 200, Object.assign({ serverTime: entry.serverTime }, result));
@@ -286,6 +289,9 @@ module.exports = [
         );
         if (!result.ok) return sendJson(res, 400, { ok: false, error: result.error });
         entry.serverTime = Date.now();
+        if (typeof body.sessionId === "string" && body.sessionId.length > 0 && body.sessionId.length <= 64) {
+          entry.saveAuthor = body.sessionId;
+        }
         await pgPersistSave(username, entry);
         persistDb();
         return sendJson(res, 200, Object.assign({ serverTime: entry.serverTime }, result));

@@ -145,13 +145,20 @@ const ROUTES = [
       if (activeCraftUsers.has(username)) return sendJson(res, 429, { error: "Operação em andamento." });
       activeCraftUsers.add(username);
       try {
-        await readBody(req); // corpo ignorado: a missão é a ATIVA do save
+        let _claimBody = {};
+        try { _claimBody = await readBody(req) || {}; } catch (_) { _claimBody = {}; }
         const entry = db.saves[username];
         if (!entry || !entry.saveData) return sendJson(res, 404, { error: "Save não encontrado." });
         const saveData = entry.saveData;
 
         const questsState = saveData.quests && typeof saveData.quests === "object" ? saveData.quests : {};
-        const activeQ = QUESTS.find((q) => q.id === questsState.activeId) || QUESTS[0];
+        // Missão ativa; se o id salvo for inválido (cadeia antiga/apagada),
+        // cai para a primeira NÃO concluída — nunca re-concede missão já feita.
+        const completed = Array.isArray(questsState.completed) ? questsState.completed : [];
+        const activeQ = QUESTS.find((q) => q.id === questsState.activeId) ||
+          QUESTS.find((q) => !completed.includes(q.id)) ||
+          QUESTS.find((q) => q.repeatable) ||
+          QUESTS[0];
         if (!activeQ) return sendJson(res, 400, { ok: false, error: "Nenhuma missão disponível." });
         if (Number(saveData.level || 1) < Number(activeQ.minLevel || 1)) {
           return sendJson(res, 400, { ok: false, error: `Requer Nv.${activeQ.minLevel} para esta missão.` });
@@ -165,6 +172,9 @@ const ROUTES = [
         }
 
         entry.serverTime = Date.now();
+        if (typeof _claimBody.sessionId === "string" && _claimBody.sessionId.length > 0 && _claimBody.sessionId.length <= 64) {
+          entry.saveAuthor = _claimBody.sessionId;
+        }
         await pgPersistSave(username, entry);
         persistDb();
         return sendJson(res, 200, {

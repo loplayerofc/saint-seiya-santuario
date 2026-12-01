@@ -44,8 +44,9 @@ for (const it of Object.values(sd.equipment)) {
 assert.strictEqual(sd.constellations.completed.length, 22);
 assert.strictEqual(Object.keys(sd.houses.cleared).length, 12);
 assert.ok(Object.values(sd.abyssRelics.owned).every((lv) => lv === 5));
-assert.ok(Object.values(sd.proezasByChar.pegasus).every((p) => p.level === 10), "Proezas no máximo (Nv.10)");
-assert.ok(sd.proezaPtsByChar.pegasus && sd.proezaPtsByChar.pegasus.earned >= 315, "pontos de proeza = 7 proezas × 45 pts");
+assert.ok(Object.values(sd.proezaTreeByChar.pegasus).every((v) => v === 1), "Árvore completa alocada");
+assert.ok(Object.keys(sd.proezaTreeByChar.pegasus).length >= 71, "nó central + 7 correntes × 10 nós");
+assert.ok(sd.proezaPtsByChar.pegasus && sd.proezaPtsByChar.pegasus.earned >= 250, "pontos de proeza = árvore completa (230 universais + 20 exclusivas)");
 assert.ok(!sd.proezaEquipByChar, "modelo de atributos: nada equipado");
 
 // 4) O próximo save do navegador passa pela guarda sem correções de progresso

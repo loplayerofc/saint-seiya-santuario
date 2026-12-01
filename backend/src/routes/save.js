@@ -61,7 +61,17 @@ module.exports = [
       const task = previousTask.catch(() => {}).then(async () => {
         const oldEntry = db.saves[username] || null;
         const revision = oldEntry ? oldEntry.serverTime : null;
-        if (Object.prototype.hasOwnProperty.call(body, "expectedServerTime") && body.expectedServerTime !== revision) {
+        // Sessão do navegador (por carregamento de página). Se a MESMA sessão
+        // que fez o último save envia uma revision velha, a defasagem veio de
+        // uma mutação interleaved do próprio jogador (resgate de missão,
+        // talentos, forja, progresso offline) — NÃO é outra aba/dispositivo.
+        // Aceita e atualiza a revision; só recusa escritor de outra sessão.
+        const sessionOk = typeof body.sessionId === "string" && body.sessionId.length > 0 &&
+          body.sessionId.length <= 64 &&
+          oldEntry && oldEntry.saveAuthor === body.sessionId;
+        const stale = Object.prototype.hasOwnProperty.call(body, "expectedServerTime") &&
+          body.expectedServerTime !== revision;
+        if (stale && !sessionOk) {
           return { conflict: true };
         }
         const guarded = sanitizeIncomingSave(body.saveData, oldEntry && oldEntry.saveData, {
@@ -75,6 +85,9 @@ module.exports = [
         sanitized.accountName = username; // identidade sempre vem do token
         const now = Math.max(Date.now(), (Number(revision) || 0) + 1);
         const entry = { saveData: sanitized, serverTime: now };
+        if (typeof body.sessionId === "string" && body.sessionId.length > 0 && body.sessionId.length <= 64) {
+          entry.saveAuthor = body.sessionId;
+        }
         // PostgreSQL deve confirmar a gravação antes de anunciar sucesso.
         await pgPersistSave(username, entry);
         db.saves[username] = entry;
@@ -111,6 +124,9 @@ module.exports = [
       const username = getAuthUser(req);
       if (!username) return sendJson(res, 401, { error: "Não autenticado." });
 
+      let _offBody = {};
+      try { _offBody = await readBody(req) || {}; } catch (_) { _offBody = {}; }
+      const offSid = typeof _offBody.sessionId === "string" && _offBody.sessionId.length > 0 && _offBody.sessionId.length <= 64 ? _offBody.sessionId : null;
       const previousTask = saveLocks.get(username) || Promise.resolve();
       const task = previousTask.catch(() => {}).then(async () => {
         const entry = db.saves[username];
@@ -132,6 +148,7 @@ module.exports = [
 
         const nextTime = Math.max(now, (Number(entry.serverTime) || 0) + 1);
         entry.serverTime = nextTime;
+        if (offSid) entry.saveAuthor = offSid;
         // O ganho offline foi calculado pelo próprio servidor: esse tempo não
         // vira "crédito" extra para o próximo save do navegador.
         if (entry.saveData._srv && typeof entry.saveData._srv === "object") entry.saveData._srv.at = nextTime;

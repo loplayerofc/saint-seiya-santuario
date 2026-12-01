@@ -111,10 +111,62 @@ const PROEZA_PTS_PER_MIN = 1.2; // economia difícil: ~1 ponto/50 s de caça rea
 function clampProezas(sd, prevSave, meta = {}) {
   const PZS = G.ProezaSystem;
   if (!PZS || !PZS.getDef || !PZS.getAvailable) return;
+  const TREE = PZS.TREE || (() => {
+    try { return require("../../web-export/js/proezaTreeData.js"); } catch (_) { return null; }
+  })();
   const nowMs = Number((meta && meta.now) || Date.now());
   const prevMs = Number((meta && meta.prevServerTime) || nowMs);
   const elapsedSec = Math.max(0, (nowMs - prevMs) / 1000);
 
+  // ---- Árvore de Proezas: valida alocação (ids conhecidos, do repertório do
+  // Cavaleiro, CONECTADOS a partir do nó central). Nós órfãos/desconhecidos
+  // são descartados e o investimento recalculado pelos nós válidos.
+  const treeInvestedBy = {};
+  if (sd.proezaTreeByChar && typeof sd.proezaTreeByChar === "object") {
+    for (const [cid, alloc] of Object.entries(sd.proezaTreeByChar)) {
+      if (!alloc || typeof alloc !== "object") { delete sd.proezaTreeByChar[cid]; continue; }
+      if (!TREE) { delete sd.proezaTreeByChar[cid]; continue; }
+      const repertoire = new Set(PZS.getAvailable(cid).map((d) => d.id));
+      const pre = {};
+      for (const [nid, v] of Object.entries(alloc)) {
+        if (!v) continue;
+        const node = TREE.NODE_BY_ID[nid];
+        if (!node || node.id === TREE.START_ID) continue;
+        if (node.proId && !repertoire.has(node.proId)) continue; // corrente de outro Cavaleiro
+        pre[nid] = 1;
+      }
+      const valid = TREE.validateAllocation(pre);
+      const kept = valid.cleaned;
+      // Investido nunca excede os pontos conquistados: podaNos (do mais caro,
+      // limpando órfãos) até a conta fechar — jogador honesto nunca é atingido.
+      let budgetEarned = Math.max(0, Math.floor(Number((sd.proezaPtsByChar && sd.proezaPtsByChar[cid] && sd.proezaPtsByChar[cid].earned) || 0)));
+      let guard = 300;
+      let pruned = false;
+      while (TREE.investedOf(kept) > budgetEarned && guard-- > 0) {
+        let worst = null;
+        let worstCost = -1;
+        for (const nid of Object.keys(kept)) {
+          if (nid === TREE.START_ID) continue;
+          const c = TREE.costOf(nid) || 0;
+          if (c >= worstCost) { worstCost = c; worst = nid; }
+        }
+        if (!worst) break;
+        delete kept[worst];
+        const v2 = TREE.validateAllocation(kept);
+        for (const k of Object.keys(kept)) if (!v2.cleaned[k]) delete kept[k];
+        pruned = true;
+      }
+      if ((valid.removed.length || pruned) && meta && meta.accountName) {
+        console.warn(`[AntiCheat] ${meta.accountName}: árvore de proezas de ${cid} ajustada (${valid.removed.length} nó(s) inválido(s)${pruned ? ", poda por pontos" : ""})`);
+      }
+      kept[TREE.START_ID] = 1;
+      sd.proezaTreeByChar[cid] = kept;
+      treeInvestedBy[cid] = TREE.investedOf(kept);
+    }
+  }
+
+  // Bloco legado (níveis por proeza) — só conta investido para Cavaleiros
+  // SEM árvore (saves pré-migração); com árvore, o investido vem dos nós.
   if (sd.proezasByChar && typeof sd.proezasByChar === "object") {
     for (const [cid, blk] of Object.entries(sd.proezasByChar)) {
       if (!blk || typeof blk !== "object") { delete sd.proezasByChar[cid]; continue; }
@@ -125,9 +177,8 @@ function clampProezas(sd, prevSave, meta = {}) {
           delete blk[pid];
           continue;
         }
-        // Nível dentro do teto; acima de 1 deve ser justificado pelos pontos
         slot.level = Math.max(1, Math.min(PZS.MAX_LEVEL, Math.floor(Number(slot.level) || 1)));
-        delete slot.points; // modelo novo não usa barra interna
+        delete slot.points;
       }
     }
   }
@@ -136,8 +187,9 @@ function clampProezas(sd, prevSave, meta = {}) {
     for (const [cid, p] of Object.entries(sd.proezaPtsByChar)) {
       if (!p || typeof p !== "object") { delete sd.proezaPtsByChar[cid]; continue; }
       const blk = (sd.proezasByChar && sd.proezasByChar[cid]) || {};
-      // Custo escalonado: nível L custou Σ_{k=1..L-1} k = L(L-1)/2 pontos
-      const investedOf = (b) => Object.values(b).reduce((a, s) => {
+      const hasTree = Object.prototype.hasOwnProperty.call(treeInvestedBy, cid);
+      // Custo escalonado legado: nível L custou L(L-1)/2 pontos
+      const legacyInvestedOf = (b) => Object.values(b).reduce((a, s) => {
         const L = Math.max(1, Math.min(PZS.MAX_LEVEL, Math.floor(Number(s && s.level)) || 1));
         return a + (L * (L - 1)) / 2;
       }, 0);
@@ -161,24 +213,50 @@ function clampProezas(sd, prevSave, meta = {}) {
           console.warn(`[AntiCheat] ${meta.accountName}: pontos de proeza de ${cid} limitados a ${earned}`);
         }
       }
-      // Investido nunca excede os pontos conquistados: corta níveis forjados
-      // (do maior para o menor) até a conta fechar — jogador honesto nunca é
-      // atingido, pois o cliente só investe pontos que vieram de earned.
-      let guard = 200;
-      while (investedOf(blk) > earned && guard-- > 0) {
-        let best = null;
-        let bestLv = 1;
-        for (const [pid, s] of Object.entries(blk)) {
-          const lv = Math.max(1, Math.floor(Number(s && s.level)) || 1);
-          if (lv > bestLv) { bestLv = lv; best = pid; }
+      // Poda FINAL da árvore com o earned JÁ limitado pelo teto de ritmo
+      // (a poda anterior usava o claimed, que pode ser forjado).
+      if (hasTree && TREE && earned < (treeInvestedBy[cid] || 0)) {
+        const kept = sd.proezaTreeByChar[cid];
+        let guard2 = 300;
+        while (TREE.investedOf(kept) > earned && guard2-- > 0) {
+          let worst = null;
+          let worstCost = -1;
+          for (const nid of Object.keys(kept)) {
+            if (nid === TREE.START_ID) continue;
+            const c = TREE.costOf(nid) || 0;
+            if (c >= worstCost) { worstCost = c; worst = nid; }
+          }
+          if (!worst) break;
+          delete kept[worst];
+          const v2 = TREE.validateAllocation(kept);
+          for (const k of Object.keys(kept)) if (!v2.cleaned[k]) delete kept[k];
         }
-        if (!best) break;
-        blk[best].level = bestLv - 1;
-        if (meta && meta.accountName && guard === 199) {
-          console.warn(`[AntiCheat] ${meta.accountName}: níveis de proeza de ${cid} cortados para bater com os pontos`);
+        treeInvestedBy[cid] = TREE.investedOf(kept);
+        if (meta && meta.accountName) {
+          console.warn(`[AntiCheat] ${meta.accountName}: árvore de proezas de ${cid} podada para bater com os pontos (${treeInvestedBy[cid]} investidos de ${earned} conquistados)`);
         }
       }
-      const invested = investedOf(blk);
+      // Investido nunca excede os pontos conquistados. Para saves com árvore
+      // a poda já aconteceu acima; no legado, corta níveis (do maior para o
+      // menor) até a conta fechar — jogador honesto nunca é atingido, pois o
+      // cliente só investe pontos que vieram de earned.
+      if (!hasTree) {
+        let guard = 200;
+        while (legacyInvestedOf(blk) > earned && guard-- > 0) {
+          let best = null;
+          let bestLv = 1;
+          for (const [pid, s] of Object.entries(blk)) {
+            const lv = Math.max(1, Math.floor(Number(s && s.level)) || 1);
+            if (lv > bestLv) { bestLv = lv; best = pid; }
+          }
+          if (!best) break;
+          blk[best].level = bestLv - 1;
+          if (meta && meta.accountName && guard === 199) {
+            console.warn(`[AntiCheat] ${meta.accountName}: níveis de proeza de ${cid} cortados para bater com os pontos`);
+          }
+        }
+      }
+      const invested = hasTree ? (treeInvestedBy[cid] || 0) : legacyInvestedOf(blk);
       const claimedAvail = Math.max(0, Math.floor(Number(p.avail) || 0));
       const avail = Math.max(0, Math.min(claimedAvail, earned - invested));
       sd.proezaPtsByChar[cid] = { avail, earned, progress: Math.max(0, Math.min((PZS.PROGRESS_PER_POINT || 150) - 0.1, Number(p.progress) || 0)) };
