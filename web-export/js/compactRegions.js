@@ -1134,22 +1134,27 @@
       K.paint(cx - 1, 31, cx + 1, 35, "stone_path");
       K.paint(cx - 1, 11, cx + 1, 14, "stone_path");
       K.markKeep(cx - 1, 11, cx + 1, 35);
-      // MURO RETIFICADO (anel de coliseu SEM serrilhado): lados RETOS
-      // alinhados aos eixos com a MESMA peça reta a cada tile + 1 peça curva
-      // de canto com braseiro em cada quina (absorve a virada). O corredor
-      // central (keep x=cx−1..cx+1) abre os portões N e S no muro.
-      const opts = { pieces: ["coliseu_estrutura_005"], every: 1, flipRight: true };
-      c.wall([[8, 13], [24, 13]], opts);   // norte (portão no centro)
-      c.wall([[8, 31], [24, 31]], opts);   // sul (portão no centro)
-      c.wall([[7, 14], [7, 30]], opts);    // oeste
-      c.wall([[25, 14], [25, 30]], opts);  // leste
-      // cantos curvos com braseiro dourado (espelhados E↔D)
-      for (const [x, y] of [[7, 13], [25, 13], [7, 31], [25, 31]]) {
+      // MURO DE COLISEU ENCAIXADO (estrutura complementar, não "largado"):
+      // as peças retas medem 2 tiles de largura — colocadas em ritmo de 2
+      // tiles elas se encaixam BORDA-A-BORDA (sem meia-sobreposição), com
+      // ameias alternadas (005 lisa / 016 com estandarte) dando ritmo de
+      // arquibancada. Colisão em TODOS os tiles do muro (wall + manual).
+      const wallSeg = (pts) => c.wall(pts, { pieces: ["coliseu_estrutura_005", "coliseu_estrutura_016"], every: 2, flipRight: true });
+      wallSeg([[9, 13], [23, 13]]);    // norte (deixa o vão do portão em cx)
+      wallSeg([[9, 31], [23, 31]]);    // sul
+      wallSeg([[7, 15], [7, 29]]);     // oeste
+      wallSeg([[25, 15], [25, 29]]);   // leste
+      // CANTOS: peça curva de 2×2 com braseiro exatamente no JUNCTION das
+      // duas paredes (fecha o anel visualmente de verdade).
+      for (const [x, y] of [[8, 14], [24, 14], [8, 30], [24, 30]]) {
         K.obj("coliseu_estrutura_010", x, y, { flip: x > cx, light: c.lightOf(130) });
-        K.solidTiles.add(`${x},${y}`);
-        K.markOccupied([[x, y]]);
+        for (const [sx, sy] of [[x - 1, y - 1], [x, y - 1], [x - 1, y], [x, y]]) K.solidTiles.add(`${sx},${sy}`);
+        K.markOccupied([[x - 1, y - 1], [x, y - 1], [x - 1, y], [x, y]]);
       }
-      // portões GÊMEOS N/S: mesma peça, mesma luz quente, centrados no corredor
+      // colisão contínua sob as peças retas também nas linhas inteiras
+      for (let x = 8; x <= 24; x++) { if (Math.abs(x - cx) > 1) { K.solidTiles.add(`${x},13`); K.solidTiles.add(`${x},31`); } }
+      for (let y = 14; y <= 30; y++) { K.solidTiles.add(`7,${y}`); K.solidTiles.add(`25,${y}`); }
+      // portões GÊMEOS N/S: mesma peça, mesma luz quente, centrados no vão
       K.obj("coliseu_estrutura_004", cx, ACY + 9, { allowOnKeep: true, solid: false, light: c.lightOf(150) });
       K.obj("coliseu_estrutura_004", cx, ACY - 9, { allowOnKeep: true, solid: false, light: c.lightOf(150) });
       K.obj("grandemestre_piso_001", cx, ACY, { layer: "ground" });
