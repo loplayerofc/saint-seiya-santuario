@@ -2399,13 +2399,60 @@
       if (ty > 1) layers.overlay[ty - 1][tx] = 405;
     }
 
+    // Remove estruturas sólidas dentro de uma elipse (as colunatas genéricas
+    // atravessavam assinaturas: arena de Touro e lago de Câncer ficavam com
+    // colunas/braseiros no meio do piso/lago).
+    const clearStructuresInEllipse = (ax, ay, arx, ary) => {
+      for (let y = Math.max(1, ay - ary); y <= Math.min(h - 2, ay + ary); y++) {
+        for (let x = Math.max(1, ax - arx); x <= Math.min(w - 2, ax + arx); x++) {
+          const dx = (x - ax) / arx, dy = (y - ay) / ary;
+          if (dx * dx + dy * dy <= 1) { layers.structures[y][x] = -1; layers.structSolid[y][x] = false; }
+        }
+      }
+    };
+
     // Assinatura Arquitetônica Única de cada Casa do Zodíaco
     if (cfg.id === "house_taurus") {
-      // Arena circular com grandes chifres de touro
-      fillTerrainEllipse(terrain, cx, 58, 16, 13, "stone_path");
-      for (const [hx, hy] of [[16, 50], [40, 50], [16, 66], [40, 66], [20, 26], [36, 26]]) {
-        layers.structures[hy][hx] = 421; layers.structSolid[hy][hx] = true; // bull_horns_pillar
+      // ARENA CIRCULAR DE TOURO: piso elíptico limpo, anel de colunatas
+      // exatamente sobre a borda, braseiros alinhados fora do anel, chifres
+      // nos 4 pontos diagonais e mosaico zodiacal no centro. O corredor
+      // central (tapete vermelho) atravessa a arena livre em x = cx.
+      const ax = cx, ay = 58, arx = 16, ary = 13;
+      fillTerrainEllipse(terrain, ax, ay, arx, ary, "stone_path");
+      clearStructuresInEllipse(ax, ay, arx, ary);
+      const inArena = (x, y) => {
+        const dx = (x - ax) / arx, dy = (y - ay) / ary;
+        return dx * dx + dy * dy <= 1;
+      };
+      // tapete real não atravessa o piso da arena (só o corredor até a borda)
+      for (let y = ay - ary; y <= ay + ary; y++) {
+        if (y !== ay && y !== ay - ary && y !== ay + ary) layers.groundDecor[y][ax] = -1;
       }
+      layers.groundDecor[ay][ax] = 415; // zodiac_floor_ring: mosaico central
+      for (let i = 0; i < 24; i++) {
+        const ang = (i / 24) * Math.PI * 2;
+        const px = ax + Math.round(arx * Math.cos(ang));
+        const py = ay + Math.round(ary * Math.sin(ang));
+        if (Math.abs(px - ax) <= 1) continue; // entrada livre pelo corredor central
+        layers.structures[py][px] = i % 2 === 0 ? 324 : 325; // coluna / coluna partida
+        layers.structSolid[py][px] = true;
+        if (i % 4 === 2) { // braseiro radial logo FORA do anel
+          const qx = ax + Math.round((arx + 1.8) * Math.cos(ang));
+          const qy = ay + Math.round((ary + 1.8) * Math.sin(ang));
+          if (qx > 1 && qx < w - 2 && qy > 1 && qy < h - 2 && !inArena(qx, qy)) {
+            layers.structures[qy][qx] = cfg.torchTile || 408;
+            layers.structSolid[qy][qx] = true;
+          }
+        }
+      }
+      // Chifres de touro nos 4 pontos diagonais do anel + par simétrico na antecâmara
+      for (const hang of [Math.PI * 0.25, Math.PI * 0.75, Math.PI * 1.25, Math.PI * 1.75]) {
+        const px = ax + Math.round((arx - 0.5) * Math.cos(hang));
+        const py = ay + Math.round((ary - 0.5) * Math.sin(hang));
+        layers.structures[py][px] = 421; layers.structSolid[py][px] = true; // bull_horns_pillar
+      }
+      layers.structures[26][20] = 421; layers.structSolid[26][20] = true;
+      layers.structures[26][36] = 421; layers.structSolid[26][36] = true;
     } else if (cfg.id === "house_gemini") {
       // Labirinto ilusório espelhado (luz à direita, trevas à esquerda)
       fillTerrainRect(terrain, 5, 36, 24, 82, "crystal_ground");
@@ -2420,6 +2467,7 @@
     } else if (cfg.id === "house_cancer") {
       // Templo espectral com abismo central e ponte vertical + passarela lateral
       fillTerrainEllipse(terrain, cx, 58, 9, 5, "water");
+      clearStructuresInEllipse(cx, 58, 10, 6); // colunatas genéricas não atravessam o lago
       for (let y = 52; y <= 64; y++) {
         for (let x = cx - 2; x <= cx + 2; x++) {
           terrain[y][x] = "cobble";
