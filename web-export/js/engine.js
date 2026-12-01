@@ -1121,6 +1121,8 @@ window.GameEngine = (function () {
       atkSpeedMult *= 1 + Number(bm.attackSpeed || 0.2);
       cdMult *= 1 - Number(bm.cooldownReduction || 0.2);
     }
+    const pzSpeed = getProezaFx() ? getProezaFx().atkSpeedBuffMult() : 1;
+    if (pzSpeed > 1) atkSpeedMult *= pzSpeed;
     return { cdMult, atkSpeedMult };
   }
 
@@ -1499,7 +1501,6 @@ window.GameEngine = (function () {
     if (sel) {
       const d = Math.hypot(sel.x - player.x, sel.y - player.y);
       if (d <= AUTO_COMBO_RANGE) {
-        if (sel.isTrainer) return sel; // treino de magia nos Trainers da PZ
         if (!playerSafe && !isInSafeZone(sel.x, sel.y)) return sel;
         return null; // alvo escolhido pelo jogador está protegido pela Zona Segura
       }
@@ -1582,9 +1583,10 @@ window.GameEngine = (function () {
     const slotSig = (it) => (it ? `${it.id || ""}:${it.rarity || ""}:${it.enhanceLevel || 0}:${it.hpRegenPct || it.hpRegen || 0}:${it.cosmoRegenPct || it.cosmoRegen || 0}` : "");
     const equipSig = `${slotSig(eq.helm)}|${slotSig(eq.chest)}|${slotSig(eq.gauntlets)}|${slotSig(eq.greaves)}|${slotSig(eq.relic)}`;
     const upg = state.upgrades || {};
-    const trBlk = state.trainingByChar && state.trainingByChar[saintId];
-    const trSig = trBlk
-      ? `${trBlk.melee?.level || 1}:${trBlk.cosmo?.level || 1}:${trBlk.attackSpeed?.level || 1}:${trBlk.shielding?.level || 1}:${trBlk.dodge?.level || 1}`
+    const pzBlk = state.proezasByChar && state.proezasByChar[saintId];
+    const pzEq = state.proezaEquipByChar && state.proezaEquipByChar[saintId];
+    const trSig = pzBlk
+      ? Object.keys(pzBlk).map((k) => `${k}lv${pzBlk[k].level || 1}`).join(",") + "|" + (Array.isArray(pzEq) ? pzEq.join(",") : "")
       : "";
     const talSig = (window.TalentSystem && typeof window.TalentSystem.getStateSignature === "function")
       ? window.TalentSystem.getStateSignature(state, saintId)
@@ -1722,18 +1724,36 @@ window.GameEngine = (function () {
       : [saint.signatureSkill, ...C.SHARED_SKILLS].map((s, i) => Object.assign({ slot: i, unlockLevel: 1, unlocked: true }, s));
   }
 
-  function awardTrainingSkill(skillId, points, monsterLevel = null) {
-    if (!window.TrainingSystem || !state) return null;
-    const res = window.TrainingSystem.grantTrainingPoints(state, state.saintId, skillId, points, state.level, monsterLevel);
-    if (res && res.leveledUp) {
-      spawnFxBurst(player.x, player.y - 16, 1);
-      emitParticles(player.x, player.y - 16, "#72e6ff", 20);
-      spawnFloatingText(player.x, player.y - 72, `SKILL AUMENTOU! ${res.skillName} Nv.${res.newLevel}`, "#72e6ff", 1.15);
-      if (window.GameLog) window.GameLog(`Skill aumentou! ${res.icon} ${res.skillName} subiu para o nível ${res.newLevel}!`, "loot");
-      if (uiSyncCb) uiSyncCb();
+  function awardProezaEvent(event, monsterLevel = null) {
+    if (!window.ProezaSystem || !state) return null;
+    const results = window.ProezaSystem.grantByEvent(state, state.saintId, event, monsterLevel);
+    for (const res of results || []) {
+      if (res && res.leveledUp) {
+        spawnFxBurst(player.x, player.y - 16, 1);
+        emitParticles(player.x, player.y - 16, "#ffd54f", 20);
+        spawnFloatingText(player.x, player.y - 72, `PROEZA SUBIU! ${res.name} Nv.${res.newLevel}`, "#ffd54f", 1.15);
+        if (window.GameLog) window.GameLog(`Proeza subiu! ${res.icon} ${res.name} agora nível ${res.newLevel}.`, "loot");
+        if (uiSyncCb) uiSyncCb();
+      }
     }
-    if (window.SkillsWindowUI) window.SkillsWindowUI.render();
-    return res;
+    if (results && results.length && window.SkillsWindowUI) window.SkillsWindowUI.render();
+    return results;
+  }
+
+  // Runtime das Proezas de Combate (contadores/flags de sessão, não persistido).
+  let proezaFxRuntime = null;
+  function getProezaFx() {
+    if (!window.ProezaSystem) return null;
+    if (!proezaFxRuntime) {
+      proezaFxRuntime = window.ProezaSystem.createRuntime({
+        getState: () => state,
+        getCharId: () => (state && state.saintId) || "pegasus",
+        text: (m, msg, color, scale) => spawnFloatingText(m ? m.x : player.x, (m ? m.y - 58 : player.y - 58), msg, color || "#ffd54f", scale || 1.0),
+        log: (msg, kind) => { if (window.GameLog) window.GameLog(msg, kind || "info"); },
+        grantEvent: (event, monsterLevel) => { awardProezaEvent(event, monsterLevel); }
+      });
+    }
+    return proezaFxRuntime;
   }
 
   function switchActiveCharacter(targetId) {
@@ -2949,6 +2969,9 @@ window.GameEngine = (function () {
       }
     }
 
+    const pfx = getProezaFx();
+    const proezaPre = pfx ? pfx.preHit(m, { isSkill, skillId: extraOpts && extraOpts.skillId, kind: extraOpts && extraOpts.kind }) : { mult: 1, forceCrit: false, texts: [] };
+    if (proezaPre && Array.isArray(proezaPre.texts)) for (const ptx of proezaPre.texts) spawnFloatingText(m.x, m.y - 58, ptx.msg, ptx.color, ptx.scale || 1.0);
     const wasSlowed = m.slowTimer > 0;
     const shatterBonus = (isSkill && wasSlowed && damageType === "ice")
       ? Math.max(extraOpts?.shatterBonus || 0, stats.shatterBonus || saint.passive?.shatterBonus || 0)
@@ -2959,10 +2982,10 @@ window.GameEngine = (function () {
     if (markHit.consumed > 0) spawnFloatingText(m.x, m.y - 76, `FINALIZADOR x${markHit.consumed}!`, "#ff5252", 1.1);
     const relicHit = relicFx ? relicFx.preHit(m, isSkill) : null;
     if (relicHit && relicHit.text) spawnFloatingText(m.x, m.y - 90, relicHit.text, "#e1bee7", 1.05);
-    const effectiveRawDmg = Math.round((shatterBonus > 0 ? rawDmg * (1 + shatterBonus) : rawDmg) * markHit.mult * (rift ? rift.playerDmgMult(m) : 1) * (relicHit ? relicHit.mult : 1));
+    const effectiveRawDmg = Math.round((shatterBonus > 0 ? rawDmg * (1 + shatterBonus) : rawDmg) * markHit.mult * (rift ? rift.playerDmgMult(m) : 1) * (relicHit ? relicHit.mult : 1) * (proezaPre && proezaPre.mult ? proezaPre.mult : 1));
 
     const critChance = Math.min(0.85, (stats.critChance || 0.14) + (relicFx ? relicFx.critBonus() : 0));
-    const crit = Math.random() < critChance;
+    const crit = (proezaPre && proezaPre.forceCrit) ? true : Math.random() < critChance;
     let dmg = 0;
     let outColor = color;
     let rollInfo = null;
@@ -3004,6 +3027,7 @@ window.GameEngine = (function () {
     // Bônus temáticos de 5 peças de conjunto e passivas de classe
     if (crit) {
       player.cosmo = Math.min(player.maxCosmo, player.cosmo + 4 + (stats.critCosmoBonus || 0));
+      if (pfx) pfx.onCrit(player);
       if (stats.critDmgBonus > 0) {
         dmg = Math.round(dmg * (1 + stats.critDmgBonus));
       }
@@ -3058,6 +3082,11 @@ window.GameEngine = (function () {
     }
 
     m.hp = Math.max(0, m.hp - dmg);
+    const proezaPost = pfx ? pfx.registerHit(m, { isSkill, skillId: extraOpts && extraOpts.skillId, kind: extraOpts && extraOpts.kind, dmg }) : null;
+    if (proezaPost && proezaPost.extraHitPct > 0 && m.hp > 0) {
+      spawnFloatingText(m.x, m.y - 62, "🌠 CADEIA!", "#ffd54f", 1.0);
+      damageMonster(m, Math.max(1, Math.round(rawDmg * proezaPost.extraHitPct)), isSkill, color, slowInfo, damageType, true, { kind: "extra" });
+    }
     m.hitFlash = 0.14;
     if (essRt) {
       if (essIn && essIn.reflect > 0 && !rift) {
@@ -3116,6 +3145,7 @@ window.GameEngine = (function () {
     }
 
     if (m.hp <= 0) {
+      if (pfx) pfx.onKill(m);
       m.state = "dead";
       if (m.fromSpawnFile && Array.isArray(m.respawnRange)) {
         scheduleSpawnFileRespawn(m);
@@ -3299,20 +3329,14 @@ window.GameEngine = (function () {
     if (target) {
       faceTarget(target.x, target.y);
       const dist = Math.hypot(target.x - player.x, target.y - player.y);
-      const trLv = target.isTrainer ? "trainer" : target.level;
       // Golpe básico (grátis) escala com o nível: characters.json > skillTuning.basicAttackPower
       const basicPow = window.CharacterManager && window.CharacterManager.getBasicAttackPower
         ? window.CharacterManager.getBasicAttackPower(state.level)
         : 1;
       if (dist <= 95) {
-        damageMonster(target, Math.round(stats.atk * basicPow), false, "#ffffff", null, "physical");
+        damageMonster(target, Math.round(stats.atk * basicPow), false, "#ffffff", null, "physical", false, { kind: "basic" });
         player.cosmo = Math.min(stats.maxCosmo, player.cosmo + 2 + Math.round(stats.maxCosmo * 0.012));
-        if (target.isTrainer) target.lastTrainerHitAt = Date.now();
-        awardTrainingSkill("attackSpeed", target.isTrainer ? 4.2 : 2.0, trLv);
-        awardTrainingSkill("melee", target.isTrainer ? 3.2 : 2.2, trLv);
-        if (target.isTrainer) {
-          awardTrainingSkill("shielding", 1.8, trLv);
-        }
+        awardProezaEvent("hit", target.level);
         if (!fastForwardActive && window.NetworkSync && window.NetworkSync.reportCombatHit) {
           window.NetworkSync.reportCombatHit(state.saintId, CM ? CM.getStance().id : "balanced", stats.atk);
         }
@@ -3331,9 +3355,7 @@ window.GameEngine = (function () {
           slowInfo: null
         });
         player.cosmo = Math.min(stats.maxCosmo, player.cosmo + 1 + Math.round(stats.maxCosmo * 0.008));
-        if (target.isTrainer) target.lastTrainerHitAt = Date.now();
-        awardTrainingSkill("attackSpeed", target.isTrainer ? 3.2 : 1.6, trLv);
-        awardTrainingSkill("melee", target.isTrainer ? 2.4 : 1.6, trLv);
+        awardProezaEvent("hit", target.level);
         return true;
       }
     }
@@ -3421,6 +3443,7 @@ if (guidedTarget && (effShape === "single" || effShape === "circle" || effShape 
       if (m.id === guidedTarget.id || (aoeRad > 0 && Math.hypot(m.x - guidedTarget.x, m.y - guidedTarget.y) <= aoeRad)) {
         damageMonster(m, projDmg, true, fxCol, slowInfo, dType, hasCharFx, {
           shatterBonus: skill.shatterBonus || 0,
+          skillId: skill.id,
           effects: hitEffects
         });
         hitList.push(m);
@@ -3492,6 +3515,7 @@ const maxTargetFx = perTargetFx ? 6 : 3;
 for (const m of targets) {
   damageMonster(m, Math.round(stats.atk * effMult * chainMult * skillMapScale), true, fxCol, slowInfo, dType, hasCharFx, {
     shatterBonus: skill.shatterBonus || 0,
+    skillId: skill.id,
     effects: hitEffects
   });
   if (hasCharFx && hits < maxTargetFx) {
@@ -3708,16 +3732,6 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
       triggerCharacterBuff();
     }
 
-    // Treino passivo de Magic Level (Cosmo) por gasto de Cosmo e uso nos Trainers
-    const nearTrainer = monsters.some((m) => m.isTrainer && Math.hypot(m.x - player.x, m.y - player.y) <= 260);
-    const firstMobLv = nearTrainer
-      ? "trainer"
-      : (monsters.find((m) => m.id === selectedMonsterId && m.state !== "dead")?.level || state.level);
-    // Treino de Cosmo pela fração do Cosmo gasta (não pelo valor bruto, que cresce com o nível)
-    const cosmoTrainPts = skill.cosmoPct > 0
-      ? Math.min(skill.cost * 0.14, 1.2 + skill.cosmoPct * 60)
-      : skill.cost * 0.14;
-    awardTrainingSkill("cosmo", nearTrainer ? Math.max(2.4, cosmoTrainPts * 2) : Math.max(1.2, cosmoTrainPts), firstMobLv);
     if (window.NetworkSync && window.NetworkSync.reportCombatSkill) {
       window.NetworkSync.reportCombatSkill(state.saintId, idx);
     }
@@ -4011,34 +4025,6 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
 
     const nowMs = Date.now();
     for (const m of monsters) {
-      if (m.isTrainer) {
-        m.state = "trainer";
-        m.moving = false;
-        if (m.hitFlash > 0) m.hitFlash = Math.max(0, m.hitFlash - dt);
-        if (m.attackAnim > 0) m.attackAnim = Math.max(0, m.attackAnim - dt);
-        if (m.hp < m.maxHp) {
-          m.hp = Math.min(m.maxHp, m.hp + m.maxHp * 0.28 * dt);
-        }
-        const dTrainer = Math.hypot(player.x - m.x, player.y - m.y);
-        const activelySparring = selectedMonsterId === m.id || (nowMs - (m.lastTrainerHitAt || 0)) <= 4500 || m.hitFlash > 0;
-        if (dTrainer <= 145 && activelySparring && trainerSparGlobalCd <= 0) {
-          trainerSparGlobalCd = 1.05;
-          setEntityFacing(m, player.x - m.x, player.y - m.y);
-          m.attackAnim = 0.22;
-          emitParticles(player.x, player.y - 18, "#80deea", 7);
-          const dodgeRoll = Math.random() < Math.min(0.45, 0.10 + (playerStats.dodgeBonus || 0));
-          if (dodgeRoll) {
-            spawnFloatingText(player.x, player.y - 44, "ESQUIVA +TREINO", "#80deea", 0.88);
-            awardTrainingSkill("dodge", 4.0, "trainer");
-            awardTrainingSkill("shielding", 2.2, "trainer");
-          } else {
-            spawnFloatingText(player.x, player.y - 44, "ESCUDO +TREINO", "#90caf9", 0.88);
-            awardTrainingSkill("shielding", 3.8, "trainer");
-            awardTrainingSkill("dodge", 1.8, "trainer");
-          }
-        }
-        continue;
-      }
       if (m.state === "dead") {
         if (m.noRespawn) continue;
         const tickRate = (m.isBoss || m.isMiniBoss || m.fromSpawnFile) ? 1.0 : lowPopBoost;
@@ -4225,7 +4211,8 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
             });
             if (!evadeRes.hit || evadeRes.dodged) {
               spawnFloatingText(player.x, player.y - 46, "ESQUIVOU!", "#80deea", 1.0);
-              awardTrainingSkill("dodge", 5.5, m.level);
+              awardProezaEvent("dodge", m.level);
+              if (getProezaFx()) getProezaFx().onDodge(m);
               if (window.GameLog) window.GameLog(`Você esquivou do ataque de ${m.name}!`, "info");
               continue;
             }
@@ -4298,6 +4285,8 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
             window.GameLog(`[DEBUG DMG] ${m.name} (Nv.${m.level}) -> Você | base=${m.atk} | var=${vTxt} | defMit=${dTxt} (DEF ${effectiveDef}) | mults=${mTxt}${capTxt} | final=${dmg}`, "warn");
           }
 
+          const pzTakenMult = getProezaFx() ? getProezaFx().dmgTakenMult(player) : 1;
+          dmg = Math.max(1, Math.round(dmg * pzTakenMult));
           player.hp -= dmg;
           player.hitFlash = 0.16;
           if (mEssRt) {
@@ -4322,8 +4311,15 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
             }
           }
           if (relicFx) relicFx.onPlayerHurt(dmg, playerStats.maxHp);
-          awardTrainingSkill("shielding", 2.6, m.level);
-          awardTrainingSkill("dodge", 1.2, m.level);
+          awardProezaEvent("block", m.level);
+          {
+            const pRef = getProezaFx() ? getProezaFx().onHurt(dmg, player) : null;
+            if (pRef && pRef.reflect > 0 && m.hp > 1) {
+              m.hp = Math.max(1, m.hp - pRef.reflect);
+              m.hitFlash = 0.14;
+              spawnFloatingText(m.x, m.y - 50, `🛡 -${pRef.reflect}`, "#90caf9", 0.9);
+            }
+          }
           spawnFloatingText(player.x, player.y - 42, (heavy ? "GOLPE CÓSMICO -" : "-") + dmg, heavy ? "#ff9800" : "#ff6b6b", heavy ? 1.08 : 0.92);
           if (window.GameLog && (heavy || dmg > playerStats.maxHp * 0.08)) {
             window.GameLog(`${m.name} causou ${dmg} de dano em você.`, "warn");
@@ -4337,6 +4333,19 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
 
   /** Vida zerada: Renascer da Fênix, revive de Sagitário ou morte. true = sobreviveu. */
   function resolvePlayerLethal(playerStats) {
+    const pzRevive = getProezaFx() ? getProezaFx().tryRevive(playerStats) : null;
+    if (pzRevive) {
+      player.hp = Math.max(1, Math.round(playerStats.maxHp * pzRevive.hpPct));
+      player.cosmo = Math.max(player.cosmo, Math.round(playerStats.maxCosmo * pzRevive.hpPct * 0.5));
+      player.invulnTimer = Math.max(player.invulnTimer, 1.6);
+      player.invulnFx = "flame";
+      emitParticles(player.x, player.y - 20, "#ff7043", 30);
+      spawnFxBurst(player.x, player.y - 20, 0);
+      spawnFloatingText(player.x, player.y - 68, "🔥 CHAMA IMORTAL!", "#ff9800", 1.25);
+      if (window.GameLog) window.GameLog("A Chama Imortal te fez renascer no meio do combate!", "loot");
+      if (uiSyncCb) uiSyncCb();
+      return true;
+    }
     if ((playerStats.phoenixRevivePct || 0) > 0 && !player.phoenixReviveUsed) {
       player.phoenixReviveUsed = true;
       player.hp = Math.max(1, Math.round(playerStats.maxHp * playerStats.phoenixRevivePct));
@@ -4419,36 +4428,7 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
     state.xp = pen.newXp;
     state.gold = pen.newGold;
 
-    // Penalidade nas skills de treino (PvP: -1 nível na maior skill > 1; PvE: -20% da barra atual)
-    const saintId = state.saintId || "pegasus";
-    const trBlk = state.trainingByChar && state.trainingByChar[saintId];
     let skillNote = "";
-    if (trBlk) {
-      if (isPvpDeath) {
-        let bestSk = null;
-        let bestLv = 1;
-        for (const k of Object.keys(trBlk)) {
-          const sk = trBlk[k];
-          if (sk && Number(sk.level || 1) > bestLv) {
-            bestLv = Number(sk.level || 1);
-            bestSk = k;
-          }
-        }
-        if (bestSk) {
-          trBlk[bestSk].level = Math.max(1, bestLv - 1);
-          trBlk[bestSk].xp = 0;
-          skillNote = ` e -1 nível em ${bestSk}`;
-        }
-      } else if (pen.skillBarLossPct > 0) {
-        for (const k of Object.keys(trBlk)) {
-          const sk = trBlk[k];
-          if (sk && Number(sk.xp || 0) > 0) {
-            sk.xp = Math.max(0, Math.round(sk.xp * (1 - pen.skillBarLossPct)));
-          }
-        }
-        skillNote = " e -20% da barra de skills";
-      }
-    }
 
     if (pen.disableBotOnDeath && window.BotManager && typeof window.BotManager.onPlayerDeath === "function") {
       window.BotManager.onPlayerDeath(pen);
@@ -4475,6 +4455,10 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
 
   function update(dt) {
     if (!currentMap || !state) return;
+    {
+      const pfxTick = getProezaFx();
+      if (pfxTick) { pfxTick.tick(dt); pfxTick.tickLowHp(player); }
+    }
     debugElapsed += dt;
     if (peerPlayers.length) {
       const sNow = serverClock.now();
@@ -4779,6 +4763,8 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
             if (m.id === target.id || Math.hypot(m.x - target.x, m.y - target.y) <= pr.aoeRadiusPx) {
               damageMonster(m, pr.dmg, pr.isSkill, pr.color, pr.slowInfo || null, pr.damageType || "cosmic", useProjFx, {
                 shatterBonus: pr.shatterBonus || 0,
+                skillId: pr.skillId || null,
+                kind: pr.isSkill ? "skill" : "basic",
                 effects: pr.effects
               });
               hitCount++;
@@ -4798,6 +4784,8 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
         } else {
           damageMonster(target, pr.dmg, pr.isSkill, pr.color, pr.slowInfo || null, pr.damageType || "cosmic", useProjFx, {
             shatterBonus: pr.shatterBonus || 0,
+            skillId: pr.skillId || null,
+            kind: pr.isSkill ? "skill" : "basic",
             effects: pr.effects
           });
         }
@@ -6753,18 +6741,6 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
     getCharacterBuffStatus,
     equipItemById,
     retreatToSanctuary,
-    walkToTrainers: () => {
-      if (!currentMap) return;
-      const sancMap = window.WorldMaps && window.WorldMaps.getMap ? window.WorldMaps.getMap("sanctuary_athena") : null;
-      const tt = (sancMap && sancMap.trainerTile) || { x: 6, y: 19 };
-      if (currentMap.id !== "sanctuary_athena") {
-        loadRegion("sanctuary_athena", tt.x, tt.y, { manualTeleport: true });
-        if (window.GameLog) window.GameLog("Teleportado para o Campo dos Trainers no Santuário de Atena!", "info");
-        return;
-      }
-      moveTarget = { x: (currentMap.trainerTile ? tt.x : 5) * TS + 32, y: (currentMap.trainerTile ? tt.y : 19) * TS + 32 };
-      if (window.GameLog) window.GameLog("Caminhando até os Trainers (Ala Esquerda do Santuário)...", "info");
-    },
     pickupDrop,
     sellItemsByFilter,
     sellStack,

@@ -44,7 +44,8 @@ for (const it of Object.values(sd.equipment)) {
 assert.strictEqual(sd.constellations.completed.length, 22);
 assert.strictEqual(Object.keys(sd.houses.cleared).length, 12);
 assert.ok(Object.values(sd.abyssRelics.owned).every((lv) => lv === 5));
-assert.ok(Object.values(sd.trainingByChar.pegasus).every((t) => t.level >= 150));
+assert.ok(Object.values(sd.proezasByChar.pegasus).every((p) => p.level === 5), "Proezas no máximo (Nv.5)");
+assert.strictEqual(sd.proezaEquipByChar.pegasus.filter(Boolean).length, 3, "3 proezas equipadas");
 
 // 4) O próximo save do navegador passa pela guarda sem correções de progresso
 const { sanitizeIncomingSave } = require(path.join(ROOT, "backend", "src", "anticheat"));

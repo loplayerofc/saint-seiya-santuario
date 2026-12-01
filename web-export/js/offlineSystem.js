@@ -48,7 +48,6 @@
     let Maps = d.Maps || d.WorldMaps || g.WorldMaps || null;
     let Craft = d.Craft || d.CraftManager || g.CraftManager || null;
     let Frag = d.Frag || d.FragmentSystem || g.FragmentSystem || null;
-    let Train = d.Train || d.TrainingSystem || g.TrainingSystem || null;
     let Tal = d.Tal || d.TalentSystem || g.TalentSystem || null;
     let Bal = d.Bal || d.BalanceSystem || g.BalanceSystem || null;
 
@@ -58,11 +57,10 @@
       if (!Maps) try { Maps = require("./maps.js"); } catch (_) {}
       if (!Craft) try { Craft = require("./craftManager.js"); } catch (_) {}
       if (!Frag) try { Frag = require("./fragmentSystem.js"); } catch (_) {}
-      if (!Train) try { Train = require("./trainingSystem.js"); } catch (_) {}
       if (!Tal) try { Tal = require("./talentSystem.js"); } catch (_) {}
       if (!Bal) try { Bal = require("./balanceSystem.js"); } catch (_) {}
     }
-    return { PS, CM, Maps, Craft, Frag, Train, Tal, Bal };
+    return { PS, CM, Maps, Craft, Frag, Tal, Bal };
   }
 
   function makeRng(seed) {
@@ -452,12 +450,11 @@
 
     const cappedSec = Math.min(rawSec, MAX_OFFLINE_SEC);
     const deps = resolveDeps(opts.deps);
-    const { PS, CM, Craft, Frag, Train, Tal } = deps;
+    const { PS, CM, Craft, Frag, Tal } = deps;
     const xpRateMult = Math.max(0.1, Number(opts.xpRateMult ?? (typeof window !== "undefined" && window.SSConfig ? window.SSConfig.XP_RATE_MULT : DEFAULT_XP_RATE_MULT)));
     const rng = makeRng(opts.seed);
 
     if (CM && typeof CM.ensureState === "function") CM.ensureState(state);
-    if (Train && typeof Train.ensureTrainingState === "function") Train.ensureTrainingState(state);
     if (Craft && typeof Craft.ensureState === "function") Craft.ensureState(state);
     if (Tal && typeof Tal.ensureState === "function") Tal.ensureState(state);
 
@@ -480,16 +477,8 @@
     };
 
     if (zoneInfo.mode === "trainer") {
-      if (Train && typeof Train.grantTrainingPoints === "function") {
-        const hits = Math.max(1, Math.floor(cappedSec / 0.9));
-        recordSkillRes(Train.grantTrainingPoints(state, sid, "melee", hits * 2.6, state.level, "trainer"));
-        recordSkillRes(Train.grantTrainingPoints(state, sid, "attackSpeed", hits * 3.2, state.level, "trainer"));
-        // Treino offline estilo Tibia (até 12 h): Magic Level sobe no ritmo das
-        // técnicas e o sparring dos Trainers também treina Defesa e Esquiva.
-        recordSkillRes(Train.grantTrainingPoints(state, sid, "cosmo", cappedSec * 2.4, state.level, "trainer"));
-        recordSkillRes(Train.grantTrainingPoints(state, sid, "shielding", hits * 1.5, state.level, "trainer"));
-        recordSkillRes(Train.grantTrainingPoints(state, sid, "dodge", hits * 0.8, state.level, "trainer"));
-      }
+      // Trainers removidos: não há mais progresso estacionado/offline. Saves
+      // parados na área antiga caem aqui apenas sem ganhos de skill.
       state.lastSavedAt = Date.now();
       return {
         mode: "trainer",
@@ -700,19 +689,6 @@
     }
 
     state.shards = Math.max(0, Number(state.shards || 0)) + shardsEarnedTotal;
-
-    if (Train && typeof Train.grantTrainingPoints === "function" && pool.length > 0) {
-      const refMobLv = pool[0].level || state.level;
-      const totalBasicSwings = Math.max(1, Math.round(cappedSec * timing.basicActionsPerSec * 0.75));
-      const totalCosmoSpent = Math.max(1, Math.round(cappedSec * timing.cosmoSpentPerSec * 0.85));
-      const totalHitsTaken = Math.max(1, Math.round(cappedSec / 2.2));
-
-      recordSkillRes(Train.grantTrainingPoints(state, sid, "melee", totalBasicSwings * 2.6, state.level, refMobLv));
-      recordSkillRes(Train.grantTrainingPoints(state, sid, "attackSpeed", totalBasicSwings * 3.2, state.level, refMobLv));
-      recordSkillRes(Train.grantTrainingPoints(state, sid, "cosmo", totalCosmoSpent * 0.22, state.level, refMobLv));
-      recordSkillRes(Train.grantTrainingPoints(state, sid, "shielding", totalHitsTaken * 3.0 * 0.6, state.level, refMobLv));
-      recordSkillRes(Train.grantTrainingPoints(state, sid, "dodge", totalHitsTaken * 1.6, state.level, refMobLv));
-    }
 
     const endLevel = state.level;
     const levelsGained = Math.max(0, endLevel - startLevel);

@@ -17,7 +17,7 @@ const BS = require(path.join(JS_DIR, "balanceSystem.js"));
 const PS = require(path.join(JS_DIR, "progression.js"));
 const SS = require(path.join(JS_DIR, "starSystem.js"));
 const CM_Char = require(path.join(JS_DIR, "characterManager.js"));
-const TS = require(path.join(JS_DIR, "trainingSystem.js"));
+const PZ = require(path.join(JS_DIR, "proezaSystem.js"));
 const SkS = require(path.join(JS_DIR, "skillSystem.js"));
 const CM = require(path.join(JS_DIR, "combatManager.js"));
 const CM_Craft = require(path.join(JS_DIR, "craftManager.js"));
@@ -30,7 +30,6 @@ const dropCfg = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "drops.json"), "u
 const pacingCfg = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "pacing.json"), "utf8"));
 const charCfg = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "characters.json"), "utf8"));
 const starCfg = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "stars.json"), "utf8"));
-const trainCfg = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "training.json"), "utf8"));
 const skillCfg = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "skills.json"), "utf8"));
 const combatCfg = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "combat.json"), "utf8"));
 const setsCfg = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "craft_sets.json"), "utf8"));
@@ -40,9 +39,8 @@ const matCfg = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "craft_materials.j
 BS.init(balanceCfg);
 PS.init(progCfg, mobCfg, dropCfg, pacingCfg);
 SS.init(starCfg);
-TS.init(trainCfg);
 SkS.init(skillCfg);
-CM_Char.init(charCfg, SS, TS, PS);
+CM_Char.init(charCfg, SS, PZ, PS);
 CM.init(combatCfg);
 CM_Craft.init(setsCfg, recCfg, matCfg, dropCfg);
 if (ESS) ESS.init(JSON.parse(fs.readFileSync(path.join(DATA_DIR, "essences.json"), "utf8")), mobCfg);
@@ -81,7 +79,6 @@ function buildBenchmarkState(level, stars = 1, charId = "pegasus") {
   }
   const effectiveStars = Math.max(1, Math.min(7, stars || (1 + Math.min(6, Math.floor(lv / 90)))));
   const starTier = lv < 150 ? "bronze" : lv < 350 ? "silver" : "gold";
-  const trainLv = lv <= 1 ? 1 : Math.min(60, Math.max(1, Math.round(lv * 0.10)));
   return {
     saintId: charId,
     level: lv,
@@ -91,15 +88,14 @@ function buildBenchmarkState(level, stars = 1, charId = "pegasus") {
     upgrades: { atkLevel: upLv, hpLevel: upLv, cosmoLevel: upLv },
     equipment: eq,
     characters: { [charId]: { unlocked: true, level: lv, starTier, stars: effectiveStars } },
-    trainingByChar: {
-      [charId]: {
-        melee: { level: trainLv, points: 0 },
-        cosmo: { level: trainLv, points: 0 },
-        shielding: { level: trainLv, points: 0 },
-        dodge: { level: Math.max(1, Math.floor(trainLv * 0.7)), points: 0 }
-      }
+    proezasByChar: {
+      // proezas escalam com o nível do personagem (como o treino antigo fazia)
+      [charId]: Object.fromEntries(PZ.getAvailable(charId).map((d) => [d.id, { points: 0, level: Math.min(PZ.MAX_LEVEL, 1 + Math.floor(lv / 120)) }]))
     },
-    trainingShared: {},
+    proezaEquipByChar: {
+      // build de combate: dano físico + dano de magia + defesa (paridade com o treino antigo)
+      [charId]: ["pro_pressao", "pro_fluxo", "pro_guarda"].filter((id) => PZ.getDef(id))
+    },
     fragments: {}
   };
 }
@@ -271,7 +267,7 @@ function createEnginePlayerAttacker({ state, pStats, charId, mob, rng = Math.ran
  * (fúria/fervor/golpe pesado/duplo, quebra-armadura, veneno, dreno, vampirismo)
  * e o teto por golpe (sem hit-kill).
  */
-function makeStriker({ mob, level, pStats, maxPct, mInterval, stance }, essRt) {
+function makeStriker({ mob, level, pStats, maxPct, mInterval, stance, rng }, essRt) {
   const debuffs = [];
   const dot = { left: 0, rate: 0 };
   return {
@@ -284,15 +280,16 @@ function makeStriker({ mob, level, pStats, maxPct, mInterval, stance }, essRt) {
       return Math.max(0, d);
     },
     strike(t, out) {
-      const evade = CM.computeHitAndDodge({ attackerLv: mob.level, defenderLv: level, dodgeBonus: pStats.dodgeBonus || 0, stance, isPlayerAttacking: false });
+      const evade = CM.computeHitAndDodge({ attackerLv: mob.level, defenderLv: level, dodgeBonus: pStats.dodgeBonus || 0, stance, isPlayerAttacking: false, rng: rng || Math.random });
       if (!evade.hit || evade.dodged) return [];
-      const heavy = (mob.isBoss && Math.random() < 0.25) || (mob.isMiniBoss && Math.random() < 0.16);
+      const heavy = (mob.isBoss && (rng || Math.random)() < 0.25) || (mob.isMiniBoss && (rng || Math.random)() < 0.16);
       const og = ESS && essRt ? ESS.outgoing(essRt) : { mult: 1, hits: 1 };
       for (let i = debuffs.length - 1; i >= 0; i--) if (debuffs[i].until <= t) debuffs.splice(i, 1);
       const defMult = Math.max(0.5, 1 - debuffs.reduce((a, d) => a + d.pct, 0));
       const dmgs = [];
       for (let h = 0; h < og.hits; h++) {
         const roll = BS.computeDamage({
+          rng: rng || Math.random,
           attackerAtk: mob.atk,
           defenderDef: Math.round(pStats.def * defMult),
           skillMult: (heavy ? (mob.isBoss ? 1.45 : 1.25) : 1) * og.mult,
@@ -336,7 +333,7 @@ function simulateRealisticTtk({ level, charId = "pegasus", mob, hpOverride = nul
   const maxPct = BS.getMonsterHitCapPct
     ? BS.getMonsterHitCapPct(level, mob.level, { isBoss: mob.isBoss || mob.isMiniBoss, regionId: mob.regionId })
     : BS.getMaxHitPctForContext(level, { isBoss: mob.isBoss || mob.isMiniBoss, regionId: mob.regionId });
-  const strikeCtx = { mob: mob0, level, pStats, maxPct, mInterval, stance: CM.getStance("balanced") };
+  const strikeCtx = { mob: mob0, level, pStats, maxPct, mInterval, stance: CM.getStance("balanced"), rng };
   let total = 0;
   for (let r = 0; r < runs; r++) {
     const atk = createEnginePlayerAttacker({ state, pStats, charId, mob: mob0, rng, metaAtkPct });
@@ -373,6 +370,10 @@ function simulateScenario({ level = 1, stars = null, charId = "pegasus", monster
   const armorTierMults = progCfg.combatBalance.armorTierMultipliers || [1, 1.12, 1.26, 1.42];
   const armorMult = armorTierMults[state.tier] || 1.0;
   const pStats = CM_Char.computeCharacterStats(state, charId, { atkMult: armorMult, hpMult: armorMult }, SLOTS);
+  // Proezas também reduzem o castigo recebido no engine real (atordoamentos de
+  // Pressão/Corrente/Caixão derrubam o uptime do monstro). Fator equivalente.
+  const pzLvScen = Math.min(PZ.MAX_LEVEL, 1 + Math.floor(level / 120));
+  const mobDmgShrink = 1 - 0.03 * (pzLvScen - 1);
 
   const mob = monsterId
     ? mobCfg.monsters.find((m) => m.id === monsterId)
@@ -399,7 +400,8 @@ function simulateScenario({ level = 1, stars = null, charId = "pegasus", monster
   let cosmoSpent = 0;
   let cosmoTime = 0;
   let cosmoEndPct = 0;
-  const strikeCtx = { mob, level, pStats, maxPct, mInterval, stance };
+  const mobForStrikes = Object.assign({}, mob, { atk: mob.atk * mobDmgShrink });
+  const strikeCtx = { mob: mobForStrikes, level, pStats, maxPct, mInterval, stance, rng: null };
 
   for (let c = 0; c < combats; c++) {
     let pHp = pStats.maxHp;

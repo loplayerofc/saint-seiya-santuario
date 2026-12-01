@@ -9,7 +9,6 @@ const { spawn } = require("child_process");
 const PS = require("../web-export/js/progression.js");
 const SS = require("../web-export/js/starSystem.js");
 const FS = require("../web-export/js/fragmentSystem.js");
-const Train = require("../web-export/js/trainingSystem.js");
 const Craft = require("../web-export/js/craftManager.js");
 const Tal = require("../web-export/js/talentSystem.js");
 const CM = require("../web-export/js/characterManager.js");
@@ -23,7 +22,6 @@ const pacingData = require("../web-export/data/pacing.json");
 const charsData = require("../web-export/data/characters.json");
 const starsData = require("../web-export/data/stars.json");
 const fragData = require("../web-export/data/fragment_drops.json");
-const trainData = require("../web-export/data/training.json");
 const balData = require("../web-export/data/balance.json");
 const zonesData = require("../web-export/data/zones.json");
 const areasIdx = require("../web-export/data/areas/index.json");
@@ -34,7 +32,6 @@ const craftMats = require("../web-export/data/craft_materials.json");
 PS.init(progData, mobData, dropData, pacingData);
 SS.init(starsData);
 FS.init(fragData, charsData);
-Train.init(trainData);
 Craft.init(craftSets, craftRecipes, craftMats, dropData);
 Tal.init(require("../web-export/data/talents/config.json"), {
   pegasus: require("../web-export/data/talents/pegasus.json"),
@@ -54,7 +51,6 @@ OfflineSystem.init({
   WorldMaps: Maps,
   CraftManager: Craft,
   FragmentSystem: FS,
-  TrainingSystem: Train,
   TalentSystem: Tal
 });
 
@@ -147,7 +143,7 @@ async function test(name, fn) {
     assert.ok(repGeared.kills > repNaked.kills, `Personagem equipado (${repGeared.kills} KPH) deve farmar mais rápido que sem set (${repNaked.kills} KPH)`);
   });
 
-  await test("2. Subida real de múltiplos níveis, pontos de talento e skills durante caça offline", () => {
+  await test("2. Subida real de múltiplos níveis e pontos de talento durante caça offline (proezas NÃO evoluem offline)", () => {
     const st = {
       saintId: "pegasus",
       regionId: "death_forest",
@@ -166,10 +162,11 @@ async function test(name, fn) {
     assert.strictEqual(st.level, rep.endLevel);
     assert.strictEqual(st.characters.pegasus.level, rep.endLevel);
     assert.ok(rep.talentPointsGained >= 1, "Cruzar Nv.20 offline deve contabilizar ponto de talento");
-    assert.ok(st.trainingByChar.pegasus.melee.level > 1 || st.trainingByChar.pegasus.melee.points > 0, "Skills devem evoluir offline");
+    const pzSlots = Object.values((st.proezasByChar && st.proezasByChar.pegasus) || {});
+    assert.ok(pzSlots.every((s) => (s.level || 1) === 1 && (s.points || 0) === 0), "Proezas NÃO evoluem offline (só em combate real)");
   });
 
-  await test("3. Modo Trainer no Santuário evolui skills com bônus de Trainer quando estacionado nos bonecos", () => {
+  await test("3. Área dos antigos Trainers no Santuário não rende mais progresso parado", () => {
     const st = {
       saintId: "pegasus",
       regionId: "sanctuary_athena",
@@ -183,7 +180,8 @@ async function test(name, fn) {
     const rep = OfflineSystem.simulateAndApply(st, 1800, { xpRateMult: 1.0, seed: 99 });
     assert.strictEqual(rep.mode, "trainer");
     assert.strictEqual(rep.kills, 0);
-    assert.ok(st.trainingByChar.pegasus.melee.level >= 5, "30 min nos Trainers deve evoluir Melee significativamente");
+    const pzSlotsT = Object.values((st.proezasByChar && st.proezasByChar.pegasus) || {});
+    assert.ok(pzSlotsT.every((s) => (s.level || 1) === 1 && (s.points || 0) === 0), "Trainers removidos: nada evolui parado");
   });
 
   await test("4. main.js mantém o loop ativo em segundo plano (sem congelar em requestAnimationFrame quando document.hidden)", () => {

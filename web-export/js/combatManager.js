@@ -1,10 +1,10 @@
 (function (root, factory) {
   if (typeof module === "object" && module.exports) {
-    module.exports = factory(require("./progression.js"), require("./trainingSystem.js"));
+    module.exports = factory(require("./progression.js"));
   } else {
-    root.CombatManager = factory(root.ProgressionSystem, root.TrainingSystem);
+    root.CombatManager = factory(root.ProgressionSystem);
   }
-}(typeof window !== "undefined" ? window : globalThis, function (ProgressionSystem, TrainingSystem) {
+}(typeof window !== "undefined" ? window : globalThis, function (ProgressionSystem) {
   "use strict";
 
   const DEFAULT_COMBAT = {

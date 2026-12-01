@@ -4,7 +4,7 @@
       require("./progression.js"),
       require("./starSystem.js"),
       require("./fragmentSystem.js"),
-      require("./trainingSystem.js"),
+      require("./proezaSystem.js"),
       require("./talentSystem.js")
     );
   } else {
@@ -12,11 +12,11 @@
       root.ProgressionSystem,
       root.StarSystem,
       root.FragmentSystem,
-      root.TrainingSystem,
+      root.ProezaSystem,
       root.TalentSystem
     );
   }
-}(typeof window !== "undefined" ? window : globalThis, function (ProgressionSystem, StarSystem, FragmentSystem, TrainingSystem, TalentSystem) {
+}(typeof window !== "undefined" ? window : globalThis, function (ProgressionSystem, StarSystem, FragmentSystem, ProezaSystem, TalentSystem) {
   "use strict";
 
   let charsCfg = {
@@ -101,6 +101,8 @@
 
     if (!state.characters || typeof state.characters !== "object") state.characters = {};
     if (!state.botConfigsByChar || typeof state.botConfigsByChar !== "object") state.botConfigsByChar = {};
+    if (!state.proezasByChar || typeof state.proezasByChar !== "object") state.proezasByChar = {};
+    if (!state.proezaEquipByChar || typeof state.proezaEquipByChar !== "object") state.proezaEquipByChar = {};
 
     const list = getAllCharacters(cfg);
     const defaultXpReq = PS ? PS.getXpRequired(1) : 65;
@@ -384,10 +386,10 @@
     const rank = SS ? SS.getRankForStars(starCount) : { id: "bronze", name: "Bronze", color: "#cd8c52" };
     const rankDisplay = SS && SS.getRankDisplay ? SS.getRankDisplay(starCount) : { rank, tierStars: ((starCount - 1) % 7) + 1, maxTierStars: 7, label: `${rank.name} ${((starCount - 1) % 7) + 1}★` };
 
-    const TSys = (deps && deps.TrainingSystem) || TrainingSystem || (typeof window !== "undefined" ? window.TrainingSystem : null);
-    const tBonus = TSys
-      ? TSys.getTrainingSkillBonuses(state, ch?.id)
-      : { meleeDmgMult: 1, hitBonus: 0, attackSpeedMult: 1, skillDmgMult: 1, maxCosmoMult: 1, cosmoRegenBonus: 0, defMult: 1, blockMitigationBonus: 0, dodgeBonus: 0 };
+    const PzSys = (deps && deps.ProezaSystem) || ProezaSystem || (typeof window !== "undefined" ? window.ProezaSystem : null);
+    const tBonus = (PzSys && typeof PzSys.getProezaBonuses === "function")
+      ? PzSys.getProezaBonuses(state, ch?.id)
+      : { meleeDmgMult: 1, hitBonus: 0, attackSpeedMult: 1, skillDmgMult: 1, maxCosmoMult: 1, cosmoRegenPctBonus: 0, cosmoRegenBonus: 0, defMult: 1, blockMitigationBonus: 0, dodgeBonus: 0 };
 
     // Bônus de estrelas, treino, conjunto de armadura e talentos aplicados de forma aditiva sobre a base
     const CraftMgr = (deps && deps.CraftManager) || (typeof window !== "undefined" ? window.CraftManager : null);

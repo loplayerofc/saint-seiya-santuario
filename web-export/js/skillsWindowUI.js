@@ -109,30 +109,22 @@ window.SkillsWindowUI = (function () {
     }
   }
 
-  function skillBonusLabel(id, level, stats) {
-    const tr = stats && stats.training ? stats.training : null;
-    if (id === "cosmo") {
-      const pct = Math.round(((tr ? tr.skillDmgMult : (stats?.skillDmgMult || 1)) - 1) * 100);
-      return `+${pct}% Dano Magias`;
-    }
-    if (id === "attackSpeed") {
-      const pct = Math.round(((tr ? tr.attackSpeedMult : (stats?.attackSpeedMult || 1)) - 1) * 100);
-      return `+${pct}% Vel. Ataque`;
-    }
-    if (id === "melee") {
-      const pct = Math.round(((tr ? tr.meleeDmgMult : 1) - 1) * 100);
-      return `+${pct}% Dano Físico`;
-    }
-    if (id === "shielding") {
-      const pct = Math.round(((tr ? tr.defMult : 1) - 1) * 100);
-      return `+${pct}% Defesa`;
-    }
-    if (id === "dodge") {
-      const pct = ((tr ? tr.dodgeBonus : 0) * 100).toFixed(1);
-      return `+${pct}% Esquiva`;
-    }
-    return "";
+  // Rótulo do bônus de status da proeza no nível atual
+  function proezaBonusLabel(def, level) {
+    const st = def && def.stat ? def.stat : {};
+    const parts = [];
+    if (st.meleeDmgMult) parts.push(`+${Math.round(st.meleeDmgMult * level * 100)}% Dano`);
+    if (st.skillDmgMult) parts.push(`+${Math.round(st.skillDmgMult * level * 100)}% Dano Magias`);
+    if (st.defMult) parts.push(`+${Math.round(st.defMult * level * 100)}% Defesa`);
+    if (st.blockMitigationBonus) parts.push(`+${(st.blockMitigationBonus * level * 100).toFixed(1)}% Mitigação`);
+    if (st.dodgeBonus) parts.push(`+${(st.dodgeBonus * level * 100).toFixed(1)}% Esquiva`);
+    if (st.attackSpeedMult) parts.push(`+${Math.round(st.attackSpeedMult * level * 100)}% Vel. Ataque`);
+    if (st.hitBonus) parts.push(`+${Math.round(st.hitBonus * level * 100)}% Precisão`);
+    return parts.join(" • ");
   }
+
+  // Estado da UI de proezas (slot com o seletor aberto)
+  let proezaOpenSlot = null;
 
   function render() {
     if (!state || !window.GameEngine) return;
@@ -145,7 +137,12 @@ window.SkillsWindowUI = (function () {
     if (!coreEl || !listEl) return;
 
     const PS = window.ProgressionSystem;
-    const TS = window.TrainingSystem;
+    const PZ = window.ProezaSystem;
+    if (PZ && state) PZ.ensureState(state);
+    const charId = state.saintId || "pegasus";
+    const pzEquipped = PZ ? PZ.getEquipped(state, charId) : [null, null, null];
+    const pzLevels = PZ ? PZ.getLevels(state, charId) : {};
+    const pzAvailable = PZ ? PZ.getAvailable(charId) : [];
 
     const prog = CM ? CM.getEffectiveProgress(state) : { level: state.level || 1, xp: state.xp || 0 };
     const xpReq = PS ? PS.getXpRequired(prog.level) : (state.xpToNext || 80);
@@ -164,7 +161,6 @@ window.SkillsWindowUI = (function () {
 
     const runtime = window.GameEngine.getPlayerRuntime ? window.GameEngine.getPlayerRuntime() : { hp: 0, maxHp: 0, cosmo: 0, maxCosmo: 0 };
     const stats = window.GameEngine.getComputedStats ? window.GameEngine.getComputedStats() : {};
-    const snaps = TS ? TS.getTrainingSkillsSnapshot(state, state.saintId) : [];
 
     const atkSpdPct = Math.round(((stats.attackSpeedMult || 1) - 1) * 100);
     // Ritmo real (já com treino, talentos e buffs ativos): Golpe Básico e técnica Fast
@@ -205,47 +201,50 @@ window.SkillsWindowUI = (function () {
       coreEl.innerHTML = coreHtml;
     }
 
-    const listHtml = snaps.map((s) => {
-      const bLbl = skillBonusLabel(s.id, s.level, stats);
-      const ptsTxt = s.pointsRequired > 0
-        ? `${s.points} / ${s.pointsRequired} pts (${s.progressPct}%)`
-        : "NÍVEL MÁXIMO";
-      const tip = `${s.name} Nv.${s.level} • ${ptsTxt}${bLbl ? ` • ${bLbl}` : ""}`;
+    const pzRow = (id, i) => {
+      const def = id ? PZ.getDef(id) : null;
+      const st = def ? pzLevels[id] : null;
+      const req = st ? PZ.getPointsRequired(st.level) : 0;
+      const pct = st ? (st.level >= PZ.MAX_LEVEL ? 100 : req > 0 ? Math.min(100, (st.points / req) * 100) : 0) : 0;
+      const bLbl = def ? proezaBonusLabel(def, st.level) : "";
+      const tip = def ? `${def.name} — ${def.desc} ${bLbl ? `• ${bLbl}` : ""}` : "Slot vazio: equipe uma proeza";
+      const choosing = proezaOpenSlot === i;
+      const options = choosing
+        ? pzAvailable.filter((d) => !pzEquipped.includes(d.id)).map((d) =>
+            `<button type="button" class="mini-btn sk-proeza-opt" data-proeza-equip="${i}:${d.id}" title="${escapeHtml(d.desc)}">${d.icon} ${escapeHtml(d.name)} <small>Nv.${pzLevels[d.id].level}</small></button>`).join("")
+          : "";
       return `
-        <div class="sk-tibia-skill" title="${escapeHtml(tip)}">
+        <div class="sk-tibia-skill sk-proeza" title="${escapeHtml(tip)}">
           <div class="sk-tibia-row">
-            <span class="sk-tibia-name">${s.icon} ${escapeHtml(s.name)}</span>
-            <b class="sk-tibia-lv">${s.level}</b>
+            <span class="sk-tibia-name sk-proeza-name">${def ? `${def.icon} ${escapeHtml(def.name)}` : `<b>${i + 1}</b> — slot vazio`}</span>
+            <b class="sk-tibia-lv">${def ? st.level : "·"}</b>
           </div>
-          <div class="sk-tibia-bar-track">
-            <div class="sk-tibia-bar-fill" style="width:${s.progressPct}%;"></div>
-          </div>
+          ${def ? `
+          <div class="sk-tibia-bar-track"><div class="sk-tibia-bar-fill sk-proeza-fill" style="width:${pct.toFixed(1)}%;"></div></div>
           <div class="sk-tibia-meta">
             <span>${bLbl}</span>
-            <span>${s.pointsRequired > 0 ? `${s.progressPct.toFixed(0)}%` : "MAX"}</span>
+            <span>${st.level >= PZ.MAX_LEVEL ? "MAX" : `${Math.round(st.points)}/${req} pts`}</span>
           </div>
+          <button type="button" class="mini-btn sk-proeza-btn" data-proeza-unequip="${i}">remover</button>` : `
+          <div class="sk-tibia-meta"><span>escolha uma proeza</span></div>
+          <button type="button" class="mini-btn sk-proeza-btn" data-proeza-open="${i}">equipar</button>`}
+          ${choosing ? `<div class="sk-proeza-opts">${options || "<span class='sk-proeza-none'>Todas as proezas já equipadas</span>"}</div>` : ""}
         </div>
       `;
-    }).join("");
+    };
+    const listHtml = `
+      <div class="sk-proeza-head">⚔ Proezas de Combate <small>— evoluem só em combate real (mobs/bosses); até 3 equipadas</small></div>
+      ${pzEquipped.map((id, i) => pzRow(id, i)).join("")}`;
     if (listEl.dataset.lastHtml !== listHtml) {
       listEl.dataset.lastHtml = listHtml;
       listEl.innerHTML = listHtml;
     }
 
     if (footEl) {
-      const monsters = window.GameEngine.getMonsters ? window.GameEngine.getMonsters() : [];
-      const nearTrainer = monsters.some((m) => m.isTrainer && Math.hypot(m.x - runtime.x, m.y - runtime.y) <= 260);
-      const footHtml = nearTrainer
-        ? `<span class="sk-trainer-active">🎯 Nos Trainers: treine <b>Vel. Ataque</b>, <b>Shield (sparring)</b>, <b>Melee</b> e <b>Magic Level</b> muito mais rápido — e deslogar aqui continua o treino offline (até 12 h)!</span>`
-        : `<button type="button" id="btn-go-trainers" class="mini-btn sk-trainer-btn">🎯 Ir aos Trainers (Santuário Esq.)</button>`;
+      const footHtml = `<span class="sk-proeza-foot">Proezas evoluem com o uso: golpes, esquivas, bloqueios, críticos e abates em combate real.</span>`;
       if (footEl.dataset.lastHtml !== footHtml) {
         footEl.dataset.lastHtml = footHtml;
         footEl.innerHTML = footHtml;
-        if (!nearTrainer) {
-          el("btn-go-trainers")?.addEventListener("click", () => {
-            window.GameEngine?.walkToTrainers?.();
-          });
-        }
       }
     }
   }
@@ -283,6 +282,36 @@ window.SkillsWindowUI = (function () {
     });
     el("btn-top-skills")?.addEventListener("click", () => toggleWindow());
     el("m-btn-skills")?.addEventListener("click", () => toggleWindow());
+
+    // Proezas: equipar/remover (delegação nos botões da lista)
+    rootEl.addEventListener("click", (e) => {
+      const equipBtn = e.target.closest("[data-proeza-equip]");
+      if (equipBtn && window.ProezaSystem && state) {
+        const [slotStr, id] = String(equipBtn.getAttribute("data-proeza-equip")).split(":");
+        const slot = Math.max(0, Math.min(2, Number(slotStr) || 0));
+        const eq = window.ProezaSystem.getEquipped(state, state.saintId || "pegasus");
+        eq[slot] = id;
+        window.ProezaSystem.setEquipped(state, state.saintId || "pegasus", eq);
+        proezaOpenSlot = null;
+        render();
+        return;
+      }
+      const unequipBtn = e.target.closest("[data-proeza-unequip]");
+      if (unequipBtn && window.ProezaSystem && state) {
+        const slot = Math.max(0, Math.min(2, Number(unequipBtn.getAttribute("data-proeza-unequip")) || 0));
+        const eq = window.ProezaSystem.getEquipped(state, state.saintId || "pegasus");
+        eq[slot] = null;
+        window.ProezaSystem.setEquipped(state, state.saintId || "pegasus", eq);
+        render();
+        return;
+      }
+      const openBtn = e.target.closest("[data-proeza-open]");
+      if (openBtn) {
+        const slot = Number(openBtn.getAttribute("data-proeza-open"));
+        proezaOpenSlot = proezaOpenSlot === slot ? null : slot;
+        render();
+      }
+    });
 
     render();
   }

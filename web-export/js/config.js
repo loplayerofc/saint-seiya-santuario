@@ -476,8 +476,6 @@ window.SSConfig = {
       fragmentPity: {},
       characters: {},
       talentsByChar: {},
-      trainingShared: {},
-      trainingByChar: {},
       combatStance: "balanced",
       combatChase: "stand",
       botConfigsByChar: {},

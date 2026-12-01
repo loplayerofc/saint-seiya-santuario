@@ -19,7 +19,7 @@ function toInt(value, fallback = 1) {
 
 function extractRankingMetrics(saveData, opts = {}) {
   const sd = saveData || {};
-  const maxSkill = Math.max(1, Math.floor(Number(opts.maxSkillLevel) || 150));
+  const maxSkill = Math.max(1, Math.floor(Number(opts.maxSkillLevel) || 5));
   const saintId = String(sd.saintId || "pegasus").slice(0, 24);
   const charEntry = sd.characters && typeof sd.characters === "object" ? sd.characters[saintId] : null;
 
@@ -33,8 +33,11 @@ function extractRankingMetrics(saveData, opts = {}) {
     1
   )));
 
-  const tr = (sd.trainingByChar && sd.trainingByChar[saintId]) || sd.trainingShared || {};
-  const getSk = (id) => Math.max(1, Math.min(maxSkill, toInt(tr[id] && tr[id].level, 1)));
+  // Proezas de Combate: cada categoria do ranking espelha uma proeza universal
+  // (hit→Pressão, dodge→Contra-ataque, block→Guarda Ativa, crit→Fluxo Cósmico,
+  // kill→Fôlego). Níveis 1–5, valendo o MAIOR nível conquistado.
+  const pz = (sd.proezasByChar && sd.proezasByChar[saintId]) || {};
+  const getSk = (id) => Math.max(1, Math.min(maxSkill, toInt(pz[id] && pz[id].level, 1)));
 
   // Prestígio = nível de Despertar (renascimentos). Quem renasceu mais é
   // considerado de nível maior no ranking de Level (exibe "Nv.100(2)").
@@ -47,11 +50,11 @@ function extractRankingMetrics(saveData, opts = {}) {
     stars,
     prestige,
     effectiveLevel: prestige * MAX_LEVEL + level,
-    cosmoLevel: getSk("cosmo"),
-    attackSpeedLevel: getSk("attackSpeed"),
-    meleeLevel: getSk("melee"),
-    shieldingLevel: getSk("shielding"),
-    dodgeLevel: getSk("dodge"),
+    cosmoLevel: getSk("pro_fluxo"),
+    attackSpeedLevel: getSk("pro_folego"),
+    meleeLevel: getSk("pro_pressao"),
+    shieldingLevel: getSk("pro_guarda"),
+    dodgeLevel: getSk("pro_contra_ataque"),
     pvpKills: Math.max(0, Math.floor(Number(sd.pvpKills) || 0))
   };
 }

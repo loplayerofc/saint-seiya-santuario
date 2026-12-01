@@ -228,7 +228,7 @@
         fetch("data/fragment_drops.json?v=20261125-mkt1").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/combat.json?v=20261128-treino").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/skills.json?v=20261128-combate4").then((r) => r.ok ? r.json() : null).catch(() => null),
-        fetch("data/training.json?v=20261128-treino").then((r) => r.ok ? r.json() : null).catch(() => null),
+        Promise.resolve(null),
         fetch("data/balance.json?v=20261128-combate4").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/pacing.json?v=20261129-mapas2").then((r) => r.ok ? r.json() : null).catch(() => null),
         fetch("data/zones.json?v=20261129-mapas2").then((r) => r.ok ? r.json() : null).catch(() => null),
@@ -297,8 +297,8 @@
       if (window.FragmentSystem && fragRes) {
         window.FragmentSystem.init(fragRes, charRes);
       }
-      if (window.TrainingSystem && trainRes) {
-        window.TrainingSystem.init(trainRes);
+      if (window.ProezaSystem) {
+        window.ProezaSystem.init();
       }
       if (window.SkillSystem && skillRes) {
         window.SkillSystem.init(skillRes);
@@ -353,8 +353,8 @@
           window.CharacterManager.reconcileStarterLocks(state);
         }
       }
-      if (window.TrainingSystem) {
-        window.TrainingSystem.ensureTrainingState(state);
+      if (window.ProezaSystem) {
+        window.ProezaSystem.ensureState(state);
       }
       if (window.CraftManager) {
         window.CraftManager.ensureState(state);

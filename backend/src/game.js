@@ -19,7 +19,6 @@ const STARS_DATA = loadGameJson("stars.json", { maxStars: 21, unlockFragments: 5
 const FRAG_DATA = loadGameJson("fragment_drops.json", { characters: {} });
 const COMBAT_DATA = loadGameJson("combat.json", { defaultAttackIntervalSec: 1.95, attackIntervalByCharacter: {} });
 const SKILLS_DATA = loadGameJson("skills.json", { groups: { attack: { cooldownSec: 2.0 }, heal_defense: { cooldownSec: 1.5 }, support: { cooldownSec: 1.5 } }, slotDefaults: [], characterSkillMeta: {} });
-const TRAINING_DATA = loadGameJson("training.json", { maxSkillLevel: 150 });
 const BALANCE_DATA = loadGameJson("balance.json", {});
 const PROGRESSION_DATA = loadGameJson("progression.json", null);
 const PACING_DATA = loadGameJson("pacing.json", null);
@@ -39,13 +38,13 @@ const StarSystem = require(path.join(STATIC_ROOT, "js", "starSystem.js"));
 StarSystem.init(STARS_DATA);
 const FragmentSystem = require(path.join(STATIC_ROOT, "js", "fragmentSystem.js"));
 FragmentSystem.init(FRAG_DATA, CHARS_DATA);
-const TrainingSystem = require(path.join(STATIC_ROOT, "js", "trainingSystem.js"));
-TrainingSystem.init(TRAINING_DATA);
 const CraftManager = require(path.join(STATIC_ROOT, "js", "craftManager.js"));
 CraftManager.init(CRAFT_SETS_DATA, CRAFT_RECIPES_DATA, CRAFT_MATERIALS_DATA, DROPS_DATA);
 const CharacterManager = require(path.join(STATIC_ROOT, "js", "characterManager.js"));
 CharacterManager.init(CHARS_DATA);
 const TalentSystem = require(path.join(STATIC_ROOT, "js", "talentSystem.js"));
+const ProezaSystem = require(path.join(STATIC_ROOT, "js", "proezaSystem.js"));
+ProezaSystem.init();
 const WorldMaps = require(path.join(STATIC_ROOT, "js", "maps.js"));
 if (AREAS_INDEX_DATA && Array.isArray(AREAS_INDEX_DATA.areas)) {
   const areaCfgMap = {};
@@ -63,7 +62,6 @@ OfflineSystem.init({
   WorldMaps,
   CraftManager,
   FragmentSystem,
-  TrainingSystem,
   TalentSystem,
   BalanceSystem
 });
@@ -139,7 +137,6 @@ module.exports = {
   FRAG_DATA,
   COMBAT_DATA,
   SKILLS_DATA,
-  TRAINING_DATA,
   BALANCE_DATA,
   PROGRESSION_DATA,
   PACING_DATA,
@@ -152,10 +149,10 @@ module.exports = {
   ProgressionSystem,
   StarSystem,
   FragmentSystem,
-  TrainingSystem,
   CraftManager,
   CharacterManager,
   TalentSystem,
+  ProezaSystem,
   WorldMaps,
   OfflineSystem,
   AwakeningSystem,

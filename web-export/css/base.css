@@ -2504,17 +2504,64 @@ body.layout-mobile .skills-list-window {
   padding-top: 5px;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
-.sk-trainer-btn {
-  width: 100%;
-  padding: 4px 7px;
-  font-size: 10.5px;
+.sk-proeza-head {
+  margin: 2px 0 8px;
+  font-size: 11.5px;
   font-weight: 700;
-  background: linear-gradient(180deg, #1b4d2a, #10321b);
-  border: 1px solid #4caf50;
-  color: #d7ffe0;
+  color: #ffd54f;
 }
-.sk-trainer-btn:hover {
-  background: linear-gradient(180deg, #246638, #144123);
+.sk-proeza-head small {
+  font-weight: 400;
+  color: #9ba3b0;
+}
+.sk-proeza {
+  position: relative;
+  padding-right: 62px;
+}
+.sk-proeza-btn,
+.sk-proeza-opt {
+  position: absolute;
+  right: 6px;
+  bottom: 8px;
+  padding: 3px 7px;
+  font-size: 10px;
+  font-weight: 700;
+  background: linear-gradient(180deg, #4a3d12, #2e2508);
+  border: 1px solid #b8860b;
+  color: #ffe082;
+  cursor: pointer;
+}
+.sk-proeza-opt {
+  position: static;
+  display: block;
+  width: 100%;
+  margin-bottom: 4px;
+  text-align: left;
+}
+.sk-proeza-opt small {
+  color: #9ba3b0;
+}
+.sk-proeza-opts {
+  margin-top: 6px;
+  padding: 6px;
+  border-radius: 6px;
+  background: rgba(20, 16, 4, 0.92);
+  border: 1px solid rgba(184, 134, 11, 0.4);
+}
+.sk-proeza-none {
+  font-size: 10px;
+  color: #9ba3b0;
+}
+.sk-proeza-eq {
+  color: #7ee787;
+  font-weight: 700;
+}
+.sk-proeza-foot {
+  font-size: 10px;
+  color: #9ba3b0;
+}
+.sk-proeza-fill {
+  background: linear-gradient(180deg, #ffd54f 0%, #ff9800 55%, #ef6c00 100%) !important;
 }
 .sk-trainer-active {
   display: block;

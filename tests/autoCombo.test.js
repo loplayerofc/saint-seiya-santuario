@@ -131,9 +131,9 @@ test("5. Sem alvo ao alcance, mortos, ou Zona Segura: não conjura nada", () => 
   assert.strictEqual(r.calls.rotation.length + r.calls.buff, 0, "alvo na PZ");
 });
 
-test("6. Trainer selecionado na PZ: treina magias (sem gastar o buff)", () => {
-  const trainer = { id: "tr", x: 560, y: 500, state: "trainer", isTrainer: true };
-  const { sandbox, calls } = makeSandbox({ playerSafe: true, monsters: [trainer], selectedId: "tr", botCfg: BOT_CFG });
+test("6. Alvo selecionado fora da PZ: roda a rotação sem gastar o buff (em recarga)", () => {
+  const near = { id: "near", x: 560, y: 500, state: "patrol" };
+  const { sandbox, calls } = makeSandbox({ monsters: [near], selectedId: "near", botCfg: BOT_CFG, charBuffCooldown: 20 });
   sandbox.__tick(0.1);
   assert.strictEqual(calls.rotation.length, 1);
   assert.strictEqual(calls.buff, 0);

@@ -12,7 +12,7 @@ const WORLD_RESET = require("./worldReset");
 const DB_FILE = path.join(DATA_DIR, "db.json");
 const DB_TMP_FILE = `${DB_FILE}.tmp`;
 const MAX_SKILL_LEVEL = (() => {
-  try { return Number(require("../../web-export/data/training.json").maxSkillLevel) || 150; } catch (_) { return 150; }
+  try { return Number(require("../../web-export/js/proezaSystem.js").MAX_LEVEL) || 5; } catch (_) { return 5; }
 })();
 
 let pgPool = null;

@@ -599,18 +599,26 @@ window.GameUI = (function () {
     }
 
     const trainBox = el("training-skills-list");
-    if (trainBox && window.TrainingSystem) {
-      const snaps = window.TrainingSystem.getTrainingSkillsSnapshot(state, state.saintId);
-      trainBox.innerHTML = snaps.map((s) => `
-        <div class="train-skill-card" title="${s.desc}">
+    if (trainBox && window.ProezaSystem) {
+      window.ProezaSystem.ensureState(state);
+      const pzCid = state.saintId || "pegasus";
+      const pzLvl = window.ProezaSystem.getLevels(state, pzCid);
+      const pzEquipped = window.ProezaSystem.getEquipped(state, pzCid);
+      trainBox.innerHTML = window.ProezaSystem.getAvailable(pzCid).map((d) => {
+        const st = pzLvl[d.id] || { level: 1, points: 0 };
+        const req = window.ProezaSystem.getPointsRequired(st.level);
+        const pct = st.level >= window.ProezaSystem.MAX_LEVEL ? 100 : req > 0 ? Math.min(100, (st.points / req) * 100) : 0;
+        const eqBadge = pzEquipped.includes(d.id) ? ' <small class="sk-proeza-eq">✔ equipada</small>' : "";
+        return `
+        <div class="train-skill-card" title="${escapeHtml(d.desc)}">
           <div class="train-skill-head">
-            <span>${s.icon} <strong>${s.name}</strong></span>
-            <b>Nv. ${s.level}</b>
+            <span>${d.icon} <strong>${escapeHtml(d.name)}</strong>${eqBadge}</span>
+            <b>Nv. ${st.level}</b>
           </div>
-          <div class="train-skill-track"><div class="train-skill-fill" style="width:${s.progressPct}%"></div></div>
-          <small class="muted-note">${s.pointsRequired > 0 ? `${s.points} / ${s.pointsRequired} pts (${s.progressPct}%)` : "MÁXIMO"}</small>
+          <div class="train-skill-track"><div class="train-skill-fill" style="width:${pct}%"></div></div>
+          <small class="muted-note">${st.level >= window.ProezaSystem.MAX_LEVEL ? "MÁXIMO" : `${Math.round(st.points)} / ${req} pts`}</small>
         </div>
-      `).join("");
+      `; }).join("");
     }
 
     // Lista das 6 skills da barra (slots 0..5), agrupadas por tipo
@@ -2360,11 +2368,11 @@ window.GameUI = (function () {
   let activeRankCategory = "level";
   const RANK_CAT_LABELS = {
     level: "Level",
-    cosmo: "Magic Level",
-    attackSpeed: "Vel. Ataque",
-    melee: "Combate",
-    shielding: "Defesa",
-    dodge: "Esquiva"
+    cosmo: "Fluxo Cósmico",
+    attackSpeed: "Fôlego de Aço",
+    melee: "Pressão Ofensiva",
+    shielding: "Guarda Ativa",
+    dodge: "Contra-ataque"
   };
 
   // Nível exibido: maior entre a progressão compartilhada (state.level) e o

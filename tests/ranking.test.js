@@ -61,27 +61,30 @@ test("estrelas usam o maior valor e respeitam MAX_STARS", () => {
   assert.strictEqual(extractRankingMetrics({}).stars, 1);
 });
 
-test("skills vêm de trainingByChar e caem para trainingShared", () => {
+test("proezas alimentam o ranking (por Cavaleiro)", () => {
   const byChar = extractRankingMetrics({
     saintId: "hyoga",
-    trainingByChar: { hyoga: { cosmo: { level: 12 }, melee: { level: 5 } } }
+    proezasByChar: { hyoga: { pro_fluxo: { level: 5 }, pro_pressao: { level: 3 } } }
   });
-  assert.strictEqual(byChar.cosmoLevel, 12);
-  assert.strictEqual(byChar.meleeLevel, 5);
-  assert.strictEqual(byChar.dodgeLevel, 1, "skill ausente volta para 1");
+  assert.strictEqual(byChar.cosmoLevel, 5);
+  assert.strictEqual(byChar.meleeLevel, 3);
+  assert.strictEqual(byChar.dodgeLevel, 1, "proeza ausente volta para 1");
 
-  const shared = extractRankingMetrics({ trainingShared: { shielding: { level: 33 } } });
-  assert.strictEqual(shared.shieldingLevel, 33);
+  const equipped = extractRankingMetrics({ proezasByChar: { pegasus: { pro_guarda: { level: 4 } } } });
+  assert.strictEqual(equipped.shieldingLevel, 4);
 });
 
-test("skills são limitadas por maxSkillLevel", () => {
+test("nível de proeza é limitado por maxSkillLevel", () => {
   const m = extractRankingMetrics(
-    { trainingShared: { attackSpeed: { level: 400 } } },
-    { maxSkillLevel: 150 }
+    { proezasByChar: { pegasus: { pro_folego: { level: 5 } } } },
+    { maxSkillLevel: 4 }
   );
-  assert.strictEqual(m.attackSpeedLevel, 150);
-  const big = extractRankingMetrics({ trainingShared: { attackSpeed: { level: 400 } } }, { maxSkillLevel: 300 });
-  assert.strictEqual(big.attackSpeedLevel, 300);
+  assert.strictEqual(m.attackSpeedLevel, 4);
+  const big = extractRankingMetrics(
+    { proezasByChar: { pegasus: { pro_folego: { level: 5 } } } },
+    { maxSkillLevel: 10 }
+  );
+  assert.strictEqual(big.attackSpeedLevel, 5);
 });
 
 test("saintId padrão e limite de tamanho", () => {
