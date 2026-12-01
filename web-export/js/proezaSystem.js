@@ -7,10 +7,19 @@
 }(typeof window !== "undefined" ? window : globalThis, function () {
   "use strict";
 
-  const TREE = (typeof module === "object" && module.exports)
-    ? require("./proezaTreeData.js")
-    : (typeof window !== "undefined" ? window.ProezaTreeData : null);
-  if (!TREE) throw new Error("ProezaTreeData não disponível");
+  // Resolução PREGUIÇOSA dos dados da árvore: tolera qualquer ordem de
+  // <script> (no navegador o treeData pode ainda não ter executado quando
+  // este arquivo é parseado — a resolução acontece no 1º uso).
+  let TREE_DATA = null;
+  function TREE() {
+    if (!TREE_DATA) {
+      TREE_DATA = (typeof module === "object" && module.exports)
+        ? require("./proezaTreeData.js")
+        : (typeof window !== "undefined" ? window.ProezaTreeData : null);
+    }
+    if (!TREE_DATA) throw new Error("ProezaTreeData não disponível");
+    return TREE_DATA;
+  }
 
   /**
    * Proezas de Combate — atributos de combate do Cavaleiro (substitui as
@@ -191,10 +200,10 @@
     ensureState(state);
     let a = state.proezaTreeByChar[charId];
     if (!a || typeof a !== "object") {
-      a = { [TREE.START_ID]: 1 };
+      a = { [TREE().START_ID]: 1 };
       state.proezaTreeByChar[charId] = a;
     }
-    if (!a[TREE.START_ID]) a[TREE.START_ID] = 1;
+    if (!a[TREE().START_ID]) a[TREE().START_ID] = 1;
     return a;
   }
 
@@ -211,7 +220,7 @@
     const alloc = allocFor(state, charId);
     const out = {};
     for (const d of getAvailable(charId)) {
-      const lv = TREE.levelFromAlloc(alloc, d.id);
+      const lv = TREE().levelFromAlloc(alloc, d.id);
       out[d.id] = { level: Math.max(0, Math.min(MAX_LEVEL, lv)) };
     }
     return out;
@@ -242,16 +251,16 @@
    * com a árvore já alocada (partindo do nó central) e pontos suficientes.
    */
   function allocateNode(state, charId, nodeId) {
-    const node = TREE.NODE_BY_ID[nodeId];
-    if (!node || node.id === TREE.START_ID) return { ok: false, error: "Nó desconhecido." };
+    const node = TREE().NODE_BY_ID[nodeId];
+    if (!node || node.id === TREE().START_ID) return { ok: false, error: "Nó desconhecido." };
     if (node.proId && !getDef(node.proId)) return { ok: false, error: "Corrente não pertence ao repertório." };
     if (node.proId && node.charIdLock && node.proId.charId && node.proId.charId !== charId) return { ok: false, error: "Nó de outro Cavaleiro." };
     const alloc = allocFor(state, charId);
     if (alloc[nodeId]) return { ok: false, error: "Nó já alocado." };
-    if (!TREE.allocatableNodes(alloc).includes(nodeId)) {
+    if (!TREE().allocatableNodes(alloc).includes(nodeId)) {
       return { ok: false, error: "Nó desconectado: aloque um nó vizinho primeiro." };
     }
-    const cost = TREE.costOf(nodeId);
+    const cost = TREE().costOf(nodeId);
     const pts = getPoints(state, charId);
     if (pts.avail < cost) {
       return { ok: false, error: `Precisa de ${cost} Ponto(s) de Proeza (você tem ${pts.avail}).`, need: cost, avail: pts.avail };
@@ -259,7 +268,7 @@
     alloc[nodeId] = 1;
     const after = state.proezaPtsByChar[charId];
     after.avail = Math.max(0, (Number(after.avail) || 0) - cost);
-    const inv = TREE.investedOf(alloc);
+    const inv = TREE().investedOf(alloc);
     after.earned = Math.max(Number(after.earned) || 0, after.avail + inv);
     const def = node.proId ? getDef(node.proId) : null;
     return {
@@ -277,9 +286,9 @@
     if (!def) return { ok: false, error: "Proeza desconhecida." };
     if (def.charId && def.charId !== charId) return { ok: false, error: `${def.name} não pertence a este Cavaleiro.` };
     const alloc = allocFor(state, charId);
-    const curLv = TREE.levelFromAlloc(alloc, proezaId);
+    const curLv = TREE().levelFromAlloc(alloc, proezaId);
     if (curLv >= MAX_LEVEL) return { ok: false, error: `${def.name} já está no nível máximo (Nv.${MAX_LEVEL}).` };
-    const next = TREE.nodeForLevel(proezaId, curLv + 1);
+    const next = TREE().nodeForLevel(proezaId, curLv + 1);
     const r = allocateNode(state, charId, next.id);
     if (!r.ok) return r;
     return Object.assign(r, { id: proezaId, name: def.name, icon: def.icon });
@@ -292,8 +301,8 @@
    */
   function respecTree(state, charId) {
     const alloc = allocFor(state, charId);
-    const refund = TREE.investedOf(alloc);
-    state.proezaTreeByChar[charId] = { [TREE.START_ID]: 1 };
+    const refund = TREE().investedOf(alloc);
+    state.proezaTreeByChar[charId] = { [TREE().START_ID]: 1 };
     const p = state.proezaPtsByChar[charId] || (state.proezaPtsByChar[charId] = { avail: 0, earned: 0, progress: 0 });
     p.avail = Math.max(0, Math.floor(Number(p.avail) || 0)) + refund;
     p.earned = Math.max(Math.floor(Number(p.earned) || 0), p.avail);
@@ -302,7 +311,7 @@
 
   /** Total investido na árvore (Σ custo dos nós alocados, nó central = 0). */
   function investedTotal(state, charId) {
-    return TREE.investedOf(allocFor(state, charId));
+    return TREE().investedOf(allocFor(state, charId));
   }
 
   /* ---------------- Progresso (só combate real) ---------------- */
@@ -588,6 +597,6 @@
     getProezaBonuses, emptyBonuses, createRuntime,
     DEFS, MAX_LEVEL, PROGRESS_PER_POINT,
     investCost, cumInvested, investedTotal,
-    TREE
+    get TREE() { return TREE(); }
   };
 }));
