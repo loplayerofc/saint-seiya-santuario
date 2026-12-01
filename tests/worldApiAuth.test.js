@@ -45,8 +45,12 @@ async function freePort() {
     let page = await fetch(base + "/play", { redirect: "manual" });
     assert.strictEqual(page.status, 302, "GET sem conta é bloqueado");
     const formPage = (token) => fetch(base + "/play", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ token }), redirect: "manual" });
-    assert.strictEqual((await formPage("")).status, 401);
-    assert.strictEqual((await formPage("forjado.invalido")).status, 401);
+    // Sessão inválida no POST /play volta ao portal pedindo login (não vira
+    // página de JSON cru) e NÃO libera o jogo.
+    const bad1 = await formPage("");
+    assert.strictEqual(bad1.status, 303);
+    assert.ok(String(bad1.headers.get("location") || "").includes("sessao=expirada"), "redirect pede novo login");
+    assert.strictEqual((await formPage("forjado.invalido")).status, 303);
     assert.strictEqual((await fetch(base + "/play", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })).status, 415);
     page = await formPage(a.body.token);
     assert.strictEqual(page.status, 200, "POST válido acessa jogo sem cookies");

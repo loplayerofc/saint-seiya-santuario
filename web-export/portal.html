@@ -1057,6 +1057,16 @@
             window.location.replace("/play?ticket=" + encodeURIComponent(td.ticket));
             return;
           }
+          if (tr.status === 401) {
+            // Token guardado morreu (ex.: servidor reiniciado com outra chave).
+            // Não posta formulário com ele — limpa e pede login novo.
+            try { localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(USER_KEY); } catch (_) {}
+            clearSessionCookie();
+            renderAuthState();
+            el("p-session-note").classList.remove("hidden");
+            openAuthModal("login");
+            return;
+          }
         } catch (_) {}
         // Servidor sem ingresso: detecta cookies bloqueados antes de navegar para evitar um laço 302.
         const res = await fetch("/play", { redirect: "manual", cache: "no-store" });
@@ -1338,6 +1348,23 @@
       }
 
       el("portal-update-reload").addEventListener("click", () => window.location.reload());
+
+      // Voltou do POST /play com sessão inválida (?sessao=expirada): limpa as
+      // credenciais mortas, tira o parâmetro da URL e abre o login com aviso.
+      const expiredParams = new URLSearchParams(window.location.search);
+      if (expiredParams.get("sessao") === "expirada") {
+        try { localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(USER_KEY); } catch (_) {}
+        clearSessionCookie();
+        try {
+          expiredParams.delete("sessao");
+          const qs = expiredParams.toString();
+          window.history.replaceState(window.history.state, "", window.location.pathname + (qs ? "?" + qs : "") + window.location.hash);
+        } catch (_) {}
+        renderAuthState();
+        openAuthModal("login");
+        const fb0 = el("p-auth-feedback");
+        if (fb0) fb0.textContent = "Sessão expirada pelo servidor. Entre novamente para continuar de onde parou.";
+      }
 
       // Veio do jogo sem sessão (?entrar=1): valida a conta antes de mandar de
       // volta, senão um token velho viraria laço de redirecionamento.
