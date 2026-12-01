@@ -56,7 +56,8 @@ function buildState(level, stars, charId) {
     characters: { [charId]: { unlocked: true, level: lv, starTier, stars: effectiveStars } },
     proezasByChar: {
       // atributos: todas as proezas sempre ativas, escalando com o nível
-      [charId]: Object.fromEntries(PZ.getAvailable(charId).map((d) => [d.id, { level: Math.min(PZ.MAX_LEVEL, 1 + Math.floor(lv / 120)) }]))
+      // (fixtures de pacing usam Nv.5: níveis 6–10 são meta de longo prazo)
+      [charId]: Object.fromEntries(PZ.getAvailable(charId).map((d) => [d.id, { level: Math.min(5, 1 + Math.floor(lv / 120)) }]))
     },
     fragments: {}
   };

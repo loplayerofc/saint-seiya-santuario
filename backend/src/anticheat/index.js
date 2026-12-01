@@ -100,13 +100,14 @@ function validateTalentsAndRunes(sd) {
 
 /**
  * Proezas de Combate (atributos): validação server-side (padrão do projeto).
- *  - níveis 1–5 e só proezas do repertório do próprio Cavaleiro;
- *  - total investido (Σ nível−1) nunca acima dos pontos CONQUISTADOS (earned);
- *  - earned cresce limitado pelo tempo decorrido (1 ponto a cada ~35 s de caça
- *    real; o teto é folgado para nunca punir o jogador honesto);
+ *  - níveis 1–10 (MAX_LEVEL) e só proezas do repertório do próprio Cavaleiro;
+ *  - total investido (custo cumulativo: nível L vale L(L-1)/2) nunca acima dos
+ *    pontos CONQUISTADOS (earned); níveis forjados são CORTADOS;
+ *  - earned cresce limitado pelo tempo decorrido (~1 ponto/50 s de caça real;
+ *    o teto é folgado para nunca punir o jogador honesto);
  *  - avail coerente = earned − investido (nunca negativo).
  */
-const PROEZA_PTS_PER_MIN = 2; // caça ativa rende ~1 ponto/35 s; 2/min é folgado
+const PROEZA_PTS_PER_MIN = 1.2; // economia difícil: ~1 ponto/50 s de caça real; 1.2/min é folgado
 function clampProezas(sd, prevSave, meta = {}) {
   const PZS = G.ProezaSystem;
   if (!PZS || !PZS.getDef || !PZS.getAvailable) return;
@@ -135,11 +136,24 @@ function clampProezas(sd, prevSave, meta = {}) {
     for (const [cid, p] of Object.entries(sd.proezaPtsByChar)) {
       if (!p || typeof p !== "object") { delete sd.proezaPtsByChar[cid]; continue; }
       const blk = (sd.proezasByChar && sd.proezasByChar[cid]) || {};
-      const investedOf = (b) => Object.values(b).reduce((a, s) => a + Math.max(0, (Math.floor(Number(s && s.level)) || 1) - 1), 0);
+      // Custo escalonado: nível L custou Σ_{k=1..L-1} k = L(L-1)/2 pontos
+      const investedOf = (b) => Object.values(b).reduce((a, s) => {
+        const L = Math.max(1, Math.min(PZS.MAX_LEVEL, Math.floor(Number(s && s.level)) || 1));
+        return a + (L * (L - 1)) / 2;
+      }, 0);
       const prevPts = (prevSave && prevSave.proezaPtsByChar && prevSave.proezaPtsByChar[cid]) || {};
       const prevEarned = Math.max(0, Math.floor(Number(prevPts.earned) || 0));
-      const maxEarned = prevEarned + (elapsedSec / 60) * PROEZA_PTS_PER_MIN + 2;
-      let earned = Math.max(0, Math.floor(Number(p.earned) || 0));
+      const claimedEarned = Math.max(0, Math.floor(Number(p.earned) || 0));
+      // MIGRAÇÃO: contas que caçaram ANTES do modelo novo (ou sem bloco no
+      // servidor) têm pontos legítimos que o teto de ritmo não conhece —
+      // permite até 100 + 1 pt a cada 2 níveis, UMA VEZ (depois o teto vira
+      // o próprio earned já armazenado + ritmo de caça).
+      const migrationCap = 100 + Math.floor(Math.max(0, Math.floor(Number(sd.level) || 1)) / 2);
+      const maxEarned = Math.max(
+        prevEarned + (elapsedSec / 60) * PROEZA_PTS_PER_MIN + 2,
+        prevEarned < claimedEarned ? Math.min(claimedEarned, migrationCap) : 0
+      );
+      let earned = claimedEarned;
       if (earned > maxEarned) {
         earned = Math.floor(maxEarned);
         if (meta && meta.accountName) {
@@ -166,7 +180,7 @@ function clampProezas(sd, prevSave, meta = {}) {
       const invested = investedOf(blk);
       const claimedAvail = Math.max(0, Math.floor(Number(p.avail) || 0));
       const avail = Math.max(0, Math.min(claimedAvail, earned - invested));
-      sd.proezaPtsByChar[cid] = { avail, earned, progress: Math.max(0, Math.min(99.9, Number(p.progress) || 0)) };
+      sd.proezaPtsByChar[cid] = { avail, earned, progress: Math.max(0, Math.min((PZS.PROGRESS_PER_POINT || 150) - 0.1, Number(p.progress) || 0)) };
     }
   }
   // Modelo antigo (equip) já não existe: descarta resíduos

@@ -3,9 +3,9 @@
  * Anticheat × Atributos de Combate (modelo aprovado pelo jogador):
  *  - TODAS as proezas sempre ativas (não existe equipar);
  *  - evolução MANUAL por pontos de proeza conquistados em combate real;
- *  - server-side: níveis só do repertório do dono; total investido nunca
- *    excede os pontos CONQUISTADOS (earned); earned limitado pelo tempo
- *    decorrido (~1 ponto/35 s de caça real, teto folgado).
+ *  - server-side: níveis só do repertório do dono; total investido (custo
+ *    cumulativo: nível L vale L(L−1)/2) nunca excede os pontos CONQUISTADOS
+ *    (earned); earned limitado pelo tempo (~1 ponto/50 s de caça real).
  */
 const assert = require("assert");
 const path = require("path");
@@ -73,7 +73,7 @@ test("2. Níveis forjados são CORTADOS até bater com os pontos conquistados", 
   assert.ok(blk.pro_pressao.level >= 1 && blk.pro_pressao.level <= 5, "níveis permanecem na faixa 1–5");
 });
 
-test("3. earned não pula acima do teto de tempo (~2 pts/min de caça real)", () => {
+test("3. earned sem baseline entra pela MIGRAÇÃO (100 + nível/2); forja maior é cortada", () => {
   const prev = baseSave({
     proezasByChar: { pegasus: { pro_pressao: { level: 1 } } },
     proezaPtsByChar: { pegasus: { avail: 0, earned: 0, progress: 0 } },
@@ -85,8 +85,24 @@ test("3. earned não pula acima do teto de tempo (~2 pts/min de caça real)", ()
   const meta = { now: Date.now(), prevServerTime: Date.now() - 60_000, accountName: "forger" };
   const r = sanitizeIncomingSave(incoming, prev, meta);
   const p = r.save.proezaPtsByChar.pegasus;
-  assert.ok(p.earned <= 4, `earned clampado (${p.earned})`);
+  // cap de migração Nv.50 = 100 + 25 (480 forjado é cortado)
+  assert.ok(p.earned <= 125, `earned cortado p/ cap de migração (${p.earned})`);
   assert.ok(p.avail <= p.earned, "avail nunca acima de earned − investido");
+});
+
+test("3b. Veterano com pontos legítimos (migração) não é punido no primeiro sync", () => {
+  const prev = null; // sem baseline no servidor ainda
+  const incoming = baseSave({
+    level: 120,
+    proezasByChar: { pegasus: { pro_pressao: { level: 2 } } },
+    proezaPtsByChar: { pegasus: { avail: 157, earned: 158, progress: 6 } },
+  });
+  const meta = { now: Date.now(), prevServerTime: Date.now(), accountName: "veterano" };
+  const r = sanitizeIncomingSave(incoming, prev, meta);
+  const p = r.save.proezaPtsByChar.pegasus;
+  assert.strictEqual(p.earned, 158, "158 pts legítimos mantidos (cap Nv.120 = 160)");
+  assert.strictEqual(r.save.proezasByChar.pegasus.pro_pressao.level, 2, "investimento não é cortado");
+  assert.strictEqual(p.avail, 157, "avail mantido");
 });
 
 test("4. Proeza de outro Cavaleiro é descartada; resíduo do modelo antigo é removido", () => {
@@ -102,21 +118,21 @@ test("4. Proeza de outro Cavaleiro é descartada; resíduo do modelo antigo é r
   assert.ok(!r.save.proezaEquipByChar, "bloco de equipamento do modelo antigo removido");
 });
 
-test("5. Caça legítima por 2 minutos conquista até ~4+2 pontos de proeza", () => {
+test("5. Caça legítima por 2 minutos: investe no Nv.2 (custo 1) e tudo se mantém", () => {
   const prev = baseSave({
     proezasByChar: { pegasus: { pro_pressao: { level: 1 } } },
     proezaPtsByChar: { pegasus: { avail: 0, earned: 0, progress: 0 } },
   });
   const incoming = baseSave({
-    proezasByChar: { pegasus: { pro_pressao: { level: 3 } } },
-    proezaPtsByChar: { pegasus: { avail: 2, earned: 2, progress: 40 } },
+    proezasByChar: { pegasus: { pro_pressao: { level: 2 } } }, // custo 1
+    proezaPtsByChar: { pegasus: { avail: 1, earned: 3, progress: 90 } },
   });
   const meta = { now: Date.now(), prevServerTime: Date.now() - 120_000, accountName: "heroi" };
   const r = sanitizeIncomingSave(incoming, prev, meta);
   const p = r.save.proezaPtsByChar.pegasus;
-  assert.strictEqual(investedOf(r.save, "pegasus"), 2, "investiu 2 pontos em 2 min: preservado");
-  assert.strictEqual(p.earned, 2, "earned honesto intacto");
-  assert.strictEqual(p.avail, 0, "avail = earned − investido");
+  assert.strictEqual(r.save.proezasByChar.pegasus.pro_pressao.level, 2, "investimento legítimo preservado");
+  assert.ok(p.earned >= 1 && p.earned <= 5, `earned honesto intacto (${p.earned})`);
+  assert.strictEqual(p.avail, 1, "avail preservado (claim ≤ earned − investido)");
 });
 
 test("6. Progresso (barra até 100) é mantido na faixa válida", () => {
@@ -131,7 +147,8 @@ test("6. Progresso (barra até 100) é mantido na faixa válida", () => {
   const meta = { now: Date.now(), prevServerTime: Date.now() - 1000, accountName: "forger" };
   const r = sanitizeIncomingSave(incoming, prev, meta);
   const prog = r.save.proezaPtsByChar.pegasus.progress;
-  assert.ok(prog >= 0 && prog < 100, `progress clampado (${prog})`);
+  const cap = (require(path.join(ROOT, "web-export", "js", "proezaSystem.js")).PROGRESS_PER_POINT) - 0.1;
+  assert.ok(prog >= 0 && prog <= cap, `progress clampado (${prog})`);
 });
 
 test("7. clampProezas não toca outras áreas do save", () => {

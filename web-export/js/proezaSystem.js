@@ -17,17 +17,30 @@
    * qual proeza investir, como pontos de atributo. Cada nível fortalece a
    * mecânica E a parcela de status da proeza.
    *
-   * Estado (no save, sincronizado como o resto):
-   *   state.proezasByChar[charId] = { [proezaId]: { level: 1..5 } }
+   * Estado (no save, sincronizado com o servidor):
+   *   state.proezasByChar[charId] = { [proezaId]: { level: 1..10 } }
    *   state.proezaPtsByChar[charId] = { avail, earned, progress }
    *     avail    = pontos livres para investir agora
    *     earned   = total de pontos conquistados em combate
    *     progress = progresso atual para o próximo ponto (0..PROGRESS_PER_POINT)
+   *
+   * CUSTO ESCALONADO: subir do nível L para o L+1 custa L pontos
+   * (1→2 custa 1 pt, 2→3 custa 2 pts, ..., 9→10 custa 9 pts; máx. total 45 pts).
    */
 
-  const MAX_LEVEL = 5;
-  /** Progresso de combate necessário para conquistar 1 Ponto de Proeza. */
-  const PROGRESS_PER_POINT = 100;
+  const MAX_LEVEL = 10;
+  /** Progresso de combate necessário para conquistar 1 Ponto de Proeza (difícil). */
+  const PROGRESS_PER_POINT = 150;
+  /** Custo (em pontos) para subir do nível `level` para `level + 1`. */
+  function investCost(level) {
+    const l = Math.max(1, Math.min(MAX_LEVEL, Math.floor(Number(level) || 1)));
+    return l;
+  }
+  /** Total de pontos já investidos numa proeza de nível `level` (cumulativo). */
+  function cumInvested(level) {
+    const l = Math.max(1, Math.min(MAX_LEVEL, Math.floor(Number(level) || 1)));
+    return (l * (l - 1)) / 2;
+  }
 
   // event = canal de progresso (o que faz a proeza evoluir) — só eventos de
   // combate real; o motor chama grantByEvent com esses ids.
@@ -35,112 +48,112 @@
     // ---------- Universais (fundamentos de combate) ----------
     {
       id: "pro_pressao", name: "Pressão Ofensiva", icon: "⚔️", charId: null,
-      event: "hit", pointsPerEvent: 2.2,
+      event: "hit", pointsPerEvent: 1.2,
       desc: "Sequência de golpes atordoa o alvo: a cada 5 acertos seguidos, o próximo trava o inimigo.",
-      mech: { kind: "streak_stun", every: 5, stunSec: [0.4, 0.52, 0.64, 0.76, 0.9] },
+      mech: { kind: "streak_stun", every: 5, stunSec: [0.4, 0.52, 0.64, 0.76, 0.9, 1.05, 1.2, 1.4, 1.6, 1.8] },
       stat: { meleeDmgMult: 0.059, hitBonus: 0.02 }
     },
     {
       id: "pro_contra_ataque", name: "Contra-ataque", icon: "💨", charId: null,
-      event: "dodge", pointsPerEvent: 3.0,
+      event: "dodge", pointsPerEvent: 1.65,
       desc: "Após esquivar, seu próximo golpe em 3 s acerta muito mais forte.",
-      mech: { kind: "dodge_mult", mult: [1.6, 1.75, 1.9, 2.05, 2.2], windowSec: 3 },
+      mech: { kind: "dodge_mult", mult: [1.6, 1.75, 1.9, 2.05, 2.2, 2.4, 2.6, 2.8, 3.0, 3.25], windowSec: 3 },
       stat: { dodgeBonus: 0.008 }
     },
     {
       id: "pro_guarda", name: "Guarda Ativa", icon: "🛡️", charId: null,
-      event: "block", pointsPerEvent: 2.0,
+      event: "block", pointsPerEvent: 1.1,
       desc: "Com escudo ativo, parte do dano absorvido volta ao atacante.",
-      mech: { kind: "shield_reflect", pct: [0.12, 0.16, 0.2, 0.24, 0.28] },
+      mech: { kind: "shield_reflect", pct: [0.12, 0.16, 0.2, 0.24, 0.28, 0.32, 0.36, 0.4, 0.45, 0.5] },
       stat: { defMult: 0.07, blockMitigationBonus: 0.014 }
     },
     {
       id: "pro_fluxo", name: "Fluxo Cósmico", icon: "✨", charId: null,
-      event: "crit", pointsPerEvent: 2.4,
+      event: "crit", pointsPerEvent: 1.3,
       desc: "Cada crítico devolve Cosmo além do básico.",
-      mech: { kind: "crit_cosmo", cosmo: [6, 8, 10, 12, 14] },
+      mech: { kind: "crit_cosmo", cosmo: [6, 8, 10, 12, 14, 17, 20, 24, 28, 33] },
       stat: { skillDmgMult: 0.072, maxCosmoMult: 0.07, cosmoRegenPctBonus: 0.007, cosmoRegenBonus: 1.2 }
     },
     {
       id: "pro_folego", name: "Fôlego de Aço", icon: "⚡", charId: null,
-      event: "kill", pointsPerEvent: 4.0,
+      event: "kill", pointsPerEvent: 2.2,
       desc: "Abater um inimigo acelera seus golpes por alguns segundos.",
-      mech: { kind: "kill_speed", mult: [1.1, 1.12, 1.14, 1.16, 1.18], durationSec: 4 },
+      mech: { kind: "kill_speed", mult: [1.1, 1.12, 1.14, 1.16, 1.18, 1.2, 1.22, 1.24, 1.27, 1.3], durationSec: 4 },
       stat: { attackSpeedMult: 0.018 }
     },
     // ---------- Pégaso ----------
     {
       id: "pro_peg_meteor", name: "Meteoro em Cadeia", icon: "🌠", charId: "pegasus",
-      event: "hit", pointsPerEvent: 2.4,
+      event: "hit", pointsPerEvent: 1.3,
       desc: "Todo 3º golpe básico acerta duas vezes (golpe extra grátis).",
-      mech: { kind: "basic_extra_hit", every: 3, pct: [0.45, 0.53, 0.61, 0.69, 0.8] },
+      mech: { kind: "basic_extra_hit", every: 3, pct: [0.45, 0.53, 0.61, 0.69, 0.8, 0.9, 1.0, 1.15, 1.3, 1.45] },
       stat: { hitBonus: 0.01 }
     },
     {
       id: "pro_peg_cometa", name: "Cometa Renascido", icon: "🌟", charId: "pegasus",
-      event: "lowhp", pointsPerEvent: 6.0,
+      event: "lowhp", pointsPerEvent: 3.3,
       desc: "Uma vez por combate, ao cair de pouca vida, seu Cosmo irrompe: recupera Cosmo e acelera.",
-      mech: { kind: "lowhp_cosmo_burst", cosmoPct: [0.3, 0.35, 0.4, 0.45, 0.5], speedMult: [1.12, 1.14, 1.16, 1.18, 1.2], durationSec: 3 },
+      mech: { kind: "lowhp_cosmo_burst", cosmoPct: [0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.68, 0.76, 0.85], speedMult: [1.12, 1.14, 1.16, 1.18, 1.2, 1.22, 1.24, 1.26, 1.28, 1.32], durationSec: 3 },
       stat: { hitBonus: 0.008 }
     },
     // ---------- Dragão ----------
     {
       id: "pro_drg_excalibur", name: "Momentum de Excalibur", icon: "🗡️", charId: "dragon",
-      event: "hit", pointsPerEvent: 2.4,
+      event: "hit", pointsPerEvent: 1.3,
       desc: "3 golpes sem apanhar deixam o próximo com crítico garantido.",
       mech: { kind: "clean_streak_crit", every: 3 },
       stat: { meleeDmgMult: 0.045 }
     },
     {
       id: "pro_drg_baluarte", name: "Baluarte de Rozan", icon: "🐉", charId: "dragon",
-      event: "block", pointsPerEvent: 2.4,
+      event: "block", pointsPerEvent: 1.3,
       desc: "Abaixo de 30% da vida, o corpo de Rozan reduz o dano recebido.",
-      mech: { kind: "lowhp_defense", pct: [0.08, 0.1, 0.12, 0.14, 0.16], hpThreshold: 0.3 },
+      mech: { kind: "lowhp_defense", pct: [0.08, 0.1, 0.12, 0.14, 0.16, 0.18, 0.2, 0.22, 0.25, 0.28], hpThreshold: 0.3 },
       stat: { defMult: 0.07 }
     },
     // ---------- Cisne ----------
     {
       id: "pro_cyn_poeira", name: "Poeira Glacial", icon: "❄️", charId: "cygnus",
-      event: "hit", pointsPerEvent: 2.4,
+      event: "hit", pointsPerEvent: 1.3,
       desc: "Seus golpes acumulam gelo: o alvo fica cada vez mais lento.",
-      mech: { kind: "hit_slow", pct: [0.12, 0.14, 0.16, 0.18, 0.2], durationSec: 1.6 },
+      mech: { kind: "hit_slow", pct: [0.12, 0.14, 0.16, 0.18, 0.2, 0.22, 0.24, 0.26, 0.28, 0.3], durationSec: 1.6 },
       stat: { hitBonus: 0.01 }
     },
     {
       id: "pro_cyn_caixao", name: "Caixão Congelante", icon: "🧊", charId: "cygnus",
-      event: "hit", pointsPerEvent: 2.6,
+      event: "hit", pointsPerEvent: 1.4,
       desc: "4 acertos no mesmo alvo o congelam no lugar.",
-      mech: { kind: "same_target_stun", every: 4, stunSec: [0.6, 0.75, 0.9, 1.05, 1.2] },
+      mech: { kind: "same_target_stun", every: 4, stunSec: [0.6, 0.75, 0.9, 1.05, 1.2, 1.35, 1.5, 1.7, 1.9, 2.1] },
       stat: { dodgeBonus: 0.008 }
     },
     // ---------- Andrômeda ----------
     {
       id: "pro_and_corrente", name: "Corrente Nebular", icon: "⛓️", charId: "andromeda",
-      event: "hit", pointsPerEvent: 2.4,
+      event: "hit", pointsPerEvent: 1.3,
       desc: "Todo 4º golpe prende o alvo por um instante.",
-      mech: { kind: "streak_stun", every: 4, stunSec: [0.5, 0.65, 0.8, 0.95, 1.1] },
+      mech: { kind: "streak_stun", every: 4, stunSec: [0.5, 0.65, 0.8, 0.95, 1.1, 1.25, 1.4, 1.6, 1.8, 2.0] },
       stat: { meleeDmgMult: 0.032 }
     },
     {
       id: "pro_and_rede", name: "Rede Defensiva", icon: "🕸️", charId: "andromeda",
-      event: "block", pointsPerEvent: 2.2,
+      event: "block", pointsPerEvent: 1.2,
       desc: "Com escudo ativo, cada golpe recebido alimenta seu Cosmo.",
-      mech: { kind: "shield_cosmo", cosmo: [3, 4, 5, 6, 7] },
+      mech: { kind: "shield_cosmo", cosmo: [3, 4, 5, 6, 7, 8, 10, 12, 14, 16] },
       stat: { blockMitigationBonus: 0.016 }
     },
     // ---------- Fênix ----------
     {
       id: "pro_fen_chama", name: "Chama Imortal", icon: "🔥", charId: "phoenix",
-      event: "lowhp", pointsPerEvent: 6.0,
+      event: "lowhp", pointsPerEvent: 3.3,
       desc: "Uma vez por combate, o fogo da Fênix te faz renascer com parte da vida.",
-      mech: { kind: "revive", hpPct: [0.18, 0.21, 0.24, 0.27, 0.3] },
+      mech: { kind: "revive", hpPct: [0.18, 0.21, 0.24, 0.27, 0.3, 0.34, 0.38, 0.42, 0.46, 0.5] },
       stat: { defMult: 0.05 }
     },
     {
       id: "pro_fen_pajaro", name: "Pássaro de Fogo", icon: "🐦‍🔥", charId: "phoenix",
-      event: "hit", pointsPerEvent: 2.4,
+      event: "hit", pointsPerEvent: 1.3,
       desc: "Sequências de acertos incendeiam: o próximo golpe queima bem mais forte.",
-      mech: { kind: "streak_mult", every: 4, mult: [1.35, 1.42, 1.49, 1.56, 1.65] },
+      mech: { kind: "streak_mult", every: 4, mult: [1.35, 1.42, 1.49, 1.56, 1.65, 1.75, 1.85, 1.95, 2.1, 2.25] },
       stat: { skillDmgMult: 0.04 }
     }
   ];
@@ -216,7 +229,10 @@
     };
   }
 
-  /** Investe 1 Ponto de Proeza em um atributo (+1 nível, teto 5). */
+  /**
+   * Investe pontos em um atributo: subir do nível L para L+1 custa L pontos
+   * (custo escalonado — quanto mais alto, mais caro). Teto Nv.10.
+   */
   function investPoint(state, charId, proezaId) {
     const def = getDef(proezaId);
     if (!def) return { ok: false, error: "Proeza desconhecida." };
@@ -224,13 +240,24 @@
     const slot = blk[proezaId];
     if (!slot) return { ok: false, error: "Proeza não pertence a este Cavaleiro." };
     const lv = Math.max(1, Math.min(MAX_LEVEL, Math.floor(Number(slot.level) || 1)));
-    if (lv >= MAX_LEVEL) return { ok: false, error: `${def.name} já está no nível máximo.` };
+    if (lv >= MAX_LEVEL) return { ok: false, error: `${def.name} já está no nível máximo (Nv.${MAX_LEVEL}).` };
+    const cost = investCost(lv);
     const pts = getPoints(state, charId);
-    if (pts.avail < 1) return { ok: false, error: "Sem Pontos de Proeza disponíveis." };
+    if (pts.avail < cost) {
+      return { ok: false, error: `Precisa de ${cost} Ponto(s) de Proeza (você tem ${pts.avail}).`, need: cost, avail: pts.avail };
+    }
     slot.level = lv + 1;
     const after = state.proezaPtsByChar[charId];
-    after.avail = pts.avail - 1;
-    return { ok: true, id: proezaId, name: def.name, icon: def.icon, level: slot.level, avail: after.avail, invested: true };
+    after.avail = Math.max(0, (Number(after.avail) || 0) - cost);
+    after.earned = Math.max(Number(after.earned) || 0, (Number(after.avail) || 0) + cumInvested(slot.level));
+    return { ok: true, id: proezaId, name: def.name, icon: def.icon, level: slot.level, cost, avail: after.avail, invested: true };
+  }
+
+  /** Total investido pelo Cavaleiro (Σ custo cumulativo das proezas). */
+  function investedTotal(state, charId) {
+    ensureState(state);
+    const blk = state.proezasByChar[charId] || {};
+    return Object.values(blk).reduce((a, s) => a + cumInvested(Math.max(1, Math.floor(Number(s && s.level)) || 1)), 0);
   }
 
   /* ---------------- Progresso (só combate real) ---------------- */
@@ -251,9 +278,10 @@
       const myLv = Number(state && state.level) || 1;
       if (Number.isFinite(ml)) {
         const diff = myLv - ml;
-        if (diff > 40) mult = 0.35;
-        else if (diff > 25) mult = 0.6;
-        else if (diff < -10) mult = 1.25;
+        if (diff > 45) mult = 0.25;       // mob muito fraco: quase nada
+        else if (diff > 25) mult = 0.5;   // farm de fácil é punido
+        else if (diff > 10) mult = 0.75;  // abaixo do nível já rende menos
+        else if (diff < -10) mult = 1.15; // desafio acima do nível rende +15%
       }
       gain += def.pointsPerEvent * mult;
     }
@@ -501,6 +529,7 @@
     getAvailable, getDef, getLevels, levelOf, getEquipped,
     getPoints, investPoint, grantByEvent,
     getProezaBonuses, emptyBonuses, createRuntime,
-    DEFS, MAX_LEVEL, PROGRESS_PER_POINT
+    DEFS, MAX_LEVEL, PROGRESS_PER_POINT,
+    investCost, cumInvested, investedTotal
   };
 }));

@@ -56,8 +56,10 @@ window.ProezaWindowUI = (function () {
   function nodeCard(def, levels, pts, charId) {
     const st = levels[def.id] || { level: 1 };
     const lv = st.level;
-    const maxed = lv >= PZ().MAX_LEVEL;
-    const canInvest = !maxed && pts.avail >= 1;
+    const P = PZ();
+    const maxed = lv >= P.MAX_LEVEL;
+    const nextCost = P.investCost(lv);
+    const canInvest = !maxed && pts.avail >= nextCost;
     const exclusive = def.charId && def.charId !== charId;
     const chips = statChips(def, lv);
     const eventLabels = {
@@ -79,8 +81,16 @@ window.ProezaWindowUI = (function () {
         <div class="pz-attr-foot">
           <span class="pz-attr-progress ${maxed ? "is-max" : ""}">${maxed ? "★ Nível Máximo" : `Nível atual fortalece os efeitos acima`}</span>
           <button type="button" class="pz-invest-btn" data-pz-invest="${esc(def.id)}" ${canInvest ? "" : "disabled"}
-            title="${maxed ? "Nível máximo" : pts.avail >= 1 ? "Investir 1 Ponto de Proeza" : "Ganhe Pontos de Proeza lutando: golpes, esquivas, bloqueios, críticos e abates enchem a barra no topo"}">
-            ${maxed ? "MÁX" : pts.avail >= 1 ? "+ Investir 1 pt" : "⚔ Sem pontos — lute!"}
+            title="${maxed
+              ? `Nível máximo (Nv.${P.MAX_LEVEL})`
+              : canInvest
+                ? `Sobe para o Nv.${lv + 1} custando ${nextCost} Ponto(s) de Proeza — salva no servidor na hora`
+                : `Próximo nível (Nv.${lv + 1}) custa ${nextCost} ponto(s) — lute para conquistar mais (você tem ${pts.avail})`}">
+            ${maxed
+              ? `MÁX Nv.${P.MAX_LEVEL}`
+              : canInvest
+                ? `+ Subir p/ Nv.${lv + 1} (${nextCost} pt${nextCost > 1 ? "s" : ""})`
+                : `Nv.${lv + 1} custa ${nextCost} pts`}
           </button>
         </div>
       </div>
@@ -109,7 +119,7 @@ window.ProezaWindowUI = (function () {
     const progLbl = el("pz-head-progress-label");
     if (progLbl) {
       progLbl.textContent = `Próximo ponto: ${Math.round(pts.progress)}/${P.PROGRESS_PER_POINT} — golpes, esquivas, bloqueios, críticos e abates em combate REAL enchem esta barra`;
-      progLbl.title = "Cada 100 de progresso = 1 Ponto de Proeza. Clique em '+ Investir 1 pt' em um atributo para evoluir 1 nível (máx. Nv.5). Lutar contra bonecos de treino não conta.";
+      progLbl.title = `Cada ${P.PROGRESS_PER_POINT} de progresso = 1 Ponto de Proeza. Subir de nível custa pontos (Nv.2 custa 1, Nv.3 custa 2… até o Nv.${P.MAX_LEVEL}). Lutar contra bonecos de treino não conta.`;
     }
 
     const body = el("pz-attrs-body");
@@ -125,7 +135,10 @@ window.ProezaWindowUI = (function () {
     body.innerHTML = cols;
 
     const foot = el("pz-foot-summary");
-    if (foot) foot.innerHTML = `Investidos: <b>${invested}</b> • Conquistados em combate: <b>${pts.earned}</b> • <span style="color:#9fb0cc;">Como funciona: lute → ganhe Pontos de Proeza → clique em <b style="color:#72e6ff;">+ Investir 1 pt</b> (1 ponto = +1 nível, máx. Nv.5). Todas as proezas estão SEMPRE ativas.</span>`;
+    if (foot) {
+      const invEl = P.investedTotal ? P.investedTotal(state, charId) : invested;
+      foot.innerHTML = `Investidos: <b>${invEl}</b> pts • Conquistados: <b>${pts.earned}</b> • Disponíveis: <b>${pts.avail}</b> • <span style="color:#9fb0cc;">Custo cresce por nível: Nv.2 custa 1 pt, Nv.3 custa 2, … Nv.10 custa 9 (total 45 pts/proeza). Investe salva no servidor na hora.</span>`;
+    }
   }
 
   function open() {
@@ -157,7 +170,22 @@ window.ProezaWindowUI = (function () {
       clearTimeout(fb._t);
       fb._t = setTimeout(() => { fb.textContent = ""; }, 4000);
     }
-    if (r.ok && window.GameLog) window.GameLog(`Proeza investida: ${r.icon} ${r.name} agora Nível ${r.level}.`, "loot");
+    if (r.ok) {
+      if (window.GameLog) window.GameLog(`Proeza investida: ${r.icon} ${r.name} agora Nível ${r.level} (−${r.cost} pt${r.cost > 1 ? "s" : ""}). Salvando…`, "loot");
+      // Persiste NO SERVIDOR na hora: o investimento nunca se perde
+      // se a aba cair/recarregar antes do auto-save periódico.
+      try {
+        if (window.NetworkSync) {
+          if (typeof window.NetworkSync.saveLocal === "function") window.NetworkSync.saveLocal(state);
+          const pr = typeof window.NetworkSync.saveProgress === "function" ? window.NetworkSync.saveProgress(state, true) : null;
+          if (pr && typeof pr.then === "function") {
+            pr.then(() => {
+              if (window.GameLog) window.GameLog("Atributos salvos no servidor ✓", "info");
+            }).catch(() => {});
+          }
+        }
+      } catch (_) {}
+    }
     render();
   }
 

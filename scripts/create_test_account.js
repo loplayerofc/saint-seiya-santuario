@@ -95,7 +95,7 @@ function buildMaxedSave(username, now = Date.now()) {
   s.characters = {};
   for (const id of charIds) s.characters[id] = { unlocked: true, stars: maxStars, level: MAX_LV, xp: 0, xpToNext };
 
-  // Proezas de Combate (atributos): todas no nível máximo; pontos todos investidos
+  // Proezas de Combate (atributos): todas no Nv.10 (custo cumulativo 45 pts cada)
   s.proezasByChar = {};
   s.proezaPtsByChar = {};
   for (const id of charIds) {
@@ -103,7 +103,7 @@ function buildMaxedSave(username, now = Date.now()) {
     let invested = 0;
     for (const d of ProezaSystem.getAvailable(id)) {
       s.proezasByChar[id][d.id] = { level: ProezaSystem.MAX_LEVEL };
-      invested += ProezaSystem.MAX_LEVEL - 1;
+      invested += ProezaSystem.cumInvested(ProezaSystem.MAX_LEVEL);
     }
     s.proezaPtsByChar[id] = { avail: 0, earned: invested, progress: 0 };
   }
