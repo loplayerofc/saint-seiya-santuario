@@ -31,49 +31,44 @@ function test(name, fn) {
   passed++;
 }
 
-test("1. ProezaSystem: curva de pontos, teto Nv.5, isolamento por Cavaleiro e compatibilidade de nível", () => {
-  const req1 = PZ.getPointsRequired(1);
-  const req2 = PZ.getPointsRequired(2);
-  const req4 = PZ.getPointsRequired(4);
+test("1. ProezaSystem (atributos): todas ativas, teto Nv.5, isolamento por Cavaleiro e compatibilidade de nível", () => {
   assert.strictEqual(PZ.MAX_LEVEL, 5);
-  assert.strictEqual(req1, 40);
-  assert.ok(req2 > req1 && req4 > req2 * 2, `curva crescente ${req1}/${req2}/${req4}`);
-  assert.strictEqual(PZ.getPointsRequired(5), 0, "nível máximo não cobra pontos");
+  assert.strictEqual(PZ.getEquipped().length, 0, "modelo de atributos: nada a equipar");
 
   const state = { saintId: "pegasus", level: 20 };
   PZ.ensureState(state);
-  const eq = PZ.getAvailable("pegasus").slice(0, PZ.MAX_EQUIPPED).map((d) => d.id);
-  PZ.setEquipped(state, "pegasus", eq);
+  // Todas as proezas do repertório nascem ATIVAS no Nv.1
+  const lvls = PZ.getLevels(state, "pegasus");
+  assert.ok(Object.keys(lvls).length >= 7, `repertório completo (${Object.keys(lvls).length})`);
+  assert.ok(Object.values(lvls).every((s) => s.level === 1), "todas Nv.1");
 
-  // Evento de combate real evolui SOMENTE as proezas equipadas do canal
-  const res = PZ.grantByEvent(state, "pegasus", "hit", 22);
-  assert.strictEqual(res.length, 1, "só Pressão Ofensiva é do canal hit entre as equipadas");
-  assert.ok(res[0].addedPoints > 0);
-  for (let i = 0; i < 20; i++) PZ.grantByEvent(state, "pegasus", "hit", 22);
-  assert.strictEqual(PZ.getLevels(state, "pegasus").pro_pressao.level, 2, "20 hits ≈ 44 pts = 1 nível");
+  // Evento de combate real conquista PONTOS (moeda) — nível não muda sozinho
+  for (let i = 0; i < 45; i++) PZ.grantByEvent(state, "pegasus", "hit", 22);
+  const pts = PZ.getPoints(state, "pegasus");
+  assert.ok(pts.earned >= 1 && pts.avail >= 1, `pontos conquistados (${pts.earned})`);
+  assert.strictEqual(PZ.getLevels(state, "pegasus").pro_pressao.level, 1, "evolução é manual");
+
+  // Investir 1 ponto = +1 nível
+  assert.strictEqual(PZ.investPoint(state, "pegasus", "pro_pressao").level, 2, "investiu → Nv.2");
 
   // Isolamento por Cavaleiro: dragon começa zerado (não herda progresso)
-  const drgLv = PZ.getLevels(state, "dragon");
-  assert.ok(Object.values(drgLv).every((s) => s.level === 1 && s.points === 0), "dragon zerado");
+  const drgPts = PZ.getPoints(state, "dragon");
+  assert.strictEqual(drgPts.earned, 0, "dragon zerado");
 
-  // Proezas exclusivas: pegasus não pode equipar proeza do phoenix
-  const bad = PZ.setEquipped(state, "pegasus", ["pro_fen_chama", "pro_pressao", null]);
-  assert.strictEqual(bad.equipped[0], null, "proeira de outro Cavaleiro é recusada");
-  assert.strictEqual(bad.equipped[1], "pro_pressao");
+  // Proezas exclusivas: pegasus não tem acesso à proeira da Fênix
+  assert.strictEqual(PZ.investPoint(state, "pegasus", "pro_fen_chama").ok, false, "proeira de outro Cavaleiro é recusada");
 
   // Mob muito fraco rende menos (sem trainer); mob muito forte rende +25%
   const weakState = { saintId: "cygnus", level: 50 };
   PZ.ensureState(weakState);
-  PZ.setEquipped(weakState, "cygnus", ["pro_cyn_poeira"]);
   PZ.grantByEvent(weakState, "cygnus", "hit", 2);
-  const weakPts = PZ.getLevels(weakState, "cygnus").pro_cyn_poeira.points;
-  assert.ok(weakPts < 2.4, `mob fraco (Nv.2 vs Nv.50) rende pouco: ${weakPts}`);
+  const weakPts = PZ.getPoints(weakState, "cygnus").progress;
   PZ.grantByEvent(weakState, "cygnus", "hit", 65);
-  const strongPts = PZ.getLevels(weakState, "cygnus").pro_cyn_poeira.points - weakPts;
-  assert.ok(strongPts > 2.4, `mob forte (Nv.65 vs Nv.50) rende +25%: ${strongPts}`);
+  const strongPts = PZ.getPoints(weakState, "cygnus").progress - weakPts;
+  assert.ok(weakPts * 3 < strongPts, `mob forte rende ≥3× mais (fraco ${weakPts}, forte ${strongPts})`);
 });
 
-test("2. Bônus das Proezas foldam em CharacterManager.computeCharacterStats", () => {
+test("2. Bônus das Proezas (atributos) foldam em CharacterManager.computeCharacterStats", () => {
   const state = {
     saintId: "pegasus",
     level: 30,
@@ -83,19 +78,19 @@ test("2. Bônus das Proezas foldam em CharacterManager.computeCharacterStats", (
     characters: { pegasus: { unlocked: true, stars: 3 } }
   };
   PZ.ensureState(state);
-  PZ.setEquipped(state, "pegasus", ["pro_pressao", "pro_guarda"]);
-  state.proezasByChar.pegasus = {
-    pro_pressao: { points: 0, level: 5 },
-    pro_guarda: { points: 0, level: 5 }
-  };
-
+  // Nv.1 de todas (base sempre ativa)
+  const withPzBase = CM_Char.computeCharacterStats(state, "pegasus");
+  // Investe tudo ao máximo
+  state.proezasByChar.pegasus = {};
+  for (const d of PZ.getAvailable("pegasus")) state.proezasByChar.pegasus[d.id] = { level: 5 };
+  state.proezaPtsByChar.pegasus = { avail: 0, earned: 28, progress: 0 };
   const withPz = CM_Char.computeCharacterStats(state, "pegasus");
-  const cleanState = Object.assign({}, state, { proezasByChar: {}, proezaEquipByChar: {} });
+  const cleanState = Object.assign({}, state, { proezasByChar: {}, proezaPtsByChar: {} });
   const withoutPz = CM_Char.computeCharacterStats(cleanState, "pegasus");
 
-  assert.ok(withPz.atk > withoutPz.atk, "Pressão Ofensiva (Nv.5) aumenta ATK");
-  assert.ok(withPz.def > withoutPz.def, "Guarda Ativa (Nv.5) aumenta DEF");
-  assert.strictEqual(withPz.dodgeBonus, withoutPz.dodgeBonus, "proezas equipadas não mexem na esquiva aqui");
+  assert.ok(withPz.atk > withoutPz.atk, "Proezas investidas aumentam ATK");
+  assert.ok(withPz.def > withoutPz.def, "Proezas investidas aumentam DEF");
+  assert.strictEqual(withPzBase.atk, withoutPz.atk, "Nv.1 é o piso: save vazio e save novo rendem o mesmo");
 });
 
 test("3. SkillSystem merges skills, keeps skills independent (zero group cooldown), and detects noCosmo", () => {

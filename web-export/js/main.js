@@ -422,7 +422,7 @@
       if (window.MetaUI) window.MetaUI.init(state);
       if (window.AutoLootUI) window.AutoLootUI.init(state);
       if (window.BattleListUI) window.BattleListUI.init(state);
-      if (window.SkillsWindowUI) window.SkillsWindowUI.init(state);
+      if (window.ProezaWindowUI) window.ProezaWindowUI.init(state);
 
       setTimeout(() => {
         document.getElementById("loading-screen").classList.add("hidden");
@@ -508,7 +508,7 @@
           if (!isHidden) {
             window.GameEngine.render();
             if (window.BattleListUI) window.BattleListUI.update( Math.min(0.1, rawElapsed) );
-            if (window.SkillsWindowUI) window.SkillsWindowUI.update( Math.min(0.1, rawElapsed) );
+            if (window.ProezaWindowUI) window.ProezaWindowUI.update();
 
             hudTick += Math.min(0.1, rawElapsed);
             if (hudTick >= 0.20) {

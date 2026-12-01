@@ -1584,9 +1584,8 @@ window.GameEngine = (function () {
     const equipSig = `${slotSig(eq.helm)}|${slotSig(eq.chest)}|${slotSig(eq.gauntlets)}|${slotSig(eq.greaves)}|${slotSig(eq.relic)}`;
     const upg = state.upgrades || {};
     const pzBlk = state.proezasByChar && state.proezasByChar[saintId];
-    const pzEq = state.proezaEquipByChar && state.proezaEquipByChar[saintId];
     const trSig = pzBlk
-      ? Object.keys(pzBlk).map((k) => `${k}lv${pzBlk[k].level || 1}`).join(",") + "|" + (Array.isArray(pzEq) ? pzEq.join(",") : "")
+      ? Object.keys(pzBlk).map((k) => `${k}lv${pzBlk[k].level || 1}`).join(",")
       : "";
     const talSig = (window.TalentSystem && typeof window.TalentSystem.getStateSignature === "function")
       ? window.TalentSystem.getStateSignature(state, saintId)
@@ -1727,16 +1726,18 @@ window.GameEngine = (function () {
   function awardProezaEvent(event, monsterLevel = null) {
     if (!window.ProezaSystem || !state) return null;
     const results = window.ProezaSystem.grantByEvent(state, state.saintId, event, monsterLevel);
+    let gained = 0;
     for (const res of results || []) {
-      if (res && res.leveledUp) {
+      if (res && res.pointGained) {
+        gained += res.pointGained;
         spawnFxBurst(player.x, player.y - 16, 1);
-        emitParticles(player.x, player.y - 16, "#ffd54f", 20);
-        spawnFloatingText(player.x, player.y - 72, `PROEZA SUBIU! ${res.name} Nv.${res.newLevel}`, "#ffd54f", 1.15);
-        if (window.GameLog) window.GameLog(`Proeza subiu! ${res.icon} ${res.name} agora nível ${res.newLevel}.`, "loot");
+        emitParticles(player.x, player.y - 16, "#72e6ff", 22);
+        spawnFloatingText(player.x, player.y - 72, `+${res.pointGained} PONTO DE PROEZA! (T)`, "#72e6ff", 1.15);
+        if (window.GameLog) window.GameLog(`Você conquistou ${res.pointGained} Ponto(s) de Proeza! Investa em Atributos de Combate [T].`, "loot");
         if (uiSyncCb) uiSyncCb();
       }
     }
-    if (results && results.length && window.SkillsWindowUI) window.SkillsWindowUI.render();
+    if (gained > 0 && window.ProezaWindowUI) window.ProezaWindowUI.update();
     return results;
   }
 

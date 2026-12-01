@@ -319,7 +319,7 @@
       characters: state.characters || {},
       talentsByChar: state.talentsByChar || {},
       proezasByChar: state.proezasByChar || {},
-      proezaEquipByChar: state.proezaEquipByChar || {},
+      proezaPtsByChar: state.proezaPtsByChar || {},
       titlesEarned: (state.houses && state.houses.titlesEarned) || [],
       stats: state.stats || {},
       // Cosméticos / preferências de UI
@@ -355,7 +355,7 @@
     if (r.keepTalents) {
       next.talentsByChar = keep.talentsByChar;
       next.proezasByChar = keep.proezasByChar;
-      next.proezaEquipByChar = keep.proezaEquipByChar;
+      next.proezaPtsByChar = keep.proezaPtsByChar;
     }
     if (r.keepStats) next.stats = keep.stats;
     next.tutorialCompleted = keep.tutorialCompleted;

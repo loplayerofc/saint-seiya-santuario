@@ -603,20 +603,21 @@ window.GameUI = (function () {
       window.ProezaSystem.ensureState(state);
       const pzCid = state.saintId || "pegasus";
       const pzLvl = window.ProezaSystem.getLevels(state, pzCid);
-      const pzEquipped = window.ProezaSystem.getEquipped(state, pzCid);
-      trainBox.innerHTML = window.ProezaSystem.getAvailable(pzCid).map((d) => {
-        const st = pzLvl[d.id] || { level: 1, points: 0 };
-        const req = window.ProezaSystem.getPointsRequired(st.level);
-        const pct = st.level >= window.ProezaSystem.MAX_LEVEL ? 100 : req > 0 ? Math.min(100, (st.points / req) * 100) : 0;
-        const eqBadge = pzEquipped.includes(d.id) ? ' <small class="sk-proeza-eq">✔ equipada</small>' : "";
+      const pzPts = window.ProezaSystem.getPoints(state, pzCid);
+      trainBox.innerHTML = `
+        <small class="muted-note" style="grid-column:1/-1;">⚔ Atributos de Combate — todas as proezas estão sempre ativas. Investa Pontos de Proeza na janela [T]: <b style="color:#72e6ff;">${pzPts.avail} ponto(s) disponível(is)</b>.</small>
+      ` + window.ProezaSystem.getAvailable(pzCid).map((d) => {
+        const st = pzLvl[d.id] || { level: 1 };
+        const maxed = st.level >= window.ProezaSystem.MAX_LEVEL;
+        const pct = (st.level / window.ProezaSystem.MAX_LEVEL) * 100;
         return `
         <div class="train-skill-card" title="${escapeHtml(d.desc)}">
           <div class="train-skill-head">
-            <span>${d.icon} <strong>${escapeHtml(d.name)}</strong>${eqBadge}</span>
+            <span>${d.icon} <strong>${escapeHtml(d.name)}</strong></span>
             <b>Nv. ${st.level}</b>
           </div>
           <div class="train-skill-track"><div class="train-skill-fill" style="width:${pct}%"></div></div>
-          <small class="muted-note">${st.level >= window.ProezaSystem.MAX_LEVEL ? "MÁXIMO" : `${Math.round(st.points)} / ${req} pts`}</small>
+          <small class="muted-note">${maxed ? "NÍVEL MÁXIMO" : `Nível ${st.level} de ${window.ProezaSystem.MAX_LEVEL} — investir na janela [T]`}</small>
         </div>
       `; }).join("");
     }
@@ -3056,7 +3057,7 @@ window.GameUI = (function () {
       else if (k === "e" || k === "i") togglePanelHotkey("inventory");
       else if (k === "q") togglePanelHotkey("quests");
       else if (k === "m") togglePanelHotkey("worldmap");
-      else if (k === "t") window.SkillsWindowUI?.toggleWindow?.();
+      else if (k === "t") window.ProezaWindowUI?.toggle?.();
       else if (e.code === "Enter") toggleDockedChat(true, true);
       else if (k === "r") { state.autoAssist = !state.autoAssist; renderAll(); }
       else if (k === "x" && !e.ctrlKey && !e.metaKey && !e.altKey && !(window.SkillKeybinds && window.SkillKeybinds.resolve(e) >= 0)) toggleAutoCombo();

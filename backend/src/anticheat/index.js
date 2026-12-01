@@ -99,25 +99,17 @@ function validateTalentsAndRunes(sd) {
 }
 
 /**
- * Proezas de Combate: validação server-side (padrão do projeto).
- *  - nível 1–5 (MAX_LEVEL) e salto de nível limitado pelo tempo decorrido
- *    (evolução legítima é rápida: ~535 pts ≈ 10 min de caça ativa);
- *  - pontos nunca negativos nem acima do necessário para o próximo nível;
- *  - só proezas do repertório do próprio Cavaleiro;
- *  - no máximo 3 equipadas, sem duplicar e só do repertório.
+ * Proezas de Combate (atributos): validação server-side (padrão do projeto).
+ *  - níveis 1–5 e só proezas do repertório do próprio Cavaleiro;
+ *  - total investido (Σ nível−1) nunca acima dos pontos CONQUISTADOS (earned);
+ *  - earned cresce limitado pelo tempo decorrido (1 ponto a cada ~35 s de caça
+ *    real; o teto é folgado para nunca punir o jogador honesto);
+ *  - avail coerente = earned − investido (nunca negativo).
  */
-const PROEZA_LEVEL_JUMP_BASE = 2; // caça ativa: 2 níveis de graça + 1 nível a cada 2 min decorridos
-function maxProezaLevelReachable(prevLv, elapsedSec) {
-  const PZS = G.ProezaSystem;
-  const maxLv = PZS && PZS.MAX_LEVEL ? PZS.MAX_LEVEL : 5;
-  const prev = Math.max(1, Math.floor(Number(prevLv) || 1));
-  const jump = PROEZA_LEVEL_JUMP_BASE + Math.floor(Math.max(0, elapsedSec) / 120);
-  return Math.min(maxLv, prev + jump);
-}
-
+const PROEZA_PTS_PER_MIN = 2; // caça ativa rende ~1 ponto/35 s; 2/min é folgado
 function clampProezas(sd, prevSave, meta = {}) {
   const PZS = G.ProezaSystem;
-  if (!PZS || !PZS.getDef) return;
+  if (!PZS || !PZS.getDef || !PZS.getAvailable) return;
   const nowMs = Number((meta && meta.now) || Date.now());
   const prevMs = Number((meta && meta.prevServerTime) || nowMs);
   const elapsedSec = Math.max(0, (nowMs - prevMs) / 1000);
@@ -125,44 +117,60 @@ function clampProezas(sd, prevSave, meta = {}) {
   if (sd.proezasByChar && typeof sd.proezasByChar === "object") {
     for (const [cid, blk] of Object.entries(sd.proezasByChar)) {
       if (!blk || typeof blk !== "object") { delete sd.proezasByChar[cid]; continue; }
-      const prevBlk = (prevSave && prevSave.proezasByChar && prevSave.proezasByChar[cid]) || {};
+      const repertoire = new Set(PZS.getAvailable(cid).map((d) => d.id));
       for (const pid of Object.keys(blk)) {
         const slot = blk[pid];
-        const def = PZS.getDef(pid);
-        if (!slot || typeof slot !== "object" || !def || (def.charId && def.charId !== cid)) {
+        if (!slot || typeof slot !== "object" || !repertoire.has(pid)) {
           delete blk[pid];
           continue;
         }
-        const prevLv = Math.max(1, Math.floor(Number((prevBlk[pid] && prevBlk[pid].level) || 1)));
-        const maxLv = maxProezaLevelReachable(prevLv, elapsedSec);
-        let lv = Math.max(1, Math.min(PZS.MAX_LEVEL, Math.floor(Number(slot.level) || 1)));
-        if (lv > maxLv) {
-          lv = maxLv;
-          if (meta && meta.accountName) {
-            console.warn(`[AntiCheat] ${meta.accountName}: proeza ${pid} de ${cid} limitada a Nv.${lv}`);
-          }
-        }
-        slot.level = lv;
-        const req = PZS.getPointsRequired(lv);
-        slot.points = Math.max(0, Math.min(req > 0 ? req : 0, Number(slot.points) || 0));
+        // Nível dentro do teto; acima de 1 deve ser justificado pelos pontos
+        slot.level = Math.max(1, Math.min(PZS.MAX_LEVEL, Math.floor(Number(slot.level) || 1)));
+        delete slot.points; // modelo novo não usa barra interna
       }
     }
   }
 
-  if (sd.proezaEquipByChar && typeof sd.proezaEquipByChar === "object") {
-    for (const [cid, arr] of Object.entries(sd.proezaEquipByChar)) {
-      if (!Array.isArray(arr)) { delete sd.proezaEquipByChar[cid]; continue; }
-      const avail = PZS.getAvailable(cid);
-      const ids = arr.slice(0, PZS.MAX_EQUIPPED);
-      const seen = new Set();
-      sd.proezaEquipByChar[cid] = [0, 1, 2].map((i) => {
-        const id = ids[i];
-        const ok = id && avail.some((d) => d.id === id) && !seen.has(id);
-        if (ok) seen.add(id);
-        return ok ? id : null;
-      });
+  if (sd.proezaPtsByChar && typeof sd.proezaPtsByChar === "object") {
+    for (const [cid, p] of Object.entries(sd.proezaPtsByChar)) {
+      if (!p || typeof p !== "object") { delete sd.proezaPtsByChar[cid]; continue; }
+      const blk = (sd.proezasByChar && sd.proezasByChar[cid]) || {};
+      const investedOf = (b) => Object.values(b).reduce((a, s) => a + Math.max(0, (Math.floor(Number(s && s.level)) || 1) - 1), 0);
+      const prevPts = (prevSave && prevSave.proezaPtsByChar && prevSave.proezaPtsByChar[cid]) || {};
+      const prevEarned = Math.max(0, Math.floor(Number(prevPts.earned) || 0));
+      const maxEarned = prevEarned + (elapsedSec / 60) * PROEZA_PTS_PER_MIN + 2;
+      let earned = Math.max(0, Math.floor(Number(p.earned) || 0));
+      if (earned > maxEarned) {
+        earned = Math.floor(maxEarned);
+        if (meta && meta.accountName) {
+          console.warn(`[AntiCheat] ${meta.accountName}: pontos de proeza de ${cid} limitados a ${earned}`);
+        }
+      }
+      // Investido nunca excede os pontos conquistados: corta níveis forjados
+      // (do maior para o menor) até a conta fechar — jogador honesto nunca é
+      // atingido, pois o cliente só investe pontos que vieram de earned.
+      let guard = 200;
+      while (investedOf(blk) > earned && guard-- > 0) {
+        let best = null;
+        let bestLv = 1;
+        for (const [pid, s] of Object.entries(blk)) {
+          const lv = Math.max(1, Math.floor(Number(s && s.level)) || 1);
+          if (lv > bestLv) { bestLv = lv; best = pid; }
+        }
+        if (!best) break;
+        blk[best].level = bestLv - 1;
+        if (meta && meta.accountName && guard === 199) {
+          console.warn(`[AntiCheat] ${meta.accountName}: níveis de proeza de ${cid} cortados para bater com os pontos`);
+        }
+      }
+      const invested = investedOf(blk);
+      const claimedAvail = Math.max(0, Math.floor(Number(p.avail) || 0));
+      const avail = Math.max(0, Math.min(claimedAvail, earned - invested));
+      sd.proezaPtsByChar[cid] = { avail, earned, progress: Math.max(0, Math.min(99.9, Number(p.progress) || 0)) };
     }
   }
+  // Modelo antigo (equip) já não existe: descarta resíduos
+  if (sd.proezaEquipByChar) delete sd.proezaEquipByChar;
 }
 
 function sanitizeIncomingSave(incomingRaw, prevSave, meta = {}) {

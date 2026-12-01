@@ -1,8 +1,11 @@
 "use strict";
 /**
- * Proezas de Combate — validação server-side do save (backend/src/anticheat).
- * Garante que um save forjado não ganha proezas instantâneas, não equipa
- * proezas de outro Cavaleiro nem passa do limite de 3 slots.
+ * Anticheat × Atributos de Combate (modelo aprovado pelo jogador):
+ *  - TODAS as proezas sempre ativas (não existe equipar);
+ *  - evolução MANUAL por pontos de proeza conquistados em combate real;
+ *  - server-side: níveis só do repertório do dono; total investido nunca
+ *    excede os pontos CONQUISTADOS (earned); earned limitado pelo tempo
+ *    decorrido (~1 ponto/35 s de caça real, teto folgado).
  */
 const assert = require("assert");
 const path = require("path");
@@ -26,57 +29,118 @@ function baseSave(extra = {}) {
     stars: 3,
     gold: 1000,
     characters: { pegasus: { unlocked: true, stars: 3, level: 50 } },
+    map: "santuario",
     proezasByChar: {},
-    proezaEquipByChar: {}
+    proezaPtsByChar: {},
   }, extra);
 }
 
-test("1. Save forjado não pula proezas sem tempo de jogo (1→5 com elapsed≈0 é cortado)", () => {
-  const prev = baseSave({ proezasByChar: { pegasus: { pro_pressao: { points: 0, level: 1 } } } });
-  const incoming = baseSave({ proezasByChar: { pegasus: { pro_pressao: { points: 900, level: 5 } } } });
+function investedOf(sd, cid) {
+  const blk = (sd.proezasByChar && sd.proezasByChar[cid]) || {};
+  return Object.values(blk).reduce((a, s) => a + Math.max(0, (Math.floor(Number(s && s.level)) || 1) - 1), 0);
+}
+
+test("1. Save válido do modelo de atributos passa intacto", () => {
+  const prev = baseSave({
+    proezasByChar: { pegasus: { pro_pressao: { level: 3 }, pro_peg_meteor: { level: 1 }, pro_contra_ataque: { level: 2 } } },
+    proezaPtsByChar: { pegasus: { avail: 1, earned: 5, progress: 10 } },
+  });
+  const incoming = JSON.parse(JSON.stringify(prev));
+  const meta = { now: Date.now(), prevServerTime: Date.now() - 1000, accountName: "heroi" };
+  const r = sanitizeIncomingSave(incoming, prev, meta);
+  const blk = r.save.proezasByChar.pegasus;
+  assert.strictEqual(blk.pro_pressao.level, 3, "nível legítimo preservado");
+  assert.strictEqual(r.save.proezaPtsByChar.pegasus.earned, 5, "earned legítimo preservado");
+  assert.strictEqual(r.save.proezaPtsByChar.pegasus.avail, 1, "avail legítimo preservado");
+  assert.ok(!("points" in blk.pro_pressao), "campo points do modelo antigo é limpo");
+});
+
+test("2. Níveis forjados são CORTADOS até bater com os pontos conquistados", () => {
+  const prev = baseSave({
+    proezasByChar: { pegasus: { pro_pressao: { level: 1 }, pro_peg_meteor: { level: 1 }, pro_fluxo: { level: 1 } } },
+    proezaPtsByChar: { pegasus: { avail: 0, earned: 0, progress: 0 } },
+  });
+  const incoming = baseSave({
+    proezasByChar: { pegasus: { pro_pressao: { level: 5 }, pro_peg_meteor: { level: 5 }, pro_fluxo: { level: 5 } } },
+    proezaPtsByChar: { pegasus: { avail: 0, earned: 2, progress: 0 } },
+  });
   const meta = { now: Date.now(), prevServerTime: Date.now() - 1000, accountName: "forger" };
   const r = sanitizeIncomingSave(incoming, prev, meta);
-  const slot = r.save.proezasByChar.pegasus.pro_pressao;
-  assert.ok(slot.level <= 3, `nível cortado (${slot.level})`);
-  assert.ok(slot.points <= PZ.getPointsRequired(slot.level), "pontos ≤ custo do próximo nível");
-  // Com 10 min de jogo real entre saves, 1→5 é legítimo e passa
-  const meta2 = { now: Date.now(), prevServerTime: Date.now() - 10 * 60 * 1000, accountName: "honest" };
-  const r2 = sanitizeIncomingSave(JSON.parse(JSON.stringify(incoming)), prev, meta2);
-  assert.strictEqual(r2.save.proezasByChar.pegasus.pro_pressao.level, 5, "jogada honesta passa");
+  const blk = r.save.proezasByChar.pegasus;
+  const invested = investedOf(r.save, "pegasus");
+  assert.ok(invested <= 2, `investimento cortado para ≤ earned (investido=${invested})`);
+  assert.ok(invested >= 2 - 3, "corte preserva o máximo possível");
+  assert.ok(blk.pro_pressao.level >= 1 && blk.pro_pressao.level <= 5, "níveis permanecem na faixa 1–5");
 });
 
-test("2. Proeza de outro Cavaleiro é removida do bloco", () => {
-  const incoming = baseSave({ proezasByChar: { pegasus: { pro_fen_chama: { points: 0, level: 5 }, pro_pressao: { points: 0, level: 2 } } } });
-  const meta = { now: Date.now(), prevServerTime: Date.now() - 1000, accountName: "forger" };
-  const r = sanitizeIncomingSave(incoming, baseSave(), meta);
-  assert.strictEqual(r.save.proezasByChar.pegasus.pro_fen_chama, undefined, "Chama Imortal não é de Pégaso");
-  assert.strictEqual(r.save.proezasByChar.pegasus.pro_pressao.level, 2, "proeza própria permanece");
-});
-
-test("3. Equip: no máximo 3 slots, sem duplicar e só do repertório", () => {
+test("3. earned não pula acima do teto de tempo (~2 pts/min de caça real)", () => {
+  const prev = baseSave({
+    proezasByChar: { pegasus: { pro_pressao: { level: 1 } } },
+    proezaPtsByChar: { pegasus: { avail: 0, earned: 0, progress: 0 } },
+  });
   const incoming = baseSave({
-    proezasByChar: { pegasus: { pro_pressao: { points: 0, level: 2 }, pro_guarda: { points: 0, level: 2 } } },
-    proezaEquipByChar: { pegasus: ["pro_fen_chama", "pro_pressao", "pro_pressao", "pro_guarda", "pro_fluxo"] }
+    proezasByChar: { pegasus: { pro_pressao: { level: 1 } } },
+    proezaPtsByChar: { pegasus: { avail: 480, earned: 480, progress: 0 } },
+  });
+  const meta = { now: Date.now(), prevServerTime: Date.now() - 60_000, accountName: "forger" };
+  const r = sanitizeIncomingSave(incoming, prev, meta);
+  const p = r.save.proezaPtsByChar.pegasus;
+  assert.ok(p.earned <= 4, `earned clampado (${p.earned})`);
+  assert.ok(p.avail <= p.earned, "avail nunca acima de earned − investido");
+});
+
+test("4. Proeza de outro Cavaleiro é descartada; resíduo do modelo antigo é removido", () => {
+  const prev = baseSave({ proezasByChar: { pegasus: { pro_pressao: { level: 2 } } } });
+  const incoming = baseSave({
+    proezasByChar: { pegasus: { pro_drg_excalibur: { level: 5 }, pro_pressao: { level: 2 } } },
+    proezaEquipByChar: { pegasus: ["pro_pressao", null, null] },
   });
   const meta = { now: Date.now(), prevServerTime: Date.now() - 1000, accountName: "forger" };
-  const r = sanitizeIncomingSave(incoming, baseSave(), meta);
-  const eq = r.save.proezaEquipByChar.pegasus;
-  assert.strictEqual(eq.length, 3, "três slots");
-  assert.strictEqual(eq[0], null, "proeira de outro Cavaleiro vira slot vazio");
-  assert.strictEqual(eq[1], "pro_pressao");
-  assert.strictEqual(eq[2], null, "duplicada vira slot vazio");
+  const r = sanitizeIncomingSave(incoming, prev, meta);
+  assert.ok(!r.save.proezasByChar.pegasus.pro_drg_excalibur, "exclusiva do dragão fora do repertório de pegasus");
+  assert.ok(r.save.proezasByChar.pegasus.pro_pressao, "própria preservada");
+  assert.ok(!r.save.proezaEquipByChar, "bloco de equipamento do modelo antigo removido");
 });
 
-test("4. Estruturas inválidas são descartadas sem quebrar o save", () => {
+test("5. Caça legítima por 2 minutos conquista até ~4+2 pontos de proeza", () => {
+  const prev = baseSave({
+    proezasByChar: { pegasus: { pro_pressao: { level: 1 } } },
+    proezaPtsByChar: { pegasus: { avail: 0, earned: 0, progress: 0 } },
+  });
   const incoming = baseSave({
-    proezasByChar: { pegasus: { pro_pressao: "hack", lixo: null }, dragon: 42 },
-    proezaEquipByChar: { pegasus: "hack", dragon: ["pro_drg_excalibur"] }
+    proezasByChar: { pegasus: { pro_pressao: { level: 3 } } },
+    proezaPtsByChar: { pegasus: { avail: 2, earned: 2, progress: 40 } },
+  });
+  const meta = { now: Date.now(), prevServerTime: Date.now() - 120_000, accountName: "heroi" };
+  const r = sanitizeIncomingSave(incoming, prev, meta);
+  const p = r.save.proezaPtsByChar.pegasus;
+  assert.strictEqual(investedOf(r.save, "pegasus"), 2, "investiu 2 pontos em 2 min: preservado");
+  assert.strictEqual(p.earned, 2, "earned honesto intacto");
+  assert.strictEqual(p.avail, 0, "avail = earned − investido");
+});
+
+test("6. Progresso (barra até 100) é mantido na faixa válida", () => {
+  const prev = baseSave({
+    proezasByChar: { pegasus: { pro_pressao: { level: 1 } } },
+    proezaPtsByChar: { pegasus: { avail: 0, earned: 0, progress: 0 } },
+  });
+  const incoming = baseSave({
+    proezasByChar: { pegasus: { pro_pressao: { level: 1 } } },
+    proezaPtsByChar: { pegasus: { avail: 0, earned: 0, progress: 500 } },
   });
   const meta = { now: Date.now(), prevServerTime: Date.now() - 1000, accountName: "forger" };
-  const r = sanitizeIncomingSave(incoming, baseSave(), meta);
-  assert.strictEqual(r.save.proezasByChar.pegasus.pro_pressao, undefined);
-  assert.strictEqual(r.save.proezaEquipByChar.pegasus, undefined, "equip não-array descartado");
-  assert.strictEqual(r.save.proezaEquipByChar.dragon[0], "pro_drg_excalibur", "equip válido do dragão permanece");
+  const r = sanitizeIncomingSave(incoming, prev, meta);
+  const prog = r.save.proezaPtsByChar.pegasus.progress;
+  assert.ok(prog >= 0 && prog < 100, `progress clampado (${prog})`);
 });
 
-console.log(`\n${passed} testes da guarda de Proezas aprovados.`);
+test("7. clampProezas não toca outras áreas do save", () => {
+  const prev = baseSave({ skills: { fireball: 3 }, talents: { tree: "x" } });
+  const incoming = JSON.parse(JSON.stringify(prev));
+  const meta = { now: Date.now(), prevServerTime: Date.now() - 1000 };
+  const r = sanitizeIncomingSave(incoming, prev, meta);
+  assert.deepStrictEqual(r.save.skills, prev.skills, "skills intactas");
+  assert.deepStrictEqual(r.save.talents, prev.talents, "talentos intactos");
+});
+
+console.log(`\nAnticheat × Atributos de Combate: ${passed} testes aprovados.`);

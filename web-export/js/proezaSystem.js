@@ -8,27 +8,26 @@
   "use strict";
 
   /**
-   * Proezas de Combate — substitui as skills de treino (Magic Level, Vel. de
-   * Ataque, Melee, Shield, Dodge). Cada Cavaleiro equipa até 3 proezas; elas
-   * evoluem SÓ em combate real (mobs/bosses — nada de Trainers nem treino
-   * offline). Cada proeza soma um bônus de status por nível E uma mecânica
-   * que muda o combate (gatilhos: golpe, esquiva, bloqueio, crítico, abate,
-   * vida baixa). Universais (fundamentos) + exclusivas por Cavaleiro.
+   * Proezas de Combate — atributos de combate do Cavaleiro (substitui as
+   * skills de treino). TODAS as proezas estão SEMPRE ativas (não se equipa
+   * nada): cada uma já funciona no Nível 1 e evolui até o Nível 5.
+   *
+   * Evolução MANUAL: só o combate real (mobs/bosses — nada de Trainers nem
+   * treino offline) gera progresso para PONTOS DE PROEZA; você escolhe em
+   * qual proeza investir, como pontos de atributo. Cada nível fortalece a
+   * mecânica E a parcela de status da proeza.
    *
    * Estado (no save, sincronizado como o resto):
-   *   state.proezasByChar[charId]     = { [proezaId]: { points, level } }
-   *   state.proezaEquipByChar[charId] = [id|null, id|null, id|null]
+   *   state.proezasByChar[charId] = { [proezaId]: { level: 1..5 } }
+   *   state.proezaPtsByChar[charId] = { avail, earned, progress }
+   *     avail    = pontos livres para investir agora
+   *     earned   = total de pontos conquistados em combate
+   *     progress = progresso atual para o próximo ponto (0..PROGRESS_PER_POINT)
    */
 
   const MAX_LEVEL = 5;
-  const MAX_EQUIPPED = 3;
-
-  // Curva de pontos por nível: L1→2 = 40, 2→3 = 76, 3→4 = 145, 4→5 = 274.
-  function getPointsRequired(level) {
-    const lv = Math.max(1, Math.min(MAX_LEVEL, Math.floor(Number(level) || 1)));
-    if (lv >= MAX_LEVEL) return 0; // nível máximo: nada mais a comprar
-    return Math.round(40 * Math.pow(1.9, lv - 1));
-  }
+  /** Progresso de combate necessário para conquistar 1 Ponto de Proeza. */
+  const PROGRESS_PER_POINT = 100;
 
   // event = canal de progresso (o que faz a proeza evoluir) — só eventos de
   // combate real; o motor chama grantByEvent com esses ids.
@@ -146,7 +145,7 @@
     }
   ];
 
-  let cfg = { maxLevel: MAX_LEVEL, maxEquipped: MAX_EQUIPPED };
+  let cfg = { maxLevel: MAX_LEVEL, progressPerPoint: PROGRESS_PER_POINT };
   function init(custom) {
     if (custom && typeof custom === "object") cfg = Object.assign({}, cfg, custom);
     return cfg;
@@ -162,14 +161,25 @@
   function ensureState(state) {
     if (!state) return null;
     if (!state.proezasByChar || typeof state.proezasByChar !== "object") state.proezasByChar = {};
-    if (!state.proezaEquipByChar || typeof state.proezaEquipByChar !== "object") state.proezaEquipByChar = {};
+    if (!state.proezaPtsByChar || typeof state.proezaPtsByChar !== "object") state.proezaPtsByChar = {};
     return state;
   }
 
   function blockFor(state, charId) {
     ensureState(state);
-    if (!state.proezasByChar[charId] || typeof state.proezasByChar[charId] !== "object") state.proezasByChar[charId] = {};
-    return state.proezasByChar[charId];
+    const blk = state.proezasByChar[charId];
+    if (!blk || typeof blk !== "object") {
+      // Atributos: todas as proezas nascem ATIVAS no Nível 1.
+      const fresh = {};
+      for (const d of getAvailable(charId)) fresh[d.id] = { level: 1 };
+      state.proezasByChar[charId] = fresh;
+      return fresh;
+    }
+    // Garante que toda proeza do repertório exista (migração/saves antigos)
+    for (const d of getAvailable(charId)) {
+      if (!blk[d.id] || typeof blk[d.id] !== "object") blk[d.id] = { level: 1 };
+    }
+    return blk;
   }
 
   function getAvailable(charId) {
@@ -180,69 +190,62 @@
     const blk = blockFor(state, charId);
     const out = {};
     for (const d of getAvailable(charId)) {
-      const slot = blk[d.id];
-      out[d.id] = { points: Number(slot && slot.points) || 0, level: Math.max(1, Math.min(MAX_LEVEL, Number(slot && slot.level) || 1)) };
+      const slot = blk[d.id] || {};
+      out[d.id] = { level: Math.max(1, Math.min(MAX_LEVEL, Math.floor(Number(slot.level) || 1))) };
     }
     return out;
   }
 
-  function getEquipped(state, charId) {
-    ensureState(state);
-    const raw = Array.isArray(state.proezaEquipByChar[charId]) ? state.proezaEquipByChar[charId] : [];
-    const avail = getAvailable(charId);
-    const out = [];
-    for (let i = 0; i < MAX_EQUIPPED; i++) {
-      const id = raw[i];
-      out.push(id && avail.some((d) => d.id === id) ? id : null);
-    }
-    return out;
+  /** Nível atual de uma proeza (0 se o repertório não conhece o id). */
+  function levelOf(state, charId, id) {
+    const lv = getLevels(state, charId);
+    return (lv[id] && lv[id].level) || 0;
   }
 
-  function setEquipped(state, charId, arr) {
+  function getEquipped() { return []; } // compat: não existe mais equipar
+
+  /** Pontos de Proeza (moeda de evolução conquistada em combate real). */
+  function getPoints(state, charId) {
     ensureState(state);
-    const avail = getAvailable(charId);
-    const ids = (Array.isArray(arr) ? arr : []).slice(0, MAX_EQUIPPED);
-    const seen = new Set();
-    const out = [];
-    for (let i = 0; i < MAX_EQUIPPED; i++) {
-      const id = ids[i];
-      const def = id ? avail.find((d) => d.id === id) : null;
-      if (def && !seen.has(def.id)) { out.push(def.id); seen.add(def.id); }
-      else out.push(null);
-    }
-    state.proezaEquipByChar[charId] = out;
-    return { ok: true, equipped: out.slice() };
+    const p = state.proezaPtsByChar[charId];
+    const src = p && typeof p === "object" ? p : {};
+    return {
+      avail: Math.max(0, Math.floor(Number(src.avail) || 0)),
+      earned: Math.max(0, Math.floor(Number(src.earned) || 0)),
+      progress: Math.max(0, Number(src.progress) || 0)
+    };
+  }
+
+  /** Investe 1 Ponto de Proeza em um atributo (+1 nível, teto 5). */
+  function investPoint(state, charId, proezaId) {
+    const def = getDef(proezaId);
+    if (!def) return { ok: false, error: "Proeza desconhecida." };
+    const blk = blockFor(state, charId);
+    const slot = blk[proezaId];
+    if (!slot) return { ok: false, error: "Proeza não pertence a este Cavaleiro." };
+    const lv = Math.max(1, Math.min(MAX_LEVEL, Math.floor(Number(slot.level) || 1)));
+    if (lv >= MAX_LEVEL) return { ok: false, error: `${def.name} já está no nível máximo.` };
+    const pts = getPoints(state, charId);
+    if (pts.avail < 1) return { ok: false, error: "Sem Pontos de Proeza disponíveis." };
+    slot.level = lv + 1;
+    const after = state.proezaPtsByChar[charId];
+    after.avail = pts.avail - 1;
+    return { ok: true, id: proezaId, name: def.name, icon: def.icon, level: slot.level, avail: after.avail, invested: true };
   }
 
   /* ---------------- Progresso (só combate real) ---------------- */
 
-  function grantPoints(state, charId, proezaId, points) {
-    const def = getDef(proezaId);
-    if (!def) return null;
-    const blk = blockFor(state, charId);
-    const slot = blk[proezaId] || (blk[proezaId] = { points: 0, level: 1 });
-    if (slot.level >= MAX_LEVEL) { slot.points = 0; return { id: proezaId, name: def.name, icon: def.icon, addedPoints: 0, leveledUp: false, oldLevel: slot.level, newLevel: slot.level, maxed: true }; }
-    const oldLevel = slot.level;
-    slot.points += Math.max(0, Number(points) || 0);
-    let req = getPointsRequired(slot.level);
-    while (slot.level < MAX_LEVEL && slot.points >= req) {
-      slot.points -= req;
-      slot.level += 1;
-      req = getPointsRequired(slot.level);
-    }
-    if (slot.level >= MAX_LEVEL) slot.points = 0;
-    return { id: proezaId, name: def.name, icon: def.icon, addedPoints: Math.round((Number(points) || 0) * 100) / 100, leveledUp: slot.level > oldLevel, oldLevel, newLevel: slot.level, maxed: slot.level >= MAX_LEVEL };
-  }
-
-  /** Concede pontos às proezas EQUIPADAS cujo canal casa com o evento. */
+  /**
+   * Combate real acumula progresso para o próximo Ponto de Proeza (a moeda).
+   * Compatibilidade de nível: mobs muito fracos rendem pouco (sem Trainers).
+   */
   function grantByEvent(state, charId, event, monsterLevel = null) {
-    const equipped = getEquipped(state, charId);
-    const results = [];
-    for (const id of equipped) {
-      if (!id) continue;
-      const def = getDef(id);
-      if (!def || def.event !== event) continue;
-      // Compatibilidade de nível: mobs muito fracos rendem pouco (sem Trainers).
+    ensureState(state);
+    let gain = 0;
+    for (const def of DEFS) {
+      if (def.event !== event) continue;
+      // só proezas do repertório do Cavaleiro geram progresso
+      if (def.charId && def.charId !== charId) continue;
       let mult = 1;
       const ml = Number(monsterLevel);
       const myLv = Number(state && state.level) || 1;
@@ -252,7 +255,20 @@
         else if (diff > 25) mult = 0.6;
         else if (diff < -10) mult = 1.25;
       }
-      results.push(grantPoints(state, charId, id, def.pointsPerEvent * mult));
+      gain += def.pointsPerEvent * mult;
+    }
+    if (gain <= 0) return [];
+    const p = state.proezaPtsByChar[charId] || (state.proezaPtsByChar[charId] = { avail: 0, earned: 0, progress: 0 });
+    if (!Number.isFinite(Number(p.progress))) p.progress = 0;
+    if (!Number.isFinite(Number(p.avail))) p.avail = 0;
+    if (!Number.isFinite(Number(p.earned))) p.earned = 0;
+    p.progress += gain;
+    const results = [];
+    while (p.progress >= PROGRESS_PER_POINT) {
+      p.progress -= PROGRESS_PER_POINT;
+      p.avail = (Number(p.avail) || 0) + 1;
+      p.earned = (Number(p.earned) || 0) + 1;
+      results.push({ pointGained: 1, avail: p.avail, earned: p.earned, progress: p.progress });
     }
     return results;
   }
@@ -266,23 +282,15 @@
   function getProezaBonuses(state, charId) {
     const out = emptyBonuses();
     const levels = getLevels(state, charId);
-    const equipped = getEquipped(state, charId);
-    for (const id of equipped) {
-      if (!id) continue;
-      const def = getDef(id);
-      if (!def || !def.stat) continue;
-      const lv = levels[id].level;
+    // Atributos: TODAS as proezas do repertório contam (não existe equipar).
+    for (const def of getAvailable(charId)) {
+      if (!def.stat) continue;
+      const lv = levels[def.id].level;
       for (const key of Object.keys(def.stat)) {
         const per = Number(def.stat[key]) || 0;
-        if (key === "meleeDmgMult" || key === "defMult" || key === "attackSpeedMult" || key === "skillDmgMult" || key === "maxCosmoMult") {
-          out[key] = Number((out[key] + per * lv).toFixed(4)); // base 1: aditivo
-        } else {
-          out[key] = Number((out[key] + per * lv).toFixed(4));
-        }
+        out[key] = Number((out[key] + per * lv).toFixed(4));
       }
     }
-    // Base 1 nos mults
-    for (const k of ["meleeDmgMult", "defMult", "attackSpeedMult", "skillDmgMult", "maxCosmoMult"]) out[k] = 1 + (out[k] - 1);
     return out;
   }
 
@@ -311,12 +319,8 @@
       const id = def.id;
       return (levels[id] && levels[id].level) || 1;
     };
-    const eqDef = (id) => {
-      const st = D.getState && D.getState();
-      if (!st) return null;
-      return getEquipped(st, D.getCharId ? D.getCharId() : null).includes(id) ? getDef(id) : null;
-    };
-    const M = (id) => { const d = getDef(id); return d && eqDef(id) ? d : null; };
+    // Atributos: toda proeza está sempre ativa (nível ≥ 1).
+    const M = (id) => getDef(id);
 
     function resetBattle() {
       rt.onceRevive = false;
@@ -494,8 +498,9 @@
 
   return {
     init, getConfig, ensureState,
-    getAvailable, getDef, getLevels, getEquipped, setEquipped,
-    grantPoints, grantByEvent, getPointsRequired, MAX_LEVEL, MAX_EQUIPPED,
-    getProezaBonuses, emptyBonuses, createRuntime, DEFS
+    getAvailable, getDef, getLevels, levelOf, getEquipped,
+    getPoints, investPoint, grantByEvent,
+    getProezaBonuses, emptyBonuses, createRuntime,
+    DEFS, MAX_LEVEL, PROGRESS_PER_POINT
   };
 }));

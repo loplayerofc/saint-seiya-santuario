@@ -89,12 +89,8 @@ function buildBenchmarkState(level, stars = 1, charId = "pegasus") {
     equipment: eq,
     characters: { [charId]: { unlocked: true, level: lv, starTier, stars: effectiveStars } },
     proezasByChar: {
-      // proezas escalam com o nível do personagem (como o treino antigo fazia)
-      [charId]: Object.fromEntries(PZ.getAvailable(charId).map((d) => [d.id, { points: 0, level: Math.min(PZ.MAX_LEVEL, 1 + Math.floor(lv / 120)) }]))
-    },
-    proezaEquipByChar: {
-      // build de combate: dano físico + dano de magia + defesa (paridade com o treino antigo)
-      [charId]: ["pro_pressao", "pro_fluxo", "pro_guarda"].filter((id) => PZ.getDef(id))
+      // atributos: todas as proezas sempre ativas, escalando com o nível
+      [charId]: Object.fromEntries(PZ.getAvailable(charId).map((d) => [d.id, { level: Math.min(PZ.MAX_LEVEL, 1 + Math.floor(lv / 120)) }]))
     },
     fragments: {}
   };

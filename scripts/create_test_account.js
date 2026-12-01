@@ -95,15 +95,17 @@ function buildMaxedSave(username, now = Date.now()) {
   s.characters = {};
   for (const id of charIds) s.characters[id] = { unlocked: true, stars: maxStars, level: MAX_LV, xp: 0, xpToNext };
 
-  // Proezas de Combate no nível máximo (por Cavaleiro), com as 3 primeiras equipadas
+  // Proezas de Combate (atributos): todas no nível máximo; pontos todos investidos
   s.proezasByChar = {};
-  s.proezaEquipByChar = {};
+  s.proezaPtsByChar = {};
   for (const id of charIds) {
     s.proezasByChar[id] = {};
+    let invested = 0;
     for (const d of ProezaSystem.getAvailable(id)) {
-      s.proezasByChar[id][d.id] = { points: 0, level: ProezaSystem.MAX_LEVEL };
+      s.proezasByChar[id][d.id] = { level: ProezaSystem.MAX_LEVEL };
+      invested += ProezaSystem.MAX_LEVEL - 1;
     }
-    s.proezaEquipByChar[id] = ProezaSystem.getAvailable(id).slice(0, ProezaSystem.MAX_EQUIPPED).map((d) => d.id);
+    s.proezaPtsByChar[id] = { avail: 0, earned: invested, progress: 0 };
   }
 
   // Despertar 20/20 (o ritual guarda as 10 últimas entradas do histórico)

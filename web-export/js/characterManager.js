@@ -102,7 +102,7 @@
     if (!state.characters || typeof state.characters !== "object") state.characters = {};
     if (!state.botConfigsByChar || typeof state.botConfigsByChar !== "object") state.botConfigsByChar = {};
     if (!state.proezasByChar || typeof state.proezasByChar !== "object") state.proezasByChar = {};
-    if (!state.proezaEquipByChar || typeof state.proezaEquipByChar !== "object") state.proezaEquipByChar = {};
+    if (!state.proezaPtsByChar || typeof state.proezaPtsByChar !== "object") state.proezaPtsByChar = {};
 
     const list = getAllCharacters(cfg);
     const defaultXpReq = PS ? PS.getXpRequired(1) : 65;
