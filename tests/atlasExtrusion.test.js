@@ -28,7 +28,7 @@ for (let y = 0; y < 64; y++) for (let x = 0; x < 512; x++) source.pixels[y * 512
 const win = { SSConfig: { TILE_SIZE: 64 } };
 const document = { createElement: () => makeCanvas() };
 let code = fs.readFileSync(path.join(__dirname, "../web-export/js/engine.js"), "utf8");
-code = code.replace("  return {\n    init,\n    update,", "  return {\n    __atlasCell: atlasCell,\n    init,\n    update,");
+code = code.replace("  return {\n    enterDungeon,\n    finishDungeon,\n    getDungeonRun,\n    init,\n    update,", "  return {\n    __atlasCell: atlasCell,\n    enterDungeon,\n    finishDungeon,\n    getDungeonRun,\n    init,\n    update,");
 vm.runInNewContext(code, { window: win, document, console });
 const first = win.GameEngine.__atlasCell(source, 0);
 const next = win.GameEngine.__atlasCell(source, 1);

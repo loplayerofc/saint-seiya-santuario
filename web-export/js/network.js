@@ -361,6 +361,8 @@ window.NetworkSync = (function () {
     if (kill.b500) k.b500 = 1;
     // Torre do Abismo: id da execução + tipo do inimigo (normal/elite/miniBoss/boss)
     if (kill.rf) { k.rf = String(kill.rf).slice(0, 40); k.rk = String(kill.rk || "normal").slice(0, 12); }
+    // Masmorra (r8): id da run — o servidor valida pelo plano
+    if (kill.dg) k.dg = String(kill.dg).slice(0, 40);
     killQueue.push(k);
   }
   async function flushKills(opts = null) {
@@ -873,8 +875,50 @@ window.NetworkSync = (function () {
     }).catch(() => {});
   }
 
+  async function dungeonStateRemote() {
+    if (!onlineMode || !token) return null;
+    try {
+      const res = await apiFetch("/dungeon", { method: "GET" });
+      return res && res.ok !== false ? res : null;
+    } catch (_) { return null; }
+  }
+  async function dungeonStartRemote(dungeonId) {
+    if (!onlineMode || !token) return { ok: false, error: "offline" };
+    try {
+      return await apiFetch("/dungeon/start", { method: "POST", body: JSON.stringify({ dungeonId, sessionId: navSessionId }) });
+    } catch (err) { return { ok: false, error: err && err.message }; }
+  }
+  async function dungeonFinishRemote(dgId) {
+    if (!onlineMode || !token) return { ok: false, error: "offline" };
+    try {
+      const res = await apiFetch("/dungeon/finish", { method: "POST", body: JSON.stringify({ dgId, sessionId: navSessionId }) });
+      if (res && cloudLoaded && Number.isFinite(res.serverTime)) { cloudRevision = res.serverTime; rememberRevision(cloudRevision); }
+      return res;
+    } catch (err) { return { ok: false, error: err && err.message }; }
+  }
+  async function getContractRemote() {
+    if (!onlineMode || !token) return null;
+    try {
+      const res = await apiFetch("/contract", { method: "GET" });
+      return res || null;
+    } catch (_) { return null; }
+  }
+  async function claimContractRemote() {
+    if (!onlineMode || !token) return { ok: false, error: "offline" };
+    try {
+      const res = await apiFetch("/contract/claim", { method: "POST", body: JSON.stringify({ sessionId: navSessionId }) });
+      if (res && cloudLoaded && Number.isFinite(res.serverTime)) { cloudRevision = res.serverTime; rememberRevision(cloudRevision); }
+      return res;
+    } catch (err) { return { ok: false, error: err && err.message }; }
+  }
+
   return {
     checkBackendHealth,
+    dungeonStateRemote,
+    dungeonStartRemote,
+    dungeonFinishRemote,
+    getContractRemote,
+    claimContractRemote,
     loginOrRegister,
     logout,
     endSession,

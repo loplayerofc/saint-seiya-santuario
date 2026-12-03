@@ -9,6 +9,7 @@ const { getAuthUser } = require("../auth");
 const { OfflineSystem } = require("../game");
 const { WORLD, WorldInstancesModule, WorldInstances, saveLocks } = require("../state");
 const { sanitizeIncomingSave, KILL_LEDGER, mergeLedger, levelAfterXp } = require("../anticheat");
+const { CONTRACT_SYSTEM } = require("../contractState");
 const { isNameTakenBy } = require("../players");
 const { getWorldEpoch } = require("../worldReset");
 
@@ -197,6 +198,8 @@ module.exports = [
           pvpRegion,
           levelHint: (extraXp) => levelAfterXp(sd, (stored ? Number(stored.xp) || 0 : 0) + extraXp)
         });
+        // Contrato do Dia: progresso = abates aceitos pelo ledger (r8)
+        try { CONTRACT_SYSTEM.applyKills(sd, result, Date.now()); } catch (_) {}
         if (result.accepted > 0) {
           sd._srv.ledger = mergeLedger(stored || { xp: 0, gold: 0, kills: 0, mat: {}, pot: [0, 0], since: Date.now() }, result.add);
           persistDb();

@@ -2077,6 +2077,10 @@ window.GameEngine = (function () {
     }
     const previousRegionId = currentMap && currentMap.id;
     currentMap = window.WorldMaps.getMap(regionId);
+    // Masmorra (r8): mesmo tilemap do mapa-anfitrião, ondas próprias e SEM portais
+    if (opts && opts.dungeonSpawners) {
+      currentMap = Object.assign({}, currentMap, { spawners: opts.dungeonSpawners, portals: [] });
+    }
     if (previousRegionId && previousRegionId !== currentMap.id && !(reducedMotionMedia && reducedMotionMedia.matches)) regionFade = 0.35;
     clearMapChunks();
     ensureRemakeAtlases(currentMap);
@@ -2466,9 +2470,13 @@ window.GameEngine = (function () {
     else if (q.targetType === "boss" && (monster.isBoss || monster.isMiniBoss)) match = true;
     else if (q.targetType === "map500_boss" && monster.isMap500Boss) match = true;
 
-    if (match && state.quests.progress < q.targetCount) {
+    // Missão escalável (r8): o alvo congelado na ativação (save) vence o base
+    const qTarget = (state.quests.scaledTarget && state.quests.activeId === q.id)
+      ? Math.max(1, Number(state.quests.scaledTarget) || q.targetCount)
+      : q.targetCount;
+    if (match && state.quests.progress < qTarget) {
       state.quests.progress += 1;
-      if (state.quests.progress >= q.targetCount) {
+      if (state.quests.progress >= qTarget) {
         spawnFloatingText(player.x, player.y - 68, "MISSÃO CONCLUÍDA!", "#ffd54f", 1.15);
       }
     }
@@ -3196,10 +3204,31 @@ window.GameEngine = (function () {
       const challengeBonus = m.isBoss ? 1.50 : (m.isMiniBoss ? 1.15 : 1.0);
       const instanceBonus = getInstanceBonuses(m);
       const metaXpMult = 1 + (window.MetaBonus ? Number(window.MetaBonus.getBonus(state).xpPct || 0) : 0);
-      const xpEarned = Math.max(1, Math.round(adjustedXp * xpRateMult * challengeBonus * instanceBonus.xpMult * metaXpMult));
+      // Ritmo de Caça (r8): sequência de abates na janela acelera a XP — os
+      // números vêm de SSConfig.KILL_STREAK, os mesmos que o servidor usa.
+      const nowMs = Date.now();
+      const streakWin = ((C.KILL_STREAK && C.KILL_STREAK.windowSec) || 8) * 1000;
+      killStreakCount = (nowMs - killStreakLastAt <= streakWin) ? killStreakCount + 1 : 1;
+      killStreakLastAt = nowMs;
+      const streakMult = C.streakMultFor ? C.streakMultFor(killStreakCount) : 1;
+      if (killStreakCount > 1 && killStreakCount % 5 === 0) {
+        spawnFloatingText(player.x, player.y - 80, `🔥 Ritmo de Caça ×${streakMult.toFixed(2)}`, "#ffab40", 1.0);
+      }
+      const xpEarned = Math.max(1, Math.round(adjustedXp * xpRateMult * challengeBonus * instanceBonus.xpMult * metaXpMult * streakMult));
 
       state.gold += m.gold;
       state.stats.monstersDefeated += 1;
+      // Masmorra (r8): abate entra no plano da run + HUD de objetivo
+      if (m.isDungeonMob && dungeonRun && m.dungeonId === dungeonRun.dungeonId) {
+        dungeonRun.remaining = Math.max(0, dungeonRun.remaining - 1);
+        if (dungeonRun.remaining > 0 && dungeonRun.remaining % 5 === 0) {
+          spawnFloatingText(player.x, player.y - 94, `⚔️ Restam ${dungeonRun.remaining}`, "#b39ddb", 0.95);
+        }
+        if (dungeonRun.remaining === 0) {
+          spawnFloatingText(player.x, player.y - 94, "🏆 MASMORRA CONCLUÍDA!", "#ffd54f", 1.2);
+          finishDungeon().catch(() => {});
+        }
+      }
       if (window.NetworkSync && window.NetworkSync.reportKill && currentMap && currentMap.id) {
         window.NetworkSync.reportKill({
           m: m.templateId || m.id,
@@ -3207,7 +3236,8 @@ window.GameEngine = (function () {
           t: fastForwardActive && fastForwardClockMs ? Math.round(fastForwardClockMs) : Date.now(),
           b500: Boolean(m.isMap500Boss),
           rf: m.isRift ? m.riftRunId : undefined,
-          rk: m.isRift ? (m.riftClone ? "clone" : m.riftKind) : undefined
+          rk: m.isRift ? (m.riftClone ? "clone" : m.riftKind) : undefined,
+          dg: (m.isDungeonMob && dungeonRun) ? dungeonRun.id : undefined
         });
       }
       recordLiveKillTelemetry();
@@ -3846,6 +3876,14 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
       portalCooldown = 1.2;
       if (!loadRegion(nearbyPortal.targetRegion, nearbyPortal.targetX, nearbyPortal.targetY)) {
         return false;
+      }
+      // Impulso r8: XP/abates pendentes vão ao servidor JÁ na troca de mapa
+      // (antes ficavam para o save periódico e o portal "engolia" o progresso).
+      if (window.NetworkSync && window.NetworkSync.flushKills && window.NetworkSync.saveProgress) {
+        Promise.resolve()
+          .then(() => window.NetworkSync.flushKills())
+          .then(() => window.NetworkSync.saveProgress(state, true))
+          .catch(() => {});
       }
       if (recLv > state.level) {
         spawnFloatingText(player.x, player.y - 56, `⚠️ Recomendado Nv.${recLv}+`, "#ffb74d", 1.05);
@@ -6725,7 +6763,67 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
     window.ResponsiveAdapter.onChange(resizeCanvas);
   }
 
+  /* ---------------- Masmorras (r8) ---------------- */
+  let dungeonRun = null; // { id, dungeonId, name, remaining, total }
+
+  /** Entra na masmorra: run no servidor → teleporta com as ondas do plano. */
+  async function enterDungeon(dungeonId) {
+    const NS = window.NetworkSync;
+    const DS = window.DungeonSystem;
+    if (!NS || !DS || typeof NS.dungeonStartRemote !== "function") {
+      if (window.GameLog) window.GameLog("Masmorras indisponíveis (offline).", "warn");
+      return { ok: false };
+    }
+    if (dungeonRun) {
+      if (window.GameLog) window.GameLog("Você já está numa masmorra — conclua ou abandone.", "warn");
+      return { ok: false };
+    }
+    const res = await NS.dungeonStartRemote(dungeonId);
+    if (!res || !res.ok || !res.run) {
+      const err = (res && res.error) || "falha ao iniciar";
+      if (window.GameLog) window.GameLog(`Masmorra: ${err}`, "warn");
+      spawnFloatingText(player.x, player.y - 60, `⚔️ ${err}`, "#ff8a80", 1.0);
+      return { ok: false, error: err };
+    }
+    const run = res.run;
+    const def = DS.get(run.dungeonId);
+    const host = window.WorldMaps && window.WorldMaps.MAPS && window.WorldMaps.MAPS[run.region];
+    const templates = (host && host.spawners) || [];
+    const spawners = DS.expandSpawners(def, run.plan, templates);
+    dungeonRun = { id: run.id, dungeonId: run.dungeonId, name: run.name, remaining: run.plan.total, total: run.plan.total };
+    loadRegion(run.region,
+      def && def.entrySpawn ? def.entrySpawn.x : undefined,
+      def && def.entrySpawn ? def.entrySpawn.y : undefined,
+      { forceBypass: true, dungeonSpawners: spawners });
+    if (window.GameLog) window.GameLog(`⚔️ ${run.name}: elimine ${run.plan.total} inimigos!`, "info");
+    spawnFloatingText(player.x, player.y - 70, `⚔️ ${run.name}`, "#ffd54f", 1.2);
+    return { ok: true };
+  }
+
+  /** Conclui (ou abandona) a run no servidor e volta ao Santuário. */
+  async function finishDungeon() {
+    const run = dungeonRun;
+    if (!run) return { ok: false };
+    dungeonRun = null;
+    const NS = window.NetworkSync;
+    const res = NS && typeof NS.dungeonFinishRemote === "function"
+      ? await NS.dungeonFinishRemote(run.id).catch(() => null)
+      : null;
+    if (res && res.ok && res.cleared && res.reward) {
+      const r = res.reward;
+      if (window.GameLog) window.GameLog(`🏆 ${run.name} concluída! Bônus creditado: ${r.xp} XP • ${r.gold} 💰`, "info");
+    } else if (window.GameLog) {
+      window.GameLog(`⚔️ ${run.name} abandonada.`, "warn");
+    }
+    loadRegion("sanctuary_athena", 19, 20, { manualTeleport: true, forceBypass: true });
+    return { ok: true, res };
+  }
+  const getDungeonRun = () => dungeonRun;
+
   return {
+    enterDungeon,
+    finishDungeon,
+    getDungeonRun,
     init,
     update,
     render,
@@ -7049,9 +7147,12 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
     },
     onCraftCompleted: (craftedResult) => {
       const q = C.QUESTS.find((item) => item.id === state.quests.activeId);
-      if (q && q.targetType === "craft" && state.quests.progress < q.targetCount) {
-        state.quests.progress = Math.min(q.targetCount, state.quests.progress + (craftedResult?.items?.length || 1));
-        if (state.quests.progress >= q.targetCount) {
+      const craftTarget = q ? ((state.quests.scaledTarget && state.quests.activeId === q.id)
+        ? Math.max(1, Number(state.quests.scaledTarget) || q.targetCount)
+        : q.targetCount) : 0;
+      if (q && q.targetType === "craft" && state.quests.progress < craftTarget) {
+        state.quests.progress = Math.min(craftTarget, state.quests.progress + (craftedResult?.items?.length || 1));
+        if (state.quests.progress >= craftTarget) {
           spawnFloatingText(player.x, player.y - 68, "MISSÃO CONCLUÍDA!", "#ffd54f", 1.15);
         }
       }

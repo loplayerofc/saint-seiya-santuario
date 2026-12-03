@@ -6,6 +6,23 @@ window.SSConfig = {
   // XP (monstros, missões e offline) e acelera o leveling sem tocar na curva.
   // Zonas PvP mantêm +100% (2.0x) SOBRE o XP padrão — o risco/recompensa segue equilibrado.
   XP_RATE_MULT: 3.0,
+
+  // Ritmo de Caça (streak): abates em sequência (janela de 8 s) aceleram a XP.
+  // Cliente e servidor usam ESTES números (killLedger autoriza o claim).
+  KILL_STREAK: { windowSec: 8, step: 0.008, maxSteps: 40 }, // cap ×1.32
+  streakMultFor(count) {
+    const s = (typeof count === "number" && count > 0) ? count : 0;
+    return 1 + Math.min(Math.max(0, s - 1), this.KILL_STREAK.maxSteps) * this.KILL_STREAK.step;
+  },
+
+  // Missões escaláveis: alvo cresce com o nível na ATIVAÇÃO da missão
+  // (quests.scaledTarget no save; o cliente e o /api/quests/claim usam o mesmo número).
+  questScaledTarget(quest, level) {
+    if (!quest || !quest.scaleTarget) return Math.max(1, Number(quest && quest.targetCount) || 1);
+    const lv = Math.max(1, Number(level) || 1);
+    const mult = Math.min(Number(quest.scaleCap) || 2.5, 1 + (lv - 1) * Number(quest.scaleTarget));
+    return Math.max(1, Math.round(Number(quest.targetCount) * mult));
+  },
   POTION_COOLDOWN_SEC: 3.5,
   SAVE_STORAGE_KEY: "ss_openworld_mmorpg_save_v3",
   TOKEN_STORAGE_KEY: "ss_idle_mmorpg_token_v1",
@@ -221,7 +238,8 @@ window.SSConfig = {
     {
       id: "q_sanctuary_guard",
       title: "2. Provação dos Guardiões do Santuário",
-      desc: "Derrote 75 guardas e veteranos na fronteira do Santuário de Atena (prepare-se para a Armadura de Dragão).",
+      desc: "Derrote guardas e veteranos na fronteira do Santuário de Atena (prepare-se para a Armadura de Dragão).",
+      scaleTarget: 0.02,
       targetType: "kill_region",
       targetRegion: "sanctuary_athena",
       targetCount: 75,

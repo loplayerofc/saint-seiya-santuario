@@ -12,6 +12,7 @@ const { createSaveGuard, validateDisplayName } = require("./saveGuard");
 const { createKillLedger, mergeLedger, emptyLedger } = require("./killLedger");
 const { createPvpKillGuard } = require("./pvpGuard");
 const { createRiftGuard } = require("./riftGuard");
+const { createDungeonGuard } = require("./dungeonGuard");
 const {
   ProgressionSystem, CharacterManager, AwakeningSystem, WorldMaps, CraftManager, TalentSystem, StarSystem,
   AWAKENING_DATA, PACING_DATA, MONSTERS_DATA, STARS_DATA, CHARS_DATA, DROPS_DATA, FRAG_DATA, BROWSER_CFG
@@ -51,8 +52,15 @@ const RIFT_GUARD = createRiftGuard({
 });
 
 // ===== Registro de abates (anti-trapaça etapa 3b) =====
+const DUNGEON_GUARD = createDungeonGuard({
+  DungeonSystem: G.DungeonSystem,
+  WorldMaps,
+  xpReq: (lv) => Math.max(1, Math.floor(Number(ProgressionSystem && ProgressionSystem.getXpRequired ? ProgressionSystem.getXpRequired(lv) : lv * 120)))
+});
+
 const KILL_LEDGER = createKillLedger({
   riftGuard: RIFT_GUARD,
+  dungeonGuard: DUNGEON_GUARD,
   AwakeningSystem,
   awakening: AWAKENING_DATA,
   WorldMaps,
@@ -60,7 +68,12 @@ const KILL_LEDGER = createKillLedger({
   CraftManager,
   drops: DROPS_DATA,
   xpRateMult: BROWSER_CFG.xpRateMult,
-  regionMinLevel: (rid) => SAVE_GUARD.regionMinLevel(rid)
+  regionMinLevel: (rid) => SAVE_GUARD.regionMinLevel(rid),
+  tuning: {
+    streakWindowSec: Number((BROWSER_CFG.KILL_STREAK || {}).windowSec) || 8,
+    streakStep: Number((BROWSER_CFG.KILL_STREAK || {}).step) || 0.008,
+    streakMaxSteps: Number((BROWSER_CFG.KILL_STREAK || {}).maxSteps) || 40
+  }
 });
 // ===== Abates PvP que contam no ranking (etapa 3c) =====
 const PVP_GUARD = createPvpKillGuard();
@@ -358,6 +371,7 @@ module.exports = {
   KILL_LEDGER,
   PVP_GUARD,
   RIFT_GUARD,
+  DUNGEON_GUARD,
   mergeLedger,
   emptyLedger,
   validateDisplayName,

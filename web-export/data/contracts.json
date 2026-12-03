@@ -1,0 +1,48 @@
+{
+  "templates": [
+    {
+      "id": "caca",
+      "name": "Caçada do Dia",
+      "desc": "Abata {n} monstros em qualquer mapa de caça. Ritmo de Caça acelera a XP.",
+      "targetBase": 60,
+      "targetPerLevel": 0.9,
+      "targetCap": 320,
+      "rewardXpLevels": 0.5,
+      "rewardGoldPerLevel": 150
+    },
+    {
+      "id": "frenesi",
+      "name": "Frenesi de Caça",
+      "desc": "Abata {n} monstros e alcance Ritmo de Caça ×1.25 no dia para o bônus.",
+      "targetBase": 55,
+      "targetPerLevel": 0.8,
+      "targetCap": 300,
+      "streakGoal": 1.25,
+      "rewardMultStreak": 1.35,
+      "rewardXpLevels": 0.55,
+      "rewardGoldPerLevel": 150
+    },
+    {
+      "id": "cervo",
+      "name": "Caça aos Chefes",
+      "desc": "Abata {n} pontos: monstros normais valem 1, chefes e elites valem 10.",
+      "targetBase": 90,
+      "targetPerLevel": 1.2,
+      "targetCap": 420,
+      "bossWeight": 10,
+      "rewardXpLevels": 0.6,
+      "rewardGoldPerLevel": 170
+    },
+    {
+      "id": "zodiaco",
+      "name": "Vigília do Zodíaco",
+      "desc": "Abata {n} monstros nas Casas do Zodíaco (ou em qualquer mapa até o Nv.250).",
+      "targetBase": 70,
+      "targetPerLevel": 1.0,
+      "targetCap": 350,
+      "regionFilter": "zodiac",
+      "rewardXpLevels": 0.7,
+      "rewardGoldPerLevel": 180
+    }
+  ]
+}

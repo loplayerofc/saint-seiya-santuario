@@ -84,7 +84,8 @@ window.GameUI = (function () {
 
     // Badge de missão pronta para resgatar
     const activeQ = C.QUESTS.find((q) => q.id === state.quests.activeId) || C.QUESTS[0];
-    const questReady = activeQ && (state.quests.progress || 0) >= activeQ.targetCount;
+    const qT = activeQ ? questTargetOf(state, activeQ) : 0;
+    const questReady = activeQ && (state.quests.progress || 0) >= qT;
     const questBadge = el("badge-tab-quests");
     if (questBadge) questBadge.classList.toggle("hidden", !questReady);
   }
@@ -1417,6 +1418,140 @@ window.GameUI = (function () {
     }
   }
 
+  /** Alvo efetivo da missão: escalado pelo nível na ativação (r8) ou o base. */
+  function questTargetOf(st, quest) {
+    if (!quest) return 1;
+    if (st && st.quests && st.quests.scaledTarget && st.quests.activeId === quest.id) {
+      return Math.max(1, Number(st.quests.scaledTarget) || quest.targetCount);
+    }
+    return Math.max(1, Number(quest.targetCount) || 1);
+  }
+
+  /* ---- Desafios diários (Contrato do Dia + Masmorras) — dados do servidor ---- */
+  let contractState = null;
+  let contractFetchedAt = 0;
+  let dungeonState = null;
+  let dungeonFetchedAt = 0;
+
+  function refreshChallengeState() {
+    const NS = window.NetworkSync;
+    if (!NS || typeof NS.getContractRemote !== "function") return;
+    const now = Date.now();
+    if (!contractState || now - contractFetchedAt > 30000) {
+      NS.getContractRemote().then((st) => {
+        contractState = st;
+        contractFetchedAt = Date.now();
+        renderAll();
+      }).catch(() => {});
+    }
+    if (!dungeonState || now - dungeonFetchedAt > 30000) {
+      NS.dungeonStateRemote().then((st) => {
+        dungeonState = st;
+        dungeonFetchedAt = Date.now();
+        renderAll();
+      }).catch(() => {});
+    }
+  }
+
+  function renderDailyChallenges(box) {
+    // ---- Contrato do Dia ----
+    const cCard = document.createElement("div");
+    cCard.className = "quest-card-pro";
+    if (!contractState || !contractState.available) {
+      cCard.innerHTML = `<div class="quest-card-main"><strong>📄 Contrato do Dia</strong><small class="muted-note">Entre na sua conta para receber o contrato diário.</small></div>`;
+    } else {
+      const c = contractState;
+      const pct = Math.min(100, (c.progress / Math.max(1, c.target)) * 100);
+      const streakTxt = c.streakGoal > 0
+        ? ` • Bônus: Ritmo de Caça ×${Number(c.streakGoal).toFixed(2)} (pico hoje ×${Number(c.streakPeak || 1).toFixed(2)})`
+        : "";
+      cCard.innerHTML = `
+        <div class="quest-card-main">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong>📄 ${c.name}</strong>
+            <span class="ds-badge ${c.claimed ? "success" : (c.complete ? "gold" : "info")}">${c.claimed ? "Resgatado" : (c.complete ? "Pronto!" : "Em andamento")}</span>
+          </div>
+          <small class="muted-note">${c.desc}${streakTxt}</small>
+          ${UI ? UI.renderProgressBarHtml(pct, pct >= 100 ? "done" : "") : ""}
+          <div class="quest-rewards-row"><span>Progresso: <b>${Math.min(c.progress, c.target)}/${c.target}</b></span><span>Volta todo dia às 00:00 UTC</span></div>
+        </div>`;
+      if (c.complete && !c.claimed) {
+        const btn = document.createElement("button");
+        btn.className = "ds-btn success";
+        btn.textContent = "Resgatar Contrato!";
+        btn.addEventListener("click", async () => {
+          btn.disabled = true;
+          try {
+            const res = await window.NetworkSync.claimContractRemote();
+            if (res && res.ok && res.reward) {
+              const r = res.reward;
+              if (window.GameLog) window.GameLog(`📄 Contrato resgatado: +${r.xp} XP • +${r.gold} 💰${r.streakBonus ? " (bônus de ritmo ×" + Number(r.streakBonus).toFixed(2) + ")" : ""}`, "info");
+              contractState = null; // força re-fetch
+              renderAll();
+            } else if (window.GameLog) {
+              window.GameLog(`Contrato: ${(res && res.error) || "falha"}`, "warn");
+              btn.disabled = false;
+            }
+          } catch (_) { btn.disabled = false; }
+        });
+        cCard.appendChild(btn);
+      }
+    }
+    box.appendChild(cCard);
+
+    // ---- Masmorras ----
+    const dWrap = document.createElement("div");
+    const dTitle = document.createElement("strong");
+    dTitle.textContent = "⚔️ Masmorras & Desafios";
+    dTitle.style.cssText = "display:block;margin:10px 0 6px;";
+    dWrap.appendChild(dTitle);
+    const defs = (dungeonState && dungeonState.dungeons) || [];
+    if (!defs.length) {
+      const p = document.createElement("small");
+      p.className = "muted-note";
+      p.textContent = dungeonState ? "Nenhuma masmorra disponível." : "Carregando masmorras...";
+      dWrap.appendChild(p);
+    }
+    for (const d of defs) {
+      const row = document.createElement("div");
+      row.className = "quest-card-pro";
+      const canEnter = d.unlocked && d.cooldownLeftMin <= 0 && !(dungeonState && dungeonState.active);
+      const status = !d.unlocked
+        ? `<span class="ds-badge">🔒 Nv.${d.reqLevel}</span>`
+        : (d.cooldownLeftMin > 0 ? `<span class="ds-badge">⏳ ${d.cooldownLeftMin} min</span>` : `<span class="ds-badge success">Disponível</span>`);
+      row.innerHTML = `
+        <div class="quest-card-main">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong>${d.icon} ${d.name}</strong>
+            <span class="ds-badge info">${d.waves} inimigos • XP ×${Number(d.killXpMult).toFixed(1)}</span>
+            ${status}
+          </div>
+          <small class="muted-note">${d.desc}</small>
+        </div>`;
+      const btn = document.createElement("button");
+      btn.className = "ds-btn primary";
+      btn.style.marginTop = "8px";
+      if (dungeonState && dungeonState.active && dungeonState.active.dungeonId === d.id) {
+        btn.textContent = "Concluir (volte ao Santuário)";
+        btn.disabled = true;
+      } else {
+        btn.textContent = canEnter ? "Entrar na Masmorra" : "Indisponível";
+        btn.disabled = !canEnter;
+        btn.addEventListener("click", async () => {
+          btn.disabled = true;
+          const r = await window.GameEngine.enterDungeon(d.id).catch(() => ({ ok: false }));
+          dungeonState = null;
+          dungeonFetchedAt = 0;
+          renderAll();
+          if (!r.ok && window.GameLog) window.GameLog(`Masmorra: ${r.error || "não entrou"}`, "warn");
+        });
+      }
+      row.appendChild(btn);
+      dWrap.appendChild(row);
+    }
+    box.appendChild(dWrap);
+  }
+
   function renderQuests() {
     const box = el("quests-list");
     if (!box) return;
@@ -1427,7 +1562,7 @@ window.GameUI = (function () {
       state.quests.activeId = activeQ.id;
       state.quests.progress = 0;
     }
-    const done = state.quests.progress >= activeQ.targetCount;
+    const done = state.quests.progress >= questTargetOf(state, activeQ);
     const activeFragChar = activeQ.rewardFragChar === "active" ? (state.saintId || "pegasus") : activeQ.rewardFragChar;
     const fragRewardTxt = activeQ.rewardFragQty
       ? ` • <span style="display:inline-flex;align-items:center;gap:3px;vertical-align:middle;">${renderFragmentPuzzleIcon(activeFragChar, 16)}<b>+${activeQ.rewardFragQty} Frag. ${activeQ.rewardFragChar === "active" ? "Ativo" : (window.CharacterManager?.getCharacterDef(activeQ.rewardFragChar)?.name || activeQ.rewardFragChar)}</b></span>`
@@ -1458,7 +1593,8 @@ window.GameUI = (function () {
     const bonusLootTxt = (potCount > 0 ? ` • <b>+${potCount} Poções</b>` : "") + (matCount > 0 ? ` • <b>+${matCount} Mat. Forja</b>` : "");
 
     if (questSubtab === "story") {
-      const pct = Math.min(100, (state.quests.progress / Math.max(1, activeQ.targetCount)) * 100);
+      const qTarget = questTargetOf(state, activeQ);
+      const pct = Math.min(100, (state.quests.progress / Math.max(1, qTarget)) * 100);
       const card = document.createElement("div");
       card.className = "quest-card-pro active-quest" + (done ? " ready" : "");
       card.innerHTML = `
@@ -1471,7 +1607,7 @@ window.GameUI = (function () {
           <small class="muted-note">${activeQ.desc}</small>
           ${UI ? UI.renderProgressBarHtml(pct, done ? "done" : "") : ""}
           <div class="quest-rewards-row">
-            <span>Progresso: <b>${formatNum(Math.min(state.quests.progress, activeQ.targetCount))}/${formatNum(activeQ.targetCount)}</b></span>
+            <span>Progresso: <b>${formatNum(Math.min(state.quests.progress, qTarget))}/${formatNum(qTarget)}</b>${qTarget !== activeQ.targetCount ? ' <small class="muted-note">(escalado pelo seu nível)</small>' : ''}</span>
             <span>Recompensas: <b>${formatNum(activeQ.rewardGold)} 💰</b> • ${levelGrantTxt} • <b>${activeQ.rewardShards} 💠</b>${fragRewardTxt}${bonusLootTxt}</span>
           </div>
         </div>
@@ -1610,14 +1746,12 @@ window.GameUI = (function () {
       });
       roadmap.appendChild(grid);
       box.appendChild(roadmap);
+    } else if (questSubtab === "daily") {
+      // ---- Contrato do Dia (r8) + Masmorras — dados do SERVIDOR ----
+      refreshChallengeState();
+      renderDailyChallenges(box);
     } else {
-      const mKill = window.GameEngine.getMapKillProgress ? window.GameEngine.getMapKillProgress() : { count: 0, goal: 500 };
-      const list = questSubtab === "daily"
-          ? [
-            { title: "Treino Diário do Santuário", desc: "Avance abates ou objetivos na missão ativa de hoje.", cur: Math.min(state.quests.progress, activeQ.targetCount), max: activeQ.targetCount, rew: `${formatNum(activeQ.rewardGold)} 💰 • ${activeQ.rewardShards} 💠` },
-            { title: "Caçada ao Guardião Supremo", desc: "Acumule abates no mapa atual para invocar o Chefe de 500 Abates.", cur: Math.min(500, mKill.count || 0), max: 500, rew: "1–5 Fragmentos Estelares ★ (100%)" }
-          ]
-        : [
+      const list = [
             { title: "Maratona dos Cavaleiros", desc: "Complete missões do roteiro de história.", cur: Math.min(C.QUESTS.length, (state.quests.completed || []).length), max: C.QUESTS.length, rew: "75.000 💰 • 120 💠" },
             { title: "Despertar das Estrelas", desc: "Acumule fragmentos de cavaleiros de Bronze, Prata e Ouro.", cur: Math.min(100, getTotalFragmentsCount()), max: 100, rew: "Evolução Estelar" }
           ];

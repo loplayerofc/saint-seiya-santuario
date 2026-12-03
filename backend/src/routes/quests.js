@@ -126,9 +126,19 @@ function computeQuestClaim(saveData, quest, opts = {}) {
   if (!Array.isArray(questsState.completed)) questsState.completed = [];
   if (!questsState.completed.includes(quest.id)) questsState.completed.push(quest.id);
   const idx = QUESTS.findIndex((q) => q.id === quest.id);
-  const nextQ = (quest.repeatable || idx < 0) ? quest : QUESTS[(idx + 1) % QUESTS.length];
+  // Fora da cadeia (ex.: resgates especiais): a história continua de onde estava.
+  const nextQ = quest.repeatable ? quest : (idx >= 0 ? QUESTS[(idx + 1) % QUESTS.length] : QUESTS.find((q) => q.id === questsState.activeId) || null);
   questsState.activeId = nextQ ? nextQ.id : null;
   questsState.progress = 0;
+  // Missão escalável (r8): o alvo da PRÓXIMA missão é congelado pelo nível
+  // atual (cliente e servidor usam este número do save).
+  if (nextQ) {
+    const scaled = BROWSER_CFG.questScaledTarget ? BROWSER_CFG.questScaledTarget(nextQ, Math.floor(Number(saveData.level) || 1)) : nextQ.targetCount;
+    questsState.scaledTarget = scaled !== nextQ.targetCount ? scaled : undefined;
+    if (questsState.scaledTarget === undefined) delete questsState.scaledTarget;
+  } else {
+    delete questsState.scaledTarget;
+  }
   questsState.claims = Math.max(0, Math.floor(Number(questsState.claims) || 0)) + 1;
   questsState.lastClaimedAt = Date.now();
 

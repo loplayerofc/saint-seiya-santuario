@@ -281,7 +281,7 @@ function createSaveGuard(opts = {}) {
     return Math.min(maxLevel, Math.max(awReq, Math.floor(num(a.recordLevel))));
   }
 
-  function fixLocation(sd, level, flags) {
+  function fixLocation(sd, level, flags, dungeonRegion = null) {
     const all = (maps && maps.MAPS) || null;
     if (!all) return;
     const startId = "sanctuary_athena";
@@ -291,8 +291,11 @@ function createSaveGuard(opts = {}) {
       flags.push("mapa inexistente");
       reset = true;
     } else if (sd.regionId !== startId && level < regionMinLevel(sd.regionId)) {
-      flags.push(`mapa acima do nível (${sd.regionId})`);
-      reset = true;
+      // Masmorra ativa: o jogador ESTÁ no mapa-anfitrião por causa dela (r8)
+      if (dungeonRegion !== sd.regionId) {
+        flags.push(`mapa acima do nível (${sd.regionId})`);
+        reset = true;
+      }
     }
     if (reset) {
       map = all[startId];
@@ -635,7 +638,8 @@ function createSaveGuard(opts = {}) {
 
     // ---- Mapa e posição ----
     // paridade cliente: acesso = max(nível, piso recorde/10) — ver awakeningSystem.getAccessLevel
-    fixLocation(sd, Math.max(num(sd.level, 1), Math.floor(recordLevel / 10)), flags);
+    const dgActiveRegion = (srvRaw && srvRaw.dungeon && srvRaw.dungeon.active) ? String(srvRaw.dungeon.active.region || "") : null;
+    fixLocation(sd, Math.max(num(sd.level, 1), Math.floor(recordLevel / 10)), flags, dgActiveRegion);
 
     // ---- Nome do personagem ----
     // Regra do produto: o nome é o do Cavaleiro em uso (não editável).
@@ -707,7 +711,10 @@ function createSaveGuard(opts = {}) {
       flagCount: num(srvPrev && srvPrev.flagCount) + (flags.length ? 1 : 0),
       ledger: nextLedger(),
       // Torre do Abismo (riftGuard): só o servidor escreve, o save só preserva
-      rift: srvRaw && srvRaw.rift && typeof srvRaw.rift === "object" ? srvRaw.rift : undefined
+      rift: srvRaw && srvRaw.rift && typeof srvRaw.rift === "object" ? srvRaw.rift : undefined,
+      // Masmorras + Contrato do Dia (r8): idem — estado só-servidor preservado
+      dungeon: srvRaw && srvRaw.dungeon && typeof srvRaw.dungeon === "object" ? srvRaw.dungeon : undefined,
+      contract: srvRaw && srvRaw.contract && typeof srvRaw.contract === "object" ? srvRaw.contract : undefined
     };
 
     const corrections = {};
