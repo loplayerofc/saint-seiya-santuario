@@ -315,6 +315,39 @@
   }
 
   /**
+   * Aloca DE UMA VEZ o máximo de níveis contíguos da corrente `proId`
+   * (r9: "não clicar um por um"): segue os próximos nós conectados enquanto
+   * houver pontos. `cap` limita até qual nível encher (padrão: o topo).
+   * Um único save/persistência no fim — a economia não muda.
+   */
+  function allocateMaxLevels(state, charId, proId, cap = null) {
+    const T = TREE();
+    if (!getDef(proId)) return { ok: false, error: "Corrente desconhecida.", allocated: 0 };
+    const top = Math.min(T.MAX_LEVEL, Math.max(1, Math.floor(Number(cap) || T.MAX_LEVEL)));
+    let allocated = 0;
+    let spent = 0;
+    let lastLevel = T.levelFromAlloc(allocFor(state, charId), proId);
+    let lastError = null;
+    for (let L = lastLevel + 1; L <= top; L++) {
+      const node = T.nodeForLevel(proId, L);
+      if (!node) break;
+      const r = allocateNode(state, charId, node.id);
+      if (!r.ok) { lastError = r.error; break; }
+      allocated += 1;
+      spent += r.cost;
+      lastLevel = L;
+    }
+    if (allocated === 0) {
+      return { ok: false, error: lastError || "Nada a alocar nesta corrente.", allocated: 0 };
+    }
+    const pts = getPoints(state, charId);
+    return {
+      ok: true, proId, name: getDef(proId).name, icon: getDef(proId).icon,
+      allocated, spent, level: lastLevel, avail: pts.avail, invested: true
+    };
+  }
+
+  /**
    * Compat com a API antiga: "investir" numa proeza = alocar o PRÓXIMO nó
    * livre da sua corrente (se conectado e acessível).
    */
@@ -632,7 +665,7 @@
     getPoints, investPoint, allocateNode, respecTree, allocFor,
     grantByEvent,
     getProezaBonuses, emptyBonuses, createRuntime,
-    DEFS, MAX_LEVEL, PROGRESS_PER_POINT,
+    DEFS, MAX_LEVEL, PROGRESS_PER_POINT, allocateMaxLevels,
     investCost, cumInvested, investedTotal,
     get TREE() { return TREE(); }
   };

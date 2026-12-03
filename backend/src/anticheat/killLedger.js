@@ -252,7 +252,7 @@ function createKillLedger(opts = {}) {
     const key = String(account || "").toLowerCase();
     let st = accounts.get(key);
     if (!st) {
-      st = { region: null, switchAt: 0, cursor: 0, buckets: new Map(), entryRefillAt: new Map(), k500: new Map(), gmAt: 0, streakCount: 0, streakLastAt: 0, streakPeakMult: 1 };
+      st = { region: null, switchAt: 0, cursor: 0, buckets: new Map(), entryRefillAt: new Map(), k500: new Map(), gmAt: 0, streakCount: 0, streakLastAt: 0, streakPeakMult: 1, streakDay: 0 };
       accounts.set(key, st);
     }
     return st;
@@ -322,19 +322,30 @@ function createKillLedger(opts = {}) {
       }
       const pvp = Boolean(st.pvpRegion && st.pvpRegion === r && r !== "sanctuary_athena" && now - st.pvpAt <= 120000);
 
-      // Ritmo de Caça: sequência de abates (janela curta) — aplica no XP deste
-      // abate e guarda o pico do dia (contratos). Rejeitado não mantém ritmo.
-      if (at - st.streakLastAt > Math.max(1, T.streakWindowSec) * 1000) st.streakCount = 0;
-      st.streakCount += 1;
-      st.streakLastAt = at;
-      st.streakPeakMult = Math.max(st.streakPeakMult, streakMultOf(st.streakCount));
-      const sMult = streakMultOf(st.streakCount);
+      // Ritmo de Caça: só abate ACEITO mantém a sequência (spam recusado não
+      // infla o mult). O pico é POR DIA (contrato do dia) e reseta à meia-noite UTC.
+      const streakDay = Math.floor(at / 86400000);
+      if (streakDay !== num(st.streakDay, streakDay)) {
+        st.streakDay = streakDay;
+        st.streakCount = 0;
+        st.streakPeakMult = 1;
+      }
+      const bumpStreak = () => {
+        if (at - st.streakLastAt > Math.max(1, T.streakWindowSec) * 1000) st.streakCount = 0;
+        st.streakCount += 1;
+        st.streakLastAt = at;
+        const m = streakMultOf(st.streakCount);
+        st.streakPeakMult = Math.max(st.streakPeakMult, m);
+        return m;
+      };
+      let sMult = 1;
 
       let mob = null;
       if (k.dg) {
         // Masmorra: o plano (servidor) é o teto, não o respawn do mapa
         const rr = dungeonGuard ? dungeonGuard.consumeKill(save, k, at) : { reject: "Masmorra indisponível" };
         if (rr.reject) { reject(`Masmorra: ${rr.reject}`); continue; }
+        sMult = bumpStreak();
         rewardFor(rr.mob, level, Math.max(info.maxLv, num(rr.mob.level, 1)), pvp, add, { xp: rr.xpMult * sMult, drop: rr.dropMult });
         accepted += 1;
         continue;
@@ -343,6 +354,7 @@ function createKillLedger(opts = {}) {
         // Torre do Abismo: o plano da execução (servidor) é o teto, não o respawn do mapa
         const rr = riftGuard ? riftGuard.consumeKill(save, k, at) : { reject: "Torre indisponível" };
         if (rr.reject) { reject(`Torre: ${rr.reject}`); continue; }
+        sMult = bumpStreak();
         rewardFor(rr.mob, level, Math.max(info.maxLv, num(rr.mob.level, 1)), pvp, add, { xp: rr.xpMult * sMult, drop: rr.dropMult });
         accepted += 1;
         continue;
@@ -376,6 +388,7 @@ function createKillLedger(opts = {}) {
         if (!mob.isTrainer) st.k500.set(r, k500Of(r) + 1);
         if (mob.isBoss && /^house_/.test(r)) mob = Object.assign({}, mob, { gold: num(mob.gold) + T.houseBossGold, houseBonus: true });
       }
+      sMult = bumpStreak();
       rewardFor(mob, level, info.maxLv, pvp, add, sMult > 1 ? { xp: sMult } : null);
       accepted += 1;
     }

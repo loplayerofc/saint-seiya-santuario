@@ -1442,14 +1442,14 @@ window.GameUI = (function () {
         contractState = st;
         contractFetchedAt = Date.now();
         renderAll();
-      }).catch(() => {});
+      }).catch(() => { contractFetchedAt = Date.now(); }); // backoff: não martela
     }
     if (!dungeonState || now - dungeonFetchedAt > 30000) {
       NS.dungeonStateRemote().then((st) => {
         dungeonState = st;
         dungeonFetchedAt = Date.now();
         renderAll();
-      }).catch(() => {});
+      }).catch(() => { dungeonFetchedAt = Date.now(); }); // backoff: não martela
     }
   }
 

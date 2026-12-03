@@ -16,6 +16,7 @@ window.ProezaWindowUI = (function () {
   const view = { tx: 0, ty: 0, k: 1 };
   let built = false;
   let respecArmed = 0;
+  let allocMaxMode = false; // ⚡ Máximo (r9): clique enche a corrente inteira
 
   function el(id) { return document.getElementById(id); }
   function PZ() { return window.ProezaSystem || null; }
@@ -136,7 +137,7 @@ window.ProezaWindowUI = (function () {
         }
       }
       if (isAlloc) lines.push(`<small style="color:#ffe082;">✔ Alocado — proeza no Nv.${node.level}</small>`);
-      else if (isNext) lines.push(`<small style="color:#7fd4ff;">Clique para alocar (${node.cost} pt${node.cost > 1 ? "s" : ""})</small>`);
+      else if (isNext) lines.push(`<small style="color:#7fd4ff;">Clique para alocar (${node.cost} pt${node.cost > 1 ? "s" : ""})${def ? ' · <b>Shift+clique</b> ou <b>⚡ Máximo</b> enche a corrente' : ""}</small>`);
       else lines.push(`<small class="muted-note">🔒 Conecte esta corrente primeiro</small>`);
     }
     return lines.join("<br>");
@@ -333,7 +334,7 @@ window.ProezaWindowUI = (function () {
       if (!gNode || !svg.contains(gNode)) return;
       const id = gNode.getAttribute("data-node");
       const node = TD().NODE_BY_ID[id];
-      if (node) allocate(node.id);
+      if (node) allocate(node.id, Boolean(e.shiftKey) || allocMaxMode);
     });
   }
 
@@ -376,6 +377,12 @@ window.ProezaWindowUI = (function () {
     if (rb) {
       rb.textContent = invested === 0 ? "♻ Redistribuir (nada alocado)" : (Date.now() < respecArmed ? "❗ Clique de novo para CONFIRMAR" : "♻ Redistribuir (grátis)");
       rb.disabled = invested === 0;
+    }
+    const mb = el("btn-pz-max");
+    if (mb) {
+      mb.textContent = allocMaxMode ? "⚡ Máximo: ON" : "⚡ Máximo: OFF";
+      mb.classList.toggle("success", allocMaxMode);
+      mb.title = "Liga/desliga: cada clique enche a corrente até onde os pontos alcançam (Shift+clique também funciona)";
     }
   }
 
@@ -581,10 +588,28 @@ window.ProezaWindowUI = (function () {
     } catch (_) {}
   }
 
-  function allocate(nodeId) {
+  function allocate(nodeId, max = false) {
     const P = PZ();
     if (!state || !P) return;
     const node = P.TREE && P.TREE.NODE_BY_ID[nodeId];
+    // Máximo (r9): enche a corrente da proeza de uma vez (com pontos disponíveis)
+    if (max && node && node.proId) {
+      const rm = P.allocateMaxLevels
+        ? P.allocateMaxLevels(state, state.saintId || "pegasus", node.proId)
+        : null;
+      if (rm && rm.ok) {
+        if (window.GameLog) window.GameLog(`Árvore: ${rm.icon} ${rm.name} → Nv.${rm.level} (${rm.allocated} nó(s), −${rm.spent} pts). Salvando…`, "loot");
+        feedback(`⚡ ${rm.icon || ""} ${rm.name} — Nv.${rm.level} (+${rm.allocated} níveis, −${rm.spent} pts)!`, false);
+        persistNow("Atributos");
+        render();
+        return;
+      }
+      if (rm && rm.allocated === 0) {
+        feedback(rm.error || "Nada a alocar.", true);
+        render();
+        return;
+      }
+    }
     const r = P.allocateNode(state, state.saintId || "pegasus", nodeId);
     if (r.ok) {
       const def = node && node.proId ? P.getDef(node.proId) : null;
@@ -632,6 +657,11 @@ window.ProezaWindowUI = (function () {
     modal.addEventListener("click", (e) => {
       if (e.target === modal) { close(); return; }
       if (e.target.id === "btn-pz-respec") { respec(); }
+      if (e.target.id === "btn-pz-max") {
+        allocMaxMode = !allocMaxMode;
+        renderFooter();
+        feedback(allocMaxMode ? "⚡ Máximo LIGADO: cada clique enche a corrente." : "Máximo desligado: clique = 1 nível.", false);
+      }
     });
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && isOpen) close();
