@@ -6765,6 +6765,9 @@ if (hits === 0 && skill.type !== "buff") spawnFloatingText(player.x, player.y - 
 
   /* ---------------- Masmorras (r8) ---------------- */
   let dungeonRun = null; // { id, dungeonId, name, remaining, total }
+  // Ritmo de Caça: sequência de abates (kill handler atualiza)
+  let killStreakCount = 0;
+  let killStreakLastAt = 0;
 
   /** Entra na masmorra: run no servidor → teleporta com as ondas do plano. */
   async function enterDungeon(dungeonId) {
