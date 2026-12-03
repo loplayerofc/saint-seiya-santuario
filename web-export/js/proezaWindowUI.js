@@ -85,7 +85,13 @@ window.ProezaWindowUI = (function () {
   const NODE_ART = {
     tree_start: 1, pro_pressao: 1, pro_contra_ataque: 1, pro_guarda: 1,
     pro_fluxo: 1, pro_folego: 1, pro_peg_meteor: 1, pro_peg_cometa: 1,
-    pro_drg_excalibur: 1, pro_drg_baluarte: 1
+    pro_drg_excalibur: 1, pro_drg_baluarte: 1,
+    // faltavam aqui desde a r6: Fênix/Cisne/Andrômeda caíam no fallback emoji
+    pro_cyn_poeira: 1, pro_cyn_caixao: 1, pro_and_corrente: 1, pro_and_rede: 1,
+    pro_fen_chama: 1, pro_fen_pajaro: 1,
+    // caminhos únicos (r7)
+    pro_peg_aurora: 1, pro_drg_escama: 1, pro_cyn_nevasca: 1,
+    pro_and_vinculo: 1, pro_fen_alma: 1
   };
 
   const BRANCH_COLORS = {
@@ -95,7 +101,9 @@ window.ProezaWindowUI = (function () {
     pro_drg_excalibur: "#90caf9", pro_drg_baluarte: "#80cbc4",
     pro_cyn_poeira: "#81d4fa", pro_cyn_caixao: "#b3e5fc",
     pro_and_corrente: "#ce93d8", pro_and_rede: "#f48fb1",
-    pro_fen_chama: "#ffab40", pro_fen_pajaro: "#ff8a65"
+    pro_fen_chama: "#ffab40", pro_fen_pajaro: "#ff8a65",
+    pro_peg_aurora: "#ffd740", pro_drg_escama: "#4db6ac", pro_cyn_nevasca: "#e1f5fe",
+    pro_and_vinculo: "#f8bbd0", pro_fen_alma: "#ff7043"
   };
   function branchColor(node) {
     return BRANCH_COLORS[node.proId] || "#ffd54f";

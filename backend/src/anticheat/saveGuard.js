@@ -158,7 +158,9 @@ function createSaveGuard(opts = {}) {
     if (splCache.has(lv)) return splCache.get(lv);
     let w = null;
     for (const cand of windows) if (lv >= cand.minLevel) w = cand;
-    const sec = w ? (w.targetHoursMin * 3600) / (w.maxLevel - w.minLevel) / T.speedFactor : 30;
+    // XP_RATE_MULT também acelera o UP de quem joga certo: a banca de tempo
+    // acompanha a economia (senão a guarda cortaria jogador honesto).
+    const sec = w ? (w.targetHoursMin * 3600) / (w.maxLevel - w.minLevel) / T.speedFactor / Math.max(1, T.xpRateMult) : 30;
     splCache.set(lv, sec);
     return sec;
   }
@@ -440,39 +442,48 @@ function createSaveGuard(opts = {}) {
       }
       return { level: L, xp: L >= maxLevel ? 0 : Math.floor(x) };
     }
+    /**
+     * Nível/XP (r7 — conserta "XP muito limitado / up travado"):
+     *  - conta COM livro-razão (jogador ativo): a subida é autorizada pelos
+     *    ABATES REGISTRADOS no intervalo — a banca de tempo genérica não
+     *    cresce ninguém (antes o corte de tempo vencia sempre e espremia o
+     *    nível de quem joga direito, travando o acesso aos próximos mapas);
+     *  - conta SEM ledger (recém-criada/legado): banca de tempo + graça,
+     *    como antes. Trapaça continua presa nos dois casos.
+     */
     function guardTrack(lvIn, xpIn, fromLv, fromXp) {
-      const r = guardTrackTime(lvIn, xpIn, fromLv, fromXp);
-      if (!ledger) return r;
-      if (r.lv < fromLv || (r.lv === fromLv && r.xp <= fromXp)) return r;
-      // XP que veio de abates = ganho total menos os níveis dados por missões
-      const effLv = Math.max(fromLv, r.lv - questLevels);
-      const gained = xpBetween(fromLv, fromXp, effLv, effLv === r.lv ? r.xp : 0);
-      const allowed = ledgerXpLeft + xpReq(fromLv) * T.ledgerFlatXpPct;
-      if (gained <= allowed) {
-        ledgerXpLeft = Math.max(0, ledgerXpLeft - gained);
-        return r;
+      const claimedLv = Math.max(1, Math.min(maxLevel, Math.floor(num(lvIn, 1))));
+      const claimedXp = Math.max(0, num(xpIn));
+      // perdeu nível/XP (morte): mantém como veio
+      if (claimedLv < fromLv || (claimedLv === fromLv && claimedXp <= fromXp)) {
+        return { lv: claimedLv, xp: claimedXp };
       }
-      const reach = advanceXp(fromLv, fromXp, allowed);
-      ledgerXpLeft = 0;
-      const capLv = Math.min(maxLevel, reach.level + questLevels);
-      flags.push(`XP sem abates registrados (máx. nível ${capLv})`);
-      return { lv: capLv, xp: capLv === reach.level ? reach.xp : 0 };
-    }
-    function guardTrackTime(lvIn, xpIn, fromLv, fromXp) {
-      let lv = Math.max(1, Math.min(maxLevel, Math.floor(num(lvIn, 1))));
-      let xp = Math.max(0, num(xpIn));
-      if (lv < fromLv || (lv === fromLv && xp <= fromXp)) return { lv, xp }; // perdeu nível/XP (morte)
-      const effLv = Math.max(fromLv, lv - questLevels);
-      const need = progressSec(fromLv, fromXp, effLv, effLv === lv ? xp : 0);
-      if (need <= bank.xp + graceSec) {
-        bank.xp = Math.max(0, bank.xp - need);
-        return { lv, xp };
+      const effLv = Math.max(fromLv, claimedLv - questLevels);
+      const gained = xpBetween(fromLv, fromXp, effLv, effLv === claimedLv ? claimedXp : 0);
+      const flatXp = xpReq(fromLv) * T.ledgerFlatXpPct;
+      if (ledger) {
+        // abates reais registrados + missões novas autorizam o claim
+        if (gained <= ledgerXpLeft + flatXp) {
+          ledgerXpLeft = Math.max(0, ledgerXpLeft - gained);
+          return { lv: claimedLv, xp: claimedLv >= maxLevel ? 0 : Math.floor(claimedXp) };
+        }
+        const reachL = advanceXp(fromLv, fromXp, Math.max(0, ledgerXpLeft));
+        ledgerXpLeft = 0;
+        const capLv = Math.min(claimedLv, Math.min(maxLevel, reachL.level + questLevels));
+        flags.push(`nível ${claimedLv} acima do possível (máx. ${capLv})`);
+        return { lv: capLv, xp: capLv === claimedLv ? Math.floor(claimedXp) : (capLv === reachL.level ? reachL.xp : 0) };
+      }
+      // sem ledger: banca de tempo (comportamento legado)
+      const needSec = progressSec(fromLv, fromXp, effLv, effLv === claimedLv ? claimedXp : 0);
+      if (needSec <= bank.xp + graceSec) {
+        bank.xp = Math.max(0, bank.xp - needSec);
+        return { lv: claimedLv, xp: claimedLv >= maxLevel ? 0 : Math.floor(claimedXp) };
       }
       const reach = advance(fromLv, fromXp, bank.xp + graceSec);
       bank.xp = 0;
       const capLv = Math.min(maxLevel, reach.level + questLevels);
-      flags.push(`nível ${lv} acima do possível (máx. ${capLv})`);
-      return { lv: capLv, xp: capLv === reach.level ? reach.xp : 0 };
+      flags.push(`nível ${claimedLv} acima do possível (máx. ${capLv})`);
+      return { lv: capLv, xp: capLv === claimedLv ? Math.floor(claimedXp) : (capLv === reach.level ? reach.xp : 0) };
     }
     if (mode === "independent" && sd.characters && typeof sd.characters === "object") {
       for (const [cid, st] of Object.entries(sd.characters)) {
@@ -567,6 +578,9 @@ function createSaveGuard(opts = {}) {
     const timeGoldAllowed = bank.gold * goldPerSec(goldRateLv) + questGold + T.flatGold;
     // Com o registro de abates: ouro dos abates aceitos + missões + vendas do que já existia
     const ledgerGoldAllowed = ledger ? ledger.gold + questGold + sellGold + T.ledgerFlatGold : Infinity;
+    // Com o registro de abates: ouro dos abates aceitos + missões + vendas do
+    // que já existia (o min() antigo continua: o ledger limita quando não há
+    // abates novos registrados no intervalo).
     const goldAllowed = Math.min(timeGoldAllowed + (ledger ? sellGold : 0), ledgerGoldAllowed);
     if (starGold > refGold + goldAllowed) {
       // Estrelas/desbloqueios que nem com todo o ouro possível dariam para pagar.
@@ -620,7 +634,8 @@ function createSaveGuard(opts = {}) {
     sd.pvpKills = Math.max(0, Math.floor(num(srvRaw && srvRaw.pvpKills, num(prev && prev.pvpKills, 0))));
 
     // ---- Mapa e posição ----
-    fixLocation(sd, Math.max(num(sd.level, 1), recordLevel), flags);
+    // paridade cliente: acesso = max(nível, piso recorde/10) — ver awakeningSystem.getAccessLevel
+    fixLocation(sd, Math.max(num(sd.level, 1), Math.floor(recordLevel / 10)), flags);
 
     // ---- Nome do personagem ----
     // Regra do produto: o nome é o do Cavaleiro em uso (não editável).

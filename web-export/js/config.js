@@ -1,11 +1,11 @@
 window.SSConfig = {
   GAME_VERSION: "2.6.0-meta-sistemas",
   TILE_SIZE: 64,
-  // Ritmo de XP: XP_RATE_MULT 1.5x (melhorado). A curva base de requisitos
+  // Ritmo de XP: XP_RATE_MULT 3.0x (level rápido — progressão constante). A curva base de requisitos
   // continua a de pacing.json; o multiplicador é aplicado em TODAS as fontes de
   // XP (monstros, missões e offline) e acelera o leveling sem tocar na curva.
   // Zonas PvP mantêm +100% (2.0x) SOBRE o XP padrão — o risco/recompensa segue equilibrado.
-  XP_RATE_MULT: 1.5,
+  XP_RATE_MULT: 3.0,
   POTION_COOLDOWN_SEC: 3.5,
   SAVE_STORAGE_KEY: "ss_openworld_mmorpg_save_v3",
   TOKEN_STORAGE_KEY: "ss_idle_mmorpg_token_v1",

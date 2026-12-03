@@ -36,12 +36,14 @@
   ];
 
   // Clusters exclusivos entre dois raios adjacentes (mesma ordem dos ângulos).
+  // Cada Cavaleiro tem 2 correntes de 10 nós + 1 CAMINHO ÚNICO de 5 nós
+  // (só status, escolha de build — a terceira corrente do cluster).
   const CHAR_CLUSTERS = [
-    { charId: "pegasus", chains: ["pro_peg_meteor", "pro_peg_cometa"], between: 0 },   // pressao↔fluxo
-    { charId: "dragon", chains: ["pro_drg_excalibur", "pro_drg_baluarte"], between: 1 }, // fluxo↔folego
-    { charId: "cygnus", chains: ["pro_cyn_poeira", "pro_cyn_caixao"], between: 2 },    // folego↔guarda
-    { charId: "andromeda", chains: ["pro_and_corrente", "pro_and_rede"], between: 3 }, // guarda↔contra
-    { charId: "phoenix", chains: ["pro_fen_chama", "pro_fen_pajaro"], between: 4 }     // contra↔pressao
+    { charId: "pegasus", chains: ["pro_peg_meteor", "pro_peg_cometa", "pro_peg_aurora"], between: 0 },
+    { charId: "dragon", chains: ["pro_drg_excalibur", "pro_drg_baluarte", "pro_drg_escama"], between: 1 },
+    { charId: "cygnus", chains: ["pro_cyn_poeira", "pro_cyn_caixao", "pro_cyn_nevasca"], between: 2 },
+    { charId: "andromeda", chains: ["pro_and_corrente", "pro_and_rede", "pro_and_vinculo"], between: 3 },
+    { charId: "phoenix", chains: ["pro_fen_chama", "pro_fen_pajaro", "pro_fen_alma"], between: 4 }
   ];
 
   const R_UNI_0 = 120;    // raio do 1º nó universal
@@ -89,8 +91,9 @@
     const a2 = UNIVERSAL_SPOKES[(cluster.between + 1) % UNIVERSAL_SPOKES.length].angle;
     const baseAngle = a1 + (((a2 - a1 + 540) % 360) - 180) / 2; // ponto médio circular
     const parents = [`${UNIVERSAL_SPOKES[cluster.between].proId}_lv2`, `${UNIVERSAL_SPOKES[(cluster.between + 1) % UNIVERSAL_SPOKES.length].proId}_lv2`];
+    const nChains = cluster.chains.length;
     cluster.chains.forEach((proId, ci) => {
-      const chainAngle = baseAngle + (ci === 0 ? -FAN_CHAR : FAN_CHAR);
+      const chainAngle = baseAngle + (ci - (nChains - 1) / 2) * FAN_CHAR;
       let prevId = null;
       for (let L = 1; L <= MAX_LEVEL; L++) {
         const r = R_CHAR_0 + (L - 1) * R_CHAR_STEP;

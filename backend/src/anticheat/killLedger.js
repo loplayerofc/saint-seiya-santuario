@@ -294,7 +294,9 @@ function createKillLedger(opts = {}) {
       const info = regionInfo(r);
       if (!info) { reject("mapa inexistente"); continue; }
       // Nível do save + o que o XP já registrado permite (subiu e trocou de mapa antes de salvar)
-      if (r !== "sanctuary_athena" && regionMinLevel(r) > Math.max(recordLevel, effLevel(add.xp))) { reject("mapa acima do nível"); continue; }
+      // acesso pelo NÍVEL ATUAL (piso de cortesia recorde/10) — o despertar
+      // não libera o mundo inteiro para farmar mapas altos (paridade cliente)
+      if (r !== "sanctuary_athena" && regionMinLevel(r) > Math.max(Math.floor(recordLevel / 10), effLevel(add.xp))) { reject("mapa acima do nível"); continue; }
 
       if (st.region !== r) {
         if (st.region && at - st.switchAt < T.minSwitchSec * 1000) { reject("troca de mapa rápida demais"); continue; }

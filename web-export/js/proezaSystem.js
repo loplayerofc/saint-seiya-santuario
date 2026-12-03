@@ -46,7 +46,7 @@
 
   const MAX_LEVEL = 10;
   /** Progresso de combate necessário para conquistar 1 Ponto de Proeza (difícil). */
-  const PROGRESS_PER_POINT = 150;
+  const PROGRESS_PER_POINT = 260; // economia dura: ~1 ponto por 2-3 min de caça intensa
   /** Custo (em pontos) para subir do nível `level` para `level + 1`. */
   function investCost(level) {
     const l = Math.max(1, Math.min(MAX_LEVEL, Math.floor(Number(level) || 1)));
@@ -156,6 +156,43 @@
       desc: "Com escudo ativo, cada golpe recebido alimenta seu Cosmo.",
       mech: { kind: "shield_cosmo", cosmo: [3, 4, 5, 6, 7, 8, 10, 12, 14, 16] },
       stat: { blockMitigationBonus: 0.016 }
+    },
+    // ---------- CAMINHOS ÚNICOS (1 por Cavaleiro, 5 nós, só status) ----------
+    // Não geram progresso por evento (event: "none"): são escolhas de build.
+    {
+      id: "pro_peg_aurora", name: "Aurora Celestial", icon: "👑", charId: "pegasus",
+      event: "none", pointsPerEvent: 0,
+      desc: "CAMINHO ÚNICO do Pégaso: a herança celestial eleva precisão, Cosmo e dano das magias ao máximo.",
+      mech: null,
+      stat: { hitBonus: 0.012, maxCosmoMult: 0.055, skillDmgMult: 0.045 }
+    },
+    {
+      id: "pro_drg_escama", name: "Escamas de Rozan", icon: "🐊", charId: "dragon",
+      event: "none", pointsPerEvent: 0,
+      desc: "CAMINHO ÚNICO do Dragão: pele endurecida por séculos de treino nas Cataratas de Rozan.",
+      mech: null,
+      stat: { defMult: 0.1, blockMitigationBonus: 0.02 }
+    },
+    {
+      id: "pro_cyn_nevasca", name: "Nevasca Eterna", icon: "🌪️", charId: "cygnus",
+      event: "none", pointsPerEvent: 0,
+      desc: "CAMINHO ÚNICO do Cisne: a tempestade polar afia reflexos — esquiva e cadência máximas.",
+      mech: null,
+      stat: { dodgeBonus: 0.014, attackSpeedMult: 0.016 }
+    },
+    {
+      id: "pro_and_vinculo", name: "Vínculo Indestrutível", icon: "🔗", charId: "andromeda",
+      event: "none", pointsPerEvent: 0,
+      desc: "CAMINHO ÚNICO de Andrômeda: correntes e cosmo em perfeita sintonia — defesa e fluxo eterno.",
+      mech: null,
+      stat: { defMult: 0.06, cosmoRegenBonus: 1.6, maxCosmoMult: 0.045 }
+    },
+    {
+      id: "pro_fen_alma", name: "Alma Imortal da Fênix", icon: "🪶", charId: "phoenix",
+      event: "none", pointsPerEvent: 0,
+      desc: "CAMINHO ÚNICO da Fênix: a alma que renasce destrói — dano físico e de magia elevados.",
+      mech: null,
+      stat: { meleeDmgMult: 0.05, skillDmgMult: 0.05, cosmoRegenPctBonus: 0.008 }
     },
     // ---------- Fênix ----------
     {

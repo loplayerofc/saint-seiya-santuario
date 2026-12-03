@@ -266,7 +266,7 @@ function boot(tmp, resetValue, extraEnv = null) {
       const up = await s2.call("POST", "/api/save", { saveData: { level: 415, gold: 6950000, saintId: "pegasus", characters: { pegasus: { unlocked: true, level: 415 } } }, expectedServerTime: null }, token);
       assert.strictEqual(up.status, 200, JSON.stringify(up.body));
       const saved = (await s2.call("GET", "/api/save", undefined, token)).body.saveData;
-      assert.ok(saved.level <= 25, `nível aceito ${saved.level}`); // teto de uma conta nova (antes: ~254)
+      assert.ok(saved.level <= 40, `nível aceito ${saved.level}`); // teto de conta nova (XP 3×: ~30; antes ~254)
       assert.ok(saved.gold < 1000000, `ouro aceito ${saved.gold}`);
     } finally { await s2.stop(); }
   });

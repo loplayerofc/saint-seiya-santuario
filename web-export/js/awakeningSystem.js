@@ -116,8 +116,11 @@
 
   /** Nível usado para liberar portais/mapas: o atual ou o recorde. */
   function getAccessLevel(state, cfg) {
+    // APÓS O DESPERTAR o acesso aos mapas volta a ser pelo NÍVEL ATUAL
+    // (o recorde só mantém XP acelerada e talentos — não entrega o mundo
+    // inteiro de graça). Piso de cortesia: 1 mapa a cada 10 níveis de recorde.
     const level = Math.max(1, Math.floor(Number(state && state.level) || 1));
-    return Math.max(level, getRecordLevel(state, cfg));
+    return Math.max(level, Math.floor(getRecordLevel(state, cfg) / 10));
   }
 
   /** XP acelerada? (abaixo do recorde, depois de despertar) */

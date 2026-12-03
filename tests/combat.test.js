@@ -42,8 +42,8 @@ test("1. ProezaSystem (atributos): todas ativas, teto Nv.5, isolamento por Caval
   assert.ok(Object.keys(lvls).length >= 7, `repertório completo (${Object.keys(lvls).length})`);
   assert.ok(Object.values(lvls).every((s) => s.level === 0), "todas Nv.0 (não aprendidas)");
 
-  // Evento de combate real conquista PONTOS (moeda difícil: 150 de progresso) — nível não muda sozinho
-  for (let i = 0; i < 65; i++) PZ.grantByEvent(state, "pegasus", "hit", 22);
+  // Evento de combate real conquista PONTOS (moeda difícil: 260 de progresso) — nível não muda sozinho
+  for (let i = 0; i < 110; i++) PZ.grantByEvent(state, "pegasus", "hit", 22);
   const pts = PZ.getPoints(state, "pegasus");
   assert.ok(pts.earned >= 1 && pts.avail >= 1, `pontos conquistados (${pts.earned})`);
   assert.strictEqual(PZ.getLevels(state, "pegasus").pro_pressao.level, 0, "evolução é manual");

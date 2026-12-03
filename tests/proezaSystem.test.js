@@ -37,7 +37,7 @@ function forceLevel(st, charId, id, lv) {
 test("1. Estado novo: correntes NÃO alocadas (Nv.0), nó central alocado, moeda zerada", () => {
   const st = stateFor("pegasus");
   const levels = PZ.getLevels(st, "pegasus");
-  assert.strictEqual(Object.keys(levels).length, 7, "5 universais + 2 exclusivas de Pégaso");
+  assert.strictEqual(Object.keys(levels).length, 8, "5 universais + 2 correntes + 1 caminho único de Pégaso");
   assert.ok(Object.values(levels).every((s) => s.level === 0), "todas Nv.0 (não aprendidas)");
   const pts = PZ.getPoints(st, "pegasus");
   assert.deepStrictEqual(pts, { avail: 0, earned: 0, progress: 0 });
