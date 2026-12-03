@@ -35,7 +35,12 @@ const DEFAULT_LEDGER_TUNING = {
   map500Every: 500,
   grandMasterCooldownSec: 600,
   houseBossGold: 45000, // maior loot de ouro de 1ª vitória/semanal das Casas
-  grandMasterGold: 900000
+  grandMasterGold: 900000,
+  // Ritmo de Caça: abates em sequência aceleram a XP (paridade com o cliente
+  // via SSConfig.KILL_STREAK — o mult entra no XP que o ledger autoriza).
+  streakWindowSec: 8,
+  streakStep: 0.008,
+  streakMaxSteps: 40
 };
 
 function num(v, d = 0) {
@@ -45,7 +50,8 @@ function num(v, d = 0) {
 }
 
 function emptyLedger(now = 0) {
-  return { xp: 0, gold: 0, kills: 0, mat: {}, pot: [0, 0], since: now };
+  // bossKills é TRANSIENTE (soma diária p/ contratos; mergeLedger não o persiste)
+  return { xp: 0, gold: 0, kills: 0, bossKills: 0, mat: {}, pot: [0, 0], since: now };
 }
 
 /** Soma dois livros-razão (o segundo é adicionado ao primeiro). */
@@ -110,6 +116,10 @@ function createKillLedger(opts = {}) {
   const xpRateMult = Math.max(0.1, num(opts.xpRateMult, 1));
   const regionMinLevel = typeof opts.regionMinLevel === "function" ? opts.regionMinLevel : () => 1;
   const riftGuard = opts.riftGuard || null;
+  const dungeonGuard = opts.dungeonGuard || null;
+
+  /** Ritmo de Caça: mult da sequência de abates (mesmos números do cliente). */
+  const streakMultOf = (count) => 1 + Math.min(Math.max(0, num(count, 1) - 1), Math.max(1, T.streakMaxSteps)) * T.streakStep;
   // Fase B: XP acelerada abaixo do recorde e mapas liberados até ele
   const AW = opts.AwakeningSystem || null;
   const awCfg = opts.awakening || null;
@@ -184,6 +194,7 @@ function createKillLedger(opts = {}) {
     out.xp += xp;
     out.gold += Math.max(0, num(m.gold));
     out.kills += 1;
+    if (m.isBoss || m.isMiniBoss) out.bossKills += 1;
     if (m.isTrainer) return;
 
     const chanceMult = (pvp ? T.pvpDropMult : 1) * (1 + T.metaDropMax) * dropM;
@@ -241,7 +252,7 @@ function createKillLedger(opts = {}) {
     const key = String(account || "").toLowerCase();
     let st = accounts.get(key);
     if (!st) {
-      st = { region: null, switchAt: 0, cursor: 0, buckets: new Map(), entryRefillAt: new Map(), k500: new Map(), gmAt: 0 };
+      st = { region: null, switchAt: 0, cursor: 0, buckets: new Map(), entryRefillAt: new Map(), k500: new Map(), gmAt: 0, streakCount: 0, streakLastAt: 0, streakPeakMult: 1 };
       accounts.set(key, st);
     }
     return st;
@@ -295,8 +306,10 @@ function createKillLedger(opts = {}) {
       if (!info) { reject("mapa inexistente"); continue; }
       // Nível do save + o que o XP já registrado permite (subiu e trocou de mapa antes de salvar)
       // acesso pelo NÍVEL ATUAL (piso de cortesia recorde/10) — o despertar
-      // não libera o mundo inteiro para farmar mapas altos (paridade cliente)
-      if (r !== "sanctuary_athena" && regionMinLevel(r) > Math.max(Math.floor(recordLevel / 10), effLevel(add.xp))) { reject("mapa acima do nível"); continue; }
+      // não libera o mundo inteiro para farmar mapas altos (paridade cliente).
+      // Masmorra {dg} entra pelo reqLevel da PRÓPRIA masmorra (guarda valida),
+      // não pelo requisito do mapa-anfitrião.
+      if (!k.dg && r !== "sanctuary_athena" && regionMinLevel(r) > Math.max(Math.floor(recordLevel / 10), effLevel(add.xp))) { reject("mapa acima do nível"); continue; }
 
       if (st.region !== r) {
         if (st.region && at - st.switchAt < T.minSwitchSec * 1000) { reject("troca de mapa rápida demais"); continue; }
@@ -309,12 +322,28 @@ function createKillLedger(opts = {}) {
       }
       const pvp = Boolean(st.pvpRegion && st.pvpRegion === r && r !== "sanctuary_athena" && now - st.pvpAt <= 120000);
 
+      // Ritmo de Caça: sequência de abates (janela curta) — aplica no XP deste
+      // abate e guarda o pico do dia (contratos). Rejeitado não mantém ritmo.
+      if (at - st.streakLastAt > Math.max(1, T.streakWindowSec) * 1000) st.streakCount = 0;
+      st.streakCount += 1;
+      st.streakLastAt = at;
+      st.streakPeakMult = Math.max(st.streakPeakMult, streakMultOf(st.streakCount));
+      const sMult = streakMultOf(st.streakCount);
+
       let mob = null;
+      if (k.dg) {
+        // Masmorra: o plano (servidor) é o teto, não o respawn do mapa
+        const rr = dungeonGuard ? dungeonGuard.consumeKill(save, k, at) : { reject: "Masmorra indisponível" };
+        if (rr.reject) { reject(`Masmorra: ${rr.reject}`); continue; }
+        rewardFor(rr.mob, level, Math.max(info.maxLv, num(rr.mob.level, 1)), pvp, add, { xp: rr.xpMult * sMult, drop: rr.dropMult });
+        accepted += 1;
+        continue;
+      }
       if (k.rf) {
         // Torre do Abismo: o plano da execução (servidor) é o teto, não o respawn do mapa
         const rr = riftGuard ? riftGuard.consumeKill(save, k, at) : { reject: "Torre indisponível" };
         if (rr.reject) { reject(`Torre: ${rr.reject}`); continue; }
-        rewardFor(rr.mob, level, Math.max(info.maxLv, num(rr.mob.level, 1)), pvp, add, { xp: rr.xpMult, drop: rr.dropMult });
+        rewardFor(rr.mob, level, Math.max(info.maxLv, num(rr.mob.level, 1)), pvp, add, { xp: rr.xpMult * sMult, drop: rr.dropMult });
         accepted += 1;
         continue;
       }
@@ -347,10 +376,10 @@ function createKillLedger(opts = {}) {
         if (!mob.isTrainer) st.k500.set(r, k500Of(r) + 1);
         if (mob.isBoss && /^house_/.test(r)) mob = Object.assign({}, mob, { gold: num(mob.gold) + T.houseBossGold, houseBonus: true });
       }
-      rewardFor(mob, level, info.maxLv, pvp, add);
+      rewardFor(mob, level, info.maxLv, pvp, add, sMult > 1 ? { xp: sMult } : null);
       accepted += 1;
     }
-    return { accepted, rejected, add };
+    return { accepted, rejected, add, streak: { count: st.streakCount, mult: streakMultOf(st.streakCount), peak: st.streakPeakMult } };
   }
 
   function reset(account) {

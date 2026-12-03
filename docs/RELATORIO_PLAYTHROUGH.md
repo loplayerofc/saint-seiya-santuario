@@ -97,3 +97,22 @@ Ranking: PilotoR7 aparece (Nv.58) · 1 entradas
 5. **Bugs menores achados na varredura:** 6 emblemas da Fênix/Cisne/Andrômeda não
    estavam no NODE_ART (caíam no emoji desde a r6) — corrigido; guarda de tempo
    agora acompanha o multiplicador de XP (não corta honesto rápido).
+
+
+## Rodada 8 — Impulso, missões escaláveis e masmorras (2026-12-03)
+
+1. **Impulso r8 (destrava o ritmo):**
+   - Portal deixava XP pendente para o save periódico: agora abates + save vão ao servidor JÁ na troca de mapa.
+   - **Ritmo de Caça** (novo): abates em sequência (janela de 8 s) aceleram a XP até **×1.32** — mesmo número no cliente e no servidor (o ledger autoriza o claim; trapaça segue presa).
+
+2. **Missões escaláveis:**
+   - O alvo da próxima missão é **congelado pelo seu nível** na ativação (save.quests.scaledTarget) e cresce até 2.5× — cliente e servidor usam o mesmo número.
+   - **Contrato do Dia** (novo): missão diária 100% server-side com alvo e recompensa escalados pelo nível (60–320 abates), progresso SOMENTE por abates aceitos pelo antitrapaça, bônus de ×1.35 ao manter Ritmo de Caça ×1.25. Recompensa creditada no livro-razão (mesma economia da r7).
+
+3. **Masmorras & Desafios (novo):**
+   - 3 masmorras com ondas + chefe, reutilizando mapas com "torções": **Masmorra do Minotauro** (Nv.25, coliseu de Touro), **Cripta Gélida de Nibelungo** (Nv.60, Asgard) e **Palácio Submerso de Poseidon** (Nv.100, Templo do Mar).
+   - Plano gerado pelo SERVIDOR com monstros reais do mapa-anfitrião (determinístico), teto de abates por monstro, tempo limite, cooldown por masmorra; XP das ondas com multiplicador próprio (×1.6–×2.0) e bônus de conclusão (XP/nível + ouro/nível) creditado no ledger.
+   - Abandono/expiração não dão recompensa; o mapa-anfitrião é autorizado pelo saveGuard enquanto a run está ativa.
+   - UI: aba **Diárias** agora mostra o Contrato do Dia + lista de Masmorras com botão Entrar (objeto no HUD, teleporte e retorno automático).
+
+**Suíte: 23/23 arquivos PASS (7 testes novos em tests/r8challenges.test.js).**

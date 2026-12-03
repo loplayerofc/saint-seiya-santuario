@@ -71,6 +71,10 @@ const StatPipeline = require(path.join(STATIC_ROOT, "js", "statPipeline.js"));
 // Torre do Abismo: mesmas regras do navegador (plano de waves e recompensas)
 const RiftSystem = require(path.join(STATIC_ROOT, "js", "riftSystem.js"));
 RiftSystem.init(RIFT_DATA, MONSTERS_DATA);
+// Masmorras (r8): mesmas regras do navegador (plano, ondas e recompensa final)
+const DUNGEONS_DATA = loadGameJson("dungeons.json", { dungeons: [] });
+const DungeonSystem = require(path.join(STATIC_ROOT, "js", "dungeonSystem.js"));
+DungeonSystem.init(DUNGEONS_DATA);
 // Relíquias da Torre: sorteio, Essência e nível (mesmo arquivo do navegador)
 const AbyssRelics = require(path.join(STATIC_ROOT, "js", "abyssRelics.js"));
 AbyssRelics.init(RIFT_DATA.relics);
@@ -177,6 +181,8 @@ module.exports = {
   AwakeningSystem,
   StatPipeline,
   RiftSystem,
+  DungeonSystem,
+  DUNGEONS_DATA,
   AbyssRelics,
   RuneSystem,
   RUNES_DATA,

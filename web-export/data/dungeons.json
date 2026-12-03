@@ -1,0 +1,70 @@
+{
+  "dungeons": [
+    {
+      "id": "dg_minos",
+      "name": "Masmorra do Minotauro",
+      "icon": "🐂",
+      "desc": "O labirinto antigo sob a 2ª Casa reacendeu os braseiros: o Minotauro Espectral e sua corte caçam quem entra. Ondas crescentes terminam no chefe.",
+      "region": "house_taurus",
+      "reqLevel": 25,
+      "levelBand": [25, 45],
+      "entrySpawn": { "x": 16, "y": 24 },
+      "arena": { "x": 16, "y": 21, "radius": 6 },
+      "cooldownMin": 25,
+      "timeLimitSec": 900,
+      "killXpMult": 1.6,
+      "killGoldMult": 1.4,
+      "waves": [
+        { "kind": "normal", "count": 10, "levelOffset": 0 },
+        { "kind": "normal", "count": 12, "levelOffset": 3 },
+        { "kind": "elite", "count": 4, "levelOffset": 6 },
+        { "kind": "boss", "count": 1, "levelOffset": 12 }
+      ],
+      "reward": { "xpLevels": 0.6, "goldPerLevel": 160 }
+    },
+    {
+      "id": "dg_cripta",
+      "name": "Cripta Gélida de Nibelungo",
+      "icon": "❄️",
+      "desc": "Túmulos das Terras Gélidas despertam com o Cosmo de Odin aprisionado. Elite dos guerreiros-necros e o Guardião da Cripta aguardam.",
+      "region": "asgard",
+      "reqLevel": 60,
+      "levelBand": [60, 95],
+      "entrySpawn": { "x": 15, "y": 21 },
+      "arena": { "x": 15, "y": 19, "radius": 7 },
+      "cooldownMin": 30,
+      "timeLimitSec": 900,
+      "killXpMult": 1.8,
+      "killGoldMult": 1.5,
+      "waves": [
+        { "kind": "normal", "count": 12, "levelOffset": 0 },
+        { "kind": "normal", "count": 14, "levelOffset": 4 },
+        { "kind": "elite", "count": 6, "levelOffset": 8 },
+        { "kind": "boss", "count": 1, "levelOffset": 14 }
+      ],
+      "reward": { "xpLevels": 0.8, "goldPerLevel": 190 }
+    },
+    {
+      "id": "dg_palacio",
+      "name": "Palácio Submerso de Poseidon",
+      "icon": "🌊",
+      "desc": "A corrente oceânica invadiu o Templo do Mar: generais espectros e o Fanal Sombrio defendem o pilar central. Desafio para os mais fortes.",
+      "region": "queen_island",
+      "reqLevel": 100,
+      "levelBand": [100, 150],
+      "entrySpawn": { "x": 16, "y": 21 },
+      "arena": { "x": 16, "y": 19, "radius": 7 },
+      "cooldownMin": 35,
+      "timeLimitSec": 960,
+      "killXpMult": 2.0,
+      "killGoldMult": 1.6,
+      "waves": [
+        { "kind": "normal", "count": 14, "levelOffset": 0 },
+        { "kind": "normal", "count": 16, "levelOffset": 5 },
+        { "kind": "elite", "count": 8, "levelOffset": 10 },
+        { "kind": "boss", "count": 1, "levelOffset": 18 }
+      ],
+      "reward": { "xpLevels": 1.0, "goldPerLevel": 220 }
+    }
+  ]
+}
