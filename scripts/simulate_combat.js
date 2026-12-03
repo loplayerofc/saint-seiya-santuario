@@ -94,13 +94,14 @@ function buildBenchmarkState(level, stars = 1, charId = "pegasus") {
       const alloc = { tree_start: 1 };
       const lvFix = Math.min(5, 1 + Math.floor(lv / 120));
       for (const d of PZ.getAvailable(charId)) {
+        if (d.event === "none") continue; // caminho único: build opt-in, fora da baseline
         for (let L = 1; L <= lvFix; L++) alloc[`${d.id}_lv${L}`] = 1;
       }
       return { [charId]: alloc };
     })(),
     proezasByChar: {
       // espelho legado (leitores diretos); o nível real vem da árvore acima
-      [charId]: Object.fromEntries(PZ.getAvailable(charId).map((d) => [d.id, { level: Math.min(5, 1 + Math.floor(lv / 120)) }]))
+      [charId]: Object.fromEntries(PZ.getAvailable(charId).map((d) => [d.id, { level: d.event === "none" ? 0 : Math.min(5, 1 + Math.floor(lv / 120)) }]))
     },
     fragments: {}
   };

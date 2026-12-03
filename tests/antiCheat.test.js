@@ -226,7 +226,7 @@ async function freePort() {
       }
       assert.ok(last.corrections && last.corrections.level, "cliente recebe correções");
       const saved = (await call("GET", "/api/save", undefined, a)).body.saveData;
-      assert.ok(saved.level <= 25, `nível ${saved.level}`);
+      assert.ok(saved.level <= 40, `nível ${saved.level}`); // teto de conta nova (XP 3×: ~30)
       assert.ok(saved.gold < 2000000, `ouro ${saved.gold}`);
       assert.strictEqual(saved.stars, 1);
       assert.strictEqual(saved.playerName, "Seiya");

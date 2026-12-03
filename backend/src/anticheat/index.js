@@ -107,7 +107,10 @@ function validateTalentsAndRunes(sd) {
  *    o teto é folgado para nunca punir o jogador honesto);
  *  - avail coerente = earned − investido (nunca negativo).
  */
-const PROEZA_PTS_PER_MIN = 1.2; // economia difícil: ~1 ponto/50 s de caça real; 1.2/min é folgado
+const PROEZA_PTS_PER_MIN = 0.75; // economia dura: ~1 ponto/80 s de caça real (bate com 260 de progresso)
+// Contas criadas ANTES do epoch do reset geral de proezas podem migrar pontos
+// legítimos do modelo antigo; contas novas (pós-epoch) nunca "migram".
+const PROEZA_MIGRATION_BEFORE = Date.parse("2026-12-01T00:00:00Z");
 function clampProezas(sd, prevSave, meta = {}) {
   const PZS = G.ProezaSystem;
   if (!PZS || !PZS.getDef || !PZS.getAvailable) return;
@@ -199,12 +202,15 @@ function clampProezas(sd, prevSave, meta = {}) {
       // MIGRAÇÃO: contas que caçaram ANTES do modelo novo (ou sem bloco no
       // servidor) têm pontos legítimos que o teto de ritmo não conhece —
       // permite até 100 + 1 pt a cada 2 níveis, UMA VEZ. NÃO vale para saves
-      // marcados com proezaWipedAt (reset geral): nesses o teto é estrito.
+      // marcados com proezaWipedAt (reset geral) nem para contas CRIADAS
+      // depois do epoch (r7: conta nova não "migra" pontos do nada).
       const prevWiped = Boolean(prevSave && prevSave.proezaWipedAt === "2026-12-01");
+      const createdAt = Number(meta && meta.accountCreatedAt);
+      const isVeteran = !(Number.isFinite(createdAt) && createdAt > PROEZA_MIGRATION_BEFORE);
       const migrationCap = 100 + Math.floor(Math.max(0, Math.floor(Number(sd.level) || 1)) / 2);
       const maxEarned = Math.max(
         prevEarned + (elapsedSec / 60) * PROEZA_PTS_PER_MIN + 2,
-        (!prevWiped && prevEarned < claimedEarned) ? Math.min(claimedEarned, migrationCap) : 0
+        (!prevWiped && isVeteran && prevEarned < claimedEarned) ? Math.min(claimedEarned, migrationCap) : 0
       );
       let earned = claimedEarned;
       if (earned > maxEarned) {

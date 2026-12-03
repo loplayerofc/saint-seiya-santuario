@@ -12,8 +12,8 @@ const AC = require(path.join(__dirname, "..", "backend", "src", "anticheat"));
 const tests = [];
 function test(name, fn) { tests.push([name, fn]); }
 
-test("1. Dados: 151 nós, ids únicos, todas as correntes contíguas e conectadas ao centro", () => {
-  assert.strictEqual(TREE.NODES.length, 151, "1 central + 150 correntes (15 proezas × 10)");
+test("1. Dados: 201 nós, ids únicos, todas as correntes contíguas e conectadas ao centro", () => {
+  assert.strictEqual(TREE.NODES.length, 201, "1 central + 150 correntes (15 × 10) + 50 do caminho único (5 × 10)");
   const ids = new Set(TREE.NODES.map((n) => n.id));
   assert.strictEqual(ids.size, TREE.NODES.length, "ids únicos");
   // contiguidade: toda corrente vai de lv1 a lv10 sem buracos
@@ -98,7 +98,8 @@ test("4. Migração: investido legado vira pontos disponíveis + árvore inicia 
 
 test("5. Anticheat: árvore honesta passa intacta; órfãos/poda/legado continuam cortados", () => {
   const now = Date.now();
-  const meta = { now, prevServerTime: now - 30000, accountName: "qa_tree" };
+  // 15 min de combate registrados: earned 10 cabe no teto estrito (0.75/min)
+  const meta = { now, prevServerTime: now - 15 * 60000, accountName: "qa_tree" };
   // honesto: earned 10, tree pressao até lv4 (custo 1+1+2+3=7)
   const honest = {
     level: 5, stars: 1, gold: 10,

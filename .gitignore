@@ -20,3 +20,6 @@ uploads/
 .DS_Store
 Thumbs.db
 BALANCE_TABLE_1_600.md
+
+# Bancos locais de teste/QA
+backend/data_playthrough/

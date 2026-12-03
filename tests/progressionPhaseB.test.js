@@ -1,6 +1,7 @@
 "use strict";
 // Fase B da progressão (docs/PROGRESSION_DESIGN.md):
-// - nível recorde (só o servidor decide) com XP ×3 abaixo dele e mapas liberados;
+// - nível recorde (só o servidor decide) com XP ×3 abaixo dele; mapas pelo NÍVEL ATUAL
+//   (piso de cortesia = recorde/10 — o despertar NÃO entrega o mundo inteiro);
 // - bônus de Legado crescente (2%·N^1,5);
 // - mecânicas por Despertar: 1º Troca Rápida, 2º Ramo de Legado, 3º Rota de Elite;
 // - conversão de saves antigos.
@@ -33,7 +34,7 @@ test("Conversão: save antigo com Despertar ganha recorde 600; quem nunca desper
   AW.ensureState(old, CFG);
   assert.strictEqual(old.awakening.recordLevel, 600);
   assert.strictEqual(AW.getRecordLevel(old, CFG), 600);
-  assert.strictEqual(AW.getAccessLevel(old, CFG), 600, "mapas liberados até o recorde");
+  assert.strictEqual(AW.getAccessLevel(old, CFG), 60, "piso de cortesia = recorde/10 (600/10); não o recorde inteiro");
   assert.strictEqual(AW.isCatchingUp(old, CFG), true);
   assert.strictEqual(AW.getXpRateFactor(old, CFG), 3, "XP ×3 abaixo do recorde");
   const fresh = { level: 37 };
@@ -170,7 +171,7 @@ test("Servidor: recorde forjado pelo cliente é ignorado; o do servidor é manti
   assert.strictEqual(out2.awakening.recordLevel, 600);
 });
 
-test("Servidor: quem já despertou pode ficar em mapas até o recorde; os outros voltam ao Santuário", () => {
+test("Servidor: r7 — despertar NÃO segura em mapa alto (nível atual manda); nível que atende fica", () => {
   const base = init();
   base.level = 3;
   const a = G.guard(clone(base), null, { now: T0, accountCreatedAt: T0 - 1000 }).save;
@@ -183,10 +184,18 @@ test("Servidor: quem já despertou pode ficar em mapas até o recorde; os outros
   const awNext = clone(awPrev);
   awNext.regionId = "elysium";
   const outAw = G.guard(awNext, awPrev, { now: T0 + 6000 }).save;
-  assert.strictEqual(outAw.regionId, "elysium");
+  // r7: recorde 600 não autoriza elysium (450) para quem está Nv.3 — volta ao Santuário
+  assert.strictEqual(outAw.regionId, "sanctuary_athena");
+  // nível ATUAL que atende o requisito pode ficar (recorde no máximo dá cortesia recorde/10)
+  const okPrev = clone(awPrev);
+  okPrev.level = 460;
+  const okNext = clone(okPrev);
+  okNext.regionId = "elysium";
+  const outOk = G.guard(okNext, okPrev, { now: T0 + 9000 }).save;
+  assert.strictEqual(outOk.regionId, "elysium");
 });
 
-test("Registro de abates: XP ×3 abaixo do recorde e mapas do recorde liberados", () => {
+test("Registro de abates: XP ×3 abaixo do recorde; mapas ficam pelo nível atual (cortesia recorde/10)", () => {
   const sp = maps.MAPS.death_forest.spawners.find((s) => !s.isTrainer && !s.isBoss && !s.isMiniBoss);
   const normal = init();
   normal.level = 20;
@@ -202,7 +211,15 @@ test("Registro de abates: XP ×3 abaixo do recorde e mapas do recorde liberados"
   const c = L.report("faseb_normal2", normal, [{ m: ely.id, r: "elysium", t: T0 }], { now: T0 });
   assert.strictEqual(c.rejected["mapa acima do nível"], 1);
   const d = L.report("faseb_reborn2", reborn, [{ m: ely.id, r: "elysium", t: T0 }], { now: T0 });
-  assert.ok(!d.rejected["mapa acima do nível"], JSON.stringify(d.rejected));
+  // r7: recorde NÃO libera elysium (450) para quem está Nv.20
+  assert.strictEqual(d.rejected["mapa acima do nível"], 1);
+  // cortesia de recorde/10 = 60: asgard (35) liberada para o renascido Nv.20
+  const asg = maps.MAPS.asgard.spawners.find((s) => !s.isTrainer && !s.isBoss);
+  const e = L.report("faseb_reborn3", reborn, [{ m: asg.id, r: "asgard", t: T0 }], { now: T0 });
+  assert.ok(!e.rejected["mapa acima do nível"], JSON.stringify(e.rejected));
+  // e para quem NUNCA despertou, asgard segue bloqueada no Nv.20
+  const f = L.report("faseb_normal3", normal, [{ m: asg.id, r: "asgard", t: T0 }], { now: T0 });
+  assert.strictEqual(f.rejected["mapa acima do nível"], 1);
 });
 
 console.log(`\n${passed} testes da Fase B passaram ✓`);
